@@ -1,0 +1,2570 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Diagram library reference · five archetypes</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>/* ==========================================================================
+   Crook2Root design tokens — Direction C "Escalation"
+   Source of truth for every page, diagram and SVG asset.
+   Locked 2026-09-25. Change here, never inline.
+   ========================================================================== */
+
+:root {
+  /* --- Base (identical in every territory) ------------------------------ */
+  --c2r-ground:       #13171B;  /* page background, SVG canvas            */
+  --c2r-surface:      #1B2026;  /* cards, panels                           */
+  --c2r-terminal:     #0F1215;  /* code blocks, terminals, casts           */
+  --c2r-cover:        #161A1F;  /* cover-art wells                         */
+  --c2r-line:         #2F3440;  /* 1px borders, tracks                     */
+  --c2r-line-strong:  #4A5160;  /* neutral strokes in diagrams, outlines   */
+  --c2r-text:         #E6E8EE;  /* primary text — never pure white         */
+  --c2r-text-soft:    #C9CED6;  /* long-form body on surface               */
+  --c2r-muted:        #9BA3AF;  /* meta, captions, byte counts             */
+
+  /* --- Territory accents (never mixed on one screen) --------------------- */
+  --c2r-amber:        #E8B04C;  /* ~/foundations  — networking, OS, crypto */
+  --c2r-red:          #F96040;  /* ~/offensive    — exploitation, privesc  */
+  --c2r-violet:       #9B8CFF;  /* /root          — reversing, kernel, RE  */
+
+  /* The live accent. Defaults to foundations; set per territory below.   */
+  --c2r-accent:       var(--c2r-amber);
+  --c2r-accent-rgb:   232, 176, 76;
+
+  /* --- Light architecture ------------------------------------------------ */
+  --c2r-glow-active:    0 0 18px rgba(var(--c2r-accent-rgb), 0.15);
+  --c2r-glow-complete:  0 0 14px rgba(var(--c2r-accent-rgb), 0.10);
+  --c2r-border-active:  rgba(var(--c2r-accent-rgb), 0.55);
+  --c2r-border-complete:rgba(var(--c2r-accent-rgb), 0.30);
+  --c2r-tint:           rgba(var(--c2r-accent-rgb), 0.14);  /* badge fills */
+  --c2r-svg-fill:       0.07;  /* fill-opacity for accented diagram blocks */
+
+  /* --- Shape ------------------------------------------------------------- */
+  --c2r-radius:       8px;   /* cards, buttons, diagram blocks            */
+  --c2r-radius-sm:    4px;   /* badges, chips, inline code                */
+  --c2r-border:       1px;
+
+  /* --- Type -------------------------------------------------------------- */
+  --c2r-font-sans:  "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --c2r-font-mono:  "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --c2r-fs-display: 56px;  --c2r-lh-display: 1.1;   /* Sans 700 */
+  --c2r-fs-h1:      28px;  --c2r-lh-h1:      1.3;   /* Sans 600 — room title  */
+  --c2r-fs-h2:      20px;  --c2r-lh-h2:      1.3;   /* Sans 600 — task title  */
+  --c2r-fs-body:    16px;  --c2r-lh-body:    1.6;   /* Sans 400 — long-form   */
+  --c2r-fs-ui:      14px;  --c2r-lh-ui:      1.5;   /* Sans 500 — controls    */
+  --c2r-fs-code:    14px;  --c2r-lh-code:    1.6;   /* Mono 400               */
+  --c2r-fs-meta:    12px;  --c2r-lh-meta:    1.4;   /* Mono 500 — paths, meta */
+  --c2r-measure:    68ch;  /* max line length for long-form text            */
+
+  /* --- Motion ------------------------------------------------------------ */
+  --c2r-accent-transition: 400ms ease;
+}
+
+/* Territory switches the accent and nothing else. */
+[data-territory="foundations"] { --c2r-accent: var(--c2r-amber);  --c2r-accent-rgb: 232, 176, 76; }
+[data-territory="offensive"]   { --c2r-accent: var(--c2r-red);    --c2r-accent-rgb: 249, 96, 64;  }
+[data-territory="deep"]        { --c2r-accent: var(--c2r-violet); --c2r-accent-rgb: 155, 140, 255; }
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --c2r-accent-transition: 0ms; }
+}
+
+body{margin:0;background:var(--c2r-surface);color:var(--c2r-text);font:16px/1.6 var(--c2r-font-sans);padding:32px 16px}
+main{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+article{display:flex;flex-direction:column;gap:20px;padding:0 0 40px;border-bottom:1px solid var(--c2r-line)}
+article:last-child{border-bottom:0}
+h1{font-size:22px;margin:24px 0 0} h2{font-size:16px;margin:0 0 2px}
+p{margin:0 0 12px;color:var(--c2r-muted);font-size:14px;max-width:72ch}
+section{overflow-x:auto} svg{display:block;max-width:100%;height:auto}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.bar{position:sticky;top:0;z-index:2;background:var(--c2r-surface);padding:12px 0;margin:0 0 8px;
+  border-bottom:1px solid var(--c2r-line);display:flex;align-items:center;gap:14px}
+.bar strong{font-size:15px;font-weight:600} .bar span{color:var(--c2r-muted);font-size:13px}
+button{font:500 14px var(--c2r-font-sans);color:var(--c2r-text);background:var(--c2r-ground);
+  border:1px solid var(--c2r-line-strong);border-radius:8px;min-height:44px;padding:0 14px;cursor:pointer}
+button[aria-pressed="true"]{border-color:var(--c2r-accent);color:var(--c2r-accent)}
+code{font-family:var(--c2r-font-mono);font-size:13px;color:var(--c2r-text-soft)}
+</style></head><body><main>
+<div class="bar"><strong>Crook2Root diagram library</strong><span>five archetypes · three treatments each</span>
+<button id="motion" aria-pressed="false" style="margin-left:auto">Pause all motion</button></div>
+<article>
+<h1>Archetype A · Ethernet II frame &amp; ARP request</h1>
+<section><h2>Static</h2><p>Baseline reference. No motion, no interaction.</p><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 262" width="1000" height="262"
+     role="img" aria-labelledby="eth-ref-title eth-ref-desc" data-c2r-asset="eth-ref">
+  <title id="eth-ref-title">Ethernet II frame carrying an ARP request: structure and sizes</title>
+  <desc id="eth-ref-desc">An Ethernet II frame carrying the ARP request who-has 10.99.0.1 tell 10.99.0.2. A 7-byte preamble and 1-byte start frame delimiter precede it on the wire and are stripped by the NIC. The frame is a 14-byte MAC header (destination ff:ff:ff:ff:ff:ff, source 6e:9a:0b:1c:2d:3e, EtherType 08 06 for ARP), a payload of the 28-byte ARP request plus 18 bytes of zero padding to reach the 46-byte minimum, and a 4-byte FCS, 44 d3 ca 95, which is a CRC-32 of the 60 bytes before it. 64 bytes in all.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+  ]]></style>
+  <defs>
+    <pattern id="eth-ref-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line class="hatch" x1="0" y1="0" x2="0" y2="6"/></pattern>
+  </defs>
+  <rect class="bg" width="1000" height="262" rx="8"/>
+
+  <text class="title" x="48" y="44">Ethernet II frame <tspan class="sub" dx="8">ARP request · sizes in bytes</tspan></text>
+
+  <g id="eth-ref-boundaries">
+    <text class="grp" x="128" y="86" text-anchor="middle">physical layer</text>
+    <path class="rule" d="M48.5 98.5 V94.5 H207.5 V98.5"/>
+    <text class="grp-a" x="360" y="86" text-anchor="middle">MAC header · 14</text>
+    <path class="edge" d="M220.5 98.5 V94.5 H499.5 V98.5"/>
+    <text class="grp" x="680" y="86" text-anchor="middle">payload · 46–1500</text>
+    <path class="rule" d="M500.5 98.5 V94.5 H859.5 V98.5"/>
+    <text class="grp" x="900" y="86" text-anchor="middle">trailer</text>
+    <path class="rule" d="M860.5 98.5 V94.5 H939.5 V98.5"/>
+    <text class="size mono" x="118" y="120" text-anchor="middle">7</text>
+    <text class="size mono" x="198" y="120" text-anchor="middle">1</text>
+    <text class="size mono" x="280" y="120" text-anchor="middle">6</text>
+    <text class="size mono" x="400" y="120" text-anchor="middle">6</text>
+    <text class="size mono" x="480" y="120" text-anchor="middle">2</text>
+    <text class="size mono" x="630" y="120" text-anchor="middle">28</text>
+    <text class="size mono" x="810" y="120" text-anchor="middle">18</text>
+    <text class="size mono" x="900" y="120" text-anchor="middle">4</text>
+  </g>
+
+  <g id="eth-ref-frame">
+    <rect class="ghost" x="48.5" y="132.5" width="159" height="51" rx="6"/>
+    <rect class="cell" x="220.5" y="132.5" width="719" height="51" rx="6"/>
+    <rect class="hdr" x="221" y="133" width="279" height="50"/>
+    <rect x="761" y="133" width="99" height="50" fill="url(#eth-ref-hatch)"/>
+    <rect class="fcsbg" x="861" y="133" width="78" height="50" rx="5"/>
+    <path class="edge" d="M226 133 H500"/>
+    <line class="sep" x1="188.5" y1="133" x2="188.5" y2="183"/>
+    <line class="sep" x1="340.5" y1="133" x2="340.5" y2="183"/>
+    <line class="sep" x1="460.5" y1="133" x2="460.5" y2="183"/>
+    <line class="sep" x1="500.5" y1="133" x2="500.5" y2="183"/>
+    <line class="sep" x1="760.5" y1="133" x2="760.5" y2="183"/>
+    <line class="sep" x1="860.5" y1="133" x2="860.5" y2="183"/>
+    <line class="tick" x1="68.5" y1="183" x2="68.5" y2="179"/>
+    <line class="tick" x1="88.5" y1="183" x2="88.5" y2="179"/>
+    <line class="tick" x1="108.5" y1="183" x2="108.5" y2="179"/>
+    <line class="tick" x1="128.5" y1="183" x2="128.5" y2="179"/>
+    <line class="tick" x1="148.5" y1="183" x2="148.5" y2="179"/>
+    <line class="tick" x1="168.5" y1="183" x2="168.5" y2="179"/>
+    <line class="tick" x1="240.5" y1="183" x2="240.5" y2="179"/>
+    <line class="tick" x1="260.5" y1="183" x2="260.5" y2="179"/>
+    <line class="tick" x1="280.5" y1="183" x2="280.5" y2="179"/>
+    <line class="tick" x1="300.5" y1="183" x2="300.5" y2="179"/>
+    <line class="tick" x1="320.5" y1="183" x2="320.5" y2="179"/>
+    <line class="tick" x1="360.5" y1="183" x2="360.5" y2="179"/>
+    <line class="tick" x1="380.5" y1="183" x2="380.5" y2="179"/>
+    <line class="tick" x1="400.5" y1="183" x2="400.5" y2="179"/>
+    <line class="tick" x1="420.5" y1="183" x2="420.5" y2="179"/>
+    <line class="tick" x1="440.5" y1="183" x2="440.5" y2="179"/>
+    <line class="tick" x1="480.5" y1="183" x2="480.5" y2="179"/>
+    <line class="tick" x1="880.5" y1="183" x2="880.5" y2="179"/>
+    <line class="tick" x1="900.5" y1="183" x2="900.5" y2="179"/>
+    <line class="tick" x1="920.5" y1="183" x2="920.5" y2="179"/>
+    <rect class="brk" x="625" y="130" width="12" height="4"/>
+    <path class="brk-ln" d="M624 135 L630 129 M632 135 L638 129"/>
+    <rect class="brk" x="625" y="182" width="12" height="4"/>
+    <path class="brk-ln" d="M624 187 L630 181 M632 187 L638 181"/>
+    <text class="name-q" x="118" y="162.5" text-anchor="middle">preamble</text>
+    <text class="name-q" x="198" y="162.5" text-anchor="middle">SFD</text>
+    <text class="name" x="280" y="162.5" text-anchor="middle">destination</text>
+    <text class="name" x="400" y="162.5" text-anchor="middle">source</text>
+    <text class="name" x="480" y="162.5" text-anchor="middle">type</text>
+    <text class="name" x="630" y="162.5" text-anchor="middle">ARP request</text>
+    <text class="name" x="810" y="162.5" text-anchor="middle">padding</text>
+    <text class="name" x="900" y="162.5" text-anchor="middle">FCS</text>
+  </g>
+
+  <g id="eth-ref-dimensions">
+    <path class="acc" d="M220.5 211 V221 M220.5 216 H939.5 M939.5 211 V221"/>
+    <text class="dim" x="580" y="238" text-anchor="middle">64 bytes · the smallest Ethernet frame</text>
+    <path class="rule" d="M48.5 211 V221 M48.5 216 H207.5 M207.5 211 V221"/>
+    <text class="grp" x="128" y="238" text-anchor="middle">+ 8 on the wire</text>
+  </g>
+</svg>
+</section>
+<section><h2>Interactive</h2><p>Hover a field, Tab to it, or click to pin it. These buttons are the
+lesson page's own controls; they set <code>data-active</code> on the SVG.</p>
+<div class="controls" data-svg="#w-eth-int svg"><button data-v="preamble">preamble</button><button data-v="sfd">SFD</button><button data-v="dst">destination</button><button data-v="src">source</button><button data-v="type">type</button><button data-v="arp">ARP</button><button data-v="pad">padding</button><button data-v="fcs">FCS</button><button data-v="">clear</button></div><div id="w-eth-int"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1042 370" width="1042" height="370"
+     role="group" aria-labelledby="eth-int-title eth-int-desc" data-c2r-asset="eth-int">
+  <title id="eth-int-title">Ethernet II frame carrying an ARP request, field by field</title>
+  <desc id="eth-int-desc">An Ethernet II frame carrying the ARP request who-has 10.99.0.1 tell 10.99.0.2. A 7-byte preamble and 1-byte start frame delimiter precede it on the wire and are stripped by the NIC. The frame is a 14-byte MAC header (destination ff:ff:ff:ff:ff:ff, source 6e:9a:0b:1c:2d:3e, EtherType 08 06 for ARP), a payload of the 28-byte ARP request plus 18 bytes of zero padding to reach the 46-byte minimum, and a 4-byte FCS, 44 d3 ca 95, which is a CRC-32 of the 60 bytes before it. 64 bytes in all.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    /* ---- interaction ------------------------------------------------------------
+       One detail card per field, stacked in the same place and hidden. A card shows
+       when its field is hovered; when nothing is hovered, the focused field's card
+       shows (Tab to it, or click it to pin it). A host page can set
+       data-active="arp" (etc.) on the <svg> to drive it from its own controls.
+       Needs the SVG inline in the page; as an <img> it is a static frame. */
+    .field      { cursor: pointer; outline: none; transition: opacity 160ms ease; }
+    .field :is(.cell, .ghost) { transition: stroke 160ms ease; }
+    /* :is(.cell, .ghost) so the dashed on-the-wire fields (preamble, SFD) light up too. */
+    .field:hover :is(.cell, .ghost),
+    svg:not(:has(.field:hover)) .field:focus :is(.cell, .ghost),
+    svg[data-active="preamble"] #eth-int-field-preamble :is(.cell, .ghost),
+    svg[data-active="sfd"] #eth-int-field-sfd :is(.cell, .ghost),
+    svg[data-active="dst"] #eth-int-field-dst :is(.cell, .ghost),
+    svg[data-active="src"] #eth-int-field-src :is(.cell, .ghost),
+    svg[data-active="type"] #eth-int-field-type :is(.cell, .ghost),
+    svg[data-active="arp"] #eth-int-field-arp :is(.cell, .ghost),
+    svg[data-active="pad"] #eth-int-field-pad :is(.cell, .ghost),
+    svg[data-active="fcs"] #eth-int-field-fcs :is(.cell, .ghost) { stroke: var(--c2r-accent, #E8B04C); }
+    svg:has(.field:hover) .field:not(:hover),
+    svg:not(:has(.field:hover)):has(.field:focus) .field:not(:focus),
+    svg[data-active] .field { opacity: 0.55; }
+    svg[data-active="preamble"] #eth-int-field-preamble, svg[data-active="sfd"] #eth-int-field-sfd, svg[data-active="dst"] #eth-int-field-dst, svg[data-active="src"] #eth-int-field-src, svg[data-active="type"] #eth-int-field-type, svg[data-active="arp"] #eth-int-field-arp, svg[data-active="pad"] #eth-int-field-pad, svg[data-active="fcs"] #eth-int-field-fcs { opacity: 1; }
+    .detail-card { opacity: 0; pointer-events: none; transition: opacity 160ms ease; }
+    svg:has(#eth-int-field-preamble:hover) #eth-int-detail-preamble,
+    svg:not(:has(.field:hover)):has(#eth-int-field-preamble:focus) #eth-int-detail-preamble,
+    svg[data-active="preamble"] #eth-int-detail-preamble,
+    svg:has(#eth-int-field-sfd:hover) #eth-int-detail-sfd,
+    svg:not(:has(.field:hover)):has(#eth-int-field-sfd:focus) #eth-int-detail-sfd,
+    svg[data-active="sfd"] #eth-int-detail-sfd,
+    svg:has(#eth-int-field-dst:hover) #eth-int-detail-dst,
+    svg:not(:has(.field:hover)):has(#eth-int-field-dst:focus) #eth-int-detail-dst,
+    svg[data-active="dst"] #eth-int-detail-dst,
+    svg:has(#eth-int-field-src:hover) #eth-int-detail-src,
+    svg:not(:has(.field:hover)):has(#eth-int-field-src:focus) #eth-int-detail-src,
+    svg[data-active="src"] #eth-int-detail-src,
+    svg:has(#eth-int-field-type:hover) #eth-int-detail-type,
+    svg:not(:has(.field:hover)):has(#eth-int-field-type:focus) #eth-int-detail-type,
+    svg[data-active="type"] #eth-int-detail-type,
+    svg:has(#eth-int-field-arp:hover) #eth-int-detail-arp,
+    svg:not(:has(.field:hover)):has(#eth-int-field-arp:focus) #eth-int-detail-arp,
+    svg[data-active="arp"] #eth-int-detail-arp,
+    svg:has(#eth-int-field-pad:hover) #eth-int-detail-pad,
+    svg:not(:has(.field:hover)):has(#eth-int-field-pad:focus) #eth-int-detail-pad,
+    svg[data-active="pad"] #eth-int-detail-pad,
+    svg:has(#eth-int-field-fcs:hover) #eth-int-detail-fcs,
+    svg:not(:has(.field:hover)):has(#eth-int-field-fcs:focus) #eth-int-detail-fcs,
+    svg[data-active="fcs"] #eth-int-detail-fcs { opacity: 1; }
+    #eth-int-detail-idle { transition: opacity 160ms ease; }
+    svg:has(.field:hover) #eth-int-detail-idle,
+    svg:has(.field:focus) #eth-int-detail-idle,
+    svg[data-active] #eth-int-detail-idle { opacity: 0; }
+    .card   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-accent, #E8B04C); stroke-opacity: 0.45; stroke-width: 1; }
+    .notch  { fill: var(--c2r-surface, #1B2026); }
+    .k      { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; }
+    .v      { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; }
+    .g      { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .g-hl   { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 500; }
+    .c-t    { fill: var(--c2r-text, #E6E8EE); font-size: 14px; font-weight: 600; }
+    .c-m    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .rule-l { stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .idle   { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; }
+    @media (prefers-reduced-motion: reduce) { .field, .field :is(.cell, .ghost), .detail-card, #eth-int-detail-idle { transition: none; } }
+  ]]></style>
+  <defs>
+    <pattern id="eth-int-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line class="hatch" x1="0" y1="0" x2="0" y2="6"/></pattern>
+  </defs>
+  <rect class="bg" width="1042" height="370" rx="8"/>
+
+  <text class="title" x="40" y="44">Ethernet II frame <tspan class="sub" dx="8">ARP request · Src 10.99.0.2 → Dst broadcast</tspan></text>
+
+  <g id="eth-int-fields">
+    <g id="eth-int-field-preamble" class="field" tabindex="0" data-bytes="7" aria-label="Preamble, 7 bytes" aria-describedby="eth-int-detail-preamble">
+      <rect class="ghost" x="40.5" y="80.5" width="139" height="63"/>
+      <line class="tick" x1="60.5" y1="143" x2="60.5" y2="139"/>
+      <line class="tick" x1="80.5" y1="143" x2="80.5" y2="139"/>
+      <line class="tick" x1="100.5" y1="143" x2="100.5" y2="139"/>
+      <line class="tick" x1="120.5" y1="143" x2="120.5" y2="139"/>
+      <line class="tick" x1="140.5" y1="143" x2="140.5" y2="139"/>
+      <line class="tick" x1="160.5" y1="143" x2="160.5" y2="139"/>
+      <text class="label" x="110" y="104" text-anchor="middle">preamble</text>
+      <text class="val-q mono" x="110" y="126" text-anchor="middle">55 55 55 55 55 55 55</text>
+    </g>
+    <g id="eth-int-field-sfd" class="field" tabindex="0" data-bytes="1" aria-label="Start frame delimiter, 1 bytes" aria-describedby="eth-int-detail-sfd">
+      <rect class="ghost" x="180.5" y="80.5" width="19" height="63"/>
+      <text class="label" x="190" y="104" text-anchor="middle">SFD</text>
+      <text class="val-q mono" x="190" y="126" text-anchor="middle">d5</text>
+    </g>
+    <g id="eth-int-field-dst" class="field" tabindex="0" data-bytes="6" aria-label="Destination MAC, 6 bytes" aria-describedby="eth-int-detail-dst">
+      <rect class="cell" x="212.5" y="80.5" width="119" height="63"/>
+      <rect class="hdr" x="213" y="81" width="118" height="62"/>
+      <path class="edge" d="M212 81 H332"/>
+      <line class="tick" x1="232.5" y1="143" x2="232.5" y2="139"/>
+      <line class="tick" x1="252.5" y1="143" x2="252.5" y2="139"/>
+      <line class="tick" x1="272.5" y1="143" x2="272.5" y2="139"/>
+      <line class="tick" x1="292.5" y1="143" x2="292.5" y2="139"/>
+      <line class="tick" x1="312.5" y1="143" x2="312.5" y2="139"/>
+      <text class="label" x="272" y="104" text-anchor="middle">destination</text>
+      <text class="val mono" x="272" y="126" text-anchor="middle">ff:ff:ff:ff:ff:ff</text>
+    </g>
+    <g id="eth-int-field-src" class="field" tabindex="0" data-bytes="6" aria-label="Source MAC, 6 bytes" aria-describedby="eth-int-detail-src">
+      <rect class="cell" x="332.5" y="80.5" width="119" height="63"/>
+      <rect class="hdr" x="333" y="81" width="118" height="62"/>
+      <path class="edge" d="M332 81 H452"/>
+      <line class="tick" x1="352.5" y1="143" x2="352.5" y2="139"/>
+      <line class="tick" x1="372.5" y1="143" x2="372.5" y2="139"/>
+      <line class="tick" x1="392.5" y1="143" x2="392.5" y2="139"/>
+      <line class="tick" x1="412.5" y1="143" x2="412.5" y2="139"/>
+      <line class="tick" x1="432.5" y1="143" x2="432.5" y2="139"/>
+      <text class="label" x="392" y="104" text-anchor="middle">source</text>
+      <text class="val mono" x="392" y="126" text-anchor="middle">6e:9a:0b:1c:2d:3e</text>
+    </g>
+    <g id="eth-int-field-type" class="field" tabindex="0" data-bytes="2" aria-label="EtherType, 2 bytes" aria-describedby="eth-int-detail-type">
+      <rect class="cell" x="452.5" y="80.5" width="39" height="63"/>
+      <rect class="hdr" x="453" y="81" width="38" height="62"/>
+      <path class="edge" d="M452 81 H492"/>
+      <line class="tick" x1="472.5" y1="143" x2="472.5" y2="139"/>
+      <text class="label" x="472" y="104" text-anchor="middle">type</text>
+      <text class="val mono" x="472" y="126" text-anchor="middle">08 06</text>
+    </g>
+    <g id="eth-int-field-arp" class="field" tabindex="0" data-bytes="28" aria-label="ARP request, 28 bytes" aria-describedby="eth-int-detail-arp">
+      <rect class="cell" x="492.5" y="80.5" width="299" height="63"/>
+      <text class="label" x="642" y="104" text-anchor="middle">payload · ARP request</text>
+      <text class="val mono" x="642" y="126" text-anchor="middle">00 01 08 00 … 0a 63 00 01</text>
+    </g>
+    <g id="eth-int-field-pad" class="field" tabindex="0" data-bytes="18" aria-label="Padding, 18 bytes" aria-describedby="eth-int-detail-pad">
+      <rect class="cell" x="792.5" y="80.5" width="129" height="63"/>
+      <rect x="793" y="81" width="128" height="62" fill="url(#eth-int-hatch)"/>
+      <text class="label" x="857" y="104" text-anchor="middle">padding</text>
+      <text class="val-q mono" x="857" y="126" text-anchor="middle">00 × 18</text>
+    </g>
+    <g id="eth-int-field-fcs" class="field" tabindex="0" data-bytes="4" aria-label="Frame check sequence, 4 bytes" aria-describedby="eth-int-detail-fcs">
+      <rect class="cell" x="922.5" y="80.5" width="79" height="63"/>
+      <rect class="fcsbg" x="923" y="81" width="78" height="62"/>
+      <line class="tick" x1="942.5" y1="143" x2="942.5" y2="139"/>
+      <line class="tick" x1="962.5" y1="143" x2="962.5" y2="139"/>
+      <line class="tick" x1="982.5" y1="143" x2="982.5" y2="139"/>
+      <text class="label" x="962" y="104" text-anchor="middle">FCS</text>
+      <text class="val mono" x="962" y="126" text-anchor="middle">44 d3 ca 95</text>
+    </g>
+    <rect class="brk" x="507" y="78" width="12" height="4"/>
+    <path class="brk-ln" d="M506 83 L512 77 M514 83 L520 77"/>
+    <rect class="brk" x="507" y="142" width="12" height="4"/>
+    <path class="brk-ln" d="M506 147 L512 141 M514 147 L520 141"/>
+    <rect class="brk" x="807" y="78" width="12" height="4"/>
+    <path class="brk-ln" d="M806 83 L812 77 M814 83 L820 77"/>
+    <rect class="brk" x="807" y="142" width="12" height="4"/>
+    <path class="brk-ln" d="M806 147 L812 141 M814 147 L820 141"/>
+  </g>
+
+  <g id="eth-int-details">
+    <text id="eth-int-detail-idle" class="idle" x="521" y="260" text-anchor="middle">Hover a field, or Tab to it, to read what it holds.</text>
+    <g id="eth-int-detail-preamble" class="detail-card">
+      <rect class="card" x="40.5" y="166.5" width="961" height="179" rx="8"/>
+      <path class="notch" d="M101 167.5 L110 157.5 L119 167.5 Z"/>
+      <path class="card" d="M101 166.5 L110 157.5 L119 166.5" fill="none"/>
+      <text class="c-t" x="62" y="198">Preamble</text>
+      <text class="c-m mono" x="980" y="198" text-anchor="end">on the wire, before byte 0 · 7 bytes</text>
+      <line class="rule-l" x1="62" y1="214.5" x2="980" y2="214.5"/>
+      <text class="k" x="62" y="242">value</text>
+      <text class="v mono" x="212" y="242">55 55 55 55 55 55 55</text>
+      <text class="k" x="62" y="268">bits on the wire</text>
+      <text class="v mono" x="212" y="268">10101010 × 7</text>
+      <text class="g" x="412" y="268">alternating: the receiver's clock locks on to it</text>
+      <text class="k" x="62" y="294">seen by</text>
+      <text class="v mono" x="212" y="294">the NIC only</text>
+      <text class="g-hl" x="412" y="294">stripped before software ever sees the frame</text>
+    </g>
+    <g id="eth-int-detail-sfd" class="detail-card">
+      <rect class="card" x="40.5" y="166.5" width="961" height="179" rx="8"/>
+      <path class="notch" d="M181 167.5 L190 157.5 L199 167.5 Z"/>
+      <path class="card" d="M181 166.5 L190 157.5 L199 166.5" fill="none"/>
+      <text class="c-t" x="62" y="198">Start frame delimiter</text>
+      <text class="c-m mono" x="980" y="198" text-anchor="end">on the wire · 1 byte</text>
+      <line class="rule-l" x1="62" y1="214.5" x2="980" y2="214.5"/>
+      <text class="k" x="62" y="242">value</text>
+      <text class="v mono" x="212" y="242">d5</text>
+      <text class="k" x="62" y="268">bits on the wire</text>
+      <text class="v mono" x="212" y="268">10101011</text>
+      <text class="g-hl" x="412" y="268">the closing 11 says: the frame starts with the next bit</text>
+      <text class="k" x="62" y="294">seen by</text>
+      <text class="v mono" x="212" y="294">the NIC only</text>
+      <text class="g" x="412" y="294">stripped together with the preamble</text>
+    </g>
+    <g id="eth-int-detail-dst" class="detail-card">
+      <rect class="card" x="40.5" y="166.5" width="961" height="179" rx="8"/>
+      <path class="notch" d="M263 167.5 L272 157.5 L281 167.5 Z"/>
+      <path class="card" d="M263 166.5 L272 157.5 L281 166.5" fill="none"/>
+      <text class="c-t" x="62" y="198">Destination MAC</text>
+      <text class="c-m mono" x="980" y="198" text-anchor="end">bytes 0–5 · 6 bytes</text>
+      <line class="rule-l" x1="62" y1="214.5" x2="980" y2="214.5"/>
+      <text class="k" x="62" y="242">value</text>
+      <text class="v mono" x="212" y="242">ff:ff:ff:ff:ff:ff</text>
+      <text class="g-hl" x="412" y="242">broadcast</text>
+      <text class="k" x="62" y="268">I/G bit</text>
+      <text class="v mono" x="212" y="268">1</text>
+      <text class="g" x="412" y="268">a group address: many receivers</text>
+      <text class="k" x="62" y="294">accepted by</text>
+      <text class="v mono" x="212" y="294">every station</text>
+      <text class="g" x="412" y="294">which is how ARP can ask before it knows whom to ask</text>
+    </g>
+    <g id="eth-int-detail-src" class="detail-card">
+      <rect class="card" x="40.5" y="166.5" width="961" height="179" rx="8"/>
+      <path class="notch" d="M383 167.5 L392 157.5 L401 167.5 Z"/>
+      <path class="card" d="M383 166.5 L392 157.5 L401 166.5" fill="none"/>
+      <text class="c-t" x="62" y="198">Source MAC</text>
+      <text class="c-m mono" x="980" y="198" text-anchor="end">bytes 6–11 · 6 bytes</text>
+      <line class="rule-l" x1="62" y1="214.5" x2="980" y2="214.5"/>
+      <text class="k" x="62" y="242">value</text>
+      <text class="v mono" x="212" y="242">6e:9a:0b:1c:2d:3e</text>
+      <text class="g" x="412" y="242">the sender, 10.99.0.2</text>
+      <text class="k" x="62" y="268">I/G bit</text>
+      <text class="v mono" x="212" y="268">0</text>
+      <text class="g" x="412" y="268">an individual address: one station</text>
+      <text class="k" x="62" y="294">U/L bit</text>
+      <text class="v mono" x="212" y="294">1</text>
+      <text class="g" x="412" y="294">locally administered, not assigned by a vendor</text>
+      <text class="k" x="62" y="320">checked by</text>
+      <text class="v mono" x="212" y="320">nobody</text>
+      <text class="g-hl" x="412" y="320">any host can write any source address here</text>
+    </g>
+    <g id="eth-int-detail-type" class="detail-card">
+      <rect class="card" x="40.5" y="166.5" width="961" height="179" rx="8"/>
+      <path class="notch" d="M463 167.5 L472 157.5 L481 167.5 Z"/>
+      <path class="card" d="M463 166.5 L472 157.5 L481 166.5" fill="none"/>
+      <text class="c-t" x="62" y="198">EtherType</text>
+      <text class="c-m mono" x="980" y="198" text-anchor="end">bytes 12–13 · 2 bytes</text>
+      <line class="rule-l" x1="62" y1="214.5" x2="980" y2="214.5"/>
+      <text class="k" x="62" y="242">value</text>
+      <text class="v mono" x="212" y="242">08 06</text>
+      <text class="g-hl" x="412" y="242">ARP</text>
+      <text class="k" x="62" y="268">rule</text>
+      <text class="v mono" x="212" y="268">≥ 06 00</text>
+      <text class="g" x="412" y="268">a protocol type; 1500 or less would be a length (802.3)</text>
+      <text class="k" x="62" y="294">common</text>
+      <text class="v mono" x="212" y="294">08 00 · 86 dd</text>
+      <text class="g" x="412" y="294">IPv4 · IPv6</text>
+      <text class="k" x="62" y="320">effect</text>
+      <text class="v mono" x="212" y="320">→ ARP</text>
+      <text class="g" x="412" y="320">the receiver hands the payload to its ARP code</text>
+    </g>
+    <g id="eth-int-detail-arp" class="detail-card">
+      <rect class="card" x="40.5" y="166.5" width="961" height="179" rx="8"/>
+      <path class="notch" d="M633 167.5 L642 157.5 L651 167.5 Z"/>
+      <path class="card" d="M633 166.5 L642 157.5 L651 166.5" fill="none"/>
+      <text class="c-t" x="62" y="198">ARP request, parsed</text>
+      <text class="c-m mono" x="980" y="198" text-anchor="end">bytes 14–41 · 28 bytes · RFC 826</text>
+      <line class="rule-l" x1="62" y1="214.5" x2="980" y2="214.5"/>
+      <text class="k" x="62.0" y="242">hardware type</text>
+      <text class="v mono" x="174.0" y="242">00 01</text>
+      <text class="g" x="320.0" y="242">Ethernet</text>
+      <text class="k" x="62.0" y="268">protocol type</text>
+      <text class="v mono" x="174.0" y="268">08 00</text>
+      <text class="g" x="320.0" y="268">IPv4</text>
+      <text class="k" x="62.0" y="294">address sizes</text>
+      <text class="v mono" x="174.0" y="294">06 04</text>
+      <text class="g" x="320.0" y="294">MAC 6 · IP 4</text>
+      <text class="k" x="62.0" y="320">opcode</text>
+      <text class="v mono" x="174.0" y="320">00 01</text>
+      <text class="g" x="320.0" y="320">request (a reply is 2)</text>
+      <text class="k" x="543.0" y="242">sender MAC</text>
+      <text class="v mono" x="655.0" y="242">6e:9a:0b:1c:2d:3e</text>
+      <text class="g" x="801.0" y="242">the asker</text>
+      <text class="k" x="543.0" y="268">sender IP</text>
+      <text class="v mono" x="655.0" y="268">0a 63 00 02</text>
+      <text class="g" x="801.0" y="268">10.99.0.2</text>
+      <text class="k" x="543.0" y="294">target MAC</text>
+      <text class="v mono" x="655.0" y="294">00:00:00:00:00:00</text>
+      <text class="g-hl" x="801.0" y="294">unknown: the question</text>
+      <text class="k" x="543.0" y="320">target IP</text>
+      <text class="v mono" x="655.0" y="320">0a 63 00 01</text>
+      <text class="g" x="801.0" y="320">10.99.0.1</text>
+    </g>
+    <g id="eth-int-detail-pad" class="detail-card">
+      <rect class="card" x="40.5" y="166.5" width="961" height="179" rx="8"/>
+      <path class="notch" d="M848 167.5 L857 157.5 L866 167.5 Z"/>
+      <path class="card" d="M848 166.5 L857 157.5 L866 166.5" fill="none"/>
+      <text class="c-t" x="62" y="198">Padding</text>
+      <text class="c-m mono" x="980" y="198" text-anchor="end">bytes 42–59 · 18 bytes</text>
+      <line class="rule-l" x1="62" y1="214.5" x2="980" y2="214.5"/>
+      <text class="k" x="62" y="242">value</text>
+      <text class="v mono" x="212" y="242">00 × 18</text>
+      <text class="g" x="412" y="242">zeros</text>
+      <text class="k" x="62" y="268">why</text>
+      <text class="v mono" x="212" y="268">28 + 18 = 46</text>
+      <text class="g-hl" x="412" y="268">a payload may not be shorter than 46 bytes</text>
+      <text class="k" x="62" y="294">added by</text>
+      <text class="v mono" x="212" y="294">the sender</text>
+      <text class="g" x="412" y="294">the NIC or driver, not ARP</text>
+      <text class="k" x="62" y="320">ignored by</text>
+      <text class="v mono" x="212" y="320">ARP</text>
+      <text class="g" x="412" y="320">it knows its own message is 28 bytes</text>
+    </g>
+    <g id="eth-int-detail-fcs" class="detail-card">
+      <rect class="card" x="40.5" y="166.5" width="961" height="179" rx="8"/>
+      <path class="notch" d="M953 167.5 L962 157.5 L971 167.5 Z"/>
+      <path class="card" d="M953 166.5 L962 157.5 L971 166.5" fill="none"/>
+      <text class="c-t" x="62" y="198">Frame check sequence</text>
+      <text class="c-m mono" x="980" y="198" text-anchor="end">bytes 60–63 · 4 bytes</text>
+      <line class="rule-l" x1="62" y1="214.5" x2="980" y2="214.5"/>
+      <text class="k" x="62" y="242">value</text>
+      <text class="v mono" x="212" y="242">44 d3 ca 95</text>
+      <text class="g" x="412" y="242">CRC-32 0x95cad344, low byte first</text>
+      <text class="k" x="62" y="268">covers</text>
+      <text class="v mono" x="212" y="268">bytes 0–59</text>
+      <text class="g-hl" x="412" y="268">destination through padding</text>
+      <text class="k" x="62" y="294">on mismatch</text>
+      <text class="v mono" x="212" y="294">dropped</text>
+      <text class="g" x="412" y="294">silently, and counted as a receive error</text>
+      <text class="k" x="62" y="320">total</text>
+      <text class="v mono" x="212" y="320">60 + 4 = 64</text>
+      <text class="g" x="412" y="320">the smallest frame Ethernet allows</text>
+    </g>
+  </g>
+</svg>
+</div></section>
+<section><h2>Animated</h2><p>An ambient loop with no controls of its own. Hover freezes it; the page-level
+toggle at the top sets <code>data-paused</code>, which is how a lesson page meets WCAG 2.2.2.</p>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 390" width="1080" height="390"
+     role="img" aria-labelledby="eth-anim-title eth-anim-desc" data-c2r-asset="eth-anim">
+  <title id="eth-anim-title">An ARP request climbing the stack: wire, NIC, kernel</title>
+  <desc id="eth-anim-desc">An Ethernet II frame carrying the ARP request who-has 10.99.0.1 tell 10.99.0.2. A 7-byte preamble and 1-byte start frame delimiter precede it on the wire and are stripped by the NIC. The frame is a 14-byte MAC header (destination ff:ff:ff:ff:ff:ff, source 6e:9a:0b:1c:2d:3e, EtherType 08 06 for ARP), a payload of the 28-byte ARP request plus 18 bytes of zero padding to reach the 46-byte minimum, and a 4-byte FCS, 44 d3 ca 95, which is a CRC-32 of the 60 bytes before it. 64 bytes in all. In three steps: the frame arrives on the wire as 72 bytes; the NIC strips the preamble and SFD, recomputes the CRC-32, finds it matches and drops the FCS; the kernel receives the remaining 60 bytes, which is the length tcpdump reports.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .lane-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 4 5; }
+    .lane-n  { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 500; }
+    .lane-s  { fill: var(--c2r-muted, #9BA3AF); font-size: 11.5px; }
+    .wire    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1.5; }
+    .base    { fill: var(--c2r-ground, #13171B); }
+    .seg     { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .s-lead  { fill: var(--c2r-cover, #161A1F); stroke-dasharray: 3 2; }
+    .s-hdr   { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.22; }
+    .s-arp   { fill: var(--c2r-surface, #1B2026); }
+    .s-fcs   { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.14; }
+    /* Segment labels use full text colour so a stripped part at 0.55 opacity still
+       reads at about 5:1 against the ground. */
+    .seg-t   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .seg-ts  { fill: var(--c2r-text, #E6E8EE); font-size: 9.5px; }
+    .bar     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .pip     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .pip-n   { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; font-weight: 600; }
+    .pip-ring { fill: none; stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; }
+    .pip-fill { fill: var(--c2r-accent, #E8B04C); }
+    .pip-nd  { fill: var(--c2r-ground, #13171B); font-size: 11px; font-weight: 600; }
+    .badge   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-accent, #E8B04C); stroke-width: 1; }
+    .badge-n { fill: var(--c2r-accent, #E8B04C); font-size: 9.5px; font-weight: 600; }
+    .st      { fill: var(--c2r-text-soft, #C9CED6); font-size: 13px; }
+    .st-b    { fill: var(--c2r-text, #E6E8EE); font-weight: 600; }
+    .mk-t    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .mk-a    { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 500; }
+
+    /* Resting frame: the complete story. */
+    .status, .pip-on { opacity: 0; }
+    .pip-done, .mark, .summary { opacity: 1; }
+    #eth-anim-part-body { transform: translate(0px, -160px); opacity: 1; }
+    #eth-anim-part-lead { transform: translate(0px, 0px); opacity: 0.55; }
+    #eth-anim-part-fcs { transform: translate(0px, -80px); opacity: 0.55; }
+
+    /* Ambient loop: infinite, no controls. The summary gives way to the live status. */
+    @media (prefers-reduced-motion: no-preference) {
+      .summary, #eth-anim-pip-3 .pip-done { opacity: 0; }
+      @keyframes eth-anim-mv-body { 0.00% { transform: translate(-664px, 0px); opacity: 1; } 3.00% { transform: translate(-664px, 0px); opacity: 1; } 18.00% { transform: translate(0px, 0px); opacity: 1; } 32.00% { transform: translate(0px, 0px); opacity: 1; } 40.00% { transform: translate(0px, -80px); opacity: 1; } 58.00% { transform: translate(0px, -80px); opacity: 1; } 66.00% { transform: translate(0px, -160px); opacity: 1; } 92.00% { transform: translate(0px, -160px); opacity: 1; } 96.00% { transform: translate(0px, -160px); opacity: 0; } 96.10% { transform: translate(-664px, 0px); opacity: 0; } 100.00% { transform: translate(-664px, 0px); opacity: 1; } }
+      .mv-body { animation: eth-anim-mv-body 10s ease-in-out infinite; }
+      @keyframes eth-anim-mv-lead { 0.00% { transform: translate(-664px, 0px); opacity: 1; } 3.00% { transform: translate(-664px, 0px); opacity: 1; } 18.00% { transform: translate(0px, 0px); opacity: 1; } 32.00% { transform: translate(0px, 0px); opacity: 1; } 36.00% { transform: translate(0px, 0px); opacity: 0.55; } 92.00% { transform: translate(0px, 0px); opacity: 0.55; } 96.00% { transform: translate(0px, 0px); opacity: 0; } 96.10% { transform: translate(-664px, 0px); opacity: 0; } 100.00% { transform: translate(-664px, 0px); opacity: 1; } }
+      .mv-lead { animation: eth-anim-mv-lead 10s ease-in-out infinite; }
+      @keyframes eth-anim-mv-fcs { 0.00% { transform: translate(-664px, 0px); opacity: 1; } 3.00% { transform: translate(-664px, 0px); opacity: 1; } 18.00% { transform: translate(0px, 0px); opacity: 1; } 32.00% { transform: translate(0px, 0px); opacity: 1; } 40.00% { transform: translate(0px, -80px); opacity: 1; } 46.00% { transform: translate(0px, -80px); opacity: 1; } 50.00% { transform: translate(0px, -80px); opacity: 0.55; } 92.00% { transform: translate(0px, -80px); opacity: 0.55; } 96.00% { transform: translate(0px, -80px); opacity: 0; } 96.10% { transform: translate(-664px, 0px); opacity: 0; } 100.00% { transform: translate(-664px, 0px); opacity: 1; } }
+      .mv-fcs { animation: eth-anim-mv-fcs 10s ease-in-out infinite; }
+      @keyframes eth-anim-phase-1-fade { 0.00% { opacity: 0; } 3.00% { opacity: 0; } 5.00% { opacity: 1; } 30.00% { opacity: 1; } 32.00% { opacity: 0; } 100.00% { opacity: 0; } }
+      .phase-1-fade { animation: eth-anim-phase-1-fade 10s ease-in-out infinite; }
+      @keyframes eth-anim-phase-2-fade { 0.00% { opacity: 0; } 32.00% { opacity: 0; } 34.00% { opacity: 1; } 60.00% { opacity: 1; } 62.00% { opacity: 0; } 100.00% { opacity: 0; } }
+      .phase-2-fade { animation: eth-anim-phase-2-fade 10s ease-in-out infinite; }
+      @keyframes eth-anim-phase-3-fade { 0.00% { opacity: 0; } 62.00% { opacity: 0; } 64.00% { opacity: 1; } 92.00% { opacity: 1; } 96.00% { opacity: 0; } 100.00% { opacity: 0; } }
+      .phase-3-fade { animation: eth-anim-phase-3-fade 10s ease-in-out infinite; }
+      @keyframes eth-anim-phase-2-hold { 0.00% { opacity: 0; } 32.00% { opacity: 0; } 34.00% { opacity: 1; } 92.00% { opacity: 1; } 96.00% { opacity: 0; } 100.00% { opacity: 0; } }
+      .phase-2-hold { animation: eth-anim-phase-2-hold 10s ease-in-out infinite; }
+      @keyframes eth-anim-phase-2-mark { 0.00% { opacity: 0; } 41.00% { opacity: 0; } 44.00% { opacity: 1; } 92.00% { opacity: 1; } 96.00% { opacity: 0; } 100.00% { opacity: 0; } }
+      .phase-2-mark { animation: eth-anim-phase-2-mark 10s ease-in-out infinite; }
+    }
+    /* Freeze to read: hover, or the host page's motion toggle sets data-paused. */
+    svg:hover .anim, svg[data-paused] .anim { animation-play-state: paused; }
+  ]]></style>
+  <defs>
+    <pattern id="eth-anim-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line class="hatch" x1="0" y1="0" x2="0" y2="6"/></pattern>
+    <clipPath id="eth-anim-clip"><rect x="232" y="70" width="808" height="240"/></clipPath>
+  </defs>
+  <rect class="bg" width="1080" height="390" rx="8"/>
+
+  <text class="title" x="40" y="42">An ARP request, up the stack <tspan class="sub" dx="8">72 bytes arrive · 60 reach the kernel · 8 px per byte</tspan></text>
+
+  <g id="eth-anim-layers">
+    <text class="lane-n" x="40" y="108">kernel</text>
+    <text class="lane-s" x="40" y="125">socket · tcpdump</text>
+    <text class="lane-n" x="40" y="188">data link</text>
+    <text class="lane-s" x="40" y="205">NIC + driver</text>
+    <text class="lane-n" x="40" y="268">physical</text>
+    <text class="lane-s" x="40" y="285">the wire</text>
+    <line class="lane-ln" x1="40" y1="70.5" x2="1040" y2="70.5"/>
+    <line class="lane-ln" x1="40" y1="150.5" x2="1040" y2="150.5"/>
+    <line class="lane-ln" x1="40" y1="230.5" x2="1040" y2="230.5"/>
+    <line class="lane-ln" x1="40" y1="310.5" x2="1040" y2="310.5"/>
+    <line class="wire" x1="232" y1="270.0" x2="1040" y2="270.0"/>
+  </g>
+
+  <g id="eth-anim-frame" clip-path="url(#eth-anim-clip)">
+    <g id="eth-anim-part-lead" class="anim mv-lead">
+      <rect class="base" x="308" y="253" width="56" height="34"/>
+      <rect class="seg s-lead" x="308.5" y="253.5" width="55" height="33"/>
+      <text class="seg-ts" x="336" y="274" text-anchor="middle">preamble</text>
+      <rect class="base" x="364" y="253" width="8" height="34"/>
+      <rect class="seg s-lead" x="364.5" y="253.5" width="7" height="33"/>
+    </g>
+    <g id="eth-anim-part-body" class="anim mv-body">
+      <rect class="base" x="372" y="253" width="112" height="34"/>
+      <rect class="seg s-hdr" x="372.5" y="253.5" width="111" height="33"/>
+      <text class="seg-t" x="428" y="274" text-anchor="middle">header</text>
+      <rect class="base" x="484" y="253" width="224" height="34"/>
+      <rect class="seg s-arp" x="484.5" y="253.5" width="223" height="33"/>
+      <text class="seg-t" x="596" y="274" text-anchor="middle">ARP request</text>
+      <rect class="base" x="708" y="253" width="144" height="34"/>
+      <rect class="seg " x="708.5" y="253.5" width="143" height="33" fill="url(#eth-anim-hatch)"/>
+      <text class="seg-t" x="780" y="274" text-anchor="middle">padding</text>
+    </g>
+    <g id="eth-anim-part-fcs" class="anim mv-fcs">
+      <rect class="base" x="852" y="253" width="32" height="34"/>
+      <rect class="seg s-fcs" x="852.5" y="253.5" width="31" height="33"/>
+      <text class="seg-t" x="868" y="274" text-anchor="middle">FCS</text>
+    </g>
+  </g>
+
+  <g id="eth-anim-status">
+    <rect class="bar" x="40.5" y="328.5" width="999" height="39" rx="8"/>
+    <g id="eth-anim-pip-1">
+      <circle class="pip" cx="62" cy="348" r="9"/>
+      <text class="pip-n" x="62" y="352" text-anchor="middle">1</text>
+      <circle class="pip-ring pip-done anim phase-2-hold" cx="62" cy="348" r="9"/>
+      <g class="pip-on anim phase-1-fade"><circle class="pip-fill" cx="62" cy="348" r="9"/><text class="pip-nd" x="62" y="352" text-anchor="middle">1</text></g>
+    </g>
+    <g id="eth-anim-pip-2">
+      <circle class="pip" cx="90" cy="348" r="9"/>
+      <text class="pip-n" x="90" y="352" text-anchor="middle">2</text>
+      <circle class="pip-ring pip-done anim phase-3-fade" cx="90" cy="348" r="9"/>
+      <g class="pip-on anim phase-2-fade"><circle class="pip-fill" cx="90" cy="348" r="9"/><text class="pip-nd" x="90" y="352" text-anchor="middle">2</text></g>
+    </g>
+    <g id="eth-anim-pip-3">
+      <circle class="pip" cx="118" cy="348" r="9"/>
+      <text class="pip-n" x="118" y="352" text-anchor="middle">3</text>
+      <circle class="pip-ring pip-done anim" cx="118" cy="348" r="9"/>
+      <g class="pip-on anim phase-3-fade"><circle class="pip-fill" cx="118" cy="348" r="9"/><text class="pip-nd" x="118" y="352" text-anchor="middle">3</text></g>
+    </g>
+  </g>
+
+  <text class="summary st" x="144" y="353"><tspan class="st-b">1</tspan> 72 bytes arrive · <tspan class="st-b">2</tspan> the NIC strips preamble + SFD, checks the CRC, drops the FCS · <tspan class="st-b">3</tspan> 60 bytes reach the kernel</text>
+
+  <g id="eth-anim-phase-1">
+    <text class="status st anim phase-1-fade" x="144" y="353"><tspan class="st-b">Physical.</tspan> 72 bytes arrive as bits. The preamble and SFD are a clock and a start signal, not data.</text>
+  </g>
+  <g id="eth-anim-phase-2">
+    <text class="status st anim phase-2-fade" x="144" y="353"><tspan class="st-b">Data link.</tspan> The NIC strips preamble and SFD, recomputes the CRC-32, finds 44 d3 ca 95 matches, drops the FCS.</text>
+    <g class="mark anim phase-2-mark">
+      <circle class="badge" cx="306" cy="303" r="7"/><text class="badge-n" x="306" y="306.3" text-anchor="middle">2</text>
+      <text class="mk-t" x="318" y="307">stripped</text>
+      <circle class="badge" cx="901" cy="184" r="7"/><text class="badge-n" x="901" y="187.3" text-anchor="middle">2</text>
+      <text class="mk-a" x="914" y="188">CRC ok</text>
+      <text class="mk-t" x="914" y="204">FCS dropped</text>
+    </g>
+  </g>
+  <g id="eth-anim-phase-3">
+    <text class="status st anim phase-3-fade" x="144" y="353"><tspan class="st-b">Kernel.</tspan> 60 bytes reach the socket: header, ARP request, padding. That is the length tcpdump reports.</text>
+    <g class="mark anim phase-3-fade">
+      <circle class="badge" cx="871" cy="110" r="7"/><text class="badge-n" x="871" y="113.3" text-anchor="middle">3</text>
+      <text class="mk-t" x="884" y="114">60 bytes delivered</text>
+    </g>
+  </g>
+
+</svg>
+</section>
+</article>
+<article>
+<h1>Archetype B · TCP three-way handshake</h1>
+<section><h2>Static</h2><p>Baseline reference. No motion, no interaction.</p><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400" width="900" height="400"
+     role="img" aria-labelledby="tcp-ref-title tcp-ref-desc" data-c2r-asset="tcp-ref">
+  <title id="tcp-ref-title">The TCP three-way handshake</title>
+  <desc id="tcp-ref-desc">A TCP three-way handshake between a client (10.0.0.1) and a server on port 80. Message 1: the client sends SYN, seq 1000, moving from CLOSED to SYN-SENT. Message 2: the server replies SYN ACK, seq 5000 ack 1001, moving from LISTEN to SYN-RCVD. Message 3: the client sends ACK, seq 1001 ack 5001; both ends reach ESTABLISHED.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .node-box { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .lane-n  { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .lane-a  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .life    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 2 4; }
+    .arrow   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.5; }
+    .arrowhead { fill: var(--c2r-accent, #E8B04C); }
+    .msg-l   { fill: var(--c2r-text, #E6E8EE); font-size: 12px; }
+    .stlabel { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; font-weight: 500; }
+  ]]></style>
+  <rect class="bg" width="900" height="400" rx="8"/>
+  <text class="title" x="40" y="42">TCP three-way handshake <tspan class="sub" dx="8">SYN → SYN-ACK → ACK</tspan></text>
+  <g id="tcp-ref-lanes">
+    <rect class="node-box" x="172" y="78" width="156" height="34" rx="6"/>
+    <text class="lane-n" x="250" y="95" text-anchor="middle">Client</text>
+    <text class="lane-a mono" x="250" y="109" text-anchor="middle">10.0.0.1</text>
+    <line class="life" x1="250" y1="118" x2="250" y2="354"/>
+    <rect class="node-box" x="572" y="78" width="156" height="34" rx="6"/>
+    <text class="lane-n" x="650" y="95" text-anchor="middle">Server</text>
+    <text class="lane-a mono" x="650" y="109" text-anchor="middle">10.0.0.9:80</text>
+    <line class="life" x1="650" y1="118" x2="650" y2="354"/>
+  </g>
+  <g id="tcp-ref-states">
+    <text class="stlabel" x="160" y="150" text-anchor="end">CLOSED</text>
+    <text class="stlabel" x="160" y="210" text-anchor="end">SYN-SENT</text>
+    <text class="stlabel" x="160" y="360" text-anchor="end">ESTABLISHED</text>
+    <text class="stlabel" x="740" y="150" text-anchor="start">LISTEN</text>
+    <text class="stlabel" x="740" y="288" text-anchor="start">SYN-RCVD</text>
+    <text class="stlabel" x="740" y="360" text-anchor="start">ESTABLISHED</text>
+  </g>
+  <g id="tcp-ref-messages">
+    <text class="msg-l mono" x="450" y="168" text-anchor="middle">SYN</text>
+    <line class="arrow hl" x1="262" y1="176" x2="638" y2="176"/>
+    <path class="arrowhead" d="M650 176 l-9 -4 v8 z"/>
+    <text class="msg-l mono" x="450" y="242" text-anchor="middle">SYN-ACK</text>
+    <line class="arrow hl" x1="638" y1="250" x2="262" y2="250"/>
+    <path class="arrowhead" d="M250 250 l9 -4 v8 z"/>
+    <text class="msg-l mono" x="450" y="316" text-anchor="middle">ACK</text>
+    <line class="arrow hl" x1="262" y1="324" x2="638" y2="324"/>
+    <path class="arrowhead" d="M650 324 l-9 -4 v8 z"/>
+  </g>
+</svg>
+</section>
+<section><h2>Interactive</h2><p>Hover a field, Tab to it, or click to pin it. These buttons are the
+lesson page's own controls; they set <code>data-active</code> on the SVG.</p>
+<div class="controls" data-svg="#w-tcp-int svg"><button data-v="1">SYN</button><button data-v="2">SYN-ACK</button><button data-v="3">ACK</button><button data-v="">clear</button></div><div id="w-tcp-int"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 564" width="900" height="564"
+     role="group" aria-labelledby="tcp-int-title tcp-int-desc" data-c2r-asset="tcp-int">
+  <title id="tcp-int-title">The TCP three-way handshake</title>
+  <desc id="tcp-int-desc">A TCP three-way handshake between a client (10.0.0.1) and a server on port 80. Message 1: the client sends SYN, seq 1000, moving from CLOSED to SYN-SENT. Message 2: the server replies SYN ACK, seq 5000 ack 1001, moving from LISTEN to SYN-RCVD. Message 3: the client sends ACK, seq 1001 ack 5001; both ends reach ESTABLISHED.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .node        { cursor: pointer; outline: none; transition: opacity 160ms ease; }
+    .node .hl    { transition: stroke 160ms ease, fill-opacity 160ms ease; }
+    .detail-card { opacity: 0; pointer-events: none; transition: opacity 160ms ease; }
+    .card   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-accent, #E8B04C); stroke-opacity: 0.45; stroke-width: 1; }
+    .notch  { fill: var(--c2r-surface, #1B2026); }
+    .k      { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; }
+    .v      { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; }
+    .g      { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .g-hl   { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 500; }
+    .c-t    { fill: var(--c2r-text, #E6E8EE); font-size: 14px; font-weight: 600; }
+    .c-m    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .rule-l { stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .idle   { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; }
+    @media (prefers-reduced-motion: reduce) { .node, .node .hl, .detail-card { transition: none; } }
+    .node-box { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .lane-n  { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .lane-a  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .life    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 2 4; }
+    .hit     { fill: transparent; }
+    .arrow   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.5; fill: none; }
+    .arrowhead { fill: var(--c2r-accent, #E8B04C); }
+    .msg-l   { fill: var(--c2r-text, #E6E8EE); font-size: 12px; }
+    .stlabel { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; font-weight: 500; transition: fill 160ms ease; }
+    .node:hover .hl,
+    svg:not(:has(.node:hover)) .node:focus .hl,
+    svg[data-active="1"] #tcp-int-node-1 .hl,
+    svg[data-active="2"] #tcp-int-node-2 .hl,
+    svg[data-active="3"] #tcp-int-node-3 .hl { stroke: var(--c2r-accent, #E8B04C); }
+    svg:has(.node:hover) .node:not(:hover),
+    svg:not(:has(.node:hover)):has(.node:focus) .node:not(:focus),
+    svg[data-active] .node { opacity: 0.55; }
+    svg[data-active="1"] #tcp-int-node-1, svg[data-active="2"] #tcp-int-node-2, svg[data-active="3"] #tcp-int-node-3 { opacity: 1; }
+    svg:has(#tcp-int-node-1:hover) #tcp-int-detail-1,
+    svg:not(:has(.node:hover)):has(#tcp-int-node-1:focus) #tcp-int-detail-1,
+    svg[data-active="1"] #tcp-int-detail-1,
+    svg:has(#tcp-int-node-2:hover) #tcp-int-detail-2,
+    svg:not(:has(.node:hover)):has(#tcp-int-node-2:focus) #tcp-int-detail-2,
+    svg[data-active="2"] #tcp-int-detail-2,
+    svg:has(#tcp-int-node-3:hover) #tcp-int-detail-3,
+    svg:not(:has(.node:hover)):has(#tcp-int-node-3:focus) #tcp-int-detail-3,
+    svg[data-active="3"] #tcp-int-detail-3 { opacity: 1; }
+    #tcp-int-idle { transition: opacity 160ms ease; }
+    svg:has(.node:hover) #tcp-int-idle, svg:has(.node:focus) #tcp-int-idle, svg[data-active] #tcp-int-idle { opacity: 0; }
+        svg:has(#tcp-int-node-1:hover) .st-client-1,
+    svg[data-active="1"] .st-client-1 { fill: var(--c2r-accent, #E8B04C); font-weight: 600; }
+    svg:has(#tcp-int-node-2:hover) .st-server-1,
+    svg[data-active="2"] .st-server-1 { fill: var(--c2r-accent, #E8B04C); font-weight: 600; }
+    svg:has(#tcp-int-node-3:hover) .st-client-2,
+    svg[data-active="3"] .st-client-2 { fill: var(--c2r-accent, #E8B04C); font-weight: 600; }
+
+  ]]></style>
+  <rect class="bg" width="900" height="564" rx="8"/>
+  <text class="title" x="40" y="42">TCP three-way handshake <tspan class="sub" dx="8">SYN → SYN-ACK → ACK</tspan></text>
+  <g id="tcp-int-lanes">
+    <rect class="node-box" x="172" y="78" width="156" height="34" rx="6"/>
+    <text class="lane-n" x="250" y="95" text-anchor="middle">Client</text>
+    <text class="lane-a mono" x="250" y="109" text-anchor="middle">10.0.0.1</text>
+    <line class="life" x1="250" y1="118" x2="250" y2="354"/>
+    <rect class="node-box" x="572" y="78" width="156" height="34" rx="6"/>
+    <text class="lane-n" x="650" y="95" text-anchor="middle">Server</text>
+    <text class="lane-a mono" x="650" y="109" text-anchor="middle">10.0.0.9:80</text>
+    <line class="life" x1="650" y1="118" x2="650" y2="354"/>
+  </g>
+  <g id="tcp-int-states">
+    <text class="stlabel st-client-0" x="160" y="150" text-anchor="end">CLOSED</text>
+    <text class="stlabel st-client-1" x="160" y="210" text-anchor="end">SYN-SENT</text>
+    <text class="stlabel st-client-2" x="160" y="360" text-anchor="end">ESTABLISHED</text>
+    <text class="stlabel st-server-0" x="740" y="150" text-anchor="start">LISTEN</text>
+    <text class="stlabel st-server-1" x="740" y="288" text-anchor="start">SYN-RCVD</text>
+    <text class="stlabel st-server-2" x="740" y="360" text-anchor="start">ESTABLISHED</text>
+  </g>
+  <g id="tcp-int-messages">
+    <g id="tcp-int-node-1" class="node" tabindex="0" aria-label="Message 1, SYN" aria-describedby="tcp-int-detail-1">
+      <text class="msg-l mono" x="450" y="168" text-anchor="middle">SYN</text>
+      <line class="arrow hl" x1="262" y1="176" x2="638" y2="176"/>
+      <path class="arrowhead" d="M650 176 l-9 -4 v8 z"/>
+      <rect class="hit" x="250" y="156" width="400" height="34"/>
+    </g>
+    <g id="tcp-int-node-2" class="node" tabindex="0" aria-label="Message 2, SYN-ACK" aria-describedby="tcp-int-detail-2">
+      <text class="msg-l mono" x="450" y="242" text-anchor="middle">SYN-ACK</text>
+      <line class="arrow hl" x1="638" y1="250" x2="262" y2="250"/>
+      <path class="arrowhead" d="M250 250 l9 -4 v8 z"/>
+      <rect class="hit" x="250" y="230" width="400" height="34"/>
+    </g>
+    <g id="tcp-int-node-3" class="node" tabindex="0" aria-label="Message 3, ACK" aria-describedby="tcp-int-detail-3">
+      <text class="msg-l mono" x="450" y="316" text-anchor="middle">ACK</text>
+      <line class="arrow hl" x1="262" y1="324" x2="638" y2="324"/>
+      <path class="arrowhead" d="M650 324 l-9 -4 v8 z"/>
+      <rect class="hit" x="250" y="304" width="400" height="34"/>
+    </g>
+  </g>
+  <text id="tcp-int-idle" class="idle" x="450.0" y="462.0" text-anchor="middle">Hover a message, or Tab to it, to read its flags and sequence numbers.</text>
+  <g id="tcp-int-cards">
+    <g id="tcp-int-detail-1" class="detail-card">
+      <rect class="card" x="40.5" y="372.5" width="819" height="171" rx="8"/>
+      <path class="notch" d="M441 373.5 L450 363.5 L459 373.5 Z"/>
+      <path class="card" d="M441 372.5 L450 363.5 L459 372.5" fill="none"/>
+      <text class="c-t" x="62" y="404">Message 1 · SYN</text>
+      <text class="c-m mono" x="838" y="404" text-anchor="end">TCP segment</text>
+      <line class="rule-l" x1="62" y1="420.5" x2="838" y2="420.5"/>
+      <text class="k" x="62" y="448">flags</text>
+      <text class="v mono" x="190" y="448">SYN</text>
+      <text class="g-hl" x="390" y="448">the bits that drive the state machine</text>
+      <text class="k" x="62" y="473">seq</text>
+      <text class="v mono" x="190" y="473">1000</text>
+      <text class="g" x="390" y="473">this end's sequence number</text>
+      <text class="k" x="62" y="498">ack</text>
+      <text class="v mono" x="190" y="498">—</text>
+      <text class="g" x="390" y="498">no ack on the first SYN</text>
+      <text class="k" x="62" y="523">window</text>
+      <text class="v mono" x="190" y="523">64240</text>
+      <text class="g" x="390" y="523">bytes this end will accept</text>
+      <text class="k" x="62" y="548">state</text>
+      <text class="v mono" x="190" y="548">CLOSED → SYN-SENT</text>
+      <text class="g-hl" x="390" y="548">on the client</text>
+    </g>
+    <g id="tcp-int-detail-2" class="detail-card">
+      <rect class="card" x="40.5" y="372.5" width="819" height="171" rx="8"/>
+      <path class="notch" d="M441 373.5 L450 363.5 L459 373.5 Z"/>
+      <path class="card" d="M441 372.5 L450 363.5 L459 372.5" fill="none"/>
+      <text class="c-t" x="62" y="404">Message 2 · SYN-ACK</text>
+      <text class="c-m mono" x="838" y="404" text-anchor="end">TCP segment</text>
+      <line class="rule-l" x1="62" y1="420.5" x2="838" y2="420.5"/>
+      <text class="k" x="62" y="448">flags</text>
+      <text class="v mono" x="190" y="448">SYN ACK</text>
+      <text class="g-hl" x="390" y="448">the bits that drive the state machine</text>
+      <text class="k" x="62" y="473">seq</text>
+      <text class="v mono" x="190" y="473">5000</text>
+      <text class="g" x="390" y="473">this end's sequence number</text>
+      <text class="k" x="62" y="498">ack</text>
+      <text class="v mono" x="190" y="498">1001</text>
+      <text class="g-hl" x="390" y="498">next byte expected from the peer</text>
+      <text class="k" x="62" y="523">window</text>
+      <text class="v mono" x="190" y="523">65535</text>
+      <text class="g" x="390" y="523">bytes this end will accept</text>
+      <text class="k" x="62" y="548">state</text>
+      <text class="v mono" x="190" y="548">LISTEN → SYN-RCVD</text>
+      <text class="g-hl" x="390" y="548">on the server</text>
+    </g>
+    <g id="tcp-int-detail-3" class="detail-card">
+      <rect class="card" x="40.5" y="372.5" width="819" height="171" rx="8"/>
+      <path class="notch" d="M441 373.5 L450 363.5 L459 373.5 Z"/>
+      <path class="card" d="M441 372.5 L450 363.5 L459 372.5" fill="none"/>
+      <text class="c-t" x="62" y="404">Message 3 · ACK</text>
+      <text class="c-m mono" x="838" y="404" text-anchor="end">TCP segment</text>
+      <line class="rule-l" x1="62" y1="420.5" x2="838" y2="420.5"/>
+      <text class="k" x="62" y="448">flags</text>
+      <text class="v mono" x="190" y="448">ACK</text>
+      <text class="g-hl" x="390" y="448">the bits that drive the state machine</text>
+      <text class="k" x="62" y="473">seq</text>
+      <text class="v mono" x="190" y="473">1001</text>
+      <text class="g" x="390" y="473">this end's sequence number</text>
+      <text class="k" x="62" y="498">ack</text>
+      <text class="v mono" x="190" y="498">5001</text>
+      <text class="g-hl" x="390" y="498">next byte expected from the peer</text>
+      <text class="k" x="62" y="523">window</text>
+      <text class="v mono" x="190" y="523">64240</text>
+      <text class="g" x="390" y="523">bytes this end will accept</text>
+      <text class="k" x="62" y="548">state</text>
+      <text class="v mono" x="190" y="548">SYN-SENT → ESTABLISHED</text>
+      <text class="g-hl" x="390" y="548">on the client</text>
+    </g>
+  </g>
+</svg>
+</div></section>
+<section><h2>Animated</h2><p>An ambient loop with no controls of its own. Hover freezes it; the page-level
+toggle at the top sets <code>data-paused</code>, which is how a lesson page meets WCAG 2.2.2.</p>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400" width="900" height="400"
+     role="img" aria-labelledby="tcp-anim-title tcp-anim-desc" data-c2r-asset="tcp-anim">
+  <title id="tcp-anim-title">The TCP three-way handshake</title>
+  <desc id="tcp-anim-desc">A TCP three-way handshake between a client (10.0.0.1) and a server on port 80. Message 1: the client sends SYN, seq 1000, moving from CLOSED to SYN-SENT. Message 2: the server replies SYN ACK, seq 5000 ack 1001, moving from LISTEN to SYN-RCVD. Message 3: the client sends ACK, seq 1001 ack 5001; both ends reach ESTABLISHED.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .badge   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-accent, #E8B04C); stroke-width: 1; }
+    .badge-n { fill: var(--c2r-accent, #E8B04C); font-size: 9.5px; font-weight: 600; }
+    .bar     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .pip     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .pip-n   { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; font-weight: 600; }
+    .pip-ring{ fill: none; stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; }
+    .pip-fill{ fill: var(--c2r-accent, #E8B04C); }
+    .pip-nd  { fill: var(--c2r-ground, #13171B); font-size: 11px; font-weight: 600; }
+    .st      { fill: var(--c2r-text-soft, #C9CED6); font-size: 13px; }
+    .st-b    { fill: var(--c2r-text, #E6E8EE); font-weight: 600; }
+    .node-box { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .lane-n  { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .lane-a  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .life    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 2 4; }
+    .arrow   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1.5; fill: none; }
+    .arrowhead { fill: var(--c2r-line-strong, #4A5160); }
+    .msg-l   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .stlabel { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; font-weight: 500; }
+    .tok     { fill: var(--c2r-accent, #E8B04C); }
+    .st      { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    /* Resting frame: summary + all pips complete (reduced motion, print). */
+    .status, .pip-on { opacity: 0; }
+    .pip-done, .mark, .summary { opacity: 1; }
+    @media (prefers-reduced-motion: no-preference) {
+      .summary, #tcp-anim-pip-2-todo { opacity: 0; }
+      .summary { opacity: 0; }
+      @keyframes tcp-anim-phase-1-fade { 0.00% { opacity: 0; } 3.33% { opacity: 0; } 6.67% { opacity: 1; } 28.89% { opacity: 1; } 32.22% { opacity: 0; } 100.00% { opacity: 0; } }
+      .phase-1-fade { animation: tcp-anim-phase-1-fade 9s ease-in-out infinite; }
+      @keyframes tcp-anim-phase-2-fade { 0.00% { opacity: 0; } 32.22% { opacity: 0; } 35.56% { opacity: 1; } 57.78% { opacity: 1; } 61.11% { opacity: 0; } 100.00% { opacity: 0; } }
+      .phase-2-fade { animation: tcp-anim-phase-2-fade 9s ease-in-out infinite; }
+      @keyframes tcp-anim-phase-3-fade { 0.00% { opacity: 0; } 61.11% { opacity: 0; } 64.44% { opacity: 1; } 93.33% { opacity: 1; } 96.67% { opacity: 0; } 100.00% { opacity: 0; } }
+      .phase-3-fade { animation: tcp-anim-phase-3-fade 9s ease-in-out infinite; }
+      @keyframes tcp-anim-phase-2-hold { 0.00% { opacity: 0; } 32.22% { opacity: 0; } 35.56% { opacity: 1; } 93.33% { opacity: 1; } 96.67% { opacity: 0; } 100.00% { opacity: 0; } }
+      .phase-2-hold { animation: tcp-anim-phase-2-hold 9s ease-in-out infinite; }
+      @keyframes tcp-anim-phase-3-hold { 0.00% { opacity: 0; } 61.11% { opacity: 0; } 64.44% { opacity: 1; } 93.33% { opacity: 1; } 96.67% { opacity: 0; } 100.00% { opacity: 0; } }
+      .phase-3-hold { animation: tcp-anim-phase-3-hold 9s ease-in-out infinite; }
+
+      @keyframes tcp-anim-tok1 { 0%,6.67% { opacity:0; transform:translateX(0); } 6.78% { opacity:1; } 26.67% { opacity:1; transform:translateX(400px); } 28.89%,100% { opacity:0; transform:translateX(400px); } }
+      .tok-1 { animation: tcp-anim-tok1 9.0s linear infinite; }
+      @keyframes tcp-anim-tok2 { 0%,35.56% { opacity:0; transform:translateX(0); } 35.67% { opacity:1; } 55.56% { opacity:1; transform:translateX(-400px); } 57.78%,100% { opacity:0; transform:translateX(-400px); } }
+      .tok-2 { animation: tcp-anim-tok2 9.0s linear infinite; }
+      @keyframes tcp-anim-tok3 { 0%,64.44% { opacity:0; transform:translateX(0); } 64.56% { opacity:1; } 84.44% { opacity:1; transform:translateX(400px); } 86.67%,100% { opacity:0; transform:translateX(400px); } }
+      .tok-3 { animation: tcp-anim-tok3 9.0s linear infinite; }
+    }
+    svg:hover .anim, svg[data-paused] .anim { animation-play-state: paused; }
+  ]]></style>
+  <rect class="bg" width="900" height="400" rx="8"/>
+  <text class="title" x="40" y="42">TCP three-way handshake <tspan class="sub" dx="8">SYN → SYN-ACK → ACK</tspan></text>
+  <g id="tcp-anim-lanes">
+    <rect class="node-box" x="172" y="78" width="156" height="34" rx="6"/>
+    <text class="lane-n" x="250" y="95" text-anchor="middle">Client</text>
+    <text class="lane-a mono" x="250" y="109" text-anchor="middle">10.0.0.1</text>
+    <line class="life" x1="250" y1="118" x2="250" y2="354"/>
+    <rect class="node-box" x="572" y="78" width="156" height="34" rx="6"/>
+    <text class="lane-n" x="650" y="95" text-anchor="middle">Server</text>
+    <text class="lane-a mono" x="650" y="109" text-anchor="middle">10.0.0.9:80</text>
+    <line class="life" x1="650" y1="118" x2="650" y2="354"/>
+  </g>
+  <g id="tcp-anim-states">
+    <text class="stlabel" x="160" y="150" text-anchor="end">CLOSED</text>
+    <text class="stlabel" x="160" y="210" text-anchor="end">SYN-SENT</text>
+    <text class="stlabel" x="160" y="360" text-anchor="end">ESTABLISHED</text>
+    <text class="stlabel" x="740" y="150" text-anchor="start">LISTEN</text>
+    <text class="stlabel" x="740" y="288" text-anchor="start">SYN-RCVD</text>
+    <text class="stlabel" x="740" y="360" text-anchor="start">ESTABLISHED</text>
+  </g>
+  <g id="tcp-anim-messages">
+    <text class="msg-l mono" x="450" y="168" text-anchor="middle">SYN</text>
+    <line class="arrow hl" x1="262" y1="176" x2="638" y2="176"/>
+    <path class="arrowhead" d="M650 176 l-9 -4 v8 z"/>
+    <circle class="tok anim tok-1" cx="262" cy="176" r="5"/>
+    <text class="msg-l mono" x="450" y="242" text-anchor="middle">SYN-ACK</text>
+    <line class="arrow hl" x1="638" y1="250" x2="262" y2="250"/>
+    <path class="arrowhead" d="M250 250 l9 -4 v8 z"/>
+    <circle class="tok anim tok-2" cx="638" cy="250" r="5"/>
+    <text class="msg-l mono" x="450" y="316" text-anchor="middle">ACK</text>
+    <line class="arrow hl" x1="262" y1="324" x2="638" y2="324"/>
+    <path class="arrowhead" d="M650 324 l-9 -4 v8 z"/>
+    <circle class="tok anim tok-3" cx="262" cy="324" r="5"/>
+  </g>
+  <g id="tcp-anim-status">
+    <rect class="bar" x="40.5" y="354.5" width="819" height="39" rx="8"/>
+    <g id="tcp-anim-pip-1">
+      <circle class="pip" cx="62" cy="374" r="9"/>
+      <text class="pip-n" x="62" y="378" text-anchor="middle">1</text>
+      <circle class="pip-ring pip-done anim phase-2-fade" cx="62" cy="374" r="9"/>
+      <g class="pip-on anim phase-1-fade"><circle class="pip-fill" cx="62" cy="374" r="9"/><text class="pip-nd" x="62" y="378" text-anchor="middle">1</text></g>
+    </g>
+    <g id="tcp-anim-pip-2">
+      <circle class="pip" cx="90" cy="374" r="9"/>
+      <text class="pip-n" x="90" y="378" text-anchor="middle">2</text>
+      <circle class="pip-ring pip-done anim phase-3-fade" cx="90" cy="374" r="9"/>
+      <g class="pip-on anim phase-2-fade"><circle class="pip-fill" cx="90" cy="374" r="9"/><text class="pip-nd" x="90" y="378" text-anchor="middle">2</text></g>
+    </g>
+    <g id="tcp-anim-pip-3">
+      <circle class="pip" cx="118" cy="374" r="9"/>
+      <text class="pip-n" x="118" y="378" text-anchor="middle">3</text>
+      <circle class="pip-ring pip-done anim" cx="118" cy="374" r="9"/>
+      <g class="pip-on anim phase-3-fade"><circle class="pip-fill" cx="118" cy="374" r="9"/><text class="pip-nd" x="118" y="378" text-anchor="middle">3</text></g>
+    </g>
+  </g>
+  <text class="summary st" x="144" y="379"><tspan class="st-b">1</tspan> SYN · <tspan class="st-b">2</tspan> SYN-ACK · <tspan class="st-b">3</tspan> ACK → both ESTABLISHED</text>
+  <g id="tcp-anim-phase-1"><text class="status st anim phase-1-fade" x="144" y="379"><tspan class="st-b">Client → Server.</tspan> SYN, seq 1000. The client moves CLOSED → SYN-SENT.</text></g>
+  <g id="tcp-anim-phase-2"><text class="status st anim phase-2-fade" x="144" y="379"><tspan class="st-b">Server → Client.</tspan> SYN ACK, seq 5000 ack 1001. The server moves LISTEN → SYN-RCVD.</text></g>
+  <g id="tcp-anim-phase-3"><text class="status st anim phase-3-fade" x="144" y="379"><tspan class="st-b">Client → Server.</tspan> ACK, ack 5001. Both ends reach ESTABLISHED.</text></g>
+</svg>
+</section>
+</article>
+<article>
+<h1>Archetype C · Stack frame &amp; buffer overflow</h1>
+<section><h2>Static</h2><p>Baseline reference. No motion, no interaction.</p><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" width="900" height="420"
+     role="img" aria-labelledby="mem-ref-title mem-ref-desc" data-c2r-asset="mem-ref">
+  <title id="mem-ref-title">A stack frame overwritten by a buffer overflow</title>
+  <desc id="mem-ref-desc">A 64-bit stack frame, high addresses at the top: an 8-byte return address at 0x7fffffffe048, the 8-byte saved RBP below it, and a 64-byte buffer at 0x7fffffffe000 at the bottom. Writes into the buffer grow upward. When the input is longer than 64 bytes it overruns the saved RBP and overwrites the return address with 0x41414141, so the CPU returns into attacker-controlled memory.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .axis    { stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; fill: none; }
+    .axis-t  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .slot    { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .slot-n  { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .slot-v  { fill: var(--c2r-text-soft, #C9CED6); font-size: 11px; }
+    .slot-a  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .slot-s  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+  ]]></style>
+  <rect class="bg" width="900" height="420" rx="8"/>
+  <text class="title" x="40" y="42">Stack frame &amp; buffer overflow <tspan class="sub" dx="8">high addresses at the top · writes grow up</tspan></text>
+  <path class="axis" d="M274 330 V142 l-4 8 m4 -8 l4 8"/>
+  <text class="axis-t" x="260" y="186.0" transform="rotate(-90 260 186.0)" text-anchor="middle">writes grow up</text>
+  <g id="mem-ref-slots">
+      <rect class="slot hl" x="300.5" y="132.5" width="419" height="45" rx="5"/>
+      <text class="slot-n" x="316" y="152">return address</text>
+      <text class="slot-v mono" x="316" y="168">0x000000000040117d</text>
+      <text class="slot-a mono" x="706" y="152" text-anchor="end">0x7fffffffe048</text>
+      <text class="slot-s mono" x="706" y="168" text-anchor="end">8 B</text>
+      <rect class="slot hl" x="300.5" y="186.5" width="419" height="45" rx="5"/>
+      <text class="slot-n" x="316" y="206">saved RBP</text>
+      <text class="slot-v mono" x="316" y="222">0x00007fffffffe070</text>
+      <text class="slot-a mono" x="706" y="206" text-anchor="end">0x7fffffffe040</text>
+      <text class="slot-s mono" x="706" y="222" text-anchor="end">8 B</text>
+      <rect class="slot hl" x="300.5" y="240.5" width="419" height="95" rx="5"/>
+      <text class="slot-n" x="316" y="260">char buf[64]</text>
+      <text class="slot-v mono" x="316" y="324">user input</text>
+      <text class="slot-a mono" x="706" y="260" text-anchor="end">0x7fffffffe000</text>
+      <text class="slot-s mono" x="706" y="324" text-anchor="end">64 B</text>
+  </g>
+</svg>
+</section>
+<section><h2>Interactive</h2><p>Hover a field, Tab to it, or click to pin it. These buttons are the
+lesson page's own controls; they set <code>data-active</code> on the SVG.</p>
+<div class="controls" data-svg="#w-mem-int svg"><button data-v="buf">buf</button><button data-v="rbp">saved RBP</button><button data-v="rip">return addr</button><button data-v="">clear</button></div><div id="w-mem-int"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 566" width="900" height="566"
+     role="group" aria-labelledby="mem-int-title mem-int-desc" data-c2r-asset="mem-int">
+  <title id="mem-int-title">A stack frame overwritten by a buffer overflow</title>
+  <desc id="mem-int-desc">A 64-bit stack frame, high addresses at the top: an 8-byte return address at 0x7fffffffe048, the 8-byte saved RBP below it, and a 64-byte buffer at 0x7fffffffe000 at the bottom. Writes into the buffer grow upward. When the input is longer than 64 bytes it overruns the saved RBP and overwrites the return address with 0x41414141, so the CPU returns into attacker-controlled memory.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .node        { cursor: pointer; outline: none; transition: opacity 160ms ease; }
+    .node .hl    { transition: stroke 160ms ease, fill-opacity 160ms ease; }
+    .detail-card { opacity: 0; pointer-events: none; transition: opacity 160ms ease; }
+    .card   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-red, #F96040); stroke-opacity: 0.45; stroke-width: 1; }
+    .notch  { fill: var(--c2r-surface, #1B2026); }
+    .k      { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; }
+    .v      { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; }
+    .g      { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .g-hl   { fill: var(--c2r-red, #F96040); font-size: 12.5px; font-weight: 500; }
+    .c-t    { fill: var(--c2r-text, #E6E8EE); font-size: 14px; font-weight: 600; }
+    .c-m    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .rule-l { stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .idle   { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; }
+    @media (prefers-reduced-motion: reduce) { .node, .node .hl, .detail-card { transition: none; } }
+    .axis    { stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; fill: none; }
+    .axis-t  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .slot    { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .slot-n  { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .slot-v  { fill: var(--c2r-text-soft, #C9CED6); font-size: 11px; }
+    .slot-a  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .slot-s  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .node:hover .hl,
+    svg:not(:has(.node:hover)) .node:focus .hl,
+    svg[data-active="rip"] #mem-int-node-rip .hl,
+    svg[data-active="rbp"] #mem-int-node-rbp .hl,
+    svg[data-active="buf"] #mem-int-node-buf .hl { stroke: var(--c2r-red, #F96040); }
+    svg:has(.node:hover) .node:not(:hover),
+    svg:not(:has(.node:hover)):has(.node:focus) .node:not(:focus),
+    svg[data-active] .node { opacity: 0.55; }
+    svg[data-active="rip"] #mem-int-node-rip, svg[data-active="rbp"] #mem-int-node-rbp, svg[data-active="buf"] #mem-int-node-buf { opacity: 1; }
+    svg:has(#mem-int-node-rip:hover) #mem-int-detail-rip,
+    svg:not(:has(.node:hover)):has(#mem-int-node-rip:focus) #mem-int-detail-rip,
+    svg[data-active="rip"] #mem-int-detail-rip,
+    svg:has(#mem-int-node-rbp:hover) #mem-int-detail-rbp,
+    svg:not(:has(.node:hover)):has(#mem-int-node-rbp:focus) #mem-int-detail-rbp,
+    svg[data-active="rbp"] #mem-int-detail-rbp,
+    svg:has(#mem-int-node-buf:hover) #mem-int-detail-buf,
+    svg:not(:has(.node:hover)):has(#mem-int-node-buf:focus) #mem-int-detail-buf,
+    svg[data-active="buf"] #mem-int-detail-buf { opacity: 1; }
+    #mem-int-idle { transition: opacity 160ms ease; }
+    svg:has(.node:hover) #mem-int-idle, svg:has(.node:focus) #mem-int-idle, svg[data-active] #mem-int-idle { opacity: 0; }
+    
+  ]]></style>
+  <rect class="bg" width="900" height="566" rx="8"/>
+  <text class="title" x="40" y="42">Stack frame &amp; buffer overflow <tspan class="sub" dx="8">high addresses at the top · writes grow up</tspan></text>
+  <path class="axis" d="M274 330 V142 l-4 8 m4 -8 l4 8"/>
+  <text class="axis-t" x="260" y="186.0" transform="rotate(-90 260 186.0)" text-anchor="middle">writes grow up</text>
+  <g id="mem-int-slots">
+    <g id="mem-int-node-rip" class="node" tabindex="0" aria-label="return address, 8 bytes at 0x7fffffffe048" aria-describedby="mem-int-detail-rip">
+      <rect class="slot hl" x="300.5" y="132.5" width="419" height="45" rx="5"/>
+      <text class="slot-n" x="316" y="152">return address</text>
+      <text class="slot-v mono" x="316" y="168">0x000000000040117d</text>
+      <text class="slot-a mono" x="706" y="152" text-anchor="end">0x7fffffffe048</text>
+      <text class="slot-s mono" x="706" y="168" text-anchor="end">8 B</text>
+    </g>
+    <g id="mem-int-node-rbp" class="node" tabindex="0" aria-label="saved RBP, 8 bytes at 0x7fffffffe040" aria-describedby="mem-int-detail-rbp">
+      <rect class="slot hl" x="300.5" y="186.5" width="419" height="45" rx="5"/>
+      <text class="slot-n" x="316" y="206">saved RBP</text>
+      <text class="slot-v mono" x="316" y="222">0x00007fffffffe070</text>
+      <text class="slot-a mono" x="706" y="206" text-anchor="end">0x7fffffffe040</text>
+      <text class="slot-s mono" x="706" y="222" text-anchor="end">8 B</text>
+    </g>
+    <g id="mem-int-node-buf" class="node" tabindex="0" aria-label="char buf[64], 64 bytes at 0x7fffffffe000" aria-describedby="mem-int-detail-buf">
+      <rect class="slot hl" x="300.5" y="240.5" width="419" height="95" rx="5"/>
+      <text class="slot-n" x="316" y="260">char buf[64]</text>
+      <text class="slot-v mono" x="316" y="324">user input</text>
+      <text class="slot-a mono" x="706" y="260" text-anchor="end">0x7fffffffe000</text>
+      <text class="slot-s mono" x="706" y="324" text-anchor="end">64 B</text>
+    </g>
+  </g>
+  <text id="mem-int-idle" class="idle" x="450.0" y="467.0" text-anchor="middle">Hover a slot, or Tab to it, to read its address and what it holds.</text>
+  <g id="mem-int-cards">
+    <g id="mem-int-detail-rip" class="detail-card">
+      <rect class="card" x="40.5" y="380.5" width="819" height="165" rx="8"/>
+      <path class="notch" d="M501 381.5 L510 371.5 L519 381.5 Z"/>
+      <path class="card" d="M501 380.5 L510 371.5 L519 380.5" fill="none"/>
+      <text class="c-t" x="62" y="412">return address</text>
+      <text class="c-m mono" x="838" y="412" text-anchor="end">8 B · 0x7fffffffe048</text>
+      <line class="rule-l" x1="62" y1="428.5" x2="838" y2="428.5"/>
+      <text class="k" x="62" y="456">address</text>
+      <text class="v mono" x="190" y="456">0x7fffffffe048</text>
+      <text class="g" x="390" y="456">highest of the three</text>
+      <text class="k" x="62" y="481">size</text>
+      <text class="v mono" x="190" y="481">8 bytes</text>
+      <text class="g" x="390" y="481">one 64-bit pointer</text>
+      <text class="k" x="62" y="506">holds</text>
+      <text class="v mono" x="190" y="506">0x40117d</text>
+      <text class="g" x="390" y="506">where the CPU resumes after ret</text>
+      <text class="k" x="62" y="531">if overwritten</text>
+      <text class="v mono" x="190" y="531">control flow</text>
+      <text class="g-hl" x="390" y="531">the attacker chooses the next instruction</text>
+    </g>
+    <g id="mem-int-detail-rbp" class="detail-card">
+      <rect class="card" x="40.5" y="380.5" width="819" height="165" rx="8"/>
+      <path class="notch" d="M501 381.5 L510 371.5 L519 381.5 Z"/>
+      <path class="card" d="M501 380.5 L510 371.5 L519 380.5" fill="none"/>
+      <text class="c-t" x="62" y="412">saved RBP</text>
+      <text class="c-m mono" x="838" y="412" text-anchor="end">8 B · 0x7fffffffe040</text>
+      <line class="rule-l" x1="62" y1="428.5" x2="838" y2="428.5"/>
+      <text class="k" x="62" y="456">address</text>
+      <text class="v mono" x="190" y="456">0x7fffffffe040</text>
+      <text class="g" x="390" y="456">just below the return address</text>
+      <text class="k" x="62" y="481">size</text>
+      <text class="v mono" x="190" y="481">8 bytes</text>
+      <text class="g" x="390" y="481">the caller's frame pointer</text>
+      <text class="k" x="62" y="506">holds</text>
+      <text class="v mono" x="190" y="506">0x7fffffffe070</text>
+      <text class="g" x="390" y="506">restored into RBP on leave</text>
+      <text class="k" x="62" y="531">if overwritten</text>
+      <text class="v mono" x="190" y="531">frame confusion</text>
+      <text class="g-hl" x="390" y="531">locals resolve against a bad base</text>
+    </g>
+    <g id="mem-int-detail-buf" class="detail-card">
+      <rect class="card" x="40.5" y="380.5" width="819" height="165" rx="8"/>
+      <path class="notch" d="M501 381.5 L510 371.5 L519 381.5 Z"/>
+      <path class="card" d="M501 380.5 L510 371.5 L519 380.5" fill="none"/>
+      <text class="c-t" x="62" y="412">char buf[64]</text>
+      <text class="c-m mono" x="838" y="412" text-anchor="end">64 B · 0x7fffffffe000</text>
+      <line class="rule-l" x1="62" y1="428.5" x2="838" y2="428.5"/>
+      <text class="k" x="62" y="456">address</text>
+      <text class="v mono" x="190" y="456">0x7fffffffe000</text>
+      <text class="g" x="390" y="456">lowest of the three</text>
+      <text class="k" x="62" y="481">size</text>
+      <text class="v mono" x="190" y="481">64 bytes</text>
+      <text class="g" x="390" y="481">char buf[64]</text>
+      <text class="k" x="62" y="506">holds</text>
+      <text class="v mono" x="190" y="506">user input</text>
+      <text class="g" x="390" y="506">filled by e.g. gets(buf)</text>
+      <text class="k" x="62" y="531">danger</text>
+      <text class="v mono" x="190" y="531">no bounds check</text>
+      <text class="g-hl" x="390" y="531">byte 65 lands in saved RBP</text>
+    </g>
+  </g>
+</svg>
+</div></section>
+<section><h2>Animated</h2><p>An ambient loop with no controls of its own. Hover freezes it; the page-level
+toggle at the top sets <code>data-paused</code>, which is how a lesson page meets WCAG 2.2.2.</p>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" width="900" height="420"
+     role="img" aria-labelledby="mem-anim-title mem-anim-desc" data-c2r-asset="mem-anim">
+  <title id="mem-anim-title">A stack frame overwritten by a buffer overflow</title>
+  <desc id="mem-anim-desc">A 64-bit stack frame, high addresses at the top: an 8-byte return address at 0x7fffffffe048, the 8-byte saved RBP below it, and a 64-byte buffer at 0x7fffffffe000 at the bottom. Writes into the buffer grow upward. When the input is longer than 64 bytes it overruns the saved RBP and overwrites the return address with 0x41414141, so the CPU returns into attacker-controlled memory.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .badge   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-red, #F96040); stroke-width: 1; }
+    .badge-n { fill: var(--c2r-red, #F96040); font-size: 9.5px; font-weight: 600; }
+    .bar     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .pip     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .pip-n   { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; font-weight: 600; }
+    .pip-ring{ fill: none; stroke: var(--c2r-red, #F96040); stroke-width: 1.25; }
+    .pip-fill{ fill: var(--c2r-red, #F96040); }
+    .pip-nd  { fill: var(--c2r-ground, #13171B); font-size: 11px; font-weight: 600; }
+    .st      { fill: var(--c2r-text-soft, #C9CED6); font-size: 13px; }
+    .st-b    { fill: var(--c2r-text, #E6E8EE); font-weight: 600; }
+    .axis    { stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; fill: none; }
+    .axis-t  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .slot    { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .slot-n  { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .slot-v  { fill: var(--c2r-text-soft, #C9CED6); font-size: 11px; }
+    .slot-a  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .slot-s  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .fill    { fill: var(--c2r-red, #F96040); fill-opacity: 0.22; }
+    .fill-r  { fill: var(--c2r-red, #F96040); fill-opacity: 0.34; }
+    .aaaa    { fill: var(--c2r-red, #F96040); font-size: 11px; font-weight: 600; }
+    .st      { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    /* Resting frame: summary + all pips complete (reduced motion, print). */
+    .status, .pip-on { opacity: 0; }
+    .pip-done, .mark, .summary { opacity: 1; }
+    @media (prefers-reduced-motion: no-preference) {
+      .summary, #mem-anim-pip-3-todo { opacity: 0; }
+      .summary { opacity: 0; }
+      @keyframes mem-anim-phase-1-fade { 0.00% { opacity: 0; } 3.33% { opacity: 0; } 6.67% { opacity: 1; } 28.89% { opacity: 1; } 32.22% { opacity: 0; } 100.00% { opacity: 0; } }
+      .phase-1-fade { animation: mem-anim-phase-1-fade 9s ease-in-out infinite; }
+      @keyframes mem-anim-phase-2-fade { 0.00% { opacity: 0; } 32.22% { opacity: 0; } 35.56% { opacity: 1; } 60.00% { opacity: 1; } 63.33% { opacity: 0; } 100.00% { opacity: 0; } }
+      .phase-2-fade { animation: mem-anim-phase-2-fade 9s ease-in-out infinite; }
+      @keyframes mem-anim-phase-3-fade { 0.00% { opacity: 0; } 63.33% { opacity: 0; } 66.67% { opacity: 1; } 93.33% { opacity: 1; } 96.67% { opacity: 0; } 100.00% { opacity: 0; } }
+      .phase-3-fade { animation: mem-anim-phase-3-fade 9s ease-in-out infinite; }
+      @keyframes mem-anim-phase-2-hold { 0.00% { opacity: 0; } 32.22% { opacity: 0; } 35.56% { opacity: 1; } 93.33% { opacity: 1; } 96.67% { opacity: 0; } 100.00% { opacity: 0; } }
+      .phase-2-hold { animation: mem-anim-phase-2-hold 9s ease-in-out infinite; }
+      @keyframes mem-anim-phase-3-hold { 0.00% { opacity: 0; } 63.33% { opacity: 0; } 66.67% { opacity: 1; } 93.33% { opacity: 1; } 96.67% { opacity: 0; } 100.00% { opacity: 0; } }
+      .phase-3-hold { animation: mem-anim-phase-3-hold 9s ease-in-out infinite; }
+      @keyframes mem-anim-rip-before { 0.00% { opacity: 1; } 63.33% { opacity: 1; } 66.67% { opacity: 0; } 96.67% { opacity: 0; } 100.00% { opacity: 1; } }
+      .rip-before { animation: mem-anim-rip-before 9s ease-in-out infinite; }
+      @keyframes mem-anim-grow { 0%,6.67% { transform: scaleY(0); } 28.89%,93.33% { transform: scaleY(1); } 96.67%,100% { transform: scaleY(0); } }
+      .fill-buf { transform-box: fill-box; transform-origin: bottom; animation: mem-anim-grow 9.0s ease-in-out infinite; }
+    }
+    svg:hover .anim, svg[data-paused] .anim { animation-play-state: paused; }
+  ]]></style>
+  <rect class="bg" width="900" height="420" rx="8"/>
+  <text class="title" x="40" y="42">Stack frame &amp; buffer overflow <tspan class="sub" dx="8">high addresses at the top · writes grow up</tspan></text>
+  <path class="axis" d="M274 330 V142 l-4 8 m4 -8 l4 8"/>
+  <text class="axis-t" x="260" y="186.0" transform="rotate(-90 260 186.0)" text-anchor="middle">writes grow up</text>
+  <g id="mem-anim-slots">
+      <rect class="slot hl" x="300.5" y="132.5" width="419" height="45" rx="5"/>
+      <text class="slot-n" x="316" y="152">return address</text>
+      <text class="slot-v mono" x="316" y="168"></text>
+      <text class="slot-a mono" x="706" y="152" text-anchor="end">0x7fffffffe048</text>
+      <text class="slot-s mono" x="706" y="168" text-anchor="end">8 B</text>
+      <rect class="slot hl" x="300.5" y="186.5" width="419" height="45" rx="5"/>
+      <text class="slot-n" x="316" y="206">saved RBP</text>
+      <text class="slot-v mono" x="316" y="222">0x00007fffffffe070</text>
+      <text class="slot-a mono" x="706" y="206" text-anchor="end">0x7fffffffe040</text>
+      <text class="slot-s mono" x="706" y="222" text-anchor="end">8 B</text>
+      <rect class="slot hl" x="300.5" y="240.5" width="419" height="95" rx="5"/>
+      <text class="slot-n" x="316" y="260">char buf[64]</text>
+      <text class="slot-v mono" x="316" y="324">user input</text>
+      <text class="slot-a mono" x="706" y="260" text-anchor="end">0x7fffffffe000</text>
+      <text class="slot-s mono" x="706" y="324" text-anchor="end">64 B</text>
+  </g>
+  <g id="mem-anim-fills">
+    <rect class="fill anim fill-buf" x="303" y="243" width="414" height="90" rx="3"/>
+    <rect class="fill anim phase-2-hold" x="303" y="189" width="414" height="40" rx="3"/>
+    <rect class="fill-r anim phase-3-hold" x="303" y="135" width="414" height="40" rx="3"/>
+    <text class="slot-v mono anim rip-before" x="316" y="168">0x000000000040117d</text>
+    <text class="aaaa mono anim phase-3-hold" x="316" y="168">41 41 41 41 41 41 41 41</text>
+  </g>
+  <g id="mem-anim-status">
+    <rect class="bar" x="40.5" y="374.5" width="819" height="39" rx="8"/>
+    <g id="mem-anim-pip-1">
+      <circle class="pip" cx="62" cy="394" r="9"/>
+      <text class="pip-n" x="62" y="398" text-anchor="middle">1</text>
+      <circle class="pip-ring pip-done anim phase-2-fade" cx="62" cy="394" r="9"/>
+      <g class="pip-on anim phase-1-fade"><circle class="pip-fill" cx="62" cy="394" r="9"/><text class="pip-nd" x="62" y="398" text-anchor="middle">1</text></g>
+    </g>
+    <g id="mem-anim-pip-2">
+      <circle class="pip" cx="90" cy="394" r="9"/>
+      <text class="pip-n" x="90" y="398" text-anchor="middle">2</text>
+      <circle class="pip-ring pip-done anim phase-3-fade" cx="90" cy="394" r="9"/>
+      <g class="pip-on anim phase-2-fade"><circle class="pip-fill" cx="90" cy="394" r="9"/><text class="pip-nd" x="90" y="398" text-anchor="middle">2</text></g>
+    </g>
+    <g id="mem-anim-pip-3">
+      <circle class="pip" cx="118" cy="394" r="9"/>
+      <text class="pip-n" x="118" y="398" text-anchor="middle">3</text>
+      <circle class="pip-ring pip-done anim" cx="118" cy="394" r="9"/>
+      <g class="pip-on anim phase-3-fade"><circle class="pip-fill" cx="118" cy="394" r="9"/><text class="pip-nd" x="118" y="398" text-anchor="middle">3</text></g>
+    </g>
+  </g>
+  <text class="summary st" x="144" y="399"><tspan class="st-b">1</tspan> buf fills · <tspan class="st-b">2</tspan> overruns saved RBP · <tspan class="st-b">3</tspan> return address → 0x41414141</text>
+  <g id="mem-anim-phase-1"><text class="status st anim phase-1-fade" x="144" y="399"><tspan class="st-b">Normal write.</tspan> Input fills char buf[64] from the bottom up.</text></g>
+  <g id="mem-anim-phase-2"><text class="status st anim phase-2-fade" x="144" y="399"><tspan class="st-b">Overflow.</tspan> Past 64 bytes, the write overruns the saved RBP: no bounds check.</text></g>
+  <g id="mem-anim-phase-3"><text class="status st anim phase-3-fade" x="144" y="399"><tspan class="st-b">Takeover.</tspan> The return address becomes 0x41414141; ret jumps into attacker memory.</text></g>
+</svg>
+</section>
+</article>
+<article>
+<h1>Archetype D · Pivoting to an internal target</h1>
+<section><h2>Static</h2><p>Baseline reference. No motion, no interaction.</p><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 372" width="920" height="372"
+     role="img" aria-labelledby="net-ref-title net-ref-desc" data-c2r-asset="net-ref">
+  <title id="net-ref-title">Pivoting from an attacker host to an internal target</title>
+  <desc id="net-ref-desc">A three-node network. The attacker at 10.10.14.5 can reach a dual-homed pivot (10.10.14.20 on the external subnet, 172.16.5.10 on the internal one), which it has compromised. The pivot can reach the internal target 172.16.5.50 on ports 445 and 3389. A firewall separates the two subnets, so the attacker cannot reach the target directly; that path is dropped. The route to the target runs only through the pivot.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .zone    { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .fw      { stroke: var(--c2r-red, #F96040); stroke-width: 1.25; stroke-dasharray: 4 4; }
+    .fw-t    { fill: var(--c2r-red, #F96040); font-size: 11px; font-weight: 600; }
+    .hostbox { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .host-r  { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 600; }
+    .host-ip { fill: var(--c2r-text-soft, #C9CED6); font-size: 10.5px; }
+    .host-s  { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .edge    { stroke: var(--c2r-red, #F96040); stroke-width: 1.5; }
+    .edge-h  { fill: var(--c2r-red, #F96040); }
+    .drop    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; }
+    .drop-h  { fill: var(--c2r-line-strong, #4A5160); }
+    .edge-l  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px;
+               paint-order: stroke; stroke: var(--c2r-ground, #13171B); stroke-width: 3px; stroke-linejoin: round; }
+    .drop-x  { stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1.75; stroke-linecap: round; }
+  ]]></style>
+  <rect class="bg" width="920" height="372" rx="8"/>
+  <text class="title" x="40" y="42">Pivoting to an internal target <tspan class="sub" dx="8">the only route in runs through the pivot</tspan></text>
+  <text class="zone mono" x="40" y="302">external · 10.10.14.0/24</text>
+  <text class="zone mono" x="880" y="302" text-anchor="end">internal · 172.16.5.0/24</text>
+  <line class="fw" x1="612" y1="96" x2="612" y2="284"/>
+  <text class="fw-t" x="612" y="90" text-anchor="middle">firewall</text>
+  <g id="net-ref-edges">
+    <line class="edge" x1="228" y1="214" x2="382" y2="214"/>
+    <path class="edge-h" d="M382 214 l9 -4 v8 z"/>
+    <text class="edge-l" x="305" y="205" text-anchor="middle">SSH 22 · allowed</text>
+    <line class="edge" x1="538" y1="214" x2="692" y2="214"/>
+    <path class="edge-h" d="M692 214 l9 -4 v8 z"/>
+    <text class="edge-l" x="615" y="205" text-anchor="middle">SMB 445 · via pivot</text>
+    <path class="drop" d="M150 175.0 V128 H770 V175.0"/>
+    <text class="edge-l" x="460" y="120" text-anchor="middle">direct · dropped at the firewall</text>
+    <path class="drop-x" d="M606 122 l12 12 m0 -12 l-12 12"/>
+  </g>
+  <g id="net-ref-nodes">
+    <g>
+      <rect class="hostbox hl" x="72.5" y="175.5" width="155" height="77" rx="7"/>
+      <text class="host-r" x="150" y="197.0" text-anchor="middle">Attacker</text>
+      <text class="host-ip mono" x="150" y="215.0" text-anchor="middle">10.10.14.5</text>
+      <text class="host-s mono" x="150" y="236.0" text-anchor="middle">you</text>
+    </g>
+    <g>
+      <rect class="hostbox hl" x="382.5" y="175.5" width="155" height="77" rx="7"/>
+      <text class="host-r" x="460" y="197.0" text-anchor="middle">Dual-homed pivot</text>
+      <text class="host-ip mono" x="460" y="215.0" text-anchor="middle">10.10.14.20 / 172.16.5.10</text>
+      <text class="host-s mono" x="460" y="236.0" text-anchor="middle">compromised</text>
+    </g>
+    <g>
+      <rect class="hostbox hl" x="692.5" y="175.5" width="155" height="77" rx="7"/>
+      <text class="host-r" x="770" y="197.0" text-anchor="middle">Internal target</text>
+      <text class="host-ip mono" x="770" y="215.0" text-anchor="middle">172.16.5.50</text>
+      <text class="host-s mono" x="770" y="236.0" text-anchor="middle">the goal</text>
+    </g>
+  </g>
+</svg>
+</section>
+<section><h2>Interactive</h2><p>Hover a field, Tab to it, or click to pin it. These buttons are the
+lesson page's own controls; they set <code>data-active</code> on the SVG.</p>
+<div class="controls" data-svg="#w-net-int svg"><button data-v="attacker">attacker</button><button data-v="pivot">pivot</button><button data-v="target">target</button><button data-v="">clear</button></div><div id="w-net-int"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 518" width="920" height="518"
+     role="group" aria-labelledby="net-int-title net-int-desc" data-c2r-asset="net-int">
+  <title id="net-int-title">Pivoting from an attacker host to an internal target</title>
+  <desc id="net-int-desc">A three-node network. The attacker at 10.10.14.5 can reach a dual-homed pivot (10.10.14.20 on the external subnet, 172.16.5.10 on the internal one), which it has compromised. The pivot can reach the internal target 172.16.5.50 on ports 445 and 3389. A firewall separates the two subnets, so the attacker cannot reach the target directly; that path is dropped. The route to the target runs only through the pivot.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .node        { cursor: pointer; outline: none; transition: opacity 160ms ease; }
+    .node .hl    { transition: stroke 160ms ease, fill-opacity 160ms ease; }
+    .detail-card { opacity: 0; pointer-events: none; transition: opacity 160ms ease; }
+    .card   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-red, #F96040); stroke-opacity: 0.45; stroke-width: 1; }
+    .notch  { fill: var(--c2r-surface, #1B2026); }
+    .k      { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; }
+    .v      { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; }
+    .g      { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .g-hl   { fill: var(--c2r-red, #F96040); font-size: 12.5px; font-weight: 500; }
+    .c-t    { fill: var(--c2r-text, #E6E8EE); font-size: 14px; font-weight: 600; }
+    .c-m    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .rule-l { stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .idle   { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; }
+    @media (prefers-reduced-motion: reduce) { .node, .node .hl, .detail-card { transition: none; } }
+    .zone    { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .fw      { stroke: var(--c2r-red, #F96040); stroke-width: 1.25; stroke-dasharray: 4 4; }
+    .fw-t    { fill: var(--c2r-red, #F96040); font-size: 11px; font-weight: 600; }
+    .hostbox { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .host-r  { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 600; }
+    .host-ip { fill: var(--c2r-text-soft, #C9CED6); font-size: 10.5px; }
+    .host-s  { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .edge    { stroke: var(--c2r-red, #F96040); stroke-width: 1.5; }
+    .edge-h  { fill: var(--c2r-red, #F96040); }
+    .drop    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; }
+    .drop-h  { fill: var(--c2r-line-strong, #4A5160); }
+    .edge-l  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px;
+               paint-order: stroke; stroke: var(--c2r-ground, #13171B); stroke-width: 3px; stroke-linejoin: round; }
+    .drop-x  { stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1.75; stroke-linecap: round; }
+    .node:hover .hl,
+    svg:not(:has(.node:hover)) .node:focus .hl,
+    svg[data-active="attacker"] #net-int-node-attacker .hl,
+    svg[data-active="pivot"] #net-int-node-pivot .hl,
+    svg[data-active="target"] #net-int-node-target .hl { stroke: var(--c2r-red, #F96040); }
+    svg:has(.node:hover) .node:not(:hover),
+    svg:not(:has(.node:hover)):has(.node:focus) .node:not(:focus),
+    svg[data-active] .node { opacity: 0.55; }
+    svg[data-active="attacker"] #net-int-node-attacker, svg[data-active="pivot"] #net-int-node-pivot, svg[data-active="target"] #net-int-node-target { opacity: 1; }
+    svg:has(#net-int-node-attacker:hover) #net-int-detail-attacker,
+    svg:not(:has(.node:hover)):has(#net-int-node-attacker:focus) #net-int-detail-attacker,
+    svg[data-active="attacker"] #net-int-detail-attacker,
+    svg:has(#net-int-node-pivot:hover) #net-int-detail-pivot,
+    svg:not(:has(.node:hover)):has(#net-int-node-pivot:focus) #net-int-detail-pivot,
+    svg[data-active="pivot"] #net-int-detail-pivot,
+    svg:has(#net-int-node-target:hover) #net-int-detail-target,
+    svg:not(:has(.node:hover)):has(#net-int-node-target:focus) #net-int-detail-target,
+    svg[data-active="target"] #net-int-detail-target { opacity: 1; }
+    #net-int-idle { transition: opacity 160ms ease; }
+    svg:has(.node:hover) #net-int-idle, svg:has(.node:focus) #net-int-idle, svg[data-active] #net-int-idle { opacity: 0; }
+    
+  ]]></style>
+  <rect class="bg" width="920" height="518" rx="8"/>
+  <text class="title" x="40" y="42">Pivoting to an internal target <tspan class="sub" dx="8">the only route in runs through the pivot</tspan></text>
+  <text class="zone mono" x="40" y="302">external · 10.10.14.0/24</text>
+  <text class="zone mono" x="880" y="302" text-anchor="end">internal · 172.16.5.0/24</text>
+  <line class="fw" x1="612" y1="96" x2="612" y2="284"/>
+  <text class="fw-t" x="612" y="90" text-anchor="middle">firewall</text>
+  <g id="net-int-edges">
+    <line class="edge" x1="228" y1="214" x2="382" y2="214"/>
+    <path class="edge-h" d="M382 214 l9 -4 v8 z"/>
+    <text class="edge-l" x="305" y="205" text-anchor="middle">SSH 22 · allowed</text>
+    <line class="edge" x1="538" y1="214" x2="692" y2="214"/>
+    <path class="edge-h" d="M692 214 l9 -4 v8 z"/>
+    <text class="edge-l" x="615" y="205" text-anchor="middle">SMB 445 · via pivot</text>
+    <path class="drop" d="M150 175.0 V128 H770 V175.0"/>
+    <text class="edge-l" x="460" y="120" text-anchor="middle">direct · dropped at the firewall</text>
+    <path class="drop-x" d="M606 122 l12 12 m0 -12 l-12 12"/>
+  </g>
+  <g id="net-int-nodes">
+    <g id="net-int-node-attacker" class="node" tabindex="0" aria-label="Attacker, 10.10.14.5" aria-describedby="net-int-detail-attacker">
+      <rect class="hostbox hl" x="72.5" y="175.5" width="155" height="77" rx="7"/>
+      <text class="host-r" x="150" y="197.0" text-anchor="middle">Attacker</text>
+      <text class="host-ip mono" x="150" y="215.0" text-anchor="middle">10.10.14.5</text>
+      <text class="host-s mono" x="150" y="236.0" text-anchor="middle">you</text>
+    </g>
+    <g id="net-int-node-pivot" class="node" tabindex="0" aria-label="Dual-homed pivot, 10.10.14.20 / 172.16.5.10" aria-describedby="net-int-detail-pivot">
+      <rect class="hostbox hl" x="382.5" y="175.5" width="155" height="77" rx="7"/>
+      <text class="host-r" x="460" y="197.0" text-anchor="middle">Dual-homed pivot</text>
+      <text class="host-ip mono" x="460" y="215.0" text-anchor="middle">10.10.14.20 / 172.16.5.10</text>
+      <text class="host-s mono" x="460" y="236.0" text-anchor="middle">compromised</text>
+    </g>
+    <g id="net-int-node-target" class="node" tabindex="0" aria-label="Internal target, 172.16.5.50" aria-describedby="net-int-detail-target">
+      <rect class="hostbox hl" x="692.5" y="175.5" width="155" height="77" rx="7"/>
+      <text class="host-r" x="770" y="197.0" text-anchor="middle">Internal target</text>
+      <text class="host-ip mono" x="770" y="215.0" text-anchor="middle">172.16.5.50</text>
+      <text class="host-s mono" x="770" y="236.0" text-anchor="middle">the goal</text>
+    </g>
+  </g>
+  <text id="net-int-idle" class="idle" x="460.0" y="418.0" text-anchor="middle">Hover a host, or Tab to it, to read its ports, status and routes.</text>
+  <g id="net-int-cards">
+    <g id="net-int-detail-attacker" class="detail-card">
+      <rect class="card" x="40.5" y="330.5" width="839" height="167" rx="8"/>
+      <path class="notch" d="M141 331.5 L150 321.5 L159 331.5 Z"/>
+      <path class="card" d="M141 330.5 L150 321.5 L159 330.5" fill="none"/>
+      <text class="c-t" x="62" y="362">Attacker</text>
+      <text class="c-m mono" x="858" y="362" text-anchor="end">10.10.14.5</text>
+      <line class="rule-l" x1="62" y1="378.5" x2="858" y2="378.5"/>
+      <text class="k" x="62" y="406">interface</text>
+      <text class="v mono" x="190" y="406">10.10.14.5</text>
+      <text class="g" x="390" y="406">external subnet only</text>
+      <text class="k" x="62" y="431">open ports</text>
+      <text class="v mono" x="190" y="431">—</text>
+      <text class="g" x="390" y="431">nothing listening here</text>
+      <text class="k" x="62" y="456">status</text>
+      <text class="v mono" x="190" y="456">controlled</text>
+      <text class="g" x="390" y="456">your starting foothold</text>
+      <text class="k" x="62" y="481">reaches</text>
+      <text class="v mono" x="190" y="481">the pivot</text>
+      <text class="g-hl" x="390" y="481">10.10.14.20 on SSH 22</text>
+    </g>
+    <g id="net-int-detail-pivot" class="detail-card">
+      <rect class="card" x="40.5" y="330.5" width="839" height="167" rx="8"/>
+      <path class="notch" d="M451 331.5 L460 321.5 L469 331.5 Z"/>
+      <path class="card" d="M451 330.5 L460 321.5 L469 330.5" fill="none"/>
+      <text class="c-t" x="62" y="362">Dual-homed pivot</text>
+      <text class="c-m mono" x="858" y="362" text-anchor="end">10.10.14.20 / 172.16.5.10</text>
+      <line class="rule-l" x1="62" y1="378.5" x2="858" y2="378.5"/>
+      <text class="k" x="62" y="406">interfaces</text>
+      <text class="v mono" x="190" y="406">10.10.14.20 / 172.16.5.10</text>
+      <text class="g-hl" x="390" y="406">one foot in each subnet</text>
+      <text class="k" x="62" y="431">open ports</text>
+      <text class="v mono" x="190" y="431">22, 80</text>
+      <text class="g" x="390" y="431">reached from the attacker</text>
+      <text class="k" x="62" y="456">status</text>
+      <text class="v mono" x="190" y="456">compromised</text>
+      <text class="g-hl" x="390" y="456">the bridge between subnets</text>
+      <text class="k" x="62" y="481">reaches</text>
+      <text class="v mono" x="190" y="481">the target</text>
+      <text class="g-hl" x="390" y="481">172.16.5.50 on SMB 445</text>
+    </g>
+    <g id="net-int-detail-target" class="detail-card">
+      <rect class="card" x="40.5" y="330.5" width="839" height="167" rx="8"/>
+      <path class="notch" d="M761 331.5 L770 321.5 L779 331.5 Z"/>
+      <path class="card" d="M761 330.5 L770 321.5 L779 330.5" fill="none"/>
+      <text class="c-t" x="62" y="362">Internal target</text>
+      <text class="c-m mono" x="858" y="362" text-anchor="end">172.16.5.50</text>
+      <line class="rule-l" x1="62" y1="378.5" x2="858" y2="378.5"/>
+      <text class="k" x="62" y="406">interface</text>
+      <text class="v mono" x="190" y="406">172.16.5.50</text>
+      <text class="g" x="390" y="406">internal subnet only</text>
+      <text class="k" x="62" y="431">open ports</text>
+      <text class="v mono" x="190" y="431">445, 3389</text>
+      <text class="g" x="390" y="431">SMB, RDP</text>
+      <text class="k" x="62" y="456">status</text>
+      <text class="v mono" x="190" y="456">the goal</text>
+      <text class="g" x="390" y="456">not yet reached</text>
+      <text class="k" x="62" y="481">reachable</text>
+      <text class="v mono" x="190" y="481">via the pivot</text>
+      <text class="g-hl" x="390" y="481">the firewall drops the direct path</text>
+    </g>
+  </g>
+</svg>
+</div></section>
+<section><h2>Animated</h2><p>An ambient loop with no controls of its own. Hover freezes it; the page-level
+toggle at the top sets <code>data-paused</code>, which is how a lesson page meets WCAG 2.2.2.</p>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 372" width="920" height="372"
+     role="img" aria-labelledby="net-anim-title net-anim-desc" data-c2r-asset="net-anim">
+  <title id="net-anim-title">Pivoting from an attacker host to an internal target</title>
+  <desc id="net-anim-desc">A three-node network. The attacker at 10.10.14.5 can reach a dual-homed pivot (10.10.14.20 on the external subnet, 172.16.5.10 on the internal one), which it has compromised. The pivot can reach the internal target 172.16.5.50 on ports 445 and 3389. A firewall separates the two subnets, so the attacker cannot reach the target directly; that path is dropped. The route to the target runs only through the pivot.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .badge   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-red, #F96040); stroke-width: 1; }
+    .badge-n { fill: var(--c2r-red, #F96040); font-size: 9.5px; font-weight: 600; }
+    .bar     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .pip     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .pip-n   { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; font-weight: 600; }
+    .pip-ring{ fill: none; stroke: var(--c2r-red, #F96040); stroke-width: 1.25; }
+    .pip-fill{ fill: var(--c2r-red, #F96040); }
+    .pip-nd  { fill: var(--c2r-ground, #13171B); font-size: 11px; font-weight: 600; }
+    .st      { fill: var(--c2r-text-soft, #C9CED6); font-size: 13px; }
+    .st-b    { fill: var(--c2r-text, #E6E8EE); font-weight: 600; }
+    .zone    { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .fw      { stroke: var(--c2r-red, #F96040); stroke-width: 1.25; stroke-dasharray: 4 4; }
+    .fw-t    { fill: var(--c2r-red, #F96040); font-size: 11px; font-weight: 600; }
+    .hostbox { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .host-r  { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 600; }
+    .host-ip { fill: var(--c2r-text-soft, #C9CED6); font-size: 10.5px; }
+    .host-s  { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .edge    { stroke: var(--c2r-red, #F96040); stroke-width: 1.5; }
+    .edge-h  { fill: var(--c2r-red, #F96040); }
+    .drop    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; }
+    .drop-h  { fill: var(--c2r-line-strong, #4A5160); }
+    .edge-l  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px;
+               paint-order: stroke; stroke: var(--c2r-ground, #13171B); stroke-width: 3px; stroke-linejoin: round; }
+    .drop-x  { stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1.75; stroke-linecap: round; }
+    .tok     { fill: var(--c2r-red, #F96040); }
+    .st      { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    /* Resting frame: summary + all pips complete (reduced motion, print). */
+    .status, .pip-on { opacity: 0; }
+    .pip-done, .mark, .summary { opacity: 1; }
+    @media (prefers-reduced-motion: no-preference) {
+      .summary, #net-anim-pip-2-todo { opacity: 0; }
+      .summary { opacity: 0; }
+      @keyframes net-anim-phase-1-fade { 0.00% { opacity: 0; } 3.33% { opacity: 0; } 6.67% { opacity: 1; } 28.89% { opacity: 1; } 32.22% { opacity: 0; } 100.00% { opacity: 0; } }
+      .phase-1-fade { animation: net-anim-phase-1-fade 9s ease-in-out infinite; }
+      @keyframes net-anim-phase-2-fade { 0.00% { opacity: 0; } 32.22% { opacity: 0; } 35.56% { opacity: 1; } 60.00% { opacity: 1; } 63.33% { opacity: 0; } 100.00% { opacity: 0; } }
+      .phase-2-fade { animation: net-anim-phase-2-fade 9s ease-in-out infinite; }
+      @keyframes net-anim-phase-3-fade { 0.00% { opacity: 0; } 63.33% { opacity: 0; } 66.67% { opacity: 1; } 93.33% { opacity: 1; } 96.67% { opacity: 0; } 100.00% { opacity: 0; } }
+      .phase-3-fade { animation: net-anim-phase-3-fade 9s ease-in-out infinite; }
+      @keyframes net-anim-phase-2-hold { 0.00% { opacity: 0; } 32.22% { opacity: 0; } 35.56% { opacity: 1; } 93.33% { opacity: 1; } 96.67% { opacity: 0; } 100.00% { opacity: 0; } }
+      .phase-2-hold { animation: net-anim-phase-2-hold 9s ease-in-out infinite; }
+      @keyframes net-anim-phase-3-hold { 0.00% { opacity: 0; } 63.33% { opacity: 0; } 66.67% { opacity: 1; } 93.33% { opacity: 1; } 96.67% { opacity: 0; } 100.00% { opacity: 0; } }
+      .phase-3-hold { animation: net-anim-phase-3-hold 9s ease-in-out infinite; }
+
+      @keyframes net-anim-p1 { 0%,6.67% { opacity:0; transform:translateX(0); } 6.78% { opacity:1; } 26.67% { opacity:1; transform:translateX(154px); } 28.89%,100% { opacity:0; transform:translateX(154px); } }
+      .tok-p1 { animation: net-anim-p1 9.0s linear infinite; }
+      @keyframes net-anim-p2 { 0%,35.56% { opacity:0; transform:translateX(0); } 35.67% { opacity:1; } 55.56% { opacity:1; transform:translateX(154px); } 57.78%,100% { opacity:0; transform:translateX(154px); } }
+      .tok-p2 { animation: net-anim-p2 9.0s linear infinite; }
+      @keyframes net-anim-drop { 0%,66.67% { opacity:0; transform:translateX(0); } 66.78% { opacity:1; } 80.00%,93.33% { opacity:1; transform:translateX(462px); } 96.67%,100% { opacity:0; transform:translateX(462px); } }
+      .tok-drop { animation: net-anim-drop 9.0s ease-out infinite; }
+    }
+    svg:hover .anim, svg[data-paused] .anim { animation-play-state: paused; }
+  ]]></style>
+  <rect class="bg" width="920" height="372" rx="8"/>
+  <text class="title" x="40" y="42">Pivoting to an internal target <tspan class="sub" dx="8">the only route in runs through the pivot</tspan></text>
+  <text class="zone mono" x="40" y="302">external · 10.10.14.0/24</text>
+  <text class="zone mono" x="880" y="302" text-anchor="end">internal · 172.16.5.0/24</text>
+  <line class="fw" x1="612" y1="96" x2="612" y2="284"/>
+  <text class="fw-t" x="612" y="90" text-anchor="middle">firewall</text>
+  <g id="net-anim-edges">
+    <line class="edge" x1="228" y1="214" x2="382" y2="214"/>
+    <path class="edge-h" d="M382 214 l9 -4 v8 z"/>
+    <text class="edge-l" x="305" y="205" text-anchor="middle">SSH 22 · allowed</text>
+    <line class="edge" x1="538" y1="214" x2="692" y2="214"/>
+    <path class="edge-h" d="M692 214 l9 -4 v8 z"/>
+    <text class="edge-l" x="615" y="205" text-anchor="middle">SMB 445 · via pivot</text>
+    <path class="drop" d="M150 175.0 V128 H770 V175.0"/>
+    <text class="edge-l" x="460" y="120" text-anchor="middle">direct · dropped at the firewall</text>
+    <path class="drop-x anim phase-3-hold" d="M606 122 l12 12 m0 -12 l-12 12"/>
+  </g>
+  <g id="net-anim-nodes">
+    <g>
+      <rect class="hostbox hl" x="72.5" y="175.5" width="155" height="77" rx="7"/>
+      <text class="host-r" x="150" y="197.0" text-anchor="middle">Attacker</text>
+      <text class="host-ip mono" x="150" y="215.0" text-anchor="middle">10.10.14.5</text>
+      <text class="host-s mono" x="150" y="236.0" text-anchor="middle">you</text>
+    </g>
+    <g>
+      <rect class="hostbox hl" x="382.5" y="175.5" width="155" height="77" rx="7"/>
+      <text class="host-r" x="460" y="197.0" text-anchor="middle">Dual-homed pivot</text>
+      <text class="host-ip mono" x="460" y="215.0" text-anchor="middle">10.10.14.20 / 172.16.5.10</text>
+      <text class="host-s mono" x="460" y="236.0" text-anchor="middle">compromised</text>
+    </g>
+    <g>
+      <rect class="hostbox hl" x="692.5" y="175.5" width="155" height="77" rx="7"/>
+      <text class="host-r" x="770" y="197.0" text-anchor="middle">Internal target</text>
+      <text class="host-ip mono" x="770" y="215.0" text-anchor="middle">172.16.5.50</text>
+      <text class="host-s mono" x="770" y="236.0" text-anchor="middle">the goal</text>
+    </g>
+  </g>
+  <g id="net-anim-tokens">
+    <circle class="tok anim tok-p1" cx="228" cy="214" r="5"/>
+    <circle class="tok anim tok-p2" cx="538" cy="214" r="5"/>
+    <circle class="tok anim tok-drop" cx="150" cy="128" r="5"/>
+  </g>
+  <g id="net-anim-status">
+    <rect class="bar" x="40.5" y="326.5" width="839" height="39" rx="8"/>
+    <g id="net-anim-pip-1">
+      <circle class="pip" cx="62" cy="346" r="9"/>
+      <text class="pip-n" x="62" y="350" text-anchor="middle">1</text>
+      <circle class="pip-ring pip-done anim phase-2-fade" cx="62" cy="346" r="9"/>
+      <g class="pip-on anim phase-1-fade"><circle class="pip-fill" cx="62" cy="346" r="9"/><text class="pip-nd" x="62" y="350" text-anchor="middle">1</text></g>
+    </g>
+    <g id="net-anim-pip-2">
+      <circle class="pip" cx="90" cy="346" r="9"/>
+      <text class="pip-n" x="90" y="350" text-anchor="middle">2</text>
+      <circle class="pip-ring pip-done anim phase-3-fade" cx="90" cy="346" r="9"/>
+      <g class="pip-on anim phase-2-fade"><circle class="pip-fill" cx="90" cy="346" r="9"/><text class="pip-nd" x="90" y="350" text-anchor="middle">2</text></g>
+    </g>
+    <g id="net-anim-pip-3">
+      <circle class="pip" cx="118" cy="346" r="9"/>
+      <text class="pip-n" x="118" y="350" text-anchor="middle">3</text>
+      <circle class="pip-ring pip-done anim" cx="118" cy="346" r="9"/>
+      <g class="pip-on anim phase-3-fade"><circle class="pip-fill" cx="118" cy="346" r="9"/><text class="pip-nd" x="118" y="350" text-anchor="middle">3</text></g>
+    </g>
+  </g>
+  <text class="summary st" x="144" y="351"><tspan class="st-b">1</tspan> reach the pivot · <tspan class="st-b">2</tspan> pivot → target · <tspan class="st-b">3</tspan> direct path dropped</text>
+  <g id="net-anim-phase-1"><text class="status st anim phase-1-fade" x="144" y="351"><tspan class="st-b">Foothold.</tspan> The attacker reaches the pivot on SSH 22 and compromises it.</text></g>
+  <g id="net-anim-phase-2"><text class="status st anim phase-2-fade" x="144" y="351"><tspan class="st-b">Lateral.</tspan> From the pivot, 172.16.5.50 is reachable on SMB 445.</text></g>
+  <g id="net-anim-phase-3"><text class="status st anim phase-3-fade" x="144" y="351"><tspan class="st-b">Segmented.</tspan> A direct attacker → target packet is dropped at the firewall.</text></g>
+</svg>
+</section>
+</article>
+<article>
+<h1>Archetype E · Four-byte XOR cipher</h1>
+<section><h2>Static</h2><p>Baseline reference. No motion, no interaction.</p><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 380" width="900" height="380"
+     role="img" aria-labelledby="xor-ref-title xor-ref-desc" data-c2r-asset="xor-ref">
+  <title id="xor-ref-title">A four-byte XOR cipher</title>
+  <desc id="xor-ref-desc">A four-byte XOR: the plaintext bytes 0x72 0x6f 0x6f 0x74 ("root") are XORed with the repeating key 0x43 0x32 0x52 0x21 ("C2R!") to give the ciphertext 0x31 0x5d 0x3d 0x55. In each column the ciphertext bit is 1 exactly where the plaintext and key bits differ, so XORing the ciphertext with the same key returns the plaintext: XOR is its own inverse.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .e-lbl   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .e-op    { fill: var(--c2r-muted, #9BA3AF); font-size: 20px; }
+    .e-rule  { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .e-ascii { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .e-idx   { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .e-hex   { fill: var(--c2r-text, #E6E8EE); font-size: 15px; font-weight: 500; }
+    .e-ch    { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .out     { fill: var(--c2r-violet, #9B8CFF); fill-opacity: 0.09; stroke: var(--c2r-violet, #9B8CFF); stroke-opacity: 0.55; }
+  ]]></style>
+  <rect class="bg" width="900" height="380" rx="8"/>
+  <text class="title" x="40" y="42">Four-byte XOR cipher <tspan class="sub" dx="8">plaintext ⊕ key = ciphertext</tspan></text>
+  <g id="xor-ref-frame">
+    <text class="e-lbl" x="212" y="155" text-anchor="end">plaintext</text>
+    <text class="e-lbl" x="212" y="223" text-anchor="end">key</text>
+    <text class="e-lbl" x="212" y="313" text-anchor="end">ciphertext</text>
+    <text class="e-op" x="86" y="226">⊕</text>
+    <text class="e-op" x="86" y="316">=</text>
+    <line class="e-rule" x1="234" y1="264" x2="666" y2="264"/>
+    <text class="e-ascii mono" x="212" y="114" text-anchor="end">"root"</text>
+    <text class="e-ascii mono" x="212" y="184" text-anchor="end">"C2R!"</text>
+    <text class="e-idx mono" x="282.0" y="114" text-anchor="middle">byte 1</text>
+    <text class="e-idx mono" x="394.0" y="114" text-anchor="middle">byte 2</text>
+    <text class="e-idx mono" x="506.0" y="114" text-anchor="middle">byte 3</text>
+    <text class="e-idx mono" x="618.0" y="114" text-anchor="middle">byte 4</text>
+  </g>
+  <g id="xor-ref-inputs">
+      <rect class="cell hl" x="234.5" y="128.5" width="95" height="45" rx="6"/>
+      <text class="e-hex mono" x="282.0" y="150" text-anchor="middle">0x72</text>
+      <text class="e-ch mono" x="282.0" y="166" text-anchor="middle">'r'</text>
+      <rect class="cell hl" x="346.5" y="128.5" width="95" height="45" rx="6"/>
+      <text class="e-hex mono" x="394.0" y="150" text-anchor="middle">0x6f</text>
+      <text class="e-ch mono" x="394.0" y="166" text-anchor="middle">'o'</text>
+      <rect class="cell hl" x="458.5" y="128.5" width="95" height="45" rx="6"/>
+      <text class="e-hex mono" x="506.0" y="150" text-anchor="middle">0x6f</text>
+      <text class="e-ch mono" x="506.0" y="166" text-anchor="middle">'o'</text>
+      <rect class="cell hl" x="570.5" y="128.5" width="95" height="45" rx="6"/>
+      <text class="e-hex mono" x="618.0" y="150" text-anchor="middle">0x74</text>
+      <text class="e-ch mono" x="618.0" y="166" text-anchor="middle">'t'</text>
+      <rect class="cell hl" x="234.5" y="196.5" width="95" height="45" rx="6"/>
+      <text class="e-hex mono" x="282.0" y="218" text-anchor="middle">0x43</text>
+      <text class="e-ch mono" x="282.0" y="234" text-anchor="middle">'C'</text>
+      <rect class="cell hl" x="346.5" y="196.5" width="95" height="45" rx="6"/>
+      <text class="e-hex mono" x="394.0" y="218" text-anchor="middle">0x32</text>
+      <text class="e-ch mono" x="394.0" y="234" text-anchor="middle">'2'</text>
+      <rect class="cell hl" x="458.5" y="196.5" width="95" height="45" rx="6"/>
+      <text class="e-hex mono" x="506.0" y="218" text-anchor="middle">0x52</text>
+      <text class="e-ch mono" x="506.0" y="234" text-anchor="middle">'R'</text>
+      <rect class="cell hl" x="570.5" y="196.5" width="95" height="45" rx="6"/>
+      <text class="e-hex mono" x="618.0" y="218" text-anchor="middle">0x21</text>
+      <text class="e-ch mono" x="618.0" y="234" text-anchor="middle">'!'</text>
+  </g>
+  <g id="xor-ref-out">
+      <rect class="cell out hl" x="234.5" y="286.5" width="95" height="45" rx="6"/>
+      <text class="e-hex mono" x="282.0" y="308" text-anchor="middle">0x31</text>
+      <text class="e-ch mono" x="282.0" y="324" text-anchor="middle">'1'</text>
+      <rect class="cell out hl" x="346.5" y="286.5" width="95" height="45" rx="6"/>
+      <text class="e-hex mono" x="394.0" y="308" text-anchor="middle">0x5d</text>
+      <text class="e-ch mono" x="394.0" y="324" text-anchor="middle">']'</text>
+      <rect class="cell out hl" x="458.5" y="286.5" width="95" height="45" rx="6"/>
+      <text class="e-hex mono" x="506.0" y="308" text-anchor="middle">0x3d</text>
+      <text class="e-ch mono" x="506.0" y="324" text-anchor="middle">'='</text>
+      <rect class="cell out hl" x="570.5" y="286.5" width="95" height="45" rx="6"/>
+      <text class="e-hex mono" x="618.0" y="308" text-anchor="middle">0x55</text>
+      <text class="e-ch mono" x="618.0" y="324" text-anchor="middle">'U'</text>
+  </g>
+</svg>
+</section>
+<section><h2>Interactive</h2><p>Hover a field, Tab to it, or click to pin it. These buttons are the
+lesson page's own controls; they set <code>data-active</code> on the SVG.</p>
+<div class="controls" data-svg="#w-xor-int svg"><button data-v="0">byte 1</button><button data-v="1">byte 2</button><button data-v="2">byte 3</button><button data-v="3">byte 4</button><button data-v="">clear</button></div><div id="w-xor-int"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 530" width="900" height="530"
+     role="group" aria-labelledby="xor-int-title xor-int-desc" data-c2r-asset="xor-int">
+  <title id="xor-int-title">A four-byte XOR cipher</title>
+  <desc id="xor-int-desc">A four-byte XOR: the plaintext bytes 0x72 0x6f 0x6f 0x74 ("root") are XORed with the repeating key 0x43 0x32 0x52 0x21 ("C2R!") to give the ciphertext 0x31 0x5d 0x3d 0x55. In each column the ciphertext bit is 1 exactly where the plaintext and key bits differ, so XORing the ciphertext with the same key returns the plaintext: XOR is its own inverse.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .node        { cursor: pointer; outline: none; transition: opacity 160ms ease; }
+    .node .hl    { transition: stroke 160ms ease, fill-opacity 160ms ease; }
+    .detail-card { opacity: 0; pointer-events: none; transition: opacity 160ms ease; }
+    .card   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-violet, #9B8CFF); stroke-opacity: 0.45; stroke-width: 1; }
+    .notch  { fill: var(--c2r-surface, #1B2026); }
+    .k      { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; }
+    .v      { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; }
+    .g      { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .g-hl   { fill: var(--c2r-violet, #9B8CFF); font-size: 12.5px; font-weight: 500; }
+    .c-t    { fill: var(--c2r-text, #E6E8EE); font-size: 14px; font-weight: 600; }
+    .c-m    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .rule-l { stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .idle   { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; }
+    @media (prefers-reduced-motion: reduce) { .node, .node .hl, .detail-card { transition: none; } }
+    .e-lbl   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .e-op    { fill: var(--c2r-muted, #9BA3AF); font-size: 20px; }
+    .e-rule  { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .e-ascii { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .e-idx   { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .e-hex   { fill: var(--c2r-text, #E6E8EE); font-size: 15px; font-weight: 500; }
+    .e-ch    { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .out     { fill: var(--c2r-violet, #9B8CFF); fill-opacity: 0.09; stroke: var(--c2r-violet, #9B8CFF); stroke-opacity: 0.55; }
+    .node:hover .hl,
+    svg:not(:has(.node:hover)) .node:focus .hl,
+    svg[data-active="0"] #xor-int-node-0 .hl,
+    svg[data-active="1"] #xor-int-node-1 .hl,
+    svg[data-active="2"] #xor-int-node-2 .hl,
+    svg[data-active="3"] #xor-int-node-3 .hl { stroke: var(--c2r-violet, #9B8CFF); }
+    svg:has(.node:hover) .node:not(:hover),
+    svg:not(:has(.node:hover)):has(.node:focus) .node:not(:focus),
+    svg[data-active] .node { opacity: 0.55; }
+    svg[data-active="0"] #xor-int-node-0, svg[data-active="1"] #xor-int-node-1, svg[data-active="2"] #xor-int-node-2, svg[data-active="3"] #xor-int-node-3 { opacity: 1; }
+    svg:has(#xor-int-node-0:hover) #xor-int-detail-0,
+    svg:not(:has(.node:hover)):has(#xor-int-node-0:focus) #xor-int-detail-0,
+    svg[data-active="0"] #xor-int-detail-0,
+    svg:has(#xor-int-node-1:hover) #xor-int-detail-1,
+    svg:not(:has(.node:hover)):has(#xor-int-node-1:focus) #xor-int-detail-1,
+    svg[data-active="1"] #xor-int-detail-1,
+    svg:has(#xor-int-node-2:hover) #xor-int-detail-2,
+    svg:not(:has(.node:hover)):has(#xor-int-node-2:focus) #xor-int-detail-2,
+    svg[data-active="2"] #xor-int-detail-2,
+    svg:has(#xor-int-node-3:hover) #xor-int-detail-3,
+    svg:not(:has(.node:hover)):has(#xor-int-node-3:focus) #xor-int-detail-3,
+    svg[data-active="3"] #xor-int-detail-3 { opacity: 1; }
+    #xor-int-idle { transition: opacity 160ms ease; }
+    svg:has(.node:hover) #xor-int-idle, svg:has(.node:focus) #xor-int-idle, svg[data-active] #xor-int-idle { opacity: 0; }
+    
+  ]]></style>
+  <rect class="bg" width="900" height="530" rx="8"/>
+  <text class="title" x="40" y="42">Four-byte XOR cipher <tspan class="sub" dx="8">plaintext ⊕ key = ciphertext</tspan></text>
+  <g id="xor-int-frame">
+    <text class="e-lbl" x="212" y="155" text-anchor="end">plaintext</text>
+    <text class="e-lbl" x="212" y="223" text-anchor="end">key</text>
+    <text class="e-lbl" x="212" y="313" text-anchor="end">ciphertext</text>
+    <text class="e-op" x="86" y="226">⊕</text>
+    <text class="e-op" x="86" y="316">=</text>
+    <line class="e-rule" x1="234" y1="264" x2="666" y2="264"/>
+    <text class="e-ascii mono" x="212" y="114" text-anchor="end">"root"</text>
+    <text class="e-ascii mono" x="212" y="184" text-anchor="end">"C2R!"</text>
+    <text class="e-idx mono" x="282.0" y="114" text-anchor="middle">byte 1</text>
+    <text class="e-idx mono" x="394.0" y="114" text-anchor="middle">byte 2</text>
+    <text class="e-idx mono" x="506.0" y="114" text-anchor="middle">byte 3</text>
+    <text class="e-idx mono" x="618.0" y="114" text-anchor="middle">byte 4</text>
+  </g>
+  <g id="xor-int-inputs">
+      <rect class="cell hl" x="234.5" y="128.5" width="95" height="45" rx="6"/>
+      <text class="e-hex mono" x="282.0" y="150" text-anchor="middle">0x72</text>
+      <text class="e-ch mono" x="282.0" y="166" text-anchor="middle">'r'</text>
+      <rect class="cell hl" x="346.5" y="128.5" width="95" height="45" rx="6"/>
+      <text class="e-hex mono" x="394.0" y="150" text-anchor="middle">0x6f</text>
+      <text class="e-ch mono" x="394.0" y="166" text-anchor="middle">'o'</text>
+      <rect class="cell hl" x="458.5" y="128.5" width="95" height="45" rx="6"/>
+      <text class="e-hex mono" x="506.0" y="150" text-anchor="middle">0x6f</text>
+      <text class="e-ch mono" x="506.0" y="166" text-anchor="middle">'o'</text>
+      <rect class="cell hl" x="570.5" y="128.5" width="95" height="45" rx="6"/>
+      <text class="e-hex mono" x="618.0" y="150" text-anchor="middle">0x74</text>
+      <text class="e-ch mono" x="618.0" y="166" text-anchor="middle">'t'</text>
+      <rect class="cell hl" x="234.5" y="196.5" width="95" height="45" rx="6"/>
+      <text class="e-hex mono" x="282.0" y="218" text-anchor="middle">0x43</text>
+      <text class="e-ch mono" x="282.0" y="234" text-anchor="middle">'C'</text>
+      <rect class="cell hl" x="346.5" y="196.5" width="95" height="45" rx="6"/>
+      <text class="e-hex mono" x="394.0" y="218" text-anchor="middle">0x32</text>
+      <text class="e-ch mono" x="394.0" y="234" text-anchor="middle">'2'</text>
+      <rect class="cell hl" x="458.5" y="196.5" width="95" height="45" rx="6"/>
+      <text class="e-hex mono" x="506.0" y="218" text-anchor="middle">0x52</text>
+      <text class="e-ch mono" x="506.0" y="234" text-anchor="middle">'R'</text>
+      <rect class="cell hl" x="570.5" y="196.5" width="95" height="45" rx="6"/>
+      <text class="e-hex mono" x="618.0" y="218" text-anchor="middle">0x21</text>
+      <text class="e-ch mono" x="618.0" y="234" text-anchor="middle">'!'</text>
+  </g>
+  <g id="xor-int-cols">
+    <g id="xor-int-node-0" class="node" tabindex="0" aria-label="byte 1: 0x72 xor 0x43 equals 0x31" aria-describedby="xor-int-detail-0">
+      <rect class="hit" x="234" y="128" width="96" height="204" rx="6" fill="transparent"/>
+      <rect class="cell hl" x="234.5" y="128.5" width="95" height="45" rx="6"/>
+      <text class="e-hex mono" x="282.0" y="150" text-anchor="middle">0x72</text>
+      <text class="e-ch mono" x="282.0" y="166" text-anchor="middle">'r'</text>
+      <rect class="cell hl" x="234.5" y="196.5" width="95" height="45" rx="6"/>
+      <text class="e-hex mono" x="282.0" y="218" text-anchor="middle">0x43</text>
+      <text class="e-ch mono" x="282.0" y="234" text-anchor="middle">'C'</text>
+      <rect class="cell out hl" x="234.5" y="286.5" width="95" height="45" rx="6"/>
+      <text class="e-hex mono" x="282.0" y="308" text-anchor="middle">0x31</text>
+      <text class="e-ch mono" x="282.0" y="324" text-anchor="middle">'1'</text>
+    </g>
+    <g id="xor-int-node-1" class="node" tabindex="0" aria-label="byte 2: 0x6f xor 0x32 equals 0x5d" aria-describedby="xor-int-detail-1">
+      <rect class="hit" x="346" y="128" width="96" height="204" rx="6" fill="transparent"/>
+      <rect class="cell hl" x="346.5" y="128.5" width="95" height="45" rx="6"/>
+      <text class="e-hex mono" x="394.0" y="150" text-anchor="middle">0x6f</text>
+      <text class="e-ch mono" x="394.0" y="166" text-anchor="middle">'o'</text>
+      <rect class="cell hl" x="346.5" y="196.5" width="95" height="45" rx="6"/>
+      <text class="e-hex mono" x="394.0" y="218" text-anchor="middle">0x32</text>
+      <text class="e-ch mono" x="394.0" y="234" text-anchor="middle">'2'</text>
+      <rect class="cell out hl" x="346.5" y="286.5" width="95" height="45" rx="6"/>
+      <text class="e-hex mono" x="394.0" y="308" text-anchor="middle">0x5d</text>
+      <text class="e-ch mono" x="394.0" y="324" text-anchor="middle">']'</text>
+    </g>
+    <g id="xor-int-node-2" class="node" tabindex="0" aria-label="byte 3: 0x6f xor 0x52 equals 0x3d" aria-describedby="xor-int-detail-2">
+      <rect class="hit" x="458" y="128" width="96" height="204" rx="6" fill="transparent"/>
+      <rect class="cell hl" x="458.5" y="128.5" width="95" height="45" rx="6"/>
+      <text class="e-hex mono" x="506.0" y="150" text-anchor="middle">0x6f</text>
+      <text class="e-ch mono" x="506.0" y="166" text-anchor="middle">'o'</text>
+      <rect class="cell hl" x="458.5" y="196.5" width="95" height="45" rx="6"/>
+      <text class="e-hex mono" x="506.0" y="218" text-anchor="middle">0x52</text>
+      <text class="e-ch mono" x="506.0" y="234" text-anchor="middle">'R'</text>
+      <rect class="cell out hl" x="458.5" y="286.5" width="95" height="45" rx="6"/>
+      <text class="e-hex mono" x="506.0" y="308" text-anchor="middle">0x3d</text>
+      <text class="e-ch mono" x="506.0" y="324" text-anchor="middle">'='</text>
+    </g>
+    <g id="xor-int-node-3" class="node" tabindex="0" aria-label="byte 4: 0x74 xor 0x21 equals 0x55" aria-describedby="xor-int-detail-3">
+      <rect class="hit" x="570" y="128" width="96" height="204" rx="6" fill="transparent"/>
+      <rect class="cell hl" x="570.5" y="128.5" width="95" height="45" rx="6"/>
+      <text class="e-hex mono" x="618.0" y="150" text-anchor="middle">0x74</text>
+      <text class="e-ch mono" x="618.0" y="166" text-anchor="middle">'t'</text>
+      <rect class="cell hl" x="570.5" y="196.5" width="95" height="45" rx="6"/>
+      <text class="e-hex mono" x="618.0" y="218" text-anchor="middle">0x21</text>
+      <text class="e-ch mono" x="618.0" y="234" text-anchor="middle">'!'</text>
+      <rect class="cell out hl" x="570.5" y="286.5" width="95" height="45" rx="6"/>
+      <text class="e-hex mono" x="618.0" y="308" text-anchor="middle">0x55</text>
+      <text class="e-ch mono" x="618.0" y="324" text-anchor="middle">'U'</text>
+    </g>
+  </g>
+  <text id="xor-int-idle" class="idle" x="450.0" y="439.0" text-anchor="middle">Hover a byte column, or Tab to it, to see the bitwise XOR.</text>
+  <g id="xor-int-cards">
+    <g id="xor-int-detail-0" class="detail-card">
+      <rect class="card" x="40.5" y="360.5" width="819" height="149" rx="8"/>
+      <path class="notch" d="M273 361.5 L282 351.5 L291 361.5 Z"/>
+      <path class="card" d="M273 360.5 L282 351.5 L291 360.5" fill="none"/>
+      <text class="c-t" x="62" y="392">Byte 1</text>
+      <text class="c-m mono" x="838" y="392" text-anchor="end">0x31 = 0x72 ⊕ 0x43</text>
+      <line class="rule-l" x1="62" y1="408.5" x2="838" y2="408.5"/>
+      <text class="k" x="62" y="436">plaintext</text>
+      <text class="v mono" x="190" y="436">0111 0010</text>
+      <text class="g" x="390" y="436">0x72  'r'</text>
+      <text class="k" x="62" y="461">key</text>
+      <text class="v mono" x="190" y="461">0100 0011</text>
+      <text class="g" x="390" y="461">0x43  'C'</text>
+      <text class="k" x="62" y="486">ciphertext</text>
+      <text class="v mono" x="190" y="486">0011 0001</text>
+      <text class="g-hl" x="390" y="486">0x31  '1'</text>
+    </g>
+    <g id="xor-int-detail-1" class="detail-card">
+      <rect class="card" x="40.5" y="360.5" width="819" height="149" rx="8"/>
+      <path class="notch" d="M385 361.5 L394 351.5 L403 361.5 Z"/>
+      <path class="card" d="M385 360.5 L394 351.5 L403 360.5" fill="none"/>
+      <text class="c-t" x="62" y="392">Byte 2</text>
+      <text class="c-m mono" x="838" y="392" text-anchor="end">0x5d = 0x6f ⊕ 0x32</text>
+      <line class="rule-l" x1="62" y1="408.5" x2="838" y2="408.5"/>
+      <text class="k" x="62" y="436">plaintext</text>
+      <text class="v mono" x="190" y="436">0110 1111</text>
+      <text class="g" x="390" y="436">0x6f  'o'</text>
+      <text class="k" x="62" y="461">key</text>
+      <text class="v mono" x="190" y="461">0011 0010</text>
+      <text class="g" x="390" y="461">0x32  '2'</text>
+      <text class="k" x="62" y="486">ciphertext</text>
+      <text class="v mono" x="190" y="486">0101 1101</text>
+      <text class="g-hl" x="390" y="486">0x5d  ']'</text>
+    </g>
+    <g id="xor-int-detail-2" class="detail-card">
+      <rect class="card" x="40.5" y="360.5" width="819" height="149" rx="8"/>
+      <path class="notch" d="M497 361.5 L506 351.5 L515 361.5 Z"/>
+      <path class="card" d="M497 360.5 L506 351.5 L515 360.5" fill="none"/>
+      <text class="c-t" x="62" y="392">Byte 3</text>
+      <text class="c-m mono" x="838" y="392" text-anchor="end">0x3d = 0x6f ⊕ 0x52</text>
+      <line class="rule-l" x1="62" y1="408.5" x2="838" y2="408.5"/>
+      <text class="k" x="62" y="436">plaintext</text>
+      <text class="v mono" x="190" y="436">0110 1111</text>
+      <text class="g" x="390" y="436">0x6f  'o'</text>
+      <text class="k" x="62" y="461">key</text>
+      <text class="v mono" x="190" y="461">0101 0010</text>
+      <text class="g" x="390" y="461">0x52  'R'</text>
+      <text class="k" x="62" y="486">ciphertext</text>
+      <text class="v mono" x="190" y="486">0011 1101</text>
+      <text class="g-hl" x="390" y="486">0x3d  '='</text>
+    </g>
+    <g id="xor-int-detail-3" class="detail-card">
+      <rect class="card" x="40.5" y="360.5" width="819" height="149" rx="8"/>
+      <path class="notch" d="M609 361.5 L618 351.5 L627 361.5 Z"/>
+      <path class="card" d="M609 360.5 L618 351.5 L627 360.5" fill="none"/>
+      <text class="c-t" x="62" y="392">Byte 4</text>
+      <text class="c-m mono" x="838" y="392" text-anchor="end">0x55 = 0x74 ⊕ 0x21</text>
+      <line class="rule-l" x1="62" y1="408.5" x2="838" y2="408.5"/>
+      <text class="k" x="62" y="436">plaintext</text>
+      <text class="v mono" x="190" y="436">0111 0100</text>
+      <text class="g" x="390" y="436">0x74  't'</text>
+      <text class="k" x="62" y="461">key</text>
+      <text class="v mono" x="190" y="461">0010 0001</text>
+      <text class="g" x="390" y="461">0x21  '!'</text>
+      <text class="k" x="62" y="486">ciphertext</text>
+      <text class="v mono" x="190" y="486">0101 0101</text>
+      <text class="g-hl" x="390" y="486">0x55  'U'</text>
+    </g>
+  </g>
+</svg>
+</div></section>
+<section><h2>Animated</h2><p>An ambient loop with no controls of its own. Hover freezes it; the page-level
+toggle at the top sets <code>data-paused</code>, which is how a lesson page meets WCAG 2.2.2.</p>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400" width="900" height="400"
+     role="img" aria-labelledby="xor-anim-title xor-anim-desc" data-c2r-asset="xor-anim">
+  <title id="xor-anim-title">A four-byte XOR cipher</title>
+  <desc id="xor-anim-desc">A four-byte XOR: the plaintext bytes 0x72 0x6f 0x6f 0x74 ("root") are XORed with the repeating key 0x43 0x32 0x52 0x21 ("C2R!") to give the ciphertext 0x31 0x5d 0x3d 0x55. In each column the ciphertext bit is 1 exactly where the plaintext and key bits differ, so XORing the ciphertext with the same key returns the plaintext: XOR is its own inverse.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .badge   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-violet, #9B8CFF); stroke-width: 1; }
+    .badge-n { fill: var(--c2r-violet, #9B8CFF); font-size: 9.5px; font-weight: 600; }
+    .bar     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .pip     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .pip-n   { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; font-weight: 600; }
+    .pip-ring{ fill: none; stroke: var(--c2r-violet, #9B8CFF); stroke-width: 1.25; }
+    .pip-fill{ fill: var(--c2r-violet, #9B8CFF); }
+    .pip-nd  { fill: var(--c2r-ground, #13171B); font-size: 11px; font-weight: 600; }
+    .st      { fill: var(--c2r-text-soft, #C9CED6); font-size: 13px; }
+    .st-b    { fill: var(--c2r-text, #E6E8EE); font-weight: 600; }
+    .e-lbl   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .e-op    { fill: var(--c2r-muted, #9BA3AF); font-size: 20px; }
+    .e-rule  { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .e-ascii { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .e-idx   { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .e-hex   { fill: var(--c2r-text, #E6E8EE); font-size: 15px; font-weight: 500; }
+    .e-ch    { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .out     { fill: var(--c2r-violet, #9B8CFF); fill-opacity: 0.09; stroke: var(--c2r-violet, #9B8CFF); stroke-opacity: 0.55; }
+    .scan    { fill: var(--c2r-violet, #9B8CFF); fill-opacity: 0.14; stroke: var(--c2r-violet, #9B8CFF); stroke-opacity: 0.5; stroke-width: 1; }
+    .st      { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    /* Resting frame: summary + all pips complete (reduced motion, print). */
+    .status, .pip-on { opacity: 0; }
+    .pip-done, .mark, .summary { opacity: 1; }
+    @media (prefers-reduced-motion: no-preference) {
+      .summary, #xor-anim-pip-2-todo { opacity: 0; }
+      .summary { opacity: 0; }
+      @keyframes xor-anim-phase-1-fade { 0.00% { opacity: 0; } 3.33% { opacity: 0; } 6.67% { opacity: 1; } 28.89% { opacity: 1; } 32.22% { opacity: 0; } 100.00% { opacity: 0; } }
+      .phase-1-fade { animation: xor-anim-phase-1-fade 9s ease-in-out infinite; }
+      @keyframes xor-anim-phase-2-fade { 0.00% { opacity: 0; } 32.22% { opacity: 0; } 35.56% { opacity: 1; } 60.00% { opacity: 1; } 63.33% { opacity: 0; } 100.00% { opacity: 0; } }
+      .phase-2-fade { animation: xor-anim-phase-2-fade 9s ease-in-out infinite; }
+      @keyframes xor-anim-phase-3-fade { 0.00% { opacity: 0; } 63.33% { opacity: 0; } 66.67% { opacity: 1; } 93.33% { opacity: 1; } 96.67% { opacity: 0; } 100.00% { opacity: 0; } }
+      .phase-3-fade { animation: xor-anim-phase-3-fade 9s ease-in-out infinite; }
+      @keyframes xor-anim-phase-3-hold { 0.00% { opacity: 0; } 63.33% { opacity: 0; } 66.67% { opacity: 1; } 93.33% { opacity: 1; } 96.67% { opacity: 0; } 100.00% { opacity: 0; } }
+      .phase-3-hold { animation: xor-anim-phase-3-hold 9s ease-in-out infinite; }
+      @keyframes xor-anim-scan { 0%,33.33% { opacity:0; transform:translateX(0); } 35.56% { opacity:1; transform:translateX(0); } 60.00% { opacity:1; transform:translateX(336px); } 62.22%,100% { opacity:0; transform:translateX(336px); } }
+      .mv-scan { animation: xor-anim-scan 9.0s ease-in-out infinite; }
+    }
+    svg:hover .anim, svg[data-paused] .anim { animation-play-state: paused; }
+  ]]></style>
+  <rect class="bg" width="900" height="400" rx="8"/>
+  <text class="title" x="40" y="42">Four-byte XOR cipher <tspan class="sub" dx="8">plaintext ⊕ key = ciphertext</tspan></text>
+  <g id="xor-anim-frame">
+    <text class="e-lbl" x="212" y="155" text-anchor="end">plaintext</text>
+    <text class="e-lbl" x="212" y="223" text-anchor="end">key</text>
+    <text class="e-lbl" x="212" y="313" text-anchor="end">ciphertext</text>
+    <text class="e-op" x="86" y="226">⊕</text>
+    <text class="e-op" x="86" y="316">=</text>
+    <line class="e-rule" x1="234" y1="264" x2="666" y2="264"/>
+    <text class="e-ascii mono" x="212" y="114" text-anchor="end">"root"</text>
+    <text class="e-ascii mono" x="212" y="184" text-anchor="end">"C2R!"</text>
+    <text class="e-idx mono" x="282.0" y="114" text-anchor="middle">byte 1</text>
+    <text class="e-idx mono" x="394.0" y="114" text-anchor="middle">byte 2</text>
+    <text class="e-idx mono" x="506.0" y="114" text-anchor="middle">byte 3</text>
+    <text class="e-idx mono" x="618.0" y="114" text-anchor="middle">byte 4</text>
+  </g>
+  <g id="xor-anim-inputs">
+      <rect class="cell hl" x="234.5" y="128.5" width="95" height="45" rx="6"/>
+      <text class="e-hex mono" x="282.0" y="150" text-anchor="middle">0x72</text>
+      <text class="e-ch mono" x="282.0" y="166" text-anchor="middle">'r'</text>
+      <rect class="cell hl" x="346.5" y="128.5" width="95" height="45" rx="6"/>
+      <text class="e-hex mono" x="394.0" y="150" text-anchor="middle">0x6f</text>
+      <text class="e-ch mono" x="394.0" y="166" text-anchor="middle">'o'</text>
+      <rect class="cell hl" x="458.5" y="128.5" width="95" height="45" rx="6"/>
+      <text class="e-hex mono" x="506.0" y="150" text-anchor="middle">0x6f</text>
+      <text class="e-ch mono" x="506.0" y="166" text-anchor="middle">'o'</text>
+      <rect class="cell hl" x="570.5" y="128.5" width="95" height="45" rx="6"/>
+      <text class="e-hex mono" x="618.0" y="150" text-anchor="middle">0x74</text>
+      <text class="e-ch mono" x="618.0" y="166" text-anchor="middle">'t'</text>
+      <rect class="cell hl" x="234.5" y="196.5" width="95" height="45" rx="6"/>
+      <text class="e-hex mono" x="282.0" y="218" text-anchor="middle">0x43</text>
+      <text class="e-ch mono" x="282.0" y="234" text-anchor="middle">'C'</text>
+      <rect class="cell hl" x="346.5" y="196.5" width="95" height="45" rx="6"/>
+      <text class="e-hex mono" x="394.0" y="218" text-anchor="middle">0x32</text>
+      <text class="e-ch mono" x="394.0" y="234" text-anchor="middle">'2'</text>
+      <rect class="cell hl" x="458.5" y="196.5" width="95" height="45" rx="6"/>
+      <text class="e-hex mono" x="506.0" y="218" text-anchor="middle">0x52</text>
+      <text class="e-ch mono" x="506.0" y="234" text-anchor="middle">'R'</text>
+      <rect class="cell hl" x="570.5" y="196.5" width="95" height="45" rx="6"/>
+      <text class="e-hex mono" x="618.0" y="218" text-anchor="middle">0x21</text>
+      <text class="e-ch mono" x="618.0" y="234" text-anchor="middle">'!'</text>
+  </g>
+  <rect id="xor-anim-scan" class="scan anim mv-scan" x="232" y="122" width="100" height="216" rx="7"/>
+  <g class="anim phase-3-fade" id="xor-anim-out">
+      <rect class="cell out hl" x="234.5" y="286.5" width="95" height="45" rx="6"/>
+      <text class="e-hex mono" x="282.0" y="308" text-anchor="middle">0x31</text>
+      <text class="e-ch mono" x="282.0" y="324" text-anchor="middle">'1'</text>
+      <rect class="cell out hl" x="346.5" y="286.5" width="95" height="45" rx="6"/>
+      <text class="e-hex mono" x="394.0" y="308" text-anchor="middle">0x5d</text>
+      <text class="e-ch mono" x="394.0" y="324" text-anchor="middle">']'</text>
+      <rect class="cell out hl" x="458.5" y="286.5" width="95" height="45" rx="6"/>
+      <text class="e-hex mono" x="506.0" y="308" text-anchor="middle">0x3d</text>
+      <text class="e-ch mono" x="506.0" y="324" text-anchor="middle">'='</text>
+      <rect class="cell out hl" x="570.5" y="286.5" width="95" height="45" rx="6"/>
+      <text class="e-hex mono" x="618.0" y="308" text-anchor="middle">0x55</text>
+      <text class="e-ch mono" x="618.0" y="324" text-anchor="middle">'U'</text>
+  </g>
+  <g id="xor-anim-status">
+    <rect class="bar" x="40.5" y="354.5" width="819" height="39" rx="8"/>
+    <g id="xor-anim-pip-1">
+      <circle class="pip" cx="62" cy="374" r="9"/>
+      <text class="pip-n" x="62" y="378" text-anchor="middle">1</text>
+      <circle class="pip-ring pip-done anim phase-2-fade" cx="62" cy="374" r="9"/>
+      <g class="pip-on anim phase-1-fade"><circle class="pip-fill" cx="62" cy="374" r="9"/><text class="pip-nd" x="62" y="378" text-anchor="middle">1</text></g>
+    </g>
+    <g id="xor-anim-pip-2">
+      <circle class="pip" cx="90" cy="374" r="9"/>
+      <text class="pip-n" x="90" y="378" text-anchor="middle">2</text>
+      <circle class="pip-ring pip-done anim phase-3-fade" cx="90" cy="374" r="9"/>
+      <g class="pip-on anim phase-2-fade"><circle class="pip-fill" cx="90" cy="374" r="9"/><text class="pip-nd" x="90" y="378" text-anchor="middle">2</text></g>
+    </g>
+    <g id="xor-anim-pip-3">
+      <circle class="pip" cx="118" cy="374" r="9"/>
+      <text class="pip-n" x="118" y="378" text-anchor="middle">3</text>
+      <circle class="pip-ring pip-done anim" cx="118" cy="374" r="9"/>
+      <g class="pip-on anim phase-3-fade"><circle class="pip-fill" cx="118" cy="374" r="9"/><text class="pip-nd" x="118" y="378" text-anchor="middle">3</text></g>
+    </g>
+  </g>
+  <text class="summary st" x="144" y="379"><tspan class="st-b">1</tspan> load bytes · <tspan class="st-b">2</tspan> XOR each column · <tspan class="st-b">3</tspan> emit ciphertext</text>
+  <g id="xor-anim-phase-1"><text class="status st anim phase-1-fade" x="144" y="379"><tspan class="st-b">Load.</tspan> Plaintext "root" and repeating key "C2R!" line up column by column.</text></g>
+  <g id="xor-anim-phase-2"><text class="status st anim phase-2-fade" x="144" y="379"><tspan class="st-b">Combine.</tspan> Each column XORs to 1 exactly where its plaintext and key bits differ.</text></g>
+  <g id="xor-anim-phase-3"><text class="status st anim phase-3-fade" x="144" y="379"><tspan class="st-b">Emit.</tspan> The ciphertext 0x31 0x5d 0x3d 0x55 falls out; the same key reverses it.</text></g>
+</svg>
+</section>
+</article>
+</main>
+<script>
+document.querySelectorAll('.controls[data-svg]').forEach(group => {
+  const svg = document.querySelector(group.dataset.svg);
+  group.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const v = b.dataset.v;
+    v ? svg.setAttribute('data-active', v) : svg.removeAttribute('data-active');
+    group.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b && !!v)));
+  });
+});
+const m = document.getElementById('motion');
+m.addEventListener('click', () => {
+  const on = m.getAttribute('aria-pressed') !== 'true';
+  m.setAttribute('aria-pressed', String(on)); m.textContent = on ? 'Resume motion' : 'Pause all motion';
+  document.querySelectorAll('svg[data-c2r-asset]').forEach(s => on ? s.setAttribute('data-paused', '') : s.removeAttribute('data-paused'));
+});
+</script></body></html>

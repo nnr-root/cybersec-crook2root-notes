@@ -1,0 +1,353 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1042 370" width="1042" height="370"
+     role="group" aria-labelledby="eth-int-title eth-int-desc" data-c2r-asset="eth-int">
+  <title id="eth-int-title">Ethernet II frame carrying an ARP request, field by field</title>
+  <desc id="eth-int-desc">An Ethernet II frame carrying the ARP request who-has 10.99.0.1 tell 10.99.0.2. A 7-byte preamble and 1-byte start frame delimiter precede it on the wire and are stripped by the NIC. The frame is a 14-byte MAC header (destination ff:ff:ff:ff:ff:ff, source 6e:9a:0b:1c:2d:3e, EtherType 08 06 for ARP), a payload of the 28-byte ARP request plus 18 bytes of zero padding to reach the 46-byte minimum, and a 4-byte FCS, 44 d3 ca 95, which is a CRC-32 of the 60 bytes before it. 64 bytes in all.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    /* ---- interaction ------------------------------------------------------------
+       One detail card per field, stacked in the same place and hidden. A card shows
+       when its field is hovered; when nothing is hovered, the focused field's card
+       shows (Tab to it, or click it to pin it). A host page can set
+       data-active="arp" (etc.) on the <svg> to drive it from its own controls.
+       Needs the SVG inline in the page; as an <img> it is a static frame. */
+    .field      { cursor: pointer; outline: none; transition: opacity 160ms ease; }
+    .field :is(.cell, .ghost) { transition: stroke 160ms ease; }
+    /* :is(.cell, .ghost) so the dashed on-the-wire fields (preamble, SFD) light up too. */
+    .field:hover :is(.cell, .ghost),
+    svg:not(:has(.field:hover)) .field:focus :is(.cell, .ghost),
+    svg[data-active="preamble"] #eth-int-field-preamble :is(.cell, .ghost),
+    svg[data-active="sfd"] #eth-int-field-sfd :is(.cell, .ghost),
+    svg[data-active="dst"] #eth-int-field-dst :is(.cell, .ghost),
+    svg[data-active="src"] #eth-int-field-src :is(.cell, .ghost),
+    svg[data-active="type"] #eth-int-field-type :is(.cell, .ghost),
+    svg[data-active="arp"] #eth-int-field-arp :is(.cell, .ghost),
+    svg[data-active="pad"] #eth-int-field-pad :is(.cell, .ghost),
+    svg[data-active="fcs"] #eth-int-field-fcs :is(.cell, .ghost) { stroke: var(--c2r-accent, #E8B04C); }
+    svg:has(.field:hover) .field:not(:hover),
+    svg:not(:has(.field:hover)):has(.field:focus) .field:not(:focus),
+    svg[data-active] .field { opacity: 0.55; }
+    svg[data-active="preamble"] #eth-int-field-preamble, svg[data-active="sfd"] #eth-int-field-sfd, svg[data-active="dst"] #eth-int-field-dst, svg[data-active="src"] #eth-int-field-src, svg[data-active="type"] #eth-int-field-type, svg[data-active="arp"] #eth-int-field-arp, svg[data-active="pad"] #eth-int-field-pad, svg[data-active="fcs"] #eth-int-field-fcs { opacity: 1; }
+    .detail-card { opacity: 0; pointer-events: none; transition: opacity 160ms ease; }
+    svg:has(#eth-int-field-preamble:hover) #eth-int-detail-preamble,
+    svg:not(:has(.field:hover)):has(#eth-int-field-preamble:focus) #eth-int-detail-preamble,
+    svg[data-active="preamble"] #eth-int-detail-preamble,
+    svg:has(#eth-int-field-sfd:hover) #eth-int-detail-sfd,
+    svg:not(:has(.field:hover)):has(#eth-int-field-sfd:focus) #eth-int-detail-sfd,
+    svg[data-active="sfd"] #eth-int-detail-sfd,
+    svg:has(#eth-int-field-dst:hover) #eth-int-detail-dst,
+    svg:not(:has(.field:hover)):has(#eth-int-field-dst:focus) #eth-int-detail-dst,
+    svg[data-active="dst"] #eth-int-detail-dst,
+    svg:has(#eth-int-field-src:hover) #eth-int-detail-src,
+    svg:not(:has(.field:hover)):has(#eth-int-field-src:focus) #eth-int-detail-src,
+    svg[data-active="src"] #eth-int-detail-src,
+    svg:has(#eth-int-field-type:hover) #eth-int-detail-type,
+    svg:not(:has(.field:hover)):has(#eth-int-field-type:focus) #eth-int-detail-type,
+    svg[data-active="type"] #eth-int-detail-type,
+    svg:has(#eth-int-field-arp:hover) #eth-int-detail-arp,
+    svg:not(:has(.field:hover)):has(#eth-int-field-arp:focus) #eth-int-detail-arp,
+    svg[data-active="arp"] #eth-int-detail-arp,
+    svg:has(#eth-int-field-pad:hover) #eth-int-detail-pad,
+    svg:not(:has(.field:hover)):has(#eth-int-field-pad:focus) #eth-int-detail-pad,
+    svg[data-active="pad"] #eth-int-detail-pad,
+    svg:has(#eth-int-field-fcs:hover) #eth-int-detail-fcs,
+    svg:not(:has(.field:hover)):has(#eth-int-field-fcs:focus) #eth-int-detail-fcs,
+    svg[data-active="fcs"] #eth-int-detail-fcs { opacity: 1; }
+    #eth-int-detail-idle { transition: opacity 160ms ease; }
+    svg:has(.field:hover) #eth-int-detail-idle,
+    svg:has(.field:focus) #eth-int-detail-idle,
+    svg[data-active] #eth-int-detail-idle { opacity: 0; }
+    .card   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-accent, #E8B04C); stroke-opacity: 0.45; stroke-width: 1; }
+    .notch  { fill: var(--c2r-surface, #1B2026); }
+    .k      { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; }
+    .v      { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; }
+    .g      { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .g-hl   { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 500; }
+    .c-t    { fill: var(--c2r-text, #E6E8EE); font-size: 14px; font-weight: 600; }
+    .c-m    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .rule-l { stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .idle   { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; }
+    @media (prefers-reduced-motion: reduce) { .field, .field :is(.cell, .ghost), .detail-card, #eth-int-detail-idle { transition: none; } }
+  ]]></style>
+  <defs>
+    <pattern id="eth-int-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line class="hatch" x1="0" y1="0" x2="0" y2="6"/></pattern>
+  </defs>
+  <rect class="bg" width="1042" height="370" rx="8"/>
+
+  <text class="title" x="40" y="44">Ethernet II frame <tspan class="sub" dx="8">ARP request · Src 10.99.0.2 → Dst broadcast</tspan></text>
+
+  <g id="eth-int-fields">
+    <g id="eth-int-field-preamble" class="field" tabindex="0" data-bytes="7" aria-label="Preamble, 7 bytes" aria-describedby="eth-int-detail-preamble">
+      <rect class="ghost" x="40.5" y="80.5" width="139" height="63"/>
+      <line class="tick" x1="60.5" y1="143" x2="60.5" y2="139"/>
+      <line class="tick" x1="80.5" y1="143" x2="80.5" y2="139"/>
+      <line class="tick" x1="100.5" y1="143" x2="100.5" y2="139"/>
+      <line class="tick" x1="120.5" y1="143" x2="120.5" y2="139"/>
+      <line class="tick" x1="140.5" y1="143" x2="140.5" y2="139"/>
+      <line class="tick" x1="160.5" y1="143" x2="160.5" y2="139"/>
+      <text class="label" x="110" y="104" text-anchor="middle">preamble</text>
+      <text class="val-q mono" x="110" y="126" text-anchor="middle">55 55 55 55 55 55 55</text>
+    </g>
+    <g id="eth-int-field-sfd" class="field" tabindex="0" data-bytes="1" aria-label="Start frame delimiter, 1 bytes" aria-describedby="eth-int-detail-sfd">
+      <rect class="ghost" x="180.5" y="80.5" width="19" height="63"/>
+      <text class="label" x="190" y="104" text-anchor="middle">SFD</text>
+      <text class="val-q mono" x="190" y="126" text-anchor="middle">d5</text>
+    </g>
+    <g id="eth-int-field-dst" class="field" tabindex="0" data-bytes="6" aria-label="Destination MAC, 6 bytes" aria-describedby="eth-int-detail-dst">
+      <rect class="cell" x="212.5" y="80.5" width="119" height="63"/>
+      <rect class="hdr" x="213" y="81" width="118" height="62"/>
+      <path class="edge" d="M212 81 H332"/>
+      <line class="tick" x1="232.5" y1="143" x2="232.5" y2="139"/>
+      <line class="tick" x1="252.5" y1="143" x2="252.5" y2="139"/>
+      <line class="tick" x1="272.5" y1="143" x2="272.5" y2="139"/>
+      <line class="tick" x1="292.5" y1="143" x2="292.5" y2="139"/>
+      <line class="tick" x1="312.5" y1="143" x2="312.5" y2="139"/>
+      <text class="label" x="272" y="104" text-anchor="middle">destination</text>
+      <text class="val mono" x="272" y="126" text-anchor="middle">ff:ff:ff:ff:ff:ff</text>
+    </g>
+    <g id="eth-int-field-src" class="field" tabindex="0" data-bytes="6" aria-label="Source MAC, 6 bytes" aria-describedby="eth-int-detail-src">
+      <rect class="cell" x="332.5" y="80.5" width="119" height="63"/>
+      <rect class="hdr" x="333" y="81" width="118" height="62"/>
+      <path class="edge" d="M332 81 H452"/>
+      <line class="tick" x1="352.5" y1="143" x2="352.5" y2="139"/>
+      <line class="tick" x1="372.5" y1="143" x2="372.5" y2="139"/>
+      <line class="tick" x1="392.5" y1="143" x2="392.5" y2="139"/>
+      <line class="tick" x1="412.5" y1="143" x2="412.5" y2="139"/>
+      <line class="tick" x1="432.5" y1="143" x2="432.5" y2="139"/>
+      <text class="label" x="392" y="104" text-anchor="middle">source</text>
+      <text class="val mono" x="392" y="126" text-anchor="middle">6e:9a:0b:1c:2d:3e</text>
+    </g>
+    <g id="eth-int-field-type" class="field" tabindex="0" data-bytes="2" aria-label="EtherType, 2 bytes" aria-describedby="eth-int-detail-type">
+      <rect class="cell" x="452.5" y="80.5" width="39" height="63"/>
+      <rect class="hdr" x="453" y="81" width="38" height="62"/>
+      <path class="edge" d="M452 81 H492"/>
+      <line class="tick" x1="472.5" y1="143" x2="472.5" y2="139"/>
+      <text class="label" x="472" y="104" text-anchor="middle">type</text>
+      <text class="val mono" x="472" y="126" text-anchor="middle">08 06</text>
+    </g>
+    <g id="eth-int-field-arp" class="field" tabindex="0" data-bytes="28" aria-label="ARP request, 28 bytes" aria-describedby="eth-int-detail-arp">
+      <rect class="cell" x="492.5" y="80.5" width="299" height="63"/>
+      <text class="label" x="642" y="104" text-anchor="middle">payload · ARP request</text>
+      <text class="val mono" x="642" y="126" text-anchor="middle">00 01 08 00 … 0a 63 00 01</text>
+    </g>
+    <g id="eth-int-field-pad" class="field" tabindex="0" data-bytes="18" aria-label="Padding, 18 bytes" aria-describedby="eth-int-detail-pad">
+      <rect class="cell" x="792.5" y="80.5" width="129" height="63"/>
+      <rect x="793" y="81" width="128" height="62" fill="url(#eth-int-hatch)"/>
+      <text class="label" x="857" y="104" text-anchor="middle">padding</text>
+      <text class="val-q mono" x="857" y="126" text-anchor="middle">00 × 18</text>
+    </g>
+    <g id="eth-int-field-fcs" class="field" tabindex="0" data-bytes="4" aria-label="Frame check sequence, 4 bytes" aria-describedby="eth-int-detail-fcs">
+      <rect class="cell" x="922.5" y="80.5" width="79" height="63"/>
+      <rect class="fcsbg" x="923" y="81" width="78" height="62"/>
+      <line class="tick" x1="942.5" y1="143" x2="942.5" y2="139"/>
+      <line class="tick" x1="962.5" y1="143" x2="962.5" y2="139"/>
+      <line class="tick" x1="982.5" y1="143" x2="982.5" y2="139"/>
+      <text class="label" x="962" y="104" text-anchor="middle">FCS</text>
+      <text class="val mono" x="962" y="126" text-anchor="middle">44 d3 ca 95</text>
+    </g>
+    <rect class="brk" x="507" y="78" width="12" height="4"/>
+    <path class="brk-ln" d="M506 83 L512 77 M514 83 L520 77"/>
+    <rect class="brk" x="507" y="142" width="12" height="4"/>
+    <path class="brk-ln" d="M506 147 L512 141 M514 147 L520 141"/>
+    <rect class="brk" x="807" y="78" width="12" height="4"/>
+    <path class="brk-ln" d="M806 83 L812 77 M814 83 L820 77"/>
+    <rect class="brk" x="807" y="142" width="12" height="4"/>
+    <path class="brk-ln" d="M806 147 L812 141 M814 147 L820 141"/>
+  </g>
+
+  <g id="eth-int-details">
+    <text id="eth-int-detail-idle" class="idle" x="521" y="260" text-anchor="middle">Hover a field, or Tab to it, to read what it holds.</text>
+    <g id="eth-int-detail-preamble" class="detail-card">
+      <rect class="card" x="40.5" y="166.5" width="961" height="179" rx="8"/>
+      <path class="notch" d="M101 167.5 L110 157.5 L119 167.5 Z"/>
+      <path class="card" d="M101 166.5 L110 157.5 L119 166.5" fill="none"/>
+      <text class="c-t" x="62" y="198">Preamble</text>
+      <text class="c-m mono" x="980" y="198" text-anchor="end">on the wire, before byte 0 · 7 bytes</text>
+      <line class="rule-l" x1="62" y1="214.5" x2="980" y2="214.5"/>
+      <text class="k" x="62" y="242">value</text>
+      <text class="v mono" x="212" y="242">55 55 55 55 55 55 55</text>
+      <text class="k" x="62" y="268">bits on the wire</text>
+      <text class="v mono" x="212" y="268">10101010 × 7</text>
+      <text class="g" x="412" y="268">alternating: the receiver's clock locks on to it</text>
+      <text class="k" x="62" y="294">seen by</text>
+      <text class="v mono" x="212" y="294">the NIC only</text>
+      <text class="g-hl" x="412" y="294">stripped before software ever sees the frame</text>
+    </g>
+    <g id="eth-int-detail-sfd" class="detail-card">
+      <rect class="card" x="40.5" y="166.5" width="961" height="179" rx="8"/>
+      <path class="notch" d="M181 167.5 L190 157.5 L199 167.5 Z"/>
+      <path class="card" d="M181 166.5 L190 157.5 L199 166.5" fill="none"/>
+      <text class="c-t" x="62" y="198">Start frame delimiter</text>
+      <text class="c-m mono" x="980" y="198" text-anchor="end">on the wire · 1 byte</text>
+      <line class="rule-l" x1="62" y1="214.5" x2="980" y2="214.5"/>
+      <text class="k" x="62" y="242">value</text>
+      <text class="v mono" x="212" y="242">d5</text>
+      <text class="k" x="62" y="268">bits on the wire</text>
+      <text class="v mono" x="212" y="268">10101011</text>
+      <text class="g-hl" x="412" y="268">the closing 11 says: the frame starts with the next bit</text>
+      <text class="k" x="62" y="294">seen by</text>
+      <text class="v mono" x="212" y="294">the NIC only</text>
+      <text class="g" x="412" y="294">stripped together with the preamble</text>
+    </g>
+    <g id="eth-int-detail-dst" class="detail-card">
+      <rect class="card" x="40.5" y="166.5" width="961" height="179" rx="8"/>
+      <path class="notch" d="M263 167.5 L272 157.5 L281 167.5 Z"/>
+      <path class="card" d="M263 166.5 L272 157.5 L281 166.5" fill="none"/>
+      <text class="c-t" x="62" y="198">Destination MAC</text>
+      <text class="c-m mono" x="980" y="198" text-anchor="end">bytes 0–5 · 6 bytes</text>
+      <line class="rule-l" x1="62" y1="214.5" x2="980" y2="214.5"/>
+      <text class="k" x="62" y="242">value</text>
+      <text class="v mono" x="212" y="242">ff:ff:ff:ff:ff:ff</text>
+      <text class="g-hl" x="412" y="242">broadcast</text>
+      <text class="k" x="62" y="268">I/G bit</text>
+      <text class="v mono" x="212" y="268">1</text>
+      <text class="g" x="412" y="268">a group address: many receivers</text>
+      <text class="k" x="62" y="294">accepted by</text>
+      <text class="v mono" x="212" y="294">every station</text>
+      <text class="g" x="412" y="294">which is how ARP can ask before it knows whom to ask</text>
+    </g>
+    <g id="eth-int-detail-src" class="detail-card">
+      <rect class="card" x="40.5" y="166.5" width="961" height="179" rx="8"/>
+      <path class="notch" d="M383 167.5 L392 157.5 L401 167.5 Z"/>
+      <path class="card" d="M383 166.5 L392 157.5 L401 166.5" fill="none"/>
+      <text class="c-t" x="62" y="198">Source MAC</text>
+      <text class="c-m mono" x="980" y="198" text-anchor="end">bytes 6–11 · 6 bytes</text>
+      <line class="rule-l" x1="62" y1="214.5" x2="980" y2="214.5"/>
+      <text class="k" x="62" y="242">value</text>
+      <text class="v mono" x="212" y="242">6e:9a:0b:1c:2d:3e</text>
+      <text class="g" x="412" y="242">the sender, 10.99.0.2</text>
+      <text class="k" x="62" y="268">I/G bit</text>
+      <text class="v mono" x="212" y="268">0</text>
+      <text class="g" x="412" y="268">an individual address: one station</text>
+      <text class="k" x="62" y="294">U/L bit</text>
+      <text class="v mono" x="212" y="294">1</text>
+      <text class="g" x="412" y="294">locally administered, not assigned by a vendor</text>
+      <text class="k" x="62" y="320">checked by</text>
+      <text class="v mono" x="212" y="320">nobody</text>
+      <text class="g-hl" x="412" y="320">any host can write any source address here</text>
+    </g>
+    <g id="eth-int-detail-type" class="detail-card">
+      <rect class="card" x="40.5" y="166.5" width="961" height="179" rx="8"/>
+      <path class="notch" d="M463 167.5 L472 157.5 L481 167.5 Z"/>
+      <path class="card" d="M463 166.5 L472 157.5 L481 166.5" fill="none"/>
+      <text class="c-t" x="62" y="198">EtherType</text>
+      <text class="c-m mono" x="980" y="198" text-anchor="end">bytes 12–13 · 2 bytes</text>
+      <line class="rule-l" x1="62" y1="214.5" x2="980" y2="214.5"/>
+      <text class="k" x="62" y="242">value</text>
+      <text class="v mono" x="212" y="242">08 06</text>
+      <text class="g-hl" x="412" y="242">ARP</text>
+      <text class="k" x="62" y="268">rule</text>
+      <text class="v mono" x="212" y="268">≥ 06 00</text>
+      <text class="g" x="412" y="268">a protocol type; 1500 or less would be a length (802.3)</text>
+      <text class="k" x="62" y="294">common</text>
+      <text class="v mono" x="212" y="294">08 00 · 86 dd</text>
+      <text class="g" x="412" y="294">IPv4 · IPv6</text>
+      <text class="k" x="62" y="320">effect</text>
+      <text class="v mono" x="212" y="320">→ ARP</text>
+      <text class="g" x="412" y="320">the receiver hands the payload to its ARP code</text>
+    </g>
+    <g id="eth-int-detail-arp" class="detail-card">
+      <rect class="card" x="40.5" y="166.5" width="961" height="179" rx="8"/>
+      <path class="notch" d="M633 167.5 L642 157.5 L651 167.5 Z"/>
+      <path class="card" d="M633 166.5 L642 157.5 L651 166.5" fill="none"/>
+      <text class="c-t" x="62" y="198">ARP request, parsed</text>
+      <text class="c-m mono" x="980" y="198" text-anchor="end">bytes 14–41 · 28 bytes · RFC 826</text>
+      <line class="rule-l" x1="62" y1="214.5" x2="980" y2="214.5"/>
+      <text class="k" x="62.0" y="242">hardware type</text>
+      <text class="v mono" x="174.0" y="242">00 01</text>
+      <text class="g" x="320.0" y="242">Ethernet</text>
+      <text class="k" x="62.0" y="268">protocol type</text>
+      <text class="v mono" x="174.0" y="268">08 00</text>
+      <text class="g" x="320.0" y="268">IPv4</text>
+      <text class="k" x="62.0" y="294">address sizes</text>
+      <text class="v mono" x="174.0" y="294">06 04</text>
+      <text class="g" x="320.0" y="294">MAC 6 · IP 4</text>
+      <text class="k" x="62.0" y="320">opcode</text>
+      <text class="v mono" x="174.0" y="320">00 01</text>
+      <text class="g" x="320.0" y="320">request (a reply is 2)</text>
+      <text class="k" x="543.0" y="242">sender MAC</text>
+      <text class="v mono" x="655.0" y="242">6e:9a:0b:1c:2d:3e</text>
+      <text class="g" x="801.0" y="242">the asker</text>
+      <text class="k" x="543.0" y="268">sender IP</text>
+      <text class="v mono" x="655.0" y="268">0a 63 00 02</text>
+      <text class="g" x="801.0" y="268">10.99.0.2</text>
+      <text class="k" x="543.0" y="294">target MAC</text>
+      <text class="v mono" x="655.0" y="294">00:00:00:00:00:00</text>
+      <text class="g-hl" x="801.0" y="294">unknown: the question</text>
+      <text class="k" x="543.0" y="320">target IP</text>
+      <text class="v mono" x="655.0" y="320">0a 63 00 01</text>
+      <text class="g" x="801.0" y="320">10.99.0.1</text>
+    </g>
+    <g id="eth-int-detail-pad" class="detail-card">
+      <rect class="card" x="40.5" y="166.5" width="961" height="179" rx="8"/>
+      <path class="notch" d="M848 167.5 L857 157.5 L866 167.5 Z"/>
+      <path class="card" d="M848 166.5 L857 157.5 L866 166.5" fill="none"/>
+      <text class="c-t" x="62" y="198">Padding</text>
+      <text class="c-m mono" x="980" y="198" text-anchor="end">bytes 42–59 · 18 bytes</text>
+      <line class="rule-l" x1="62" y1="214.5" x2="980" y2="214.5"/>
+      <text class="k" x="62" y="242">value</text>
+      <text class="v mono" x="212" y="242">00 × 18</text>
+      <text class="g" x="412" y="242">zeros</text>
+      <text class="k" x="62" y="268">why</text>
+      <text class="v mono" x="212" y="268">28 + 18 = 46</text>
+      <text class="g-hl" x="412" y="268">a payload may not be shorter than 46 bytes</text>
+      <text class="k" x="62" y="294">added by</text>
+      <text class="v mono" x="212" y="294">the sender</text>
+      <text class="g" x="412" y="294">the NIC or driver, not ARP</text>
+      <text class="k" x="62" y="320">ignored by</text>
+      <text class="v mono" x="212" y="320">ARP</text>
+      <text class="g" x="412" y="320">it knows its own message is 28 bytes</text>
+    </g>
+    <g id="eth-int-detail-fcs" class="detail-card">
+      <rect class="card" x="40.5" y="166.5" width="961" height="179" rx="8"/>
+      <path class="notch" d="M953 167.5 L962 157.5 L971 167.5 Z"/>
+      <path class="card" d="M953 166.5 L962 157.5 L971 166.5" fill="none"/>
+      <text class="c-t" x="62" y="198">Frame check sequence</text>
+      <text class="c-m mono" x="980" y="198" text-anchor="end">bytes 60–63 · 4 bytes</text>
+      <line class="rule-l" x1="62" y1="214.5" x2="980" y2="214.5"/>
+      <text class="k" x="62" y="242">value</text>
+      <text class="v mono" x="212" y="242">44 d3 ca 95</text>
+      <text class="g" x="412" y="242">CRC-32 0x95cad344, low byte first</text>
+      <text class="k" x="62" y="268">covers</text>
+      <text class="v mono" x="212" y="268">bytes 0–59</text>
+      <text class="g-hl" x="412" y="268">destination through padding</text>
+      <text class="k" x="62" y="294">on mismatch</text>
+      <text class="v mono" x="212" y="294">dropped</text>
+      <text class="g" x="412" y="294">silently, and counted as a receive error</text>
+      <text class="k" x="62" y="320">total</text>
+      <text class="v mono" x="212" y="320">60 + 4 = 64</text>
+      <text class="g" x="412" y="320">the smallest frame Ethernet allows</text>
+    </g>
+  </g>
+</svg>
