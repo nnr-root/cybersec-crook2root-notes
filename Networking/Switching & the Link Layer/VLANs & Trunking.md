@@ -32,7 +32,7 @@ Without VLANs, a switch is one broadcast domain — every port can reach every o
 This is the primary segmentation tool in a wired network. Finance, guests, voice phones, and management can share physical switches while remaining logically isolated, and the isolation is enforced in switch hardware rather than by physical separation. The security value is direct: an attacker who compromises a device in the guest VLAN cannot reach the finance VLAN at Layer 2, because the two are different broadcast domains that meet only at a router where policy applies.
 
 > [!tip] The analogy, and where it breaks
-> A VLAN is like colour-coding desks in an open office so only same-colour desks may talk. It captures logical grouping over physical layout. It breaks because the "colour" travels *in the frame* as a tag that can, under weak configuration, be forged or stacked — the analogy has no equivalent of an attacker relabelling their own desk.
+> A VLAN is like colour-coding desks in an open office so only same-colour desks may talk. It captures logical grouping over physical layout. The analogy breaks because the "colour" travels *in the frame* as a tag that can, under weak configuration, be forged or stacked — the analogy has no equivalent of an attacker relabelling their own desk.
 
 ## The 802.1Q Tag
 
@@ -163,9 +163,7 @@ sequenceDiagram
     Note over A,T: One-way injection; no reply path
 ```
 
-![[vlan-double-tag-peel.png|The same journey at the bytes. Top: the frame as the attacker builds it, carrying two stacked tags. Middle: the first switch has removed the outer tag because it matched the native VLAN, and every field behind it has moved up — the frame is now shorter by exactly one tag. Bottom: the second switch removes the inner tag on delivery. The payload block is the same width in all three rows; only the headers change.]]
-
-Follow one field across the three rows. The tag is not blanked or ignored — it is **removed**, and the frame physically shortens by four bytes at each hop while the payload it carries is never touched. That is why the inner tag arrives looking exactly like an ordinary single-tagged frame to the second switch: by the time it gets there, nothing distinguishes it from a legitimate frame for VLAN 20. The second switch is not fooled, and it has not been attacked. It is doing its job correctly on a frame the first switch should never have forwarded.
+Follow the frame across the two hops in the sequence above. The tag is not blanked or ignored — it is **removed**, and the frame physically shortens by four bytes at each hop while the payload it carries is never touched. That is why the inner tag arrives looking exactly like an ordinary single-tagged frame to the second switch: by the time it gets there, nothing distinguishes it from a legitimate frame for VLAN 20. The second switch is not fooled, and it has not been attacked. It is doing its job correctly on a frame the first switch should never have forwarded.
 
 Double tagging is one-directional — the attacker can inject frames into the target VLAN but receives no replies, because the return path has no matching double-tag trick. That still enables meaningful attacks: injecting into a management VLAN, or triggering a reflected response to a third party. The defence is to make the native VLAN an unused, dedicated VLAN that carries no real traffic and to which no access port is assigned, so an attacker is never on it, and to tag the native VLAN explicitly where the hardware allows.
 

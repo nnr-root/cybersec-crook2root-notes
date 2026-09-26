@@ -6,7 +6,7 @@ tags:
   - cyber/networking/layer2
   - type/technique
   - difficulty/medium
-visual-verified: 2026-09-02
+visual-verified: 2026-09-26
 Domain:
   - "[[Switching & the Link Layer]]"
 Color: "#42D4F4"
@@ -146,7 +146,7 @@ Eighteen hundred drops against fourteen thousand forwarded is not a tuning probl
 
 ### What Each Control Actually Covers
 
-![[l2-control-coverage.png|Rows are the attacks — MAC flooding, ARP spoofing, rogue DHCP, VLAN hopping, STP takeover, IP spoofing. Columns are the controls, in the same order: 802.1X, port security, DHCP snooping, Dynamic ARP Inspection, IP Source Guard, BPDU Guard. A filled cell means that control stops that attack from an untrusted port.]]
+![[l2-control-coverage.svg|Rows are the attacks — MAC flooding, ARP spoofing, rogue DHCP, VLAN hopping, STP takeover, IP spoofing. Columns are the controls, in the same order: 802.1X, port security, DHCP snooping, Dynamic ARP Inspection, IP Source Guard, BPDU Guard. A filled cell means that control stops that attack from an untrusted port.]]
 
 The shape is the argument. One column is solid and every other column holds exactly one cell, because 802.1X is the only control here that addresses the cause rather than a symptom — an unauthenticated device never reaches the segment, so there is nothing for it to flood, forge or claim. Everything to the right of it is a specific answer to a specific lie.
 

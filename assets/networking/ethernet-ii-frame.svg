@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 276" width="1000" height="276" role="img" aria-labelledby="eth2-title eth2-desc" data-c2r-asset="ethernet-ii-frame">
+  <title id="eth2-title">Ethernet II frame: an ARP request padded to the 64-byte minimum</title>
+  <desc id="eth2-desc">An Ethernet II frame carrying the ARP request who-has 10.99.0.1 tell 10.99.0.2, byte for byte, padded as a physical NIC sends it. On the wire it is preceded by a 7-byte preamble (55 55 55 55 55 55 55) and a 1-byte start frame delimiter (d5). The frame itself starts with the 14-byte MAC header: destination MAC ff:ff:ff:ff:ff:ff (broadcast), source MAC 6e:9a:0b:1c:2d:3e, and EtherType 08 06 (ARP). The payload, which must be 46 to 1500 bytes, holds the 28-byte ARP request plus 18 bytes of padding to reach the minimum. The 4-byte frame check sequence, 44 d3 ca 95, is a CRC-32 of the 60 bytes from the destination MAC to the end of the padding, making 64 bytes: the smallest frame Ethernet allows.</desc>
+  <style><![CDATA[
+    .bg      { fill: var(--c2r-svg-bg, var(--c2r-ground, #13171B)); }
+    .strip   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); }
+    .lead    { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-dasharray: 3 3; }
+    .sep     { stroke: var(--c2r-line, #2F3440); }
+    .tick    { stroke: var(--c2r-line-strong, #4A5160); }
+    .tint    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.09; }
+    .head    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.28; opacity: 0; }
+    .acc     { stroke: var(--c2r-accent, #E8B04C); fill: none; }
+    .acc-dot { fill: var(--c2r-accent, #E8B04C); }
+    .rule    { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.5; fill: none; }
+    .brk     { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln  { stroke: var(--c2r-line-strong, #4A5160); }
+    .hatch-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.4; }
+    .knock   { paint-order: stroke; stroke: var(--c2r-surface, #1B2026); stroke-width: 6px; stroke-linejoin: round; }
+    .sans    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono    { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .t-title { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .t-sub   { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .t-name  { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 500; }
+    .t-quiet { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 500; }
+    .t-group { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .t-gacc  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .t-hex   { fill: var(--c2r-text, #E6E8EE); font-size: 11.5px; }
+    .t-hexq  { fill: var(--c2r-muted, #9BA3AF); font-size: 11.5px; }
+    .t-desc  { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .t-num   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .t-note  { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    svg[data-territory="offensive"] { --c2r-accent: #F96040; }
+    svg[data-territory="deep"]      { --c2r-accent: #9B8CFF; }
+    @media (prefers-reduced-motion: no-preference) {
+      .head { animation: eth2-head 12s linear infinite; }
+      @keyframes eth2-head {
+        0% { opacity: 0; transform: translateX(0px); }
+        3% { opacity: 1; transform: translateX(0px); }
+        40% { opacity: 1; transform: translateX(882px); }
+        43%, 100% { opacity: 0; transform: translateX(882px); }
+      }
+      .crc-a, .crc-b { stroke-dasharray: 1; }
+      .crc-a { animation: eth2-crc-a 12s ease-in-out infinite; }
+      .crc-b { animation: eth2-crc-b 12s ease-in-out infinite; }
+      .crc-c { animation: eth2-crc-c 12s ease-in-out infinite; }
+      @keyframes eth2-crc-a { 0%, 37% { stroke-dashoffset: 1; } 43%, 94% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 1; } }
+      @keyframes eth2-crc-b { 0%, 43% { stroke-dashoffset: 1; } 52%, 94% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 1; } }
+      @keyframes eth2-crc-c { 0%, 52% { opacity: 0; } 57%, 94% { opacity: 1; } 100% { opacity: 0; } }
+      .lit0 { animation: eth2-lit0 12s ease-out infinite; }
+      @keyframes eth2-lit0 { 0%, 6.15% { opacity: 0.4; } 7.65%, 94% { opacity: 1; } 100% { opacity: 0.4; } }
+      .lit1 { animation: eth2-lit1 12s ease-out infinite; }
+      @keyframes eth2-lit1 { 0%, 9.75% { opacity: 0.4; } 11.25%, 94% { opacity: 1; } 100% { opacity: 0.4; } }
+      .lit2 { animation: eth2-lit2 12s ease-out infinite; }
+      @keyframes eth2-lit2 { 0%, 13.4% { opacity: 0.4; } 14.9%, 94% { opacity: 1; } 100% { opacity: 0.4; } }
+      .lit3 { animation: eth2-lit3 12s ease-out infinite; }
+      @keyframes eth2-lit3 { 0%, 18.8% { opacity: 0.4; } 20.3%, 94% { opacity: 1; } 100% { opacity: 0.4; } }
+      .lit4 { animation: eth2-lit4 12s ease-out infinite; }
+      @keyframes eth2-lit4 { 0%, 22.4% { opacity: 0.4; } 23.9%, 94% { opacity: 1; } 100% { opacity: 0.4; } }
+      .lit5 { animation: eth2-lit5 12s ease-out infinite; }
+      @keyframes eth2-lit5 { 0%, 27.19% { opacity: 0.4; } 28.69%, 94% { opacity: 1; } 100% { opacity: 0.4; } }
+      .lit6 { animation: eth2-lit6 12s ease-out infinite; }
+      @keyframes eth2-lit6 { 0%, 33.74% { opacity: 0.4; } 35.24%, 94% { opacity: 1; } 100% { opacity: 0.4; } }
+      .lit7 { animation: eth2-lit7 12s ease-out infinite; }
+      @keyframes eth2-lit7 { 0%, 57% { opacity: 0.4; } 58.5%, 94% { opacity: 1; } 100% { opacity: 0.4; } }
+    }
+    svg:hover *, svg[data-paused] * { animation-play-state: paused !important; }
+  ]]></style>
+  <defs>
+    <clipPath id="eth2-frame"><rect x="236" y="128" width="716" height="56" rx="6"/></clipPath>
+    <pattern id="eth2-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line class="hatch-ln" x1="0" y1="0" x2="0" y2="6"/></pattern>
+  </defs>
+  <rect class="bg" width="1000" height="276" rx="8"/>
+  <text class="sans t-title" x="48" y="46">Ethernet II frame<tspan class="t-sub" dx="10">the ARP request above, as a physical NIC sends it · sizes in bytes</tspan></text>
+  <text class="sans t-group" x="136.0" y="86" text-anchor="middle">stripped by the NIC</text>
+  <path class="rule" d="M48.5 99 V94.5 H223.5 V99"/>
+  <text class="sans t-group" x="390.0" y="86" text-anchor="middle">MAC header · 14 bytes</text>
+  <path class="rule" d="M236.5 99 V94.5 H543.5 V99"/>
+  <text class="sans t-gacc" x="704.0" y="86" text-anchor="middle">padded to the 46-byte minimum</text>
+  <path class="acc" d="M544.5 99 V94.5 H863.5 V99"/>
+  <text class="sans t-quiet" x="125.0" y="118" text-anchor="middle">preamble</text>
+  <text class="sans t-quiet" x="213.0" y="118" text-anchor="middle">SFD</text>
+  <text class="sans t-name" x="302.0" y="118" text-anchor="middle">destination</text>
+  <text class="sans t-name" x="434.0" y="118" text-anchor="middle">source</text>
+  <text class="sans t-name" x="522.0" y="118" text-anchor="middle">type</text>
+  <text class="sans t-name" x="704.0" y="118" text-anchor="middle">payload · 46–1500</text>
+  <text class="sans t-name" x="908.0" y="118" text-anchor="middle">FCS</text>
+  <rect class="lead" x="48.5" y="128.5" width="175" height="55" rx="6"/>
+  <line class="sep" x1="202.5" y1="129" x2="202.5" y2="183"/>
+  <rect class="strip" x="236.5" y="128.5" width="715" height="55" rx="6"/>
+  <rect class="tint" x="544" y="128" width="320" height="56"/>
+  <rect fill="url(#eth2-hatch)" x="735" y="129" width="129" height="54"/>
+  <path class="acc" stroke-width="2" d="M544 129 H864"/>
+  <line class="sep" x1="368.5" y1="129" x2="368.5" y2="183"/>
+  <line class="sep" x1="500.5" y1="129" x2="500.5" y2="183"/>
+  <line class="sep" x1="544.5" y1="129" x2="544.5" y2="183"/>
+  <line class="sep" x1="864.5" y1="129" x2="864.5" y2="183"/>
+  <line class="sep" x1="734.5" y1="136" x2="734.5" y2="176" stroke-dasharray="2 3"/>
+  <line class="tick" x1="70.5" y1="183" x2="70.5" y2="178"/>
+  <line class="tick" x1="92.5" y1="183" x2="92.5" y2="178"/>
+  <line class="tick" x1="114.5" y1="183" x2="114.5" y2="178"/>
+  <line class="tick" x1="136.5" y1="183" x2="136.5" y2="178"/>
+  <line class="tick" x1="158.5" y1="183" x2="158.5" y2="178"/>
+  <line class="tick" x1="180.5" y1="183" x2="180.5" y2="178"/>
+  <line class="tick" x1="258.5" y1="183" x2="258.5" y2="178"/>
+  <line class="tick" x1="280.5" y1="183" x2="280.5" y2="178"/>
+  <line class="tick" x1="302.5" y1="183" x2="302.5" y2="178"/>
+  <line class="tick" x1="324.5" y1="183" x2="324.5" y2="178"/>
+  <line class="tick" x1="346.5" y1="183" x2="346.5" y2="178"/>
+  <line class="tick" x1="390.5" y1="183" x2="390.5" y2="178"/>
+  <line class="tick" x1="412.5" y1="183" x2="412.5" y2="178"/>
+  <line class="tick" x1="434.5" y1="183" x2="434.5" y2="178"/>
+  <line class="tick" x1="456.5" y1="183" x2="456.5" y2="178"/>
+  <line class="tick" x1="478.5" y1="183" x2="478.5" y2="178"/>
+  <line class="tick" x1="522.5" y1="183" x2="522.5" y2="178"/>
+  <line class="tick" x1="886.5" y1="183" x2="886.5" y2="178"/>
+  <line class="tick" x1="908.5" y1="183" x2="908.5" y2="178"/>
+  <line class="tick" x1="930.5" y1="183" x2="930.5" y2="178"/>
+  <rect class="brk" x="689" y="126" width="12" height="4"/>
+  <path class="brk-ln" fill="none" d="M688 131 L694 125 M696 131 L702 125"/>
+  <rect class="brk" x="689" y="182" width="12" height="4"/>
+  <path class="brk-ln" fill="none" d="M688 187 L694 181 M696 187 L702 181"/>
+  <rect class="head" x="48" y="131" width="22" height="50" rx="4"/>
+  <text class="mono t-hexq lit0" x="125.0" y="160.0" text-anchor="middle">55 55 55 55 55 55 55</text>
+  <text class="mono t-hexq lit1" x="213.0" y="160.0" text-anchor="middle">d5</text>
+  <text class="mono t-hex lit2" x="302.0" y="160.0" text-anchor="middle">ff:ff:ff:ff:ff:ff</text>
+  <text class="mono t-hex lit3" x="434.0" y="160.0" text-anchor="middle">6e:9a:0b:1c:2d:3e</text>
+  <text class="mono t-hex lit4" x="522.0" y="160.0" text-anchor="middle">08 06</text>
+  <text class="sans t-desc lit5" x="639.0" y="160.0" text-anchor="middle">ARP request</text>
+  <text class="sans t-desc lit6" x="799.0" y="160.0" text-anchor="middle">padding</text>
+  <text class="mono t-hex lit7" x="908.0" y="160.0" text-anchor="middle">44 d3 ca 95</text>
+  <text class="mono t-num" x="125.0" y="206" text-anchor="middle">7</text>
+  <text class="mono t-num" x="213.0" y="206" text-anchor="middle">1</text>
+  <text class="mono t-num" x="302.0" y="206" text-anchor="middle">6</text>
+  <text class="mono t-num" x="434.0" y="206" text-anchor="middle">6</text>
+  <text class="mono t-num" x="522.0" y="206" text-anchor="middle">2</text>
+  <text class="mono t-num" x="639.0" y="206" text-anchor="middle">28</text>
+  <text class="mono t-num" x="799.0" y="206" text-anchor="middle">18</text>
+  <text class="mono t-num" x="908.0" y="206" text-anchor="middle">4</text>
+  <path class="acc crc-a" pathLength="1" stroke-width="1.25" d="M236.5 223 V228 H856"/>
+  <path class="acc crc-b" pathLength="1" stroke-width="1.25" d="M856 228 C904 228, 930.0 224, 930.0 192"/>
+  <path class="acc-dot crc-c" d="M930.0 187 l-4 8 h8 z"/>
+  <text class="sans t-note crc-c" x="550.0" y="250" text-anchor="middle">the FCS is a CRC-32 of these 60 bytes · 60 + 4 = 64, the smallest frame allowed</text>
+</svg>

@@ -1,0 +1,261 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 536" width="720" height="536"
+     role="group" aria-labelledby="slf-i-title slf-i-desc" data-c2r-asset="switch-learn-flood">
+  <title id="slf-i-title">How a switch learns a source and floods an unknown destination</title>
+  <desc id="slf-i-desc">Switch SW-01, VLAN 10, with four access ports. R1 (10.10.10.2) is on Gi0/1, R2 (10.10.10.3) on Gi0/2, WS-014 (10.10.10.14) on Gi0/3 and WS-030 (10.10.10.30) on Gi0/4. The MAC address table already holds R1 and R2. WS-014 sends a frame from 00:00:5e:00:53:0e to 00:00:5e:00:53:1e. Step 1: the frame arrives on Gi0/3 and the switch records its source, 00:00:5e:00:53:0e, against Gi0/3. Step 2: the destination 00:00:5e:00:53:1e has no entry, because WS-030 has been silent past the ageing timer, so the switch floods the frame out Gi0/1, Gi0/2 and Gi0/4: every port except the one it arrived on, three copies. R1 and R2 discard theirs; WS-030 keeps its copy. Step 3: WS-030 replies; the switch learns 00:00:5e:00:53:1e on Gi0/4 and sends the reply out Gi0/3 alone.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .node        { cursor: pointer; outline: none; transition: opacity 160ms ease; }
+    .node .hl    { transition: stroke 160ms ease, fill-opacity 160ms ease; }
+    .detail-card { opacity: 0; pointer-events: none; transition: opacity 160ms ease; }
+    .card   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-accent, #E8B04C); stroke-opacity: 0.45; stroke-width: 1; }
+    .notch  { fill: var(--c2r-surface, #1B2026); }
+    .k      { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; }
+    .v      { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; }
+    .g      { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .g-hl   { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 500; }
+    .c-t    { fill: var(--c2r-text, #E6E8EE); font-size: 14px; font-weight: 600; }
+    .c-m    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .rule-l { stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .idle   { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; }
+    @media (prefers-reduced-motion: reduce) { .node, .node .hl, .detail-card { transition: none; } }
+    .sw      { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .port    { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .host    { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tbl     { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .row-hl  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .link    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1.5; }
+    .link-a  { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; }
+    .head    { fill: var(--c2r-accent, #E8B04C); }
+    .conn    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; stroke-dasharray: 3 3; fill: none; }
+    .sw-n    { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .sw-m    { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .dec     { fill: var(--c2r-text-soft, #C9CED6); font-size: 11.5px; }
+    .dec-a   { fill: var(--c2r-accent, #E8B04C); font-size: 11.5px; font-weight: 500; }
+    .p-l     { fill: var(--c2r-text-soft, #C9CED6); font-size: 11px; }
+    .h-n     { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 600; }
+    .h-a     { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .fr      { fill: var(--c2r-text-soft, #C9CED6); font-size: 10.5px; }
+    .verdict { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .verdict-a { fill: var(--c2r-accent, #E8B04C); font-size: 11px; font-weight: 600; }
+    .t-h     { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .t-v     { fill: var(--c2r-text, #E6E8EE); font-size: 11.5px; }
+    .t-vq    { fill: var(--c2r-muted, #9BA3AF); font-size: 11.5px; }
+    .t-sep   { stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .node:hover .hl,
+    svg:not(:has(.node:hover)) .node:focus .hl,
+    svg[data-active="1"] #slf-i-node-1 .hl,
+    svg[data-active="2"] #slf-i-node-2 .hl,
+    svg[data-active="3"] #slf-i-node-3 .hl,
+    svg[data-active="4"] #slf-i-node-4 .hl { stroke: var(--c2r-accent, #E8B04C); }
+    svg:has(.node:hover) .node:not(:hover),
+    svg:not(:has(.node:hover)):has(.node:focus) .node:not(:focus),
+    svg[data-active] .node { opacity: 0.55; }
+    svg[data-active="1"] #slf-i-node-1, svg[data-active="2"] #slf-i-node-2, svg[data-active="3"] #slf-i-node-3, svg[data-active="4"] #slf-i-node-4 { opacity: 1; }
+    svg:has(#slf-i-node-1:hover) #slf-i-detail-1,
+    svg:not(:has(.node:hover)):has(#slf-i-node-1:focus) #slf-i-detail-1,
+    svg[data-active="1"] #slf-i-detail-1,
+    svg:has(#slf-i-node-2:hover) #slf-i-detail-2,
+    svg:not(:has(.node:hover)):has(#slf-i-node-2:focus) #slf-i-detail-2,
+    svg[data-active="2"] #slf-i-detail-2,
+    svg:has(#slf-i-node-3:hover) #slf-i-detail-3,
+    svg:not(:has(.node:hover)):has(#slf-i-node-3:focus) #slf-i-detail-3,
+    svg[data-active="3"] #slf-i-detail-3,
+    svg:has(#slf-i-node-4:hover) #slf-i-detail-4,
+    svg:not(:has(.node:hover)):has(#slf-i-node-4:focus) #slf-i-detail-4,
+    svg[data-active="4"] #slf-i-detail-4 { opacity: 1; }
+    #slf-i-idle { transition: opacity 160ms ease; }
+    svg:has(.node:hover) #slf-i-idle, svg:has(.node:focus) #slf-i-idle, svg[data-active] #slf-i-idle { opacity: 0; }
+    
+    .node .link { transition: stroke 160ms ease; }
+    .hit { fill: transparent; }
+  ]]></style>
+  <rect class="bg" width="720" height="536" rx="8"/>
+  <text class="title" x="40" y="42">How a switch learns <tspan class="sub" dx="8">record the source, then forward or flood</tspan></text>
+  <rect class="sw" x="40.5" y="76.5" width="379" height="99" rx="8"/>
+  <text class="sw-n" x="56" y="100">SW-01</text>
+  <text class="sw-m" x="104" y="100">access switch · VLAN 10</text>
+  <text class="mono" x="56" y="128" xml:space="preserve"><tspan class="dec">learn   </tspan><tspan class="dec-a">src 00:00:5e:00:53:0e</tspan><tspan class="dec"> → Gi0/3</tspan></text>
+  <text class="mono" x="56" y="146" xml:space="preserve"><tspan class="dec">look up </tspan><tspan class="dec">dst 00:00:5e:00:53:1e</tspan><tspan class="dec-a"> → none: flood</tspan></text>
+  <g id="slf-i-node-1" class="node" tabindex="0" aria-label="Gi0/1, R1, 10.10.10.2" aria-describedby="slf-i-detail-1">
+    <rect class="hit" x="41" y="152" width="94" height="152"/>
+    <line class="link" x1="88" y1="176" x2="88" y2="246"/>
+    <rect class="port" x="61.5" y="153.5" width="53" height="22" rx="3"/>
+  <text class="p-l mono" x="88" y="169" text-anchor="middle">Gi0/1</text>
+    <rect class="host hl" x="43.5" y="246.5" width="89" height="55" rx="6"/>
+  <text class="h-n" x="88" y="265" text-anchor="middle">R1</text>
+  <text class="h-a mono" x="88" y="280" text-anchor="middle">10.10.10.2</text>
+  <text class="h-a mono" x="88" y="294" text-anchor="middle">…53:02</text>
+  </g>
+  <g id="slf-i-node-2" class="node" tabindex="0" aria-label="Gi0/2, R2, 10.10.10.3" aria-describedby="slf-i-detail-2">
+    <rect class="hit" x="135" y="152" width="94" height="152"/>
+    <line class="link" x1="182" y1="176" x2="182" y2="246"/>
+    <rect class="port" x="155.5" y="153.5" width="53" height="22" rx="3"/>
+  <text class="p-l mono" x="182" y="169" text-anchor="middle">Gi0/2</text>
+    <rect class="host hl" x="137.5" y="246.5" width="89" height="55" rx="6"/>
+  <text class="h-n" x="182" y="265" text-anchor="middle">R2</text>
+  <text class="h-a mono" x="182" y="280" text-anchor="middle">10.10.10.3</text>
+  <text class="h-a mono" x="182" y="294" text-anchor="middle">…53:03</text>
+  </g>
+  <g id="slf-i-node-3" class="node" tabindex="0" aria-label="Gi0/3, WS-014, 10.10.10.14" aria-describedby="slf-i-detail-3">
+    <rect class="hit" x="231" y="152" width="94" height="152"/>
+    <line class="link" x1="278" y1="176" x2="278" y2="246"/>
+    <rect class="port" x="251.5" y="153.5" width="53" height="22" rx="3"/>
+  <text class="p-l mono" x="278" y="169" text-anchor="middle">Gi0/3</text>
+    <rect class="host hl" x="233.5" y="246.5" width="89" height="55" rx="6"/>
+  <text class="h-n" x="278" y="265" text-anchor="middle">WS-014</text>
+  <text class="h-a mono" x="278" y="280" text-anchor="middle">10.10.10.14</text>
+  <text class="h-a mono" x="278" y="294" text-anchor="middle">…53:0e</text>
+  </g>
+  <g id="slf-i-node-4" class="node" tabindex="0" aria-label="Gi0/4, WS-030, 10.10.10.30" aria-describedby="slf-i-detail-4">
+    <rect class="hit" x="325" y="152" width="94" height="152"/>
+    <line class="link" x1="372" y1="176" x2="372" y2="246"/>
+    <rect class="port" x="345.5" y="153.5" width="53" height="22" rx="3"/>
+  <text class="p-l mono" x="372" y="169" text-anchor="middle">Gi0/4</text>
+    <rect class="host hl" x="327.5" y="246.5" width="89" height="55" rx="6"/>
+  <text class="h-n" x="372" y="265" text-anchor="middle">WS-030</text>
+  <text class="h-a mono" x="372" y="280" text-anchor="middle">10.10.10.30</text>
+  <text class="h-a mono" x="372" y="294" text-anchor="middle">…53:1e</text>
+  </g>
+  <g>
+    <line class="link-a" x1="278" y1="185" x2="278" y2="246"/>
+    <path class="head" d="M278 177 l-5 9 h10 z"/>
+  <text class="fr mono" x="286" y="209">src …53:0e</text>
+  <text class="fr mono" x="286" y="223">dst …53:1e</text>
+  </g>
+  <g>
+    <line class="link-a" x1="88" y1="176" x2="88" y2="237"/>
+    <path class="head" d="M88 245 l-5 -9 h10 z"/>
+    <line class="link-a" x1="182" y1="176" x2="182" y2="237"/>
+    <path class="head" d="M182 245 l-5 -9 h10 z"/>
+    <line class="link-a" x1="372" y1="176" x2="372" y2="237"/>
+    <path class="head" d="M372 245 l-5 -9 h10 z"/>
+  </g>
+  <text class="verdict" x="88" y="320" text-anchor="middle">dropped</text>
+  <text class="verdict" x="182" y="320" text-anchor="middle">dropped</text>
+  <text class="verdict-a" x="372" y="320" text-anchor="middle">kept</text>
+  <g id="slf-i-table">
+    <rect class="tbl" x="444.5" y="76.5" width="235" height="138" rx="6"/>
+  <text class="t-h" x="458" y="98">MAC address</text>
+  <text class="t-h" x="666" y="98" text-anchor="end">port</text>
+    <line class="t-sep" x1="445" y1="106.5" x2="679" y2="106.5"/>
+  <text class="t-vq mono" x="458" y="120">00:00:5e:00:53:02</text>
+  <text class="t-vq mono" x="666" y="120" text-anchor="end">Gi0/1</text>
+  <text class="t-vq mono" x="458" y="146">00:00:5e:00:53:03</text>
+  <text class="t-vq mono" x="666" y="146" text-anchor="end">Gi0/2</text>
+    <g>
+      <rect class="row-hl" x="445" y="155" width="234" height="24"/>
+      <text class="t-v mono" x="458" y="172">00:00:5e:00:53:0e</text>
+      <text class="t-v mono" x="666" y="172" text-anchor="end">Gi0/3</text>
+    </g>
+  </g>
+  <path class="conn" d="M420 124 H432.0 V168 H444"/>
+  <text id="slf-i-idle" class="idle" x="360" y="432" text-anchor="middle">Hover a port, or Tab to it, to read what the switch knows about it.</text>
+  <g id="slf-i-cards">
+    <g id="slf-i-detail-1" class="detail-card">
+      <rect class="card" x="40.5" y="340.5" width="639" height="175" rx="8"/>
+      <path class="notch" d="M79 341.5 L88 331.5 L97 341.5 Z"/>
+      <path class="card" d="M79 340.5 L88 331.5 L97 340.5" fill="none"/>
+      <text class="c-t" x="62" y="372">Gi0/1 · R1</text>
+      <text class="c-m mono" x="658" y="372" text-anchor="end">10.10.10.2</text>
+      <line class="rule-l" x1="62" y1="388.5" x2="658" y2="388.5"/>
+      <text class="k" x="62" y="416">MAC</text>
+      <text class="v mono" x="190" y="416">00:00:5e:00:53:02</text>
+      <text class="g" x="390" y="416">learned before this frame</text>
+      <text class="k" x="62" y="441">in the table</text>
+      <text class="v mono" x="190" y="441">yes</text>
+      <text class="g" x="390" y="441">R1 has spoken recently</text>
+      <text class="k" x="62" y="466">this frame</text>
+      <text class="v mono" x="190" y="466">a flooded copy</text>
+      <text class="g-hl" x="390" y="466">not addressed to R1: dropped</text>
+    </g>
+    <g id="slf-i-detail-2" class="detail-card">
+      <rect class="card" x="40.5" y="340.5" width="639" height="175" rx="8"/>
+      <path class="notch" d="M173 341.5 L182 331.5 L191 341.5 Z"/>
+      <path class="card" d="M173 340.5 L182 331.5 L191 340.5" fill="none"/>
+      <text class="c-t" x="62" y="372">Gi0/2 · R2</text>
+      <text class="c-m mono" x="658" y="372" text-anchor="end">10.10.10.3</text>
+      <line class="rule-l" x1="62" y1="388.5" x2="658" y2="388.5"/>
+      <text class="k" x="62" y="416">MAC</text>
+      <text class="v mono" x="190" y="416">00:00:5e:00:53:03</text>
+      <text class="g" x="390" y="416">learned before this frame</text>
+      <text class="k" x="62" y="441">in the table</text>
+      <text class="v mono" x="190" y="441">yes</text>
+      <text class="g" x="390" y="441">R2 has spoken recently</text>
+      <text class="k" x="62" y="466">this frame</text>
+      <text class="v mono" x="190" y="466">a flooded copy</text>
+      <text class="g-hl" x="390" y="466">not addressed to R2: dropped</text>
+    </g>
+    <g id="slf-i-detail-3" class="detail-card">
+      <rect class="card" x="40.5" y="340.5" width="639" height="175" rx="8"/>
+      <path class="notch" d="M269 341.5 L278 331.5 L287 341.5 Z"/>
+      <path class="card" d="M269 340.5 L278 331.5 L287 340.5" fill="none"/>
+      <text class="c-t" x="62" y="372">Gi0/3 · WS-014</text>
+      <text class="c-m mono" x="658" y="372" text-anchor="end">10.10.10.14</text>
+      <line class="rule-l" x1="62" y1="388.5" x2="658" y2="388.5"/>
+      <text class="k" x="62" y="416">MAC</text>
+      <text class="v mono" x="190" y="416">00:00:5e:00:53:0e</text>
+      <text class="g-hl" x="390" y="416">the frame's source</text>
+      <text class="k" x="62" y="441">in the table</text>
+      <text class="v mono" x="190" y="441">learned now</text>
+      <text class="g-hl" x="390" y="441">written as the frame arrives</text>
+      <text class="k" x="62" y="466">this frame</text>
+      <text class="v mono" x="190" y="466">arrived here</text>
+      <text class="g" x="390" y="466">never sent back out this port</text>
+      <text class="k" x="62" y="491">the reply</text>
+      <text class="v mono" x="190" y="491">leaves here</text>
+      <text class="g" x="390" y="491">the one port the reply uses</text>
+    </g>
+    <g id="slf-i-detail-4" class="detail-card">
+      <rect class="card" x="40.5" y="340.5" width="639" height="175" rx="8"/>
+      <path class="notch" d="M363 341.5 L372 331.5 L381 341.5 Z"/>
+      <path class="card" d="M363 340.5 L372 331.5 L381 340.5" fill="none"/>
+      <text class="c-t" x="62" y="372">Gi0/4 · WS-030</text>
+      <text class="c-m mono" x="658" y="372" text-anchor="end">10.10.10.30</text>
+      <line class="rule-l" x1="62" y1="388.5" x2="658" y2="388.5"/>
+      <text class="k" x="62" y="416">MAC</text>
+      <text class="v mono" x="190" y="416">00:00:5e:00:53:1e</text>
+      <text class="g-hl" x="390" y="416">the frame's destination</text>
+      <text class="k" x="62" y="441">in the table</text>
+      <text class="v mono" x="190" y="441">no entry</text>
+      <text class="g-hl" x="390" y="441">aged out: 5 minutes of silence</text>
+      <text class="k" x="62" y="466">this frame</text>
+      <text class="v mono" x="190" y="466">a flooded copy</text>
+      <text class="g" x="390" y="466">the one copy that is wanted</text>
+      <text class="k" x="62" y="491">the reply</text>
+      <text class="v mono" x="190" y="491">teaches the switch</text>
+      <text class="g" x="390" y="491">learned here, unicast from now</text>
+    </g>
+  </g>
+</svg>

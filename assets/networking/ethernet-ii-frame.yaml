@@ -1,0 +1,70 @@
+# Sidecar for assets/networking/ethernet-ii-frame.svg (+ .narrow.svg)
+# Schema: docs/templates/Crook2Root Style Bible.md → "Asset sidecars"
+
+slug: ethernet-ii-frame
+title: "Ethernet II frame: an ARP request padded to the 64-byte minimum"
+tier: 2                      # 0 reuse · 1 Mermaid · 2 authored SVG · 3 asciinema
+kind: diagram
+treatment: animated   # has subtle motion; see docs/templates/diagram-library-guide.md
+archetype: A
+status: approved
+created: 2026-09-25
+author: Claude (Crook2Root design system), approved by Salih
+
+files:
+  - path: assets/networking/ethernet-ii-frame.svg
+    variant: wide
+    viewbox: "0 0 1000 276"
+    min_render_width: 720    # below this, serve the narrow variant
+  - path: assets/networking/ethernet-ii-frame.narrow.svg
+    variant: narrow
+    viewbox: "0 0 420 554"
+    max_render_width: 719
+  - path: assets/networking/ethernet-ii-frame.py
+    variant: source          # generates both SVGs; computes every value drawn
+
+style:
+  tokens: docs/templates/c2r-tokens.css
+  territory_default: foundations   # fallback accent #E8B04C when loaded as an image
+  accent_only: true                # single accent + neutrals; no second hue
+  glow: false                      # diagrams never use blur glow
+  emphasis: payload + padding      # the note places this in "Frame Size, MTU, and the 46-Byte Floor"
+  to_scale: "22 px per byte, except the payload (compressed, marked with break marks)"
+  animated: false
+
+used_in:
+  - note: "Networking/Switching & the Link Layer/Ethernet & Frame Structure.md"
+
+accessibility:
+  title_id: eth2-title
+  desc_id: eth2-desc
+  alt: >-
+    The ARP request who-has 10.99.0.1 tell 10.99.0.2 as a physical NIC sends it: a 7-byte preamble
+    and 1-byte SFD stripped by the NIC; destination ff:ff:ff:ff:ff:ff, source 6e:9a:0b:1c:2d:3e and
+    EtherType 08 06 forming the 14-byte MAC header; a payload of the 28-byte ARP request plus 18 bytes
+    of padding to reach the 46-byte minimum; and the FCS 44 d3 ca 95, a CRC-32 of the 60 bytes before
+    it. 60 + 4 = 64 bytes, the smallest frame Ethernet allows.
+
+facts:                       # every value drawn, and where it comes from
+  source: IEEE 802.3 (Ethernet II / DIX framing); RFC 826 (ARP)
+  example: the ARP request captured in the note (who-has 10.99.0.1 tell 10.99.0.2, veth lab values)
+  fields:
+    preamble: "7 B · 55 × 7"
+    sfd: "1 B · d5"
+    destination_mac: "6 B · ff:ff:ff:ff:ff:ff (broadcast)"
+    source_mac: "6 B · 6e:9a:0b:1c:2d:3e (the note's veth host; locally administered)"
+    ethertype: "2 B · 08 06 (ARP)"
+    payload: "46–1500 B; here 28 B ARP request + 18 B zero padding"
+    fcs: "4 B · 44 d3 ca 95, CRC-32 of destination → end of padding, sent least significant byte first"
+  frame_hex: >-
+    ff ff ff ff ff ff 6e 9a 0b 1c 2d 3e 08 06 00 01 08 00 06 04 00 01 6e 9a 0b 1c 2d 3e 0a 63 00 02 00 00 00 00 00 00 0a 63 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 44 d3 ca 95
+  verified: >-
+    The generator asserts CRC-32 over the frame plus its FCS equals 0x2144DF1C, the Ethernet
+    CRC residue, so the FCS shown is correct for these bytes.
+  omitted:
+    - 802.1Q VLAN tag (4 B between source MAC and EtherType), covered in its own diagram
+    - interpacket gap (12 B of idle time, not part of the frame)
+
+regenerate: >-
+  python3 assets/networking/ethernet-ii-frame.py && python3 docs/scripts/svg-lint.py
+  assets/networking/ethernet-ii-frame.svg assets/networking/ethernet-ii-frame.narrow.svg

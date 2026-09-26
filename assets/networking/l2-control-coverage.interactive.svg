@@ -1,0 +1,358 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 646" width="720" height="646"
+     role="group" aria-labelledby="l2c-i-title l2c-i-desc" data-c2r-asset="l2-control-coverage">
+  <title id="l2c-i-title">Which link-layer control stops which attack</title>
+  <desc id="l2c-i-desc">A coverage grid. Six attacks are the rows: MAC flooding, ARP spoofing, rogue DHCP, VLAN hopping, STP takeover and IP spoofing. Six controls are the columns: 802.1X, port security, DHCP snooping, Dynamic ARP Inspection, IP Source Guard and BPDU Guard. A filled cell means the control stops that attack from an untrusted port. The 802.1X column is filled for every attack, because an unauthenticated device never reaches the segment. Every other column is filled for exactly one attack: port security stops MAC flooding, DHCP snooping stops rogue DHCP, Dynamic ARP Inspection stops ARP spoofing, IP Source Guard stops IP spoofing, BPDU Guard stops STP takeover. VLAN hopping is the one attack no single-purpose control here answers; only 802.1X covers it.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .node        { cursor: pointer; outline: none; transition: opacity 160ms ease; }
+    .node .hl    { transition: stroke 160ms ease, fill-opacity 160ms ease; }
+    .detail-card { opacity: 0; pointer-events: none; transition: opacity 160ms ease; }
+    .card   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-accent, #E8B04C); stroke-opacity: 0.45; stroke-width: 1; }
+    .notch  { fill: var(--c2r-surface, #1B2026); }
+    .k      { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; }
+    .v      { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; }
+    .g      { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .g-hl   { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 500; }
+    .c-t    { fill: var(--c2r-text, #E6E8EE); font-size: 14px; font-weight: 600; }
+    .c-m    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .rule-l { stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .idle   { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; }
+    @media (prefers-reduced-motion: reduce) { .node, .node .hl, .detail-card { transition: none; } }
+    .grid    { fill: none; stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .colhdr  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .col-solid { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.06; stroke: var(--c2r-accent, #E8B04C); stroke-opacity: 0.5; }
+    .cell-on { fill: var(--c2r-accent, #E8B04C); }
+    .cell-off{ fill: var(--c2r-line, #2F3440); }
+    .ch      { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .ch-q    { fill: var(--c2r-muted, #9BA3AF); font-size: 10px; }
+    .rl      { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .rl-q    { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .col-l   { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .col-la  { fill: var(--c2r-accent, #E8B04C); font-size: 11px; font-weight: 600; }
+    .cap     { fill: var(--c2r-text-soft, #C9CED6); font-size: 11.5px; }
+    .cap-a   { fill: var(--c2r-accent, #E8B04C); font-size: 11.5px; font-weight: 600; }
+    .node:hover .hl,
+    svg:not(:has(.node:hover)) .node:focus .hl,
+    svg[data-active="0"] #l2c-i-node-0 .hl,
+    svg[data-active="1"] #l2c-i-node-1 .hl,
+    svg[data-active="2"] #l2c-i-node-2 .hl,
+    svg[data-active="3"] #l2c-i-node-3 .hl,
+    svg[data-active="4"] #l2c-i-node-4 .hl,
+    svg[data-active="5"] #l2c-i-node-5 .hl { stroke: var(--c2r-accent, #E8B04C); }
+    svg:has(.node:hover) .node:not(:hover),
+    svg:not(:has(.node:hover)):has(.node:focus) .node:not(:focus),
+    svg[data-active] .node { opacity: 0.55; }
+    svg[data-active="0"] #l2c-i-node-0, svg[data-active="1"] #l2c-i-node-1, svg[data-active="2"] #l2c-i-node-2, svg[data-active="3"] #l2c-i-node-3, svg[data-active="4"] #l2c-i-node-4, svg[data-active="5"] #l2c-i-node-5 { opacity: 1; }
+    svg:has(#l2c-i-node-0:hover) #l2c-i-detail-0,
+    svg:not(:has(.node:hover)):has(#l2c-i-node-0:focus) #l2c-i-detail-0,
+    svg[data-active="0"] #l2c-i-detail-0,
+    svg:has(#l2c-i-node-1:hover) #l2c-i-detail-1,
+    svg:not(:has(.node:hover)):has(#l2c-i-node-1:focus) #l2c-i-detail-1,
+    svg[data-active="1"] #l2c-i-detail-1,
+    svg:has(#l2c-i-node-2:hover) #l2c-i-detail-2,
+    svg:not(:has(.node:hover)):has(#l2c-i-node-2:focus) #l2c-i-detail-2,
+    svg[data-active="2"] #l2c-i-detail-2,
+    svg:has(#l2c-i-node-3:hover) #l2c-i-detail-3,
+    svg:not(:has(.node:hover)):has(#l2c-i-node-3:focus) #l2c-i-detail-3,
+    svg[data-active="3"] #l2c-i-detail-3,
+    svg:has(#l2c-i-node-4:hover) #l2c-i-detail-4,
+    svg:not(:has(.node:hover)):has(#l2c-i-node-4:focus) #l2c-i-detail-4,
+    svg[data-active="4"] #l2c-i-detail-4,
+    svg:has(#l2c-i-node-5:hover) #l2c-i-detail-5,
+    svg:not(:has(.node:hover)):has(#l2c-i-node-5:focus) #l2c-i-detail-5,
+    svg[data-active="5"] #l2c-i-detail-5 { opacity: 1; }
+    #l2c-i-idle { transition: opacity 160ms ease; }
+    svg:has(.node:hover) #l2c-i-idle, svg:has(.node:focus) #l2c-i-idle, svg[data-active] #l2c-i-idle { opacity: 0; }
+    
+    .hit { cursor: pointer; fill: transparent; stroke: transparent; }
+    svg:has(.node:hover) .cell-on, svg[data-active] .cell-on { opacity: 0.5; }
+        svg:has(#l2c-i-node-0:hover) #l2c-i-cellcol-0 .cell-on,
+    svg:not(:has(.node:hover)):has(#l2c-i-node-0:focus) #l2c-i-cellcol-0 .cell-on,
+    svg[data-active="0"] #l2c-i-cellcol-0 .cell-on { opacity: 1; }
+    svg:has(#l2c-i-node-1:hover) #l2c-i-cellcol-1 .cell-on,
+    svg:not(:has(.node:hover)):has(#l2c-i-node-1:focus) #l2c-i-cellcol-1 .cell-on,
+    svg[data-active="1"] #l2c-i-cellcol-1 .cell-on { opacity: 1; }
+    svg:has(#l2c-i-node-2:hover) #l2c-i-cellcol-2 .cell-on,
+    svg:not(:has(.node:hover)):has(#l2c-i-node-2:focus) #l2c-i-cellcol-2 .cell-on,
+    svg[data-active="2"] #l2c-i-cellcol-2 .cell-on { opacity: 1; }
+    svg:has(#l2c-i-node-3:hover) #l2c-i-cellcol-3 .cell-on,
+    svg:not(:has(.node:hover)):has(#l2c-i-node-3:focus) #l2c-i-cellcol-3 .cell-on,
+    svg[data-active="3"] #l2c-i-cellcol-3 .cell-on { opacity: 1; }
+    svg:has(#l2c-i-node-4:hover) #l2c-i-cellcol-4 .cell-on,
+    svg:not(:has(.node:hover)):has(#l2c-i-node-4:focus) #l2c-i-cellcol-4 .cell-on,
+    svg[data-active="4"] #l2c-i-cellcol-4 .cell-on { opacity: 1; }
+    svg:has(#l2c-i-node-5:hover) #l2c-i-cellcol-5 .cell-on,
+    svg:not(:has(.node:hover)):has(#l2c-i-node-5:focus) #l2c-i-cellcol-5 .cell-on,
+    svg[data-active="5"] #l2c-i-cellcol-5 .cell-on { opacity: 1; }
+
+    .hl { stroke: none; }
+  ]]></style>
+  <rect class="bg" width="720" height="646" rx="8"/>
+  <text class="title" x="40" y="42">Which control stops which attack <tspan class="sub" dx="8">one solid column; the rest are single answers</tspan></text>
+  <text class="cap" x="40" y="74">Rows are attacks, columns are controls. A filled square means that control refuses that</text>
+  <text class="cap" x="40" y="92">attack from an untrusted port.</text>
+  <rect class="col-solid" x="235.5" y="88.5" width="67.66666666666667" height="34" rx="5"/>
+  <text class="ch" x="269.333" y="108" text-anchor="middle">802.1X</text>
+  <rect class="colhdr" x="310.1666666666667" y="88.5" width="67.66666666666667" height="34" rx="5"/>
+  <text class="ch" x="344" y="102" text-anchor="middle">Port</text>
+  <text class="ch" x="344" y="114" text-anchor="middle">security</text>
+  <rect class="colhdr" x="384.83333333333337" y="88.5" width="67.66666666666667" height="34" rx="5"/>
+  <text class="ch" x="418.667" y="102" text-anchor="middle">DHCP</text>
+  <text class="ch" x="418.667" y="114" text-anchor="middle">snooping</text>
+  <rect class="colhdr" x="459.5" y="88.5" width="67.66666666666667" height="34" rx="5"/>
+  <text class="ch" x="493.333" y="108" text-anchor="middle">DAI</text>
+  <rect class="colhdr" x="534.1666666666667" y="88.5" width="67.66666666666667" height="34" rx="5"/>
+  <text class="ch" x="568" y="102" text-anchor="middle">IP</text>
+  <text class="ch" x="568" y="114" text-anchor="middle">Source Guard</text>
+  <rect class="colhdr" x="608.8333333333334" y="88.5" width="67.66666666666667" height="34" rx="5"/>
+  <text class="ch" x="642.667" y="102" text-anchor="middle">BPDU</text>
+  <text class="ch" x="642.667" y="114" text-anchor="middle">Guard</text>
+  <text class="rl" x="40" y="147">MAC flooding</text>
+  <text class="rl-q" x="40" y="163">“thousands of fake source addresses”</text>
+  <text class="rl" x="40" y="193">ARP spoofing</text>
+  <text class="rl-q" x="40" y="209">“the gateway is at my MAC”</text>
+  <text class="rl" x="40" y="239">Rogue DHCP</text>
+  <text class="rl-q" x="40" y="255">“I am your DHCP server”</text>
+  <text class="rl" x="40" y="285">VLAN hopping</text>
+  <text class="rl-q" x="40" y="301">“my port is a trunk”</text>
+  <text class="rl" x="40" y="331">STP takeover</text>
+  <text class="rl-q" x="40" y="347">“I am the root bridge”</text>
+  <text class="rl" x="40" y="377">IP spoofing</text>
+  <text class="rl-q" x="40" y="393">“my source IP is someone else's”</text>
+  <rect class="grid" x="232.5" y="126.5" width="447.0" height="276" rx="4"/>
+  <line class="grid" x1="306.667" y1="126.5" x2="306.667" y2="402.5"/>
+  <line class="grid" x1="381.333" y1="126.5" x2="381.333" y2="402.5"/>
+  <line class="grid" x1="456" y1="126.5" x2="456" y2="402.5"/>
+  <line class="grid" x1="530.667" y1="126.5" x2="530.667" y2="402.5"/>
+  <line class="grid" x1="605.333" y1="126.5" x2="605.333" y2="402.5"/>
+  <line class="grid" x1="232.5" y1="172.5" x2="679.5" y2="172.5"/>
+  <line class="grid" x1="232.5" y1="218.5" x2="679.5" y2="218.5"/>
+  <line class="grid" x1="232.5" y1="264.5" x2="679.5" y2="264.5"/>
+  <line class="grid" x1="232.5" y1="310.5" x2="679.5" y2="310.5"/>
+  <line class="grid" x1="232.5" y1="356.5" x2="679.5" y2="356.5"/>
+  <g id="l2c-i-cellcol-0">
+  <rect class="cell-on" x="258.3333333333333" y="139" width="22" height="22" rx="4"/>
+  <rect class="cell-on" x="258.3333333333333" y="185" width="22" height="22" rx="4"/>
+  <rect class="cell-on" x="258.3333333333333" y="231" width="22" height="22" rx="4"/>
+  <rect class="cell-on" x="258.3333333333333" y="277" width="22" height="22" rx="4"/>
+  <rect class="cell-on" x="258.3333333333333" y="323" width="22" height="22" rx="4"/>
+  <rect class="cell-on" x="258.3333333333333" y="369" width="22" height="22" rx="4"/>
+  </g>
+  <g id="l2c-i-cellcol-1">
+  <rect class="cell-on" x="333.0" y="139" width="22" height="22" rx="4"/>
+  <circle class="cell-off" cx="344.0" cy="196" r="2.5"/>
+  <circle class="cell-off" cx="344.0" cy="242" r="2.5"/>
+  <circle class="cell-off" cx="344.0" cy="288" r="2.5"/>
+  <circle class="cell-off" cx="344.0" cy="334" r="2.5"/>
+  <circle class="cell-off" cx="344.0" cy="380" r="2.5"/>
+  </g>
+  <g id="l2c-i-cellcol-2">
+  <circle class="cell-off" cx="418.6666666666667" cy="150" r="2.5"/>
+  <circle class="cell-off" cx="418.6666666666667" cy="196" r="2.5"/>
+  <rect class="cell-on" x="407.6666666666667" y="231" width="22" height="22" rx="4"/>
+  <circle class="cell-off" cx="418.6666666666667" cy="288" r="2.5"/>
+  <circle class="cell-off" cx="418.6666666666667" cy="334" r="2.5"/>
+  <circle class="cell-off" cx="418.6666666666667" cy="380" r="2.5"/>
+  </g>
+  <g id="l2c-i-cellcol-3">
+  <circle class="cell-off" cx="493.3333333333333" cy="150" r="2.5"/>
+  <rect class="cell-on" x="482.3333333333333" y="185" width="22" height="22" rx="4"/>
+  <circle class="cell-off" cx="493.3333333333333" cy="242" r="2.5"/>
+  <circle class="cell-off" cx="493.3333333333333" cy="288" r="2.5"/>
+  <circle class="cell-off" cx="493.3333333333333" cy="334" r="2.5"/>
+  <circle class="cell-off" cx="493.3333333333333" cy="380" r="2.5"/>
+  </g>
+  <g id="l2c-i-cellcol-4">
+  <circle class="cell-off" cx="568.0000000000001" cy="150" r="2.5"/>
+  <circle class="cell-off" cx="568.0000000000001" cy="196" r="2.5"/>
+  <circle class="cell-off" cx="568.0000000000001" cy="242" r="2.5"/>
+  <circle class="cell-off" cx="568.0000000000001" cy="288" r="2.5"/>
+  <circle class="cell-off" cx="568.0000000000001" cy="334" r="2.5"/>
+  <rect class="cell-on" x="557.0000000000001" y="369" width="22" height="22" rx="4"/>
+  </g>
+  <g id="l2c-i-cellcol-5">
+  <circle class="cell-off" cx="642.6666666666667" cy="150" r="2.5"/>
+  <circle class="cell-off" cx="642.6666666666667" cy="196" r="2.5"/>
+  <circle class="cell-off" cx="642.6666666666667" cy="242" r="2.5"/>
+  <circle class="cell-off" cx="642.6666666666667" cy="288" r="2.5"/>
+  <rect class="cell-on" x="631.6666666666667" y="323" width="22" height="22" rx="4"/>
+  <circle class="cell-off" cx="642.6666666666667" cy="380" r="2.5"/>
+  </g>
+  <text class="cap" x="40" y="424"><tspan class="cap-a">802.1X</tspan> is the only solid column: it removes the unauthenticated device before any lie is told.</text>
+  <text class="cap" x="40" y="442">Every other control answers exactly one attack — and <tspan class="cap-a">VLAN hopping</tspan> has no single-purpose answer here.</text>
+  <g id="l2c-i-nodes">
+    <g id="l2c-i-node-0" class="node" tabindex="0" aria-label="802.1X: stops MAC flooding, ARP spoofing, Rogue DHCP, VLAN hopping, STP takeover, IP spoofing" aria-describedby="l2c-i-detail-0">
+      <rect class="hit hl" x="235.5" y="88.5" width="67.66666666666667" height="314" rx="5"/>
+    </g>
+    <g id="l2c-i-node-1" class="node" tabindex="0" aria-label="Port security: stops MAC flooding" aria-describedby="l2c-i-detail-1">
+      <rect class="hit hl" x="310.1666666666667" y="88.5" width="67.66666666666667" height="314" rx="5"/>
+    </g>
+    <g id="l2c-i-node-2" class="node" tabindex="0" aria-label="DHCP snooping: stops Rogue DHCP" aria-describedby="l2c-i-detail-2">
+      <rect class="hit hl" x="384.83333333333337" y="88.5" width="67.66666666666667" height="314" rx="5"/>
+    </g>
+    <g id="l2c-i-node-3" class="node" tabindex="0" aria-label="DAI: stops ARP spoofing" aria-describedby="l2c-i-detail-3">
+      <rect class="hit hl" x="459.5" y="88.5" width="67.66666666666667" height="314" rx="5"/>
+    </g>
+    <g id="l2c-i-node-4" class="node" tabindex="0" aria-label="IP Source Guard: stops IP spoofing" aria-describedby="l2c-i-detail-4">
+      <rect class="hit hl" x="534.1666666666667" y="88.5" width="67.66666666666667" height="314" rx="5"/>
+    </g>
+    <g id="l2c-i-node-5" class="node" tabindex="0" aria-label="BPDU Guard: stops STP takeover" aria-describedby="l2c-i-detail-5">
+      <rect class="hit hl" x="608.8333333333334" y="88.5" width="67.66666666666667" height="314" rx="5"/>
+    </g>
+  </g>
+  <text id="l2c-i-idle" class="idle" x="360" y="546" text-anchor="middle">Hover a control, or Tab to it, to see the attacks it stops.</text>
+  <g id="l2c-i-cards">
+    <g id="l2c-i-detail-0" class="detail-card">
+      <rect class="card" x="40.5" y="454.5" width="639" height="175" rx="8"/>
+      <path class="notch" d="M260.333 455.5 L269.333 445.5 L278.333 455.5 Z"/>
+      <path class="card" d="M260.333 454.5 L269.333 445.5 L278.333 454.5" fill="none"/>
+      <text class="c-t" x="62" y="486">802.1X</text>
+      <text class="c-m mono" x="658" y="486" text-anchor="end">control</text>
+      <line class="rule-l" x1="62" y1="502.5" x2="658" y2="502.5"/>
+      <text class="k" x="62" y="530">stops</text>
+      <text class="v mono" x="190" y="530">every attack here</text>
+      <text class="g-hl" x="390" y="530">the device never reaches the segment</text>
+      <text class="k" x="62" y="555">checks</text>
+      <text class="v mono" x="190" y="555">who the device is</text>
+      <text class="g" x="390" y="555">a credential or certificate, via RADIUS</text>
+      <text class="k" x="62" y="580">depends on</text>
+      <text class="v mono" x="190" y="580">nothing below it</text>
+      <text class="g" x="390" y="580">the strongest control, deployed last</text>
+      <text class="k" x="62" y="605">weak spot</text>
+      <text class="v mono" x="190" y="605">MAC Auth Bypass</text>
+      <text class="g-hl" x="390" y="605">admits a copied MAC: keep that list short</text>
+    </g>
+    <g id="l2c-i-detail-1" class="detail-card">
+      <rect class="card" x="40.5" y="454.5" width="639" height="175" rx="8"/>
+      <path class="notch" d="M335 455.5 L344 445.5 L353 455.5 Z"/>
+      <path class="card" d="M335 454.5 L344 445.5 L353 454.5" fill="none"/>
+      <text class="c-t" x="62" y="486">Port security</text>
+      <text class="c-m mono" x="658" y="486" text-anchor="end">control</text>
+      <line class="rule-l" x1="62" y1="502.5" x2="658" y2="502.5"/>
+      <text class="k" x="62" y="530">stops</text>
+      <text class="v mono" x="190" y="530">MAC flooding</text>
+      <text class="g-hl" x="390" y="530">its single purpose</text>
+      <text class="k" x="62" y="555">checks</text>
+      <text class="v mono" x="190" y="555">MACs per port</text>
+      <text class="g" x="390" y="555">maximum 2 on an access port</text>
+      <text class="k" x="62" y="580">depends on</text>
+      <text class="v mono" x="190" y="580">nothing</text>
+      <text class="g" x="390" y="580">independent: deploy at any point</text>
+      <text class="k" x="62" y="605">on violation</text>
+      <text class="v mono" x="190" y="605">restrict</text>
+      <text class="g" x="390" y="605">drops the excess; read the counter</text>
+    </g>
+    <g id="l2c-i-detail-2" class="detail-card">
+      <rect class="card" x="40.5" y="454.5" width="639" height="175" rx="8"/>
+      <path class="notch" d="M409.667 455.5 L418.667 445.5 L427.667 455.5 Z"/>
+      <path class="card" d="M409.667 454.5 L418.667 445.5 L427.667 454.5" fill="none"/>
+      <text class="c-t" x="62" y="486">DHCP snooping</text>
+      <text class="c-m mono" x="658" y="486" text-anchor="end">control</text>
+      <line class="rule-l" x1="62" y1="502.5" x2="658" y2="502.5"/>
+      <text class="k" x="62" y="530">stops</text>
+      <text class="v mono" x="190" y="530">Rogue DHCP</text>
+      <text class="g-hl" x="390" y="530">its single purpose</text>
+      <text class="k" x="62" y="555">checks</text>
+      <text class="v mono" x="190" y="555">who may offer leases</text>
+      <text class="g" x="390" y="555">trusted ports only</text>
+      <text class="k" x="62" y="580">depends on</text>
+      <text class="v mono" x="190" y="580">nothing</text>
+      <text class="g-hl" x="390" y="580">deploy it first</text>
+      <text class="k" x="62" y="605">builds</text>
+      <text class="v mono" x="190" y="605">the binding table</text>
+      <text class="g-hl" x="390" y="605">port + MAC + IP + VLAN + lease</text>
+    </g>
+    <g id="l2c-i-detail-3" class="detail-card">
+      <rect class="card" x="40.5" y="454.5" width="639" height="175" rx="8"/>
+      <path class="notch" d="M484.333 455.5 L493.333 445.5 L502.333 455.5 Z"/>
+      <path class="card" d="M484.333 454.5 L493.333 445.5 L502.333 454.5" fill="none"/>
+      <text class="c-t" x="62" y="486">DAI</text>
+      <text class="c-m mono" x="658" y="486" text-anchor="end">control</text>
+      <line class="rule-l" x1="62" y1="502.5" x2="658" y2="502.5"/>
+      <text class="k" x="62" y="530">stops</text>
+      <text class="v mono" x="190" y="530">ARP spoofing</text>
+      <text class="g-hl" x="390" y="530">its single purpose</text>
+      <text class="k" x="62" y="555">checks</text>
+      <text class="v mono" x="190" y="555">every ARP reply</text>
+      <text class="g" x="390" y="555">on untrusted ports</text>
+      <text class="k" x="62" y="580">depends on</text>
+      <text class="v mono" x="190" y="580">the binding table</text>
+      <text class="g-hl" x="390" y="580">deploy after DHCP snooping</text>
+      <text class="k" x="62" y="605">if too early</text>
+      <text class="v mono" x="190" y="605">an empty register</text>
+      <text class="g" x="390" y="605">fails open, or drops every ARP</text>
+    </g>
+    <g id="l2c-i-detail-4" class="detail-card">
+      <rect class="card" x="40.5" y="454.5" width="639" height="175" rx="8"/>
+      <path class="notch" d="M559 455.5 L568 445.5 L577 455.5 Z"/>
+      <path class="card" d="M559 454.5 L568 445.5 L577 454.5" fill="none"/>
+      <text class="c-t" x="62" y="486">IP Source Guard</text>
+      <text class="c-m mono" x="658" y="486" text-anchor="end">control</text>
+      <line class="rule-l" x1="62" y1="502.5" x2="658" y2="502.5"/>
+      <text class="k" x="62" y="530">stops</text>
+      <text class="v mono" x="190" y="530">IP spoofing</text>
+      <text class="g-hl" x="390" y="530">its single purpose</text>
+      <text class="k" x="62" y="555">checks</text>
+      <text class="v mono" x="190" y="555">each source IP</text>
+      <text class="g" x="390" y="555">against the address leased to the port</text>
+      <text class="k" x="62" y="580">depends on</text>
+      <text class="v mono" x="190" y="580">the binding table</text>
+      <text class="g-hl" x="390" y="580">deploy after DHCP snooping</text>
+      <text class="k" x="62" y="605">static hosts</text>
+      <text class="v mono" x="190" y="605">no lease, no entry</text>
+      <text class="g" x="390" y="605">they need static bindings</text>
+    </g>
+    <g id="l2c-i-detail-5" class="detail-card">
+      <rect class="card" x="40.5" y="454.5" width="639" height="175" rx="8"/>
+      <path class="notch" d="M633.667 455.5 L642.667 445.5 L651.667 455.5 Z"/>
+      <path class="card" d="M633.667 454.5 L642.667 445.5 L651.667 454.5" fill="none"/>
+      <text class="c-t" x="62" y="486">BPDU Guard</text>
+      <text class="c-m mono" x="658" y="486" text-anchor="end">control</text>
+      <line class="rule-l" x1="62" y1="502.5" x2="658" y2="502.5"/>
+      <text class="k" x="62" y="530">stops</text>
+      <text class="v mono" x="190" y="530">STP takeover</text>
+      <text class="g-hl" x="390" y="530">its single purpose</text>
+      <text class="k" x="62" y="555">checks</text>
+      <text class="v mono" x="190" y="555">any BPDU</text>
+      <text class="g" x="390" y="555">on an access port, where none belong</text>
+      <text class="k" x="62" y="580">depends on</text>
+      <text class="v mono" x="190" y="580">nothing</text>
+      <text class="g" x="390" y="580">paired with PortFast on edge ports</text>
+      <text class="k" x="62" y="605">on violation</text>
+      <text class="v mono" x="190" y="605">err-disable</text>
+      <text class="g" x="390" y="605">the port shuts and logs why</text>
+    </g>
+  </g>
+</svg>

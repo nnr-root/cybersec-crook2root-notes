@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 554" width="420" height="554" role="img" aria-labelledby="eth2n-title eth2n-desc" data-c2r-asset="ethernet-ii-frame" data-c2r-variant="narrow">
+  <title id="eth2n-title">Ethernet II frame: an ARP request padded to the 64-byte minimum</title>
+  <desc id="eth2n-desc">An Ethernet II frame carrying the ARP request who-has 10.99.0.1 tell 10.99.0.2, byte for byte, padded as a physical NIC sends it. On the wire it is preceded by a 7-byte preamble (55 55 55 55 55 55 55) and a 1-byte start frame delimiter (d5). The frame itself starts with the 14-byte MAC header: destination MAC ff:ff:ff:ff:ff:ff (broadcast), source MAC 6e:9a:0b:1c:2d:3e, and EtherType 08 06 (ARP). The payload, which must be 46 to 1500 bytes, holds the 28-byte ARP request plus 18 bytes of padding to reach the minimum. The 4-byte frame check sequence, 44 d3 ca 95, is a CRC-32 of the 60 bytes from the destination MAC to the end of the padding, making 64 bytes: the smallest frame Ethernet allows.</desc>
+  <style><![CDATA[
+    .bg      { fill: var(--c2r-svg-bg, var(--c2r-ground, #13171B)); }
+    .strip   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); }
+    .lead    { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-dasharray: 3 3; }
+    .sep     { stroke: var(--c2r-line, #2F3440); }
+    .tick    { stroke: var(--c2r-line-strong, #4A5160); }
+    .tint    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.09; }
+    .head    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.28; opacity: 0; }
+    .acc     { stroke: var(--c2r-accent, #E8B04C); fill: none; }
+    .acc-dot { fill: var(--c2r-accent, #E8B04C); }
+    .rule    { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.5; fill: none; }
+    .brk     { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln  { stroke: var(--c2r-line-strong, #4A5160); }
+    .hatch-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.4; }
+    .knock   { paint-order: stroke; stroke: var(--c2r-surface, #1B2026); stroke-width: 6px; stroke-linejoin: round; }
+    .sans    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono    { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .t-title { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .t-sub   { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .t-name  { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 500; }
+    .t-quiet { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 500; }
+    .t-group { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .t-gacc  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .t-hex   { fill: var(--c2r-text, #E6E8EE); font-size: 11.5px; }
+    .t-hexq  { fill: var(--c2r-muted, #9BA3AF); font-size: 11.5px; }
+    .t-desc  { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .t-num   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .t-note  { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    svg[data-territory="offensive"] { --c2r-accent: #F96040; }
+    svg[data-territory="deep"]      { --c2r-accent: #9B8CFF; }
+  ]]></style>
+  <rect class="bg" width="420" height="554" rx="8"/>
+  <text class="sans t-title" x="20" y="38">Ethernet II frame</text>
+  <text class="sans t-sub" x="20" y="58">the ARP request above, as a NIC sends it</text>
+  <text class="sans t-group" x="20" y="92">stripped by the NIC</text>
+  <rect class="lead" x="20.5" y="102.5" width="367" height="79" rx="6"/>
+  <text class="sans t-quiet" x="34" y="126.5">preamble</text>
+  <text class="mono t-hexq" x="132" y="126.5">55 55 55 55 55 55 55</text>
+  <text class="mono t-num" x="374" y="126.5" text-anchor="end">7</text>
+  <line class="sep" x1="21" y1="142.5" x2="387" y2="142.5"/>
+  <text class="sans t-quiet" x="34" y="166.5">SFD</text>
+  <text class="mono t-hexq" x="132" y="166.5">d5</text>
+  <text class="mono t-num" x="374" y="166.5" text-anchor="end">1</text>
+  <text class="sans t-group" x="20" y="212">the frame · sizes in bytes</text>
+  <defs><pattern id="eth2n-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line class="hatch-ln" x1="0" y1="0" x2="0" y2="6"/></pattern></defs>
+  <rect class="strip" x="20.5" y="222.5" width="367" height="239" rx="6"/>
+  <rect class="tint" x="21" y="342" width="366" height="80"/>
+  <rect fill="url(#eth2n-hatch)" x="120" y="383" width="267" height="39"/>
+  <path class="acc" stroke-width="2" d="M21 343 H387"/>
+  <text class="sans t-name" x="34" y="246.5">destination</text>
+  <text class="mono t-hex" x="132" y="246.5">ff:ff:ff:ff:ff:ff</text>
+  <text class="mono t-num" x="374" y="246.5" text-anchor="end">6</text>
+  <line class="sep" x1="21" y1="262.5" x2="387" y2="262.5"/>
+  <text class="sans t-name" x="34" y="286.5">source</text>
+  <text class="mono t-hex" x="132" y="286.5">6e:9a:0b:1c:2d:3e</text>
+  <text class="mono t-num" x="374" y="286.5" text-anchor="end">6</text>
+  <line class="sep" x1="21" y1="302.5" x2="387" y2="302.5"/>
+  <text class="sans t-name" x="34" y="326.5">type</text>
+  <text class="mono t-hex" x="132" y="326.5">08 06</text>
+  <text class="mono t-num" x="374" y="326.5" text-anchor="end">2</text>
+  <line class="sep" x1="21" y1="342.5" x2="387" y2="342.5"/>
+  <text class="sans t-gacc" x="34" y="366.5">payload</text>
+  <text class="sans t-desc" x="132" y="366.5">ARP request</text>
+  <text class="mono t-num" x="374" y="366.5" text-anchor="end">28</text>
+  <line class="sep" x1="21" y1="382.5" x2="387" y2="382.5"/>
+  <text class="sans t-desc" x="132" y="406.5">padding</text>
+  <text class="mono t-num" x="374" y="406.5" text-anchor="end">18</text>
+  <line class="sep" x1="21" y1="422.5" x2="387" y2="422.5"/>
+  <text class="sans t-name" x="34" y="446.5">FCS</text>
+  <text class="mono t-hex" x="132" y="446.5">44 d3 ca 95</text>
+  <text class="mono t-num" x="374" y="446.5" text-anchor="end">4</text>
+  <text class="mono t-num" x="34" y="406.5">46–1500</text>
+  <path class="acc" stroke-width="1.25" d="M395 228.5 H400 V416 C400 438.0, 400 442.0, 395 442.0"/>
+  <path class="acc-dot" d="M390 442.0 l8 -4 v8 z"/>
+  <text class="sans t-note" x="20" y="496">the FCS is a CRC-32 of the 60 bytes</text>
+  <text class="sans t-note" x="20" y="514">from destination to the end of the padding</text>
+  <text class="sans t-note" x="20" y="532">60 + 4 = 64, the smallest frame allowed</text>
+</svg>

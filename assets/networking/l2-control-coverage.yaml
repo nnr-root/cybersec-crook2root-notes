@@ -1,0 +1,53 @@
+# Sidecar for assets/networking/l2-control-coverage.svg
+# Schema: docs/templates/Crook2Root Style Bible.md → "Asset sidecars"
+# Written by l2-control-coverage.py: edit the generator, not this file.
+
+slug: l2-control-coverage
+title: Which link-layer control stops which attack
+tier: 2
+kind: diagram
+treatment: static (note) + interactive (website)
+archetype: matrix
+status: draft
+created: 2026-09-26
+author: Claude (Crook2Root design system)
+replaces: "assets/networking/l2-control-coverage.png (Gemini, retired)"
+files:
+  - path: assets/networking/l2-control-coverage.svg
+    variant: static
+    viewbox: 0 0 720 454
+  - path: assets/networking/l2-control-coverage.interactive.svg
+    variant: interactive
+  - path: assets/networking/l2-control-coverage.py
+    variant: source
+
+style:
+  tokens: docs/templates/c2r-tokens.css
+  shared: docs/scripts/c2rkit.py
+  territory_default: foundations
+  accent_only: true
+  glow: false
+  narrow_variant: "not needed: drawn at 720 px, the note column"
+  emphasis: "the solid 802.1X column, and the empty VLAN-hopping row outside it"
+  resting_frame: the full grid (this is a static asset; the note reads it as a shape)
+
+used_in:
+  - note: "Networking/Switching & the Link Layer/Link Layer Security Controls.md"
+
+accessibility:
+  static:
+    title_id: l2c-s-title
+    desc_id: l2c-s-desc
+  interactive:
+    title_id: l2c-i-title
+    desc_id: l2c-i-desc
+    fields: "the six control columns, keyboard focusable"
+
+facts:
+  source: the attack/control mapping stated in Link Layer Security Controls.md
+  cells: "computed from each control's single purpose; asserted against the note's claims"
+  802.1X: "solid column: an unauthenticated device never reaches the segment"
+  VLAN hopping: the one attack answered only by 802.1X in this set
+  verified: "The generator asserts the note's three claims before drawing: 802.1X covers all six, every other control covers exactly one, and VLAN hopping is covered only by 802.1X."
+
+regenerate: "python3 assets/networking/l2-control-coverage.py && python3 docs/scripts/svg-lint.py assets/networking/l2-control-coverage.svg assets/networking/l2-control-coverage.interactive.svg"

@@ -12,7 +12,7 @@ thread-exempt:
   - "00:0c:29: a real vendor OUI — this note teaches device fingerprinting from the OUI, and 00:00:5E is IANA's, not a virtualization vendor's"
   - "00:50:56: named as a second real vendor OUI in the same comparison"
 Color: "#42D4F4"
-visual-verified: 2026-09-02
+visual-verified: 2026-09-26
 verified: 2026-09-05
 ---
 
@@ -89,8 +89,8 @@ flowchart TD
     R --> N["Next frame to dst is unicast, not flooded"]
 ```
 
-![[switch-learn-flood.png]]
-*Port B receives a frame and the switch records its source against that port — the short connector into the address table. The destination is not yet known, so the frame leaves by A, C and D: every port except the one it arrived on. Three arrowheads, never four.*
+![[switch-learn-flood.svg|SW-01 on VLAN 10, with R1 on Gi0/1, R2 on Gi0/2, WS-014 on Gi0/3 and WS-030 on Gi0/4. WS-014 sends a frame to WS-030. The switch records the source, 00:00:5e:00:53:0e, against Gi0/3 — the dashed connector into the address table. WS-030 has no entry, so the frame leaves by Gi0/1, Gi0/2 and Gi0/4: every port except the one it arrived on. R1 and R2 drop their copies; WS-030 keeps its own. When WS-030 replies, the switch learns it on Gi0/4 and the reply leaves by Gi0/3 alone.]]
+*WS-014's frame arrives on Gi0/3 and its source is written into the table on the way in. The destination is unknown, so the frame leaves by every other port — three arrowheads, never four. Then the reply teaches the switch where WS-030 lives, and it goes back out one port.*
 
 The diagram shows why the first frame to a new destination is flooded but the conversation quickly becomes point-to-point: the reply teaches the switch where the destination lives. This is the entire efficiency argument for switches over hubs — a hub floods everything forever, a switch floods only until it has learned.
 
@@ -125,7 +125,7 @@ Flooded:  table full -> Switch floods -> attacker's port receives A's frames to 
 
 ### Watching the table fill
 
-The mechanism is easier to trust once you have watched the counter move. On Meridian's VLAN 10 access switch, with a rogue device on port `Gi0/14` — the port `WS-014` normally uses:
+The mechanism is easier to trust once you have watched the counter move. On Meridian's VLAN 10 access switch, with a rogue device on port `Gi0/3` — the port `WS-014` normally uses:
 
 ```console
 switch# show mac address-table count
@@ -148,14 +148,11 @@ Total Mac Address Space Available:    0
 `Available: 0` is the whole attack. Nothing crashed and no vulnerability was exploited — the table reached the size it was built to hold, and every subsequent legitimate address has nowhere to be recorded. From that moment a frame for `WS-014` has no entry, so the switch does the only safe thing it knows and floods it out every port, including the rogue's.
 
 ```console
-switch# show mac address-table interface Gi0/14 | count
-Number of lines which match regexp = 6847
+switch# show mac address-table interface Gi0/3 | count
+Number of lines which match regexp = 7780
 ```
 
-![[switch-cam-flood.gif]]
-*The table filling under a flood. The three legitimate entries at the top are never displaced — they are simply outnumbered, and once the last row is taken the switch has nowhere to record the next address. Only then does it begin flooding, which is the moment the arrows appear.*
-
-One access port claiming 6,847 addresses is not a device. A workstation presents one, occasionally two if a phone is daisy-chained — and that ratio is the detection, available from a counter without any packet inspection at all.
+One access port claiming 7,780 addresses is not a device. A workstation presents one, occasionally two if a phone is daisy-chained — and that ratio is the detection, available from a counter without any packet inspection at all.
 
 > [!note] A Linux bridge will not reproduce this
 > `bridge fdb` grows dynamically and has no small fixed ceiling, so flooding a software bridge fills memory rather than a table. The exhaustion behaviour above is a property of hardware CAM, which is sized at manufacture. A lab on `br0` demonstrates *learning* faithfully and cannot demonstrate *exhaustion*.

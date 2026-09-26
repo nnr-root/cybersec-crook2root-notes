@@ -1,0 +1,59 @@
+# Sidecar for assets/networking/stp-bridge-id.svg (+ .narrow.svg)
+# Schema: docs/templates/Crook2Root Style Bible.md → "Asset sidecars"
+
+slug: stp-bridge-id
+title: "Bridge IDs compared: two untuned switches and an attacker at priority 0"
+tier: 2
+kind: diagram
+treatment: animated   # has subtle motion; see docs/templates/diagram-library-guide.md
+archetype: A
+status: approved
+created: 2026-09-25
+author: Claude (Crook2Root design system), approved by Salih
+replaces: assets/networking/stp-bridge-id.png (Gemini, retired 2026-09-25)
+
+files:
+  - path: assets/networking/stp-bridge-id.svg
+    variant: wide
+    viewbox: "0 0 1000 478"
+    min_render_width: 720
+  - path: assets/networking/stp-bridge-id.narrow.svg
+    variant: narrow
+    viewbox: "0 0 360 559"
+    max_render_width: 719
+  - path: assets/networking/stp-bridge-id.py
+    variant: source
+
+style:
+  tokens: docs/templates/c2r-tokens.css
+  shared: docs/scripts/c2rsvg.py
+  territory_default: foundations
+  accent_only: true
+  glow: false
+  emphasis: the priority field, and the first byte where the attacker's ID wins
+  to_scale: "every byte the same width; the priority field is expanded to its 16 bits above"
+  animated: false
+
+used_in:
+  - note: "Networking/Switching & the Link Layer/Spanning Tree & Loop Prevention.md"
+
+accessibility:
+  title_id: stpb-title
+  desc_id: stpb-desc
+
+facts:
+  source: IEEE 802.1D / 802.1w bridge ID with the 802.1t extended system ID
+  bridge_id: "8 B = 2 B priority field + 6 B MAC; compared as one unsigned number, lowest wins"
+  priority_field: "top 4 bits configurable (steps of 4096); low 12 bits = VLAN (sys-id-ext)"
+  values_from_note:
+    SW-01: "priority 32778 (32768 + VLAN 10), MAC 0000.5e00.53f1 → 80 0a 00 00 5e 00 53 f1"
+    SW-02: "priority 32778, MAC 0000.5e00.53f2 → 80 0a 00 00 5e 00 53 f2"
+    attacker: "priority 10 (0 + VLAN 10), MAC 0000.5e00.53de → 00 0a 00 00 5e 00 53 de"
+  verified: >-
+    The generator derives each ID from priority + VLAN and the MAC, asserts the fields equal
+    the note's `show spanning-tree` output (32778, 32778, 10), and computes where each
+    comparison is decided: byte 7 between the switches, byte 0 for the attacker.
+
+regenerate: >-
+  python3 assets/networking/stp-bridge-id.py && python3 docs/scripts/svg-lint.py
+  assets/networking/stp-bridge-id.svg assets/networking/stp-bridge-id.narrow.svg

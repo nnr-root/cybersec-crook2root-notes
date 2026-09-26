@@ -1,0 +1,56 @@
+# Sidecar for assets/networking/switch-learn-flood.svg (+ .interactive.svg)
+# Schema: docs/templates/Crook2Root Style Bible.md → "Asset sidecars"
+# Written by switch-learn-flood.py: edit the generator, not this file.
+
+slug: switch-learn-flood
+title: How a switch learns a source and floods an unknown destination
+tier: 2
+kind: diagram
+treatment: animated (note) + interactive (website)
+archetype: D
+status: draft
+created: 2026-09-26
+author: Claude (Crook2Root design system)
+replaces: "assets/networking/switch-learn-flood.png (Gemini, retired)"
+files:
+  - path: assets/networking/switch-learn-flood.svg
+    variant: animated
+    viewbox: 0 0 720 386
+    embedded_in_note: true
+  - path: assets/networking/switch-learn-flood.interactive.svg
+    variant: interactive
+    viewbox: 0 0 720 536
+  - path: assets/networking/switch-learn-flood.py
+    variant: source
+
+style:
+  tokens: docs/templates/c2r-tokens.css
+  shared: docs/scripts/c2rkit.py
+  territory_default: foundations
+  accent_only: true
+  glow: false
+  narrow_variant: "not needed: drawn at 720 px, the note column"
+  emphasis: "the port the frame arrived on, the three flooded copies, the learned row"
+  resting_frame: "the flood (step 2), which is what the note's caption describes"
+
+used_in:
+  - note: "Networking/Switching & the Link Layer/MAC Addressing & Switch Operation.md"
+
+accessibility:
+  animated:
+    title_id: slf-a-title
+    desc_id: slf-a-desc
+  interactive:
+    title_id: slf-i-title
+    desc_id: slf-i-desc
+    fields: "the four ports, keyboard focusable, each with a detail card"
+
+facts:
+  source: the learn / forward / flood rules as the note states them; addresses from The Thread
+  ports: "Gi0/1-Gi0/4 are VLAN 10 in `show vlan brief` (VLANs & Trunking)"
+  WS-014: "00:00:5e:00:53:0e on Gi0/3, per the DHCP snooping binding table (Link Layer Security Controls)"
+  WS-030: "00:00:5e:00:53:1e on Gi0/4, same source"
+  R1_R2: "the two VLAN 10 routers, 10.10.10.2 and 10.10.10.3 (Lab Topology, Routers on VLAN 10)"
+  verified: "The generator runs the three rules over both frames and asserts the result: the first frame is flooded to exactly Gi0/1, Gi0/2 and Gi0/4, and the reply leaves by Gi0/3 only."
+
+regenerate: "python3 assets/networking/switch-learn-flood.py && python3 docs/scripts/svg-lint.py assets/networking/switch-learn-flood.svg assets/networking/switch-learn-flood.interactive.svg"

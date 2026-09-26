@@ -1,0 +1,220 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 386" width="720" height="386"
+     role="img" aria-labelledby="slf-a-title slf-a-desc" data-c2r-asset="switch-learn-flood">
+  <title id="slf-a-title">How a switch learns a source and floods an unknown destination</title>
+  <desc id="slf-a-desc">Switch SW-01, VLAN 10, with four access ports. R1 (10.10.10.2) is on Gi0/1, R2 (10.10.10.3) on Gi0/2, WS-014 (10.10.10.14) on Gi0/3 and WS-030 (10.10.10.30) on Gi0/4. The MAC address table already holds R1 and R2. WS-014 sends a frame from 00:00:5e:00:53:0e to 00:00:5e:00:53:1e. Step 1: the frame arrives on Gi0/3 and the switch records its source, 00:00:5e:00:53:0e, against Gi0/3. Step 2: the destination 00:00:5e:00:53:1e has no entry, because WS-030 has been silent past the ageing timer, so the switch floods the frame out Gi0/1, Gi0/2 and Gi0/4: every port except the one it arrived on, three copies. R1 and R2 discard theirs; WS-030 keeps its copy. Step 3: WS-030 replies; the switch learns 00:00:5e:00:53:1e on Gi0/4 and sends the reply out Gi0/3 alone.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .bar     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .pip     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .pip-n   { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; font-weight: 600; }
+    .pip-fill{ fill: var(--c2r-accent, #E8B04C); }
+    .pip-nd  { fill: var(--c2r-ground, #13171B); font-size: 11px; font-weight: 600; }
+    .st      { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .st-b    { fill: var(--c2r-text, #E6E8EE); font-weight: 600; }
+    .tok     { fill: var(--c2r-accent, #E8B04C); }
+    .sw      { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .port    { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .host    { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tbl     { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .row-hl  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .link    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1.5; }
+    .link-a  { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; }
+    .head    { fill: var(--c2r-accent, #E8B04C); }
+    .conn    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; stroke-dasharray: 3 3; fill: none; }
+    .sw-n    { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .sw-m    { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .dec     { fill: var(--c2r-text-soft, #C9CED6); font-size: 11.5px; }
+    .dec-a   { fill: var(--c2r-accent, #E8B04C); font-size: 11.5px; font-weight: 500; }
+    .p-l     { fill: var(--c2r-text-soft, #C9CED6); font-size: 11px; }
+    .h-n     { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 600; }
+    .h-a     { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .fr      { fill: var(--c2r-text-soft, #C9CED6); font-size: 10.5px; }
+    .verdict { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .verdict-a { fill: var(--c2r-accent, #E8B04C); font-size: 11px; font-weight: 600; }
+    .t-h     { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .t-v     { fill: var(--c2r-text, #E6E8EE); font-size: 11.5px; }
+    .t-vq    { fill: var(--c2r-muted, #9BA3AF); font-size: 11.5px; }
+    .t-sep   { stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+
+    /* Resting frame (reduced motion, print): the picture the note describes. */
+    .status, .tok { opacity: 0; }
+    .summary { opacity: 1; }
+    .s1-1x, .s2-2x, .s3-3x { opacity: 0; }
+    @media (prefers-reduced-motion: no-preference) {
+      .summary { opacity: 0; }
+      @keyframes slf-a-s1-1x { 0.00% { opacity: 0; } 3.33% { opacity: 0; } 5.83% { opacity: 1; } 32.50% { opacity: 1; } 35.00% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s1-1x { animation: slf-a-s1-1x 12s ease-in-out infinite; }
+      @keyframes slf-a-s1-2 { 0.00% { opacity: 0; } 3.33% { opacity: 0; } 5.83% { opacity: 1; } 62.50% { opacity: 1; } 65.00% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s1-2 { animation: slf-a-s1-2 12s ease-in-out infinite; }
+      @keyframes slf-a-s1-3 { 0.00% { opacity: 0; } 3.33% { opacity: 0; } 5.83% { opacity: 1; } 94.58% { opacity: 1; } 97.08% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s1-3 { animation: slf-a-s1-3 12s ease-in-out infinite; }
+      @keyframes slf-a-s2-2 { 0.00% { opacity: 0; } 35.00% { opacity: 0; } 37.50% { opacity: 1; } 62.50% { opacity: 1; } 65.00% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s2-2 { animation: slf-a-s2-2 12s ease-in-out infinite; }
+      @keyframes slf-a-s2-2x { 0.00% { opacity: 0; } 35.00% { opacity: 0; } 37.50% { opacity: 1; } 62.50% { opacity: 1; } 65.00% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s2-2x { animation: slf-a-s2-2x 12s ease-in-out infinite; }
+      @keyframes slf-a-s2-3 { 0.00% { opacity: 0; } 35.00% { opacity: 0; } 37.50% { opacity: 1; } 94.58% { opacity: 1; } 97.08% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s2-3 { animation: slf-a-s2-3 12s ease-in-out infinite; }
+      @keyframes slf-a-s3-3 { 0.00% { opacity: 0; } 65.00% { opacity: 0; } 67.50% { opacity: 1; } 94.58% { opacity: 1; } 97.08% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s3-3 { animation: slf-a-s3-3 12s ease-in-out infinite; }
+      @keyframes slf-a-s3-3x { 0.00% { opacity: 0; } 65.00% { opacity: 0; } 67.50% { opacity: 1; } 94.58% { opacity: 1; } 97.08% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s3-3x { animation: slf-a-s3-3x 12s ease-in-out infinite; }
+      @keyframes slf-a-t1 { 0%, 3.75% { opacity: 0; transform: translate(0px, 0px); } 5.00% { opacity: 1; transform: translate(0px, 0px); } 13.33% { opacity: 1; transform: translate(0px, -58px); } 15.42% { opacity: 1; transform: translate(0px, -58px); } 16.67%, 100% { opacity: 0; transform: translate(0px, -58px); } }
+      .t1 { animation: slf-a-t1 12s ease-in-out infinite; }
+      @keyframes slf-a-t20 { 0%, 36.25% { opacity: 0; transform: translate(0px, 0px); } 37.50% { opacity: 1; transform: translate(0px, 0px); } 45.83% { opacity: 1; transform: translate(0px, 58px); } 47.92% { opacity: 1; transform: translate(0px, 58px); } 49.17%, 100% { opacity: 0; transform: translate(0px, 58px); } }
+      .t20 { animation: slf-a-t20 12s ease-in-out infinite; }
+      @keyframes slf-a-t21 { 0%, 36.25% { opacity: 0; transform: translate(0px, 0px); } 37.50% { opacity: 1; transform: translate(0px, 0px); } 45.83% { opacity: 1; transform: translate(0px, 58px); } 47.92% { opacity: 1; transform: translate(0px, 58px); } 49.17%, 100% { opacity: 0; transform: translate(0px, 58px); } }
+      .t21 { animation: slf-a-t21 12s ease-in-out infinite; }
+      @keyframes slf-a-t22 { 0%, 36.25% { opacity: 0; transform: translate(0px, 0px); } 37.50% { opacity: 1; transform: translate(0px, 0px); } 45.83% { opacity: 1; transform: translate(0px, 58px); } 47.92% { opacity: 1; transform: translate(0px, 58px); } 49.17%, 100% { opacity: 0; transform: translate(0px, 58px); } }
+      .t22 { animation: slf-a-t22 12s ease-in-out infinite; }
+      @keyframes slf-a-t3a { 0%, 66.25% { opacity: 0; transform: translate(0px, 0px); } 67.50% { opacity: 1; transform: translate(0px, 0px); } 75.83% { opacity: 1; transform: translate(0px, -58px); } 77.92% { opacity: 1; transform: translate(0px, -58px); } 79.17%, 100% { opacity: 0; transform: translate(0px, -58px); } }
+      .t3a { animation: slf-a-t3a 12s ease-in-out infinite; }
+      @keyframes slf-a-t3b { 0%, 77.92% { opacity: 0; transform: translate(0px, 0px); } 79.17% { opacity: 1; transform: translate(0px, 0px); } 87.50% { opacity: 1; transform: translate(0px, 58px); } 89.58% { opacity: 1; transform: translate(0px, 58px); } 90.83%, 100% { opacity: 0; transform: translate(0px, 58px); } }
+      .t3b { animation: slf-a-t3b 12s ease-in-out infinite; }
+    }
+    svg:hover .anim, svg[data-paused] .anim { animation-play-state: paused; }
+  ]]></style>
+  <rect class="bg" width="720" height="386" rx="8"/>
+  <text class="title" x="40" y="42">How a switch learns <tspan class="sub" dx="8">record the source, then forward or flood</tspan></text>
+  <rect class="sw" x="40.5" y="76.5" width="379" height="99" rx="8"/>
+  <text class="sw-n" x="56" y="100">SW-01</text>
+  <text class="sw-m" x="104" y="100">access switch · VLAN 10</text>
+  <text class="mono anim s1-2" x="56" y="128" xml:space="preserve"><tspan class="dec">learn   </tspan><tspan class="dec-a">src 00:00:5e:00:53:0e</tspan><tspan class="dec"> → Gi0/3</tspan></text>
+  <text class="mono anim s2-2" x="56" y="146" xml:space="preserve"><tspan class="dec">look up </tspan><tspan class="dec">dst 00:00:5e:00:53:1e</tspan><tspan class="dec-a"> → none: flood</tspan></text>
+  <text class="mono anim s3-3x" x="56" y="128" xml:space="preserve"><tspan class="dec">learn   </tspan><tspan class="dec-a">src 00:00:5e:00:53:1e</tspan><tspan class="dec"> → Gi0/4</tspan></text>
+  <text class="mono anim s3-3x" x="56" y="146" xml:space="preserve"><tspan class="dec">look up </tspan><tspan class="dec">dst 00:00:5e:00:53:0e</tspan><tspan class="dec-a"> → Gi0/3 only</tspan></text>
+  <g id="slf-a-port-1">
+    <line class="link" x1="88" y1="176" x2="88" y2="246"/>
+    <rect class="port" x="61.5" y="153.5" width="53" height="22" rx="3"/>
+  <text class="p-l mono" x="88" y="169" text-anchor="middle">Gi0/1</text>
+    <rect class="host hl" x="43.5" y="246.5" width="89" height="55" rx="6"/>
+  <text class="h-n" x="88" y="265" text-anchor="middle">R1</text>
+  <text class="h-a mono" x="88" y="280" text-anchor="middle">10.10.10.2</text>
+  <text class="h-a mono" x="88" y="294" text-anchor="middle">…53:02</text>
+  </g>
+  <g id="slf-a-port-2">
+    <line class="link" x1="182" y1="176" x2="182" y2="246"/>
+    <rect class="port" x="155.5" y="153.5" width="53" height="22" rx="3"/>
+  <text class="p-l mono" x="182" y="169" text-anchor="middle">Gi0/2</text>
+    <rect class="host hl" x="137.5" y="246.5" width="89" height="55" rx="6"/>
+  <text class="h-n" x="182" y="265" text-anchor="middle">R2</text>
+  <text class="h-a mono" x="182" y="280" text-anchor="middle">10.10.10.3</text>
+  <text class="h-a mono" x="182" y="294" text-anchor="middle">…53:03</text>
+  </g>
+  <g id="slf-a-port-3">
+    <line class="link" x1="278" y1="176" x2="278" y2="246"/>
+    <rect class="port" x="251.5" y="153.5" width="53" height="22" rx="3"/>
+  <text class="p-l mono" x="278" y="169" text-anchor="middle">Gi0/3</text>
+    <rect class="host hl" x="233.5" y="246.5" width="89" height="55" rx="6"/>
+  <text class="h-n" x="278" y="265" text-anchor="middle">WS-014</text>
+  <text class="h-a mono" x="278" y="280" text-anchor="middle">10.10.10.14</text>
+  <text class="h-a mono" x="278" y="294" text-anchor="middle">…53:0e</text>
+  </g>
+  <g id="slf-a-port-4">
+    <line class="link" x1="372" y1="176" x2="372" y2="246"/>
+    <rect class="port" x="345.5" y="153.5" width="53" height="22" rx="3"/>
+  <text class="p-l mono" x="372" y="169" text-anchor="middle">Gi0/4</text>
+    <rect class="host hl" x="327.5" y="246.5" width="89" height="55" rx="6"/>
+  <text class="h-n" x="372" y="265" text-anchor="middle">WS-030</text>
+  <text class="h-a mono" x="372" y="280" text-anchor="middle">10.10.10.30</text>
+  <text class="h-a mono" x="372" y="294" text-anchor="middle">…53:1e</text>
+  </g>
+  <g class="anim s1-2">
+    <line class="link-a" x1="278" y1="185" x2="278" y2="246"/>
+    <path class="head" d="M278 177 l-5 9 h10 z"/>
+  <text class="fr mono" x="286" y="209">src …53:0e</text>
+  <text class="fr mono" x="286" y="223">dst …53:1e</text>
+  </g>
+  <circle class="tok anim t1" cx="278" cy="240" r="5"/>
+  <g class="anim s2-2">
+    <line class="link-a" x1="88" y1="176" x2="88" y2="237"/>
+    <path class="head" d="M88 245 l-5 -9 h10 z"/>
+    <line class="link-a" x1="182" y1="176" x2="182" y2="237"/>
+    <path class="head" d="M182 245 l-5 -9 h10 z"/>
+    <line class="link-a" x1="372" y1="176" x2="372" y2="237"/>
+    <path class="head" d="M372 245 l-5 -9 h10 z"/>
+  </g>
+  <circle class="tok anim t20" cx="88" cy="182" r="5"/>
+  <circle class="tok anim t21" cx="182" cy="182" r="5"/>
+  <circle class="tok anim t22" cx="372" cy="182" r="5"/>
+  <text class="verdict anim s2-2" x="88" y="320" text-anchor="middle">dropped</text>
+  <text class="verdict anim s2-2" x="182" y="320" text-anchor="middle">dropped</text>
+  <text class="verdict-a anim s2-2" x="372" y="320" text-anchor="middle">kept</text>
+  <g class="anim s3-3x">
+    <line class="link-a" x1="372" y1="185" x2="372" y2="246"/>
+    <path class="head" d="M372 177 l-5 9 h10 z"/>
+    <line class="link-a" x1="278" y1="176" x2="278" y2="237"/>
+    <path class="head" d="M278 245 l-5 -9 h10 z"/>
+  <text class="fr mono" x="364" y="209" text-anchor="end">src …53:1e</text>
+  <text class="fr mono" x="364" y="223" text-anchor="end">dst …53:0e</text>
+  <text class="verdict-a" x="278" y="320" text-anchor="middle">reply: one port</text>
+  </g>
+  <circle class="tok anim t3a" cx="372" cy="240" r="5"/>
+  <circle class="tok anim t3b" cx="278" cy="182" r="5"/>
+  <g id="slf-a-table">
+    <rect class="tbl" x="444.5" y="76.5" width="235" height="138" rx="6"/>
+  <text class="t-h" x="458" y="98">MAC address</text>
+  <text class="t-h" x="666" y="98" text-anchor="end">port</text>
+    <line class="t-sep" x1="445" y1="106.5" x2="679" y2="106.5"/>
+  <text class="t-vq mono" x="458" y="120">00:00:5e:00:53:02</text>
+  <text class="t-vq mono" x="666" y="120" text-anchor="end">Gi0/1</text>
+  <text class="t-vq mono" x="458" y="146">00:00:5e:00:53:03</text>
+  <text class="t-vq mono" x="666" y="146" text-anchor="end">Gi0/2</text>
+    <g class="anim s1-3">
+      <rect class="row-hl" x="445" y="155" width="234" height="24"/>
+      <text class="t-v mono" x="458" y="172">00:00:5e:00:53:0e</text>
+      <text class="t-v mono" x="666" y="172" text-anchor="end">Gi0/3</text>
+    </g>
+    <g class="anim s3-3x">
+      <rect class="row-hl" x="445" y="181" width="234" height="24"/>
+      <text class="t-v mono" x="458" y="198">00:00:5e:00:53:1e</text>
+      <text class="t-v mono" x="666" y="198" text-anchor="end">Gi0/4</text>
+    </g>
+  </g>
+  <path class="conn anim s1-2" d="M420 124 H432.0 V168 H444"/>
+  <path class="conn anim s3-3x" d="M420 124 H432.0 V194 H444"/>
+  <g id="slf-a-status">
+    <rect class="bar" x="40.5" y="330.5" width="639" height="39" rx="8"/>
+    <circle class="pip" cx="62" cy="350" r="9"/><text class="pip-n" x="62" y="354" text-anchor="middle">1</text>
+    <g class="anim s1-3"><circle class="pip-fill" cx="62" cy="350" r="9"/><text class="pip-nd" x="62" y="354" text-anchor="middle">1</text></g>
+    <circle class="pip" cx="90" cy="350" r="9"/><text class="pip-n" x="90" y="354" text-anchor="middle">2</text>
+    <g class="anim s2-3"><circle class="pip-fill" cx="90" cy="350" r="9"/><text class="pip-nd" x="90" y="354" text-anchor="middle">2</text></g>
+    <circle class="pip" cx="118" cy="350" r="9"/><text class="pip-n" x="118" y="354" text-anchor="middle">3</text>
+    <g class="anim s3-3"><circle class="pip-fill" cx="118" cy="350" r="9"/><text class="pip-nd" x="118" y="354" text-anchor="middle">3</text></g>
+    <text class="summary st" x="142" y="355"><tspan class="st-b">1</tspan> learn the source · <tspan class="st-b">2</tspan> unknown: flood · <tspan class="st-b">3</tspan> the reply is unicast</text>
+    <text class="status st anim s1-1x" x="142" y="355"><tspan class="st-b">Learn.</tspan> The frame enters Gi0/3; its source is written into the table.</text>
+    <text class="status st anim s2-2x" x="142" y="355"><tspan class="st-b">Flood.</tspan> No entry for …53:1e: out every other port, three copies.</text>
+    <text class="status st anim s3-3x" x="142" y="355"><tspan class="st-b">Reply.</tspan> WS-030 answers from Gi0/4; the reply leaves by Gi0/3 alone.</text>
+  </g>
+</svg>

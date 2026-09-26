@@ -1,0 +1,151 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 559" width="360" height="559" role="img" aria-labelledby="stpbn-title stpbn-desc" data-c2r-asset="stp-bridge-id" data-c2r-variant="narrow">
+  <title id="stpbn-title">Bridge IDs compared: two untuned switches and an attacker at priority 0</title>
+  <desc id="stpbn-desc">A bridge ID is eight bytes: a two-byte priority field, then the switch's six-byte MAC address, compared left to right as one number with the lowest winning. The priority field of 32778 is 1000 0000 0000 1010 in binary: the top four bits are the configurable priority (32768) and the low twelve carry VLAN 10. SW-01 is 80 0a 00 00 5e 00 53 f1 and SW-02 is 80 0a 00 00 5e 00 53 f2: identical until the last byte, so SW-01 is root only because its MAC sorts lower. The attacker's laptop is 00 0a 00 00 5e 00 53 de: it differs at the first byte, 00 against 80, so it wins there and its MAC address is never read.</desc>
+  <style><![CDATA[
+    .bg      { fill: var(--c2r-svg-bg, var(--c2r-ground, #13171B)); }
+    .strip   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); }
+    .well    { fill: var(--c2r-cover, #161A1F); }
+    .lead    { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-dasharray: 3 3; }
+    .sep     { stroke: var(--c2r-line, #2F3440); }
+    .sep-strong { stroke: var(--c2r-line-strong, #4A5160); }
+    .tick    { stroke: var(--c2r-line-strong, #4A5160); }
+    .tint    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.06; }
+    .tint-strong { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .acc     { stroke: var(--c2r-accent, #E8B04C); fill: none; }
+    .acc-dot { fill: var(--c2r-accent, #E8B04C); }
+    .neutral { stroke: var(--c2r-line-strong, #4A5160); fill: none; }
+    .quiet   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.6; fill: none; }
+    .rule    { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.5; fill: none; }
+    .dot     { fill: var(--c2r-muted, #9BA3AF); }
+    .brk     { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln  { stroke: var(--c2r-line-strong, #4A5160); }
+    .hatch-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.4; }
+    .sans    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono    { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .t-title { fill: var(--c2r-text, #E6E8EE); font-size: 15px; font-weight: 600; }
+    .t-sub   { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .t-name  { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 500; }
+    .t-quiet { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 500; }
+    .t-group { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .t-gacc  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .t-hex   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; }
+    .t-hexq  { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; }
+    .t-hexa  { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 500; }
+    .t-desc  { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .t-num   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .t-note  { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .t-noteq { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; }
+    .t-acc   { fill: var(--c2r-accent, #E8B04C); }
+    .t-title { font-size: 16px; }
+    svg[data-territory="offensive"] { --c2r-accent: #F96040; }
+    svg[data-territory="deep"]      { --c2r-accent: #9B8CFF; }
+  ]]></style>
+  <rect class="bg" width="360" height="559" rx="8"/>
+  <text class="sans t-title" x="20" y="38">Bridge ID</text>
+  <text class="sans t-sub" x="20" y="58">eight bytes, compared left to right</text>
+  <text class="sans t-sub" x="20" y="76">the lowest wins</text>
+  <text class="sans t-group" x="20" y="104">priority field of 32778, bit by bit</text>
+  <rect class="tint-strong" x="20" y="116" width="80" height="26"/>
+  <path class="acc" d="M20 117 H100" stroke-width="2"/>
+  <rect class="neutral" x="20.5" y="116.5" width="319" height="25" rx="4"/>
+  <text class="mono t-hexa" x="30" y="133.5" text-anchor="middle">1</text>
+  <line class="sep" x1="40.5" y1="117" x2="40.5" y2="141"/>
+  <text class="mono t-hexa" x="50" y="133.5" text-anchor="middle">0</text>
+  <line class="sep" x1="60.5" y1="117" x2="60.5" y2="141"/>
+  <text class="mono t-hexa" x="70" y="133.5" text-anchor="middle">0</text>
+  <line class="sep" x1="80.5" y1="117" x2="80.5" y2="141"/>
+  <text class="mono t-hexa" x="90" y="133.5" text-anchor="middle">0</text>
+  <line class="sep-strong" x1="100.5" y1="117" x2="100.5" y2="141"/>
+  <text class="mono t-hexq" x="110" y="133.5" text-anchor="middle">0</text>
+  <line class="sep" x1="120.5" y1="117" x2="120.5" y2="141"/>
+  <text class="mono t-hexq" x="130" y="133.5" text-anchor="middle">0</text>
+  <line class="sep" x1="140.5" y1="117" x2="140.5" y2="141"/>
+  <text class="mono t-hexq" x="150" y="133.5" text-anchor="middle">0</text>
+  <line class="sep" x1="160.5" y1="117" x2="160.5" y2="141"/>
+  <text class="mono t-hexq" x="170" y="133.5" text-anchor="middle">0</text>
+  <line class="sep-strong" x1="180.5" y1="117" x2="180.5" y2="141"/>
+  <text class="mono t-hexq" x="190" y="133.5" text-anchor="middle">0</text>
+  <line class="sep" x1="200.5" y1="117" x2="200.5" y2="141"/>
+  <text class="mono t-hexq" x="210" y="133.5" text-anchor="middle">0</text>
+  <line class="sep" x1="220.5" y1="117" x2="220.5" y2="141"/>
+  <text class="mono t-hexq" x="230" y="133.5" text-anchor="middle">0</text>
+  <line class="sep" x1="240.5" y1="117" x2="240.5" y2="141"/>
+  <text class="mono t-hexq" x="250" y="133.5" text-anchor="middle">0</text>
+  <line class="sep-strong" x1="260.5" y1="117" x2="260.5" y2="141"/>
+  <text class="mono t-hex" x="270" y="133.5" text-anchor="middle">1</text>
+  <line class="sep" x1="280.5" y1="117" x2="280.5" y2="141"/>
+  <text class="mono t-hexq" x="290" y="133.5" text-anchor="middle">0</text>
+  <line class="sep" x1="300.5" y1="117" x2="300.5" y2="141"/>
+  <text class="mono t-hex" x="310" y="133.5" text-anchor="middle">1</text>
+  <line class="sep" x1="320.5" y1="117" x2="320.5" y2="141"/>
+  <text class="mono t-hexq" x="330" y="133.5" text-anchor="middle">0</text>
+  <text class="sans t-gacc" x="20" y="160">priority · 32768</text>
+  <text class="sans t-group" x="340" y="160" text-anchor="end">VLAN 10 · low 12 bits</text>
+  <text class="sans t-name" x="20" y="196">SW-01 · root today</text>
+  <text class="mono t-num" x="340" y="196" text-anchor="end">32778</text>
+  <rect class="tint" x="20" y="206" width="80" height="40"/>
+  <rect class="strip" x="20.5" y="206.5" width="319" height="39" rx="6"/>
+  <path class="acc" d="M26 207 H100" stroke-width="2"/>
+  <line class="sep" x1="60.5" y1="207" x2="60.5" y2="245"/>
+  <line class="sep-strong" x1="100.5" y1="207" x2="100.5" y2="245"/>
+  <line class="sep" x1="140.5" y1="207" x2="140.5" y2="245"/>
+  <line class="sep" x1="180.5" y1="207" x2="180.5" y2="245"/>
+  <line class="sep" x1="220.5" y1="207" x2="220.5" y2="245"/>
+  <line class="sep" x1="260.5" y1="207" x2="260.5" y2="245"/>
+  <line class="sep" x1="300.5" y1="207" x2="300.5" y2="245"/>
+  <text class="mono t-hex" x="40" y="230.5" text-anchor="middle">80</text>
+  <text class="mono t-hex" x="80" y="230.5" text-anchor="middle">0a</text>
+  <text class="mono t-hex" x="120" y="230.5" text-anchor="middle">00</text>
+  <text class="mono t-hex" x="160" y="230.5" text-anchor="middle">00</text>
+  <text class="mono t-hex" x="200" y="230.5" text-anchor="middle">5e</text>
+  <text class="mono t-hex" x="240" y="230.5" text-anchor="middle">00</text>
+  <text class="mono t-hex" x="280" y="230.5" text-anchor="middle">53</text>
+  <text class="mono t-hex" x="320" y="230.5" text-anchor="middle">f1</text>
+  <text class="sans t-name" x="20" y="276">SW-02</text>
+  <text class="mono t-num" x="340" y="276" text-anchor="end">32778</text>
+  <rect class="tint" x="20" y="286" width="80" height="40"/>
+  <rect class="strip" x="20.5" y="286.5" width="319" height="39" rx="6"/>
+  <path class="acc" d="M26 287 H100" stroke-width="2"/>
+  <line class="sep" x1="60.5" y1="287" x2="60.5" y2="325"/>
+  <line class="sep-strong" x1="100.5" y1="287" x2="100.5" y2="325"/>
+  <line class="sep" x1="140.5" y1="287" x2="140.5" y2="325"/>
+  <line class="sep" x1="180.5" y1="287" x2="180.5" y2="325"/>
+  <line class="sep" x1="220.5" y1="287" x2="220.5" y2="325"/>
+  <line class="sep" x1="260.5" y1="287" x2="260.5" y2="325"/>
+  <line class="sep" x1="300.5" y1="287" x2="300.5" y2="325"/>
+  <text class="mono t-hex" x="40" y="310.5" text-anchor="middle">80</text>
+  <text class="mono t-hex" x="80" y="310.5" text-anchor="middle">0a</text>
+  <text class="mono t-hex" x="120" y="310.5" text-anchor="middle">00</text>
+  <text class="mono t-hex" x="160" y="310.5" text-anchor="middle">00</text>
+  <text class="mono t-hex" x="200" y="310.5" text-anchor="middle">5e</text>
+  <text class="mono t-hex" x="240" y="310.5" text-anchor="middle">00</text>
+  <text class="mono t-hex" x="280" y="310.5" text-anchor="middle">53</text>
+  <text class="mono t-hex" x="320" y="310.5" text-anchor="middle">f2</text>
+  <path class="quiet" d="M303 289 h34 v34 h-34 z" stroke-dasharray="3 3"/>
+  <text class="sans t-name" x="20" y="356">attacker's laptop</text>
+  <text class="mono t-num" x="340" y="356" text-anchor="end">10</text>
+  <rect class="tint" x="20" y="366" width="80" height="40"/>
+  <rect class="strip" x="20.5" y="366.5" width="319" height="39" rx="6"/>
+  <path class="acc" d="M26 367 H100" stroke-width="2"/>
+  <line class="sep" x1="60.5" y1="367" x2="60.5" y2="405"/>
+  <line class="sep-strong" x1="100.5" y1="367" x2="100.5" y2="405"/>
+  <line class="sep" x1="140.5" y1="367" x2="140.5" y2="405"/>
+  <line class="sep" x1="180.5" y1="367" x2="180.5" y2="405"/>
+  <line class="sep" x1="220.5" y1="367" x2="220.5" y2="405"/>
+  <line class="sep" x1="260.5" y1="367" x2="260.5" y2="405"/>
+  <line class="sep" x1="300.5" y1="367" x2="300.5" y2="405"/>
+  <text class="mono t-hexa" x="40" y="390.5" text-anchor="middle">00</text>
+  <text class="mono t-hex" x="80" y="390.5" text-anchor="middle">0a</text>
+  <text class="mono t-hexq" x="120" y="390.5" text-anchor="middle">00</text>
+  <text class="mono t-hexq" x="160" y="390.5" text-anchor="middle">00</text>
+  <text class="mono t-hexq" x="200" y="390.5" text-anchor="middle">5e</text>
+  <text class="mono t-hexq" x="240" y="390.5" text-anchor="middle">00</text>
+  <text class="mono t-hexq" x="280" y="390.5" text-anchor="middle">53</text>
+  <text class="mono t-hexq" x="320" y="390.5" text-anchor="middle">de</text>
+  <path class="acc" d="M23 369 h34 v34 h-34 z" stroke-width="1.5"/>
+  <text class="sans t-group" x="20" y="428">priority   ·   MAC address, the tiebreaker</text>
+  <text class="sans t-noteq" x="20" y="456">SW-01 against SW-02: identical until the last</text>
+  <text class="sans t-noteq" x="20" y="475">byte. f1 &lt; f2, so SW-01 is root by accident.</text>
+  <text class="sans t-note" x="20" y="513">The laptop wins at the first byte: 00 &lt; 80.</text>
+  <text class="sans t-note" x="20" y="532">Its MAC address is never read.</text>
+</svg>
