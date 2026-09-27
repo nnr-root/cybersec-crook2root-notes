@@ -31,7 +31,7 @@ Linux Introduction & Distributions -> Linux CLI & Core Commands -> Linux I-O Red
 
 Distinguish prevention, containment, detection, recovery, and assurance. **Prevention** rejects an action. **Containment** limits blast radius after something runs. **Detection** creates evidence of unexpected behavior. **Recovery** restores a trusted state. **Assurance** provides justified confidence that controls remain effective. Least privilege narrows identity authority; attack-surface reduction removes unnecessary reachable code; defense in depth prevents one failed control from deciding the entire outcome.
 
-Prerequisites are Linux identities, permissions, processes, services, and package updates. Establish a baseline before changing policy: record listening services, enabled units, accounts, capabilities, kernel command line, mandatory-access-control state, and expected workload. Apply one reversible change at a time, validate both permitted and denied behavior, capture logs, and maintain console or rollback access. A secure configuration that cannot be explained, tested, or recovered is operational debt.
+Prerequisites are Linux identities, permissions, processes, services, and package updates. Establish a baseline before changing policy: record listening services, enabled units, accounts, capabilities, kernel command line, mandatory-access-control state, and expected workload. One reversible change at a time, each validated for both the behaviour it should permit and the behaviour it should deny, with logs captured and console or rollback access kept: a secure configuration that cannot be explained, tested, or recovered is operational debt.
 
 > [!tip] The analogy, and where it breaks
 > Reducing a master key to a bundle of single-purpose keys, then also limiting which doors each key may even be tried on. The analogy breaks because the limits are enforced by the building itself rather than by the keyholder's honesty — capabilities, seccomp, and LSM policy are checked by the kernel on every attempt, so a compromised program cannot simply decide to ignore them.
@@ -54,7 +54,7 @@ flowchart TD
     V -- yes --> B["Baseline & continuous review"]
 ```
 
-Baseline before changing. A control that silently breaks monitoring, backup, or recovery can reduce security. Apply changes in a staged environment, keep console/recovery access, validate syntax, use timed rollback for remote network/authentication changes, and preserve configuration history outside this exercise.
+Baseline before changing. A control that silently breaks monitoring, backup, or recovery can reduce security. Apply changes in a staged environment, keep console and recovery access, validate syntax, use timed rollback for remote network or authentication changes, and preserve configuration history separately.
 
 ## Discretionary access, capabilities & `no_new_privs`
 
@@ -91,12 +91,13 @@ ReadWritePaths=/var/lib/websvc /run/websvc
 Begin from observed workload behavior, then create an allowlist with room for startup, libraries, DNS, time, threading, signals, and shutdown. systemd's `SystemCallFilter=` provides maintained syscall groups. Avoid denylisting a handful of famous calls while leaving equivalent functionality.
 
 ```shell-session
-$ systemd-analyze syscall-filter @system-service | sed -n '1,12p'
-# Operating system service manager
+$ systemd-analyze syscall-filter @system-service | sed -n '1,8p'
 @system-service
     @aio
     @basic-io
     @chown
+    @clock
+    @default
 $ systemctl show websvc -p SystemCallFilter -p NoNewPrivileges
 SystemCallFilter=@system-service
 NoNewPrivileges=yes
@@ -176,7 +177,7 @@ These mitigations raise exploitation cost; they do not remove memory-safety bugs
 
 When hardening breaks a workload, identify the enforcing layer. Record the exact denied operation, process identity, object, time, and expected business function. Ordinary `EACCES` may come from DAC or ACLs; `EPERM` may indicate capabilities, seccomp, immutable state, namespace restrictions, or policy. Correlate service journal, audit records, SELinux AVCs, AppArmor messages, kernel lockdown, and systemd sandbox properties. Do not set SELinux permissive, remove an AppArmor profile, or grant broad capabilities as the first experiment.
 
-Test the smallest hypothesis in a disposable environment. For systemd, `systemd-analyze security` inventories exposure but does not prove compatibility; `systemctl show` reveals effective settings. For seccomp, identify the denied syscall and why the application requires it. For MAC policy, fix labels or add a narrow rule only after validating intended data flow.
+Test the smallest hypothesis before touching the running policy. For systemd, `systemd-analyze security` inventories exposure but does not prove compatibility; `systemctl show` reveals effective settings. For seccomp, identify the denied syscall and why the application requires it. For MAC policy, fix labels or add a narrow rule only after validating intended data flow.
 
 ```shell-session
 $ journalctl -u invoice.service --since -5m --no-pager | tail -2

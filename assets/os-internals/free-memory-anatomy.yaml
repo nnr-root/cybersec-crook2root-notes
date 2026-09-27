@@ -1,0 +1,51 @@
+# Sidecar for assets/os-internals/free-memory-anatomy.svg
+# Schema: docs/templates/Crook2Root Style Bible.md → "Asset sidecars"
+# Written by free-memory-anatomy.py: edit the generator, not this file.
+
+slug: free-memory-anatomy
+title: "free -h on a healthy 31 GiB host: 2.1 GiB free, yet 22 GiB available"
+tier: 2
+kind: diagram
+treatment: static (note) + interactive (website)
+archetype: B
+status: draft
+created: 2026-09-27
+author: Claude (Crook2Root design system)
+files:
+  - path: assets/os-internals/free-memory-anatomy.svg
+    variant: static
+    viewbox: 0 0 720 338
+  - path: assets/os-internals/free-memory-anatomy.interactive.svg
+    variant: interactive
+    viewbox: 0 0 720 516
+  - path: assets/os-internals/free-memory-anatomy.py
+    variant: source
+
+style:
+  tokens: docs/templates/c2r-tokens.css
+  shared: docs/scripts/c2rkit.py
+  territory_default: foundations
+  accent_only: true
+  glow: false
+  narrow_variant: "not needed: drawn at 720 px, the note column"
+  emphasis: the available band covering free plus reclaimable cache
+  resting_frame: the whole bar and the available band (static asset)
+
+used_in:
+  - note: "OS Internals/Linux/Linux Memory & Storage Internals.md"
+
+accessibility:
+  static:
+    title_id: fma-s-title
+    desc_id: fma-s-desc
+  interactive:
+    title_id: fma-i-title
+    desc_id: fma-i-desc
+    fields: "the used, cache and free segments, keyboard focusable"
+
+facts:
+  source: "the note's free -h output, parsed from the note"
+  model: available = free + reclaimable page cache; used + free + buff/cache = total
+  verified: "The generator asserts 8.2+2.1+21.0 = 31.0 GiB, that available (22.0) exceeds free eightfold, and that it is over 85% of free plus cache."
+
+regenerate: "python3 assets/os-internals/free-memory-anatomy.py && python3 docs/scripts/svg-lint.py assets/os-internals/free-memory-anatomy.svg assets/os-internals/free-memory-anatomy.interactive.svg"

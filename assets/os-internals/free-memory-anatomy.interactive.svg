@@ -1,0 +1,181 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 516" width="720" height="516"
+     role="group" aria-labelledby="fma-i-title fma-i-desc" data-c2r-asset="free-memory-anatomy">
+  <title id="fma-i-title">free -h on a healthy 31 GiB host: 2.1 GiB free, yet 22 GiB available</title>
+  <desc id="fma-i-desc">The 31 gibibytes of RAM from the note's free -h output, drawn as one bar to scale. 8.2 GiB is used by applications and the kernel. 21 GiB is buff/cache: copies of file data the kernel keeps because the memory was otherwise idle. Only 2.1 GiB is free — never handed to anything. Reading the free column alone suggests the host is nearly out of memory. The available column, 22 GiB, is the honest figure: it is the 2.1 GiB of free memory plus the roughly 20 GiB of cache the kernel would hand back the instant anything asked. A full free -h with a healthy available column is a working system, not a short one.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .node        { cursor: pointer; outline: none; transition: opacity 160ms ease; }
+    .node .hl    { transition: stroke 160ms ease, fill-opacity 160ms ease; }
+    .detail-card { opacity: 0; pointer-events: none; transition: opacity 160ms ease; }
+    .card   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-accent, #E8B04C); stroke-opacity: 0.45; stroke-width: 1; }
+    .notch  { fill: var(--c2r-surface, #1B2026); }
+    .k      { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; }
+    .v      { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; }
+    .g      { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .g-hl   { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 500; }
+    .c-t    { fill: var(--c2r-text, #E6E8EE); font-size: 14px; font-weight: 600; }
+    .c-m    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .rule-l { stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .idle   { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; }
+    @media (prefers-reduced-motion: reduce) { .node, .node .hl, .detail-card { transition: none; } }
+    .used    { fill: var(--c2r-line-strong, #4A5160); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .cache   { fill: var(--c2r-text-soft, #C9CED6); fill-opacity: 0.35; stroke: var(--c2r-text-soft, #C9CED6); stroke-width: 1; }
+    .free    { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 4 3; }
+    .avail   { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.16; stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; }
+    .tick    { stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .brk     { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .hit     { fill: transparent; }
+    .sh      { fill: var(--c2r-text, #E6E8EE); font-size: 12px; font-weight: 600; }
+    .sh-c    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12px; font-weight: 600; }
+    .sv      { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .sq      { fill: var(--c2r-muted, #9BA3AF); font-size: 10px; }
+    .ax      { fill: var(--c2r-muted, #9BA3AF); font-size: 10px; }
+    .avl     { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+    .avq     { fill: var(--c2r-text-soft, #C9CED6); font-size: 10.5px; }
+    .read    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .read-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+    .node:hover .hl,
+    svg:not(:has(.node:hover)) .node:focus .hl,
+    svg[data-active="used"] #fma-i-node-used .hl,
+    svg[data-active="cache"] #fma-i-node-cache .hl,
+    svg[data-active="free"] #fma-i-node-free .hl { stroke: var(--c2r-accent, #E8B04C); }
+    svg:has(.node:hover) .node:not(:hover),
+    svg:not(:has(.node:hover)):has(.node:focus) .node:not(:focus),
+    svg[data-active] .node { opacity: 0.55; }
+    svg[data-active="used"] #fma-i-node-used, svg[data-active="cache"] #fma-i-node-cache, svg[data-active="free"] #fma-i-node-free { opacity: 1; }
+    svg:has(#fma-i-node-used:hover) #fma-i-detail-used,
+    svg:not(:has(.node:hover)):has(#fma-i-node-used:focus) #fma-i-detail-used,
+    svg[data-active="used"] #fma-i-detail-used,
+    svg:has(#fma-i-node-cache:hover) #fma-i-detail-cache,
+    svg:not(:has(.node:hover)):has(#fma-i-node-cache:focus) #fma-i-detail-cache,
+    svg[data-active="cache"] #fma-i-detail-cache,
+    svg:has(#fma-i-node-free:hover) #fma-i-detail-free,
+    svg:not(:has(.node:hover)):has(#fma-i-node-free:focus) #fma-i-detail-free,
+    svg[data-active="free"] #fma-i-detail-free { opacity: 1; }
+    #fma-i-idle { transition: opacity 160ms ease; }
+    svg:has(.node:hover) #fma-i-idle, svg:has(.node:focus) #fma-i-idle, svg[data-active] #fma-i-idle { opacity: 0; }
+    
+  ]]></style>
+  <rect class="bg" width="720" height="516" rx="8"/>
+  <text class="title" x="40" y="42">Unused RAM is wasted RAM <tspan class="sub" dx="8">free -h · one bar to scale · buff/cache is reclaimable</tspan></text>
+  <line class="tick" x1="44.0" y1="126" x2="44.0" y2="190"/>
+  <text class="ax mono" x="44" y="204" text-anchor="middle">0</text>
+  <line class="tick" x1="125.5" y1="126" x2="125.5" y2="190"/>
+  <text class="ax mono" x="125.548" y="204" text-anchor="middle">4</text>
+  <line class="tick" x1="207.1" y1="126" x2="207.1" y2="190"/>
+  <text class="ax mono" x="207.097" y="204" text-anchor="middle">8</text>
+  <line class="tick" x1="288.6" y1="126" x2="288.6" y2="190"/>
+  <text class="ax mono" x="288.645" y="204" text-anchor="middle">12</text>
+  <line class="tick" x1="370.2" y1="126" x2="370.2" y2="190"/>
+  <text class="ax mono" x="370.194" y="204" text-anchor="middle">16</text>
+  <line class="tick" x1="451.7" y1="126" x2="451.7" y2="190"/>
+  <text class="ax mono" x="451.742" y="204" text-anchor="middle">20</text>
+  <line class="tick" x1="533.3" y1="126" x2="533.3" y2="190"/>
+  <text class="ax mono" x="533.29" y="204" text-anchor="middle">24</text>
+  <line class="tick" x1="614.8" y1="126" x2="614.8" y2="190"/>
+  <text class="ax mono" x="614.839" y="204" text-anchor="middle">28</text>
+  <g id="fma-i-node-used" class="node" tabindex="0" aria-label="used, 8.2 GiB" aria-describedby="fma-i-detail-used">
+    <rect class="hit" x="44.0" y="108" width="167.17419354838708" height="100"/>
+    <rect class="used hl" x="44.5" y="132.5" width="166.2" height="52"/>
+    <text class="sh" x="127.6" y="122" text-anchor="middle">used</text>
+    <text class="sv mono" x="127.6" y="162.0" text-anchor="middle">8.2 GiB</text>
+  </g>
+  <g id="fma-i-node-cache" class="node" tabindex="0" aria-label="buff/cache, 21 GiB" aria-describedby="fma-i-detail-cache">
+    <rect class="hit" x="211.17419354838708" y="108" width="428.1290322580645" height="100"/>
+    <rect class="cache hl" x="211.7" y="132.5" width="427.1" height="52"/>
+    <text class="sh-c" x="425.2" y="122" text-anchor="middle">cache</text>
+    <text class="sv mono" x="425.2" y="162.0" text-anchor="middle">21.0 GiB</text>
+  </g>
+  <g id="fma-i-node-free" class="node" tabindex="0" aria-label="free, 2.1 GiB" aria-describedby="fma-i-detail-free">
+    <rect class="hit" x="639.3032258064516" y="108" width="42.81290322580662" height="100"/>
+    <rect class="free hl" x="639.8" y="132.5" width="41.8" height="52"/>
+    <text class="sh" x="660.7" y="122" text-anchor="middle">free</text>
+    <text class="sv mono" x="660.7" y="162.0" text-anchor="middle">2.1 GiB</text>
+  </g>
+  <rect class="avail" x="234.1" y="214.5" width="441.4" height="26" rx="3"/>
+  <text class="avl" x="454.8" y="231" text-anchor="middle">available  22 GiB</text>
+  <path class="brk" d="M234.6 190 v24"/>
+  <text class="avq" x="233.6" y="256">free (2.1) + reclaimable cache (≈ 20) — what the kernel can hand back on demand</text>
+  <text class="read" x="40" y="292"><tspan class="read-a">The number that means 'am I short of memory' is available, not free. </tspan>Here 2.1 GiB free</text>
+  <text class="read" x="40" y="312">reads like a crisis; 22 GiB available says the cache is doing its job. Real pressure is available near zero.</text>
+  <text id="fma-i-idle" class="idle" x="360" y="425" text-anchor="middle">Hover a segment, or Tab to it, to see whether it is really in use.</text>
+  <g id="fma-i-cards">
+    <g id="fma-i-detail-used" class="detail-card">
+      <rect class="card" x="40.5" y="346.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M119 347.5 L128 337.5 L137 347.5 Z"/>
+      <path class="card" d="M119 346.5 L128 337.5 L137 346.5" fill="none"/>
+      <text class="c-t" x="62" y="378">used</text>
+      <text class="c-m mono" x="658" y="378" text-anchor="end">8.2 GiB</text>
+      <line class="rule-l" x1="62" y1="394.5" x2="658" y2="394.5"/>
+      <text class="k" x="62" y="422">holds</text>
+      <text class="v mono" x="190" y="422">process and kernel memory</text>
+      <text class="g" x="390" y="422">anonymous pages, slabs, kernel structures</text>
+      <text class="k" x="62" y="447">reclaimable</text>
+      <text class="v mono" x="190" y="447">no</text>
+      <text class="g-hl" x="390" y="447">this is memory genuinely in use</text>
+    </g>
+    <g id="fma-i-detail-cache" class="detail-card">
+      <rect class="card" x="40.5" y="346.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M416 347.5 L425 337.5 L434 347.5 Z"/>
+      <path class="card" d="M416 346.5 L425 337.5 L434 346.5" fill="none"/>
+      <text class="c-t" x="62" y="378">buff/cache</text>
+      <text class="c-m mono" x="658" y="378" text-anchor="end">21 GiB</text>
+      <line class="rule-l" x1="62" y1="394.5" x2="658" y2="394.5"/>
+      <text class="k" x="62" y="422">holds</text>
+      <text class="v mono" x="190" y="422">file data kept while idle</text>
+      <text class="g" x="390" y="422">so re-reads skip the disk</text>
+      <text class="k" x="62" y="447">reclaimable</text>
+      <text class="v mono" x="190" y="447">≈ 20 GiB of it</text>
+      <text class="g-hl" x="390" y="447">dropped or written back the instant needed</text>
+      <text class="k" x="62" y="472">so</text>
+      <text class="v mono" x="190" y="472">not "used up"</text>
+      <text class="g-hl" x="390" y="472">the mistake the whole break is about</text>
+    </g>
+    <g id="fma-i-detail-free" class="detail-card">
+      <rect class="card" x="40.5" y="346.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M652 347.5 L661 337.5 L670 347.5 Z"/>
+      <path class="card" d="M652 346.5 L661 337.5 L670 346.5" fill="none"/>
+      <text class="c-t" x="62" y="378">free</text>
+      <text class="c-m mono" x="658" y="378" text-anchor="end">2.1 GiB</text>
+      <line class="rule-l" x1="62" y1="394.5" x2="658" y2="394.5"/>
+      <text class="k" x="62" y="422">holds</text>
+      <text class="v mono" x="190" y="422">nothing yet</text>
+      <text class="g" x="390" y="422">never handed to anything</text>
+      <text class="k" x="62" y="447">meaning</text>
+      <text class="v mono" x="190" y="447">not the health figure</text>
+      <text class="g-hl" x="390" y="447">Linux fills idle RAM on purpose</text>
+    </g>
+  </g>
+</svg>

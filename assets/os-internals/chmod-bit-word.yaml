@@ -1,0 +1,51 @@
+# Sidecar for assets/os-internals/chmod-bit-word.svg
+# Schema: docs/templates/Crook2Root Style Bible.md → "Asset sidecars"
+# Written by chmod-bit-word.py: edit the generator, not this file.
+
+slug: chmod-bit-word
+title: "The mode 4755 as twelve bits: a setuid bit and three rwx triads, and the -rwsr-xr-x it prints"
+tier: 2
+kind: diagram
+treatment: static (note) + interactive (website)
+archetype: A
+status: draft
+created: 2026-09-27
+author: Claude (Crook2Root design system)
+files:
+  - path: assets/os-internals/chmod-bit-word.svg
+    variant: static
+    viewbox: 0 0 720 414
+  - path: assets/os-internals/chmod-bit-word.interactive.svg
+    variant: interactive
+    viewbox: 0 0 720 592
+  - path: assets/os-internals/chmod-bit-word.py
+    variant: source
+
+style:
+  tokens: docs/templates/c2r-tokens.css
+  shared: docs/scripts/c2rkit.py
+  territory_default: foundations
+  accent_only: true
+  glow: false
+  narrow_variant: "not needed: drawn at 720 px, the note column"
+  emphasis: the setuid bit and the s it produces in the owner-execute column
+  resting_frame: the whole mode word and its ls -l string (static asset)
+
+used_in:
+  - note: OS Internals/Linux/Linux Permissions and Processes.md
+
+accessibility:
+  static:
+    title_id: cbw-s-title
+    desc_id: cbw-s-desc
+  interactive:
+    title_id: cbw-i-title
+    desc_id: cbw-i-desc
+    fields: "the four octal digits, keyboard focusable"
+
+facts:
+  source: "the note's permission tables (r=4/w=2/x=1, SUID 4000, -rwsr-xr-x)"
+  layout: "12-bit mode: setuid/setgid/sticky, then owner/group/other rwx triads"
+  verified: "The generator decodes 4755 to 4,7,5,5, reconstructs the ls -l string and asserts it is -rwsr-xr-x, with 2755 -> -rwxr-sr-x and 1777 -> -rwxrwxrwt."
+
+regenerate: "python3 assets/os-internals/chmod-bit-word.py && python3 docs/scripts/svg-lint.py assets/os-internals/chmod-bit-word.svg assets/os-internals/chmod-bit-word.interactive.svg"

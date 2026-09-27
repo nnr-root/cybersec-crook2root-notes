@@ -30,7 +30,7 @@ A network exchange succeeds only when several independent layers agree. An inter
 
 Learn the vocabulary as contracts. An **IP address** identifies a network-layer endpoint. A **prefix** defines which addresses are local. A **route** chooses where packets go. A **port** identifies a transport endpoint. A **socket** binds protocol, addresses, and ports to a process. **DNS** maps names to records. **TLS** authenticates and encrypts an application session. A **file transfer** is an application operation whose integrity and authorization must still be verified.
 
-Prerequisites are command execution, files, and hashes. Use only systems you own or are authorized to test. Begin by observing one connection with `ip`, `ss`, resolver queries, and a verbose HTTP exchange. At each layer, distinguish timeout, rejection, name failure, certificate failure, authentication failure, and application error; they imply different responsible components.
+Prerequisites are command execution, files, and hashes. One connection observed end to end with `ip`, `ss`, resolver queries, and a verbose HTTP exchange teaches the layering faster than any single tool. At each layer, distinguish timeout, rejection, name failure, certificate failure, authentication failure, and application error; they imply different responsible components.
 
 > [!tip] The analogy, and where it breaks
 > A building's post room with its own address book, internal routing rules, and a security desk that inspects everything leaving or entering. The analogy breaks with namespaces: a single Linux host can run many *entirely separate* post rooms that cannot see each other, which is how containers get their own networks on one machine — no building works that way.
@@ -128,8 +128,8 @@ Applications use sockets. A TCP client asks the kernel to connect a local addres
 ```mermaid
 flowchart LR
     A["Application socket"] --> T["TCP/UDP & conntrack"]
-    T --> O["netfilter OUTPUT"] --> R["Policy routing & route lookup"]
-    R --> P["netfilter POSTROUTING / NAT"] --> Q["qdisc & NIC driver"] --> N["Network"]
+    T --> R["Policy routing & route lookup"] --> O["netfilter OUTPUT"]
+    O --> P["netfilter POSTROUTING / NAT"] --> Q["qdisc & NIC driver"] --> N["Network"]
     N --> D["NIC & NAPI"] --> PRE["netfilter PREROUTING"] --> L{"Local destination?"}
     L -- yes --> IN["netfilter INPUT"] --> A
     L -- no --> F["FORWARD"] --> P
@@ -207,7 +207,7 @@ Advanced `curl` controls include `--connect-timeout`, `--max-time`, `--retry`, `
 
 ```shell-session
 $ curl --fail-with-body --connect-timeout 3 --max-time 15 \
-  --cacert lab-ca.pem --resolve api.example:443:10.20.30.50 \
+  --cacert corp-ca.pem --resolve api.example:443:10.20.30.50 \
   -H 'Accept: application/json' https://api.example/health \
   -w '\nstatus=%{http_code} peer=%{remote_ip} time=%{time_total}s\n'
 {"status":"ok","database":"ready"}
@@ -225,7 +225,7 @@ $ ip route get 203.0.113.20
 203.0.113.20 via 10.10.10.1 dev eth0 src 10.10.10.14 uid 1000
 $ curl --fail-with-body --show-error --silent \
     --write-out 'code=%{http_code} type=%{content_type} bytes=%{size_download}\n' \
-    -o artifact.bin https://repo.lab/artifact.bin
+    -o artifact.bin https://repo.example/artifact.bin
 code=200 type=text/html; charset=utf-8 bytes=1842
 $ file artifact.bin
 artifact.bin: HTML document, UTF-8 Unicode text

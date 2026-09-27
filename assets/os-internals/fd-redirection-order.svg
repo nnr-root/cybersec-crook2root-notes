@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 530" width="720" height="530"
+     role="img" aria-labelledby="fro-s-title fro-s-desc" data-c2r-asset="fd-redirection-order">
+  <title id="fro-s-title">Why cmd &gt;file 2&gt;&amp;1 and cmd 2&gt;&amp;1 &gt;file differ: the shell applies redirections left to right</title>
+  <desc id="fro-s-desc">The two commands from the note, each replayed one redirection at a time on the file-descriptor table. In cmd &gt;all.log 2&gt;&amp;1 the shell first points fd 1 at the file, then copies fd 1's current destination — the file — onto fd 2, so both stdout and stderr reach the file. In cmd 2&gt;&amp;1 &gt;all.log the copy runs first, while fd 1 still points at the terminal, so fd 2 is aimed at the terminal; only then does fd 1 move to the file. The result is that stderr stays on the terminal. The two lines look like the same intention reordered, but 2&gt;&amp;1 copies a destination, it does not create a lasting link to fd 1.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .panel   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .panel-a { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; }
+    .file    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.14; stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; }
+    .term    { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .arw     { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1.25; fill: none; }
+    .arw-a   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.5; fill: none; }
+    .arh     { fill: var(--c2r-line-strong, #4A5160); }
+    .arh-a   { fill: var(--c2r-accent, #E8B04C); }
+    .hit     { fill: transparent; }
+    .cmd     { fill: var(--c2r-text, #E6E8EE); font-size: 14px; font-weight: 600; }
+    .step    { fill: var(--c2r-muted, #9BA3AF); font-size: 10px; }
+    .step-a  { fill: var(--c2r-accent, #E8B04C); font-size: 10px; font-weight: 600; }
+    .fdl     { fill: var(--c2r-text-soft, #C9CED6); font-size: 11px; }
+    .dst     { fill: var(--c2r-text, #E6E8EE); font-size: 10.5px; }
+    .dst-a   { fill: var(--c2r-accent, #E8B04C); font-size: 10.5px; font-weight: 600; }
+    .col-h   { fill: var(--c2r-muted, #9BA3AF); font-size: 10px; }
+    .res     { fill: var(--c2r-text, #E6E8EE); font-size: 11.5px; font-weight: 600; }
+    .res-a   { fill: var(--c2r-accent, #E8B04C); font-size: 11.5px; font-weight: 600; }
+    .read    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .read-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+  ]]></style>
+  <rect class="bg" width="720" height="530" rx="8"/>
+  <text class="title" x="40" y="42">Order decides where errors go <tspan class="sub" dx="8">redirections apply left to right · 2&gt;&amp;1 copies a destination</tspan></text>
+  <g id="fro-s-c-a">
+    <rect class="panel hl" x="40.5" y="96.5" width="639" height="150" rx="6"/>
+    <rect class="hit" x="40" y="96" width="639" height="150"/>
+    <text class="cmd mono" x="60" y="124">$ cmd  &gt;all.log  2&gt;&amp;1</text>
+  <text class="col-h" x="285" y="142" text-anchor="middle">start</text>
+    <text class="fdl mono" x="250" y="168">fd 1</text>
+    <rect class="term" x="290.5" y="154.5" width="82" height="22" rx="3"/>
+    <text class="dst mono" x="331" y="169" text-anchor="middle">terminal</text>
+    <text class="fdl mono" x="250" y="208">fd 2</text>
+    <rect class="term" x="290.5" y="194.5" width="82" height="22" rx="3"/>
+    <text class="dst mono" x="331" y="209" text-anchor="middle">terminal</text>
+    <text class="step mono" x="446" y="130" text-anchor="middle">&gt;all.log</text>
+    <text class="step" x="446" y="142" text-anchor="middle">fd 1 → file</text>
+    <path class="arw" d="M382 176 h14"/>
+    <path class="arh" d="M396 176 l-6 -3 v6 z"/>
+    <text class="fdl mono" x="400" y="168">fd 1</text>
+    <rect class="file" x="440.5" y="154.5" width="82" height="22" rx="3"/>
+    <text class="dst mono" x="481" y="169" text-anchor="middle">all.log</text>
+    <text class="fdl mono" x="400" y="208">fd 2</text>
+    <rect class="term" x="440.5" y="194.5" width="82" height="22" rx="3"/>
+    <text class="dst mono" x="481" y="209" text-anchor="middle">terminal</text>
+    <text class="step-a mono" x="596" y="130" text-anchor="middle">2&gt;&amp;1</text>
+    <text class="step" x="596" y="142" text-anchor="middle">fd 2 → wherever fd 1 points now</text>
+    <path class="arw-a" d="M532 176 h14"/>
+    <path class="arh-a" d="M546 176 l-6 -3 v6 z"/>
+    <text class="fdl mono" x="550" y="168">fd 1</text>
+    <rect class="file" x="590.5" y="154.5" width="82" height="22" rx="3"/>
+    <text class="dst mono" x="631" y="169" text-anchor="middle">all.log</text>
+    <text class="fdl mono" x="550" y="208">fd 2</text>
+    <rect class="file" x="590.5" y="194.5" width="82" height="22" rx="3"/>
+    <text class="dst-a mono" x="631" y="209" text-anchor="middle">all.log</text>
+    <text class="res" x="60" y="230">result: <tspan class="res-a">both to the file</tspan></text>
+  </g>
+  <g id="fro-s-c-b">
+    <rect class="panel-a hl" x="40.5" y="300.5" width="639" height="150" rx="6"/>
+    <rect class="hit" x="40" y="300" width="639" height="150"/>
+    <text class="cmd mono" x="60" y="328">$ cmd  2&gt;&amp;1  &gt;all.log</text>
+  <text class="col-h" x="285" y="346" text-anchor="middle">start</text>
+    <text class="fdl mono" x="250" y="372">fd 1</text>
+    <rect class="term" x="290.5" y="358.5" width="82" height="22" rx="3"/>
+    <text class="dst mono" x="331" y="373" text-anchor="middle">terminal</text>
+    <text class="fdl mono" x="250" y="412">fd 2</text>
+    <rect class="term" x="290.5" y="398.5" width="82" height="22" rx="3"/>
+    <text class="dst mono" x="331" y="413" text-anchor="middle">terminal</text>
+    <text class="step mono" x="446" y="334" text-anchor="middle">2&gt;&amp;1</text>
+    <text class="step" x="446" y="346" text-anchor="middle">fd 2 → wherever fd 1 points now</text>
+    <path class="arw" d="M382 380 h14"/>
+    <path class="arh" d="M396 380 l-6 -3 v6 z"/>
+    <text class="fdl mono" x="400" y="372">fd 1</text>
+    <rect class="term" x="440.5" y="358.5" width="82" height="22" rx="3"/>
+    <text class="dst mono" x="481" y="373" text-anchor="middle">terminal</text>
+    <text class="fdl mono" x="400" y="412">fd 2</text>
+    <rect class="term" x="440.5" y="398.5" width="82" height="22" rx="3"/>
+    <text class="dst mono" x="481" y="413" text-anchor="middle">terminal</text>
+    <text class="step-a mono" x="596" y="334" text-anchor="middle">&gt;all.log</text>
+    <text class="step" x="596" y="346" text-anchor="middle">fd 1 → file</text>
+    <path class="arw-a" d="M532 380 h14"/>
+    <path class="arh-a" d="M546 380 l-6 -3 v6 z"/>
+    <text class="fdl mono" x="550" y="372">fd 1</text>
+    <rect class="file" x="590.5" y="358.5" width="82" height="22" rx="3"/>
+    <text class="dst-a mono" x="631" y="373" text-anchor="middle">all.log</text>
+    <text class="fdl mono" x="550" y="412">fd 2</text>
+    <rect class="term" x="590.5" y="398.5" width="82" height="22" rx="3"/>
+    <text class="dst mono" x="631" y="413" text-anchor="middle">terminal</text>
+    <text class="res" x="60" y="434">result: <tspan class="res-a">stderr stays on the terminal</tspan></text>
+  </g>
+  <text class="read" x="40" y="484"><tspan class="read-a">2&gt;&amp;1 copies where fd 1 points at that instant. </tspan>Move fd 1 afterwards and fd 2 does not follow —</text>
+  <text class="read" x="40" y="504">which is why the harmless-looking swap sends every error message to a different place.</text>
+</svg>

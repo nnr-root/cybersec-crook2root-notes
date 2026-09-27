@@ -32,7 +32,7 @@ Color: "#FFA500"
 
 ## Progression standard
 
-- **Easy:** explain vocabulary and reproduce the bounded lab exactly.
+- **Easy:** explain the vocabulary and read a worked example correctly.
 - **Medium:** diagnose an unfamiliar Linux host from first principles and preserve evidence of every conclusion.
 - **Hard:** reason across firmware, kernel, userspace, policy, storage, networking, and observability; design controls and recovery rather than memorizing commands.
 

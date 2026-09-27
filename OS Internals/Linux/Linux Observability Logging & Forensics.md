@@ -31,7 +31,7 @@ An **event** is something that happened; **telemetry** is a recorded representat
 
 **Logging** records selected messages. **Metrics** aggregate numeric behavior over time. **Tracing** follows execution or requests across operations. **Observability** uses these signals to infer internal state. **Digital forensics** acquires, preserves, examines, and reports artifacts while controlling alteration. Every source has a producer, clock, format, retention period, privilege boundary, and failure mode. Trust must be evaluated, not assumed.
 
-Prerequisites are files, processes, services, time, and hashes. Begin with a single known action in a disposable lab: record UTC time, perform it, locate its application, service, audit, and kernel traces, and note what each source can and cannot prove. Keep collection commands separate from interpretation. At expert level, you should explain visibility gaps, source tampering risk, clock skew, buffering, rotation, namespace boundaries, and the evidence changes caused by your own acquisition.
+Prerequisites are files, processes, services, time, and hashes. The way to learn a source is to take one known action, record the UTC time, perform it, locate its application, service, audit, and kernel traces, and note what each source can and cannot prove. Keep collection commands separate from interpretation. At expert level, you should explain visibility gaps, source tampering risk, clock skew, buffering, rotation, namespace boundaries, and the evidence changes caused by your own acquisition.
 
 > [!tip] The analogy, and where it breaks
 > A building's CCTV, sign-in book, and maintenance log — each recording a different slice of the same events. The analogy breaks because much of this evidence is *volatile*: process memory, open sockets, and unlinked-but-open files vanish on reboot, so the order in which you collect matters far more than in any physical investigation.
@@ -64,9 +64,9 @@ journald collects service stdout/stderr, syslog messages, kernel records, and st
 
 ```shell-session
 $ journalctl --list-boots | tail -3
- -2 75fd... Tue 2026-07-29 08:11:03 +03—Tue 2026-07-29 18:02:41 +03
- -1 294a... Wed 2026-07-30 08:09:12 +03—Wed 2026-07-30 20:44:27 +03
-  0 9e10... Thu 2026-07-31 08:04:55 +03—Thu 2026-07-31 17:34:12 +03
+ -2 75fd... Wed 2026-07-29 08:11:03 +03—Wed 2026-07-29 18:02:41 +03
+ -1 294a... Thu 2026-07-30 08:09:12 +03—Thu 2026-07-30 20:44:27 +03
+  0 9e10... Fri 2026-07-31 08:04:55 +03—Fri 2026-07-31 17:34:12 +03
 $ journalctl -u ssh -b -1 -o json-pretty --no-pager | sed -n '1,14p'
 {
     "_SYSTEMD_UNIT" : "ssh.service",
@@ -92,10 +92,10 @@ pid 694
 rate_limit 0
 lost 0
 backlog 0
-$ sudo ausearch -m EXECVE -ts recent -i | sed -n '1,14p'
-type=PROCTITLE proctitle=636174002F6574632F736861646F77
-type=PATH name="/etc/shadow" inode=1048821 mode=0100640 ouid=root ogid=shadow
-type=SYSCALL arch=x86_64 syscall=openat success=no exit=EACCES a0=AT_FDCWD auid=analyst uid=analyst exe=/usr/bin/cat
+$ sudo ausearch -m SYSCALL -ts recent | sed -n '1,14p'
+type=PROCTITLE msg=audit(...): proctitle=636174002F6574632F736861646F77
+type=PATH msg=audit(...): name="/etc/shadow" inode=1048821 mode=0100640 ouid=root ogid=shadow
+type=SYSCALL msg=audit(...): arch=c000003e syscall=257 success=no exit=-13 a0=ffffff9c auid=1000 uid=1000 comm="cat" exe="/usr/bin/cat"
 ```
 
 Rules should answer defined questions. Overbroad syscall auditing can flood the backlog and degrade a host. Watch high-value policy/configuration files, identity databases, privilege tools, module/BPF operations, time changes, and relevant service paths. Monitor `lost` and backlog health. Immutable audit configuration can resist runtime changes but complicates emergency operations and requires planned reboot procedures.
@@ -141,7 +141,7 @@ Memory can contain keys, tokens, processes, sockets, injected code, and kernel s
 ```shell-session
 $ coredumpctl list --since today | head
 TIME                         PID UID GID SIG COREFILE EXE
-Thu 2026-07-31 16:52:13 +03 8841 999 999  11 present  /usr/local/bin/parser
+Fri 2026-07-31 16:52:13 +03 8841 999 999  11 present  /usr/local/bin/parser
 $ coredumpctl info 8841 | grep -E 'Signal|Command Line|Storage|Size'
 Signal: 11 (SEGV)
 Command Line: /usr/local/bin/parser --worker
@@ -165,7 +165,7 @@ $ journalctl -t c2r-canary -o json-pretty --since -1m | sed -n '1,12p'
 {
   "MESSAGE" : "case=IR-204 event=visibility-test",
   "SYSLOG_IDENTIFIER" : "c2r-canary",
-  "_BOOT_ID" : "1a42...",
+  "_BOOT_ID" : "9e10...",
   "__REALTIME_TIMESTAMP" : "1785502024000000"
 }
 ```

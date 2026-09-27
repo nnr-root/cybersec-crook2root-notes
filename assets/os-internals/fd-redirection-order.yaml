@@ -1,0 +1,51 @@
+# Sidecar for assets/os-internals/fd-redirection-order.svg
+# Schema: docs/templates/Crook2Root Style Bible.md → "Asset sidecars"
+# Written by fd-redirection-order.py: edit the generator, not this file.
+
+slug: fd-redirection-order
+title: "Why cmd >file 2>&1 and cmd 2>&1 >file differ: the shell applies redirections left to right"
+tier: 2
+kind: diagram
+treatment: static (note) + interactive (website)
+archetype: E
+status: draft
+created: 2026-09-27
+author: Claude (Crook2Root design system)
+files:
+  - path: assets/os-internals/fd-redirection-order.svg
+    variant: static
+    viewbox: 0 0 720 530
+  - path: assets/os-internals/fd-redirection-order.interactive.svg
+    variant: interactive
+    viewbox: 0 0 720 708
+  - path: assets/os-internals/fd-redirection-order.py
+    variant: source
+
+style:
+  tokens: docs/templates/c2r-tokens.css
+  shared: docs/scripts/c2rkit.py
+  territory_default: foundations
+  accent_only: true
+  glow: false
+  narrow_variant: "not needed: drawn at 720 px, the note column"
+  emphasis: "the second case, where 2>&1 copies the terminal before fd 1 moves"
+  resting_frame: "both orderings, fully replayed (static asset)"
+
+used_in:
+  - note: OS Internals/Linux/Linux IO Redirection and Piping.md
+
+accessibility:
+  static:
+    title_id: fro-s-title
+    desc_id: fro-s-desc
+  interactive:
+    title_id: fro-i-title
+    desc_id: fro-i-desc
+    fields: "the two commands, keyboard focusable"
+
+facts:
+  source: "the note's two ordering examples, parsed from the note"
+  model: "dup2(src,dst) copies src's current target onto dst; redirections apply left to right"
+  verified: "The generator replays both orderings on a three-slot fd table and asserts >f 2>&1 ends with both fds on the file while 2>&1 >f leaves fd 2 on the terminal."
+
+regenerate: "python3 assets/os-internals/fd-redirection-order.py && python3 docs/scripts/svg-lint.py assets/os-internals/fd-redirection-order.svg assets/os-internals/fd-redirection-order.interactive.svg"

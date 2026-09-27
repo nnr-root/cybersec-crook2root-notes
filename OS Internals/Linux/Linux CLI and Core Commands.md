@@ -30,7 +30,7 @@ A **terminal** is the text interface carrying your keystrokes and displaying pro
 
 The prompt is not part of the command. In examples, `$` means an unprivileged prompt and `#` means a root prompt; type only what follows it. Linux is case-sensitive: `Report.txt` and `report.txt` are different names. A command normally reports success with exit status `0` and failure with a nonzero value. Read output before copying the next command, and inspect `echo $?` when correctness matters.
 
-Begin in a disposable account or VM. Practice with a directory created by `mktemp -d`, use absolute paths when ambiguity would be dangerous, and do not prefix commands with `sudo` merely to make errors disappear. The objective is not memorizing a dictionary: it is learning to predict which identity, path, input, output, and system object a command will affect.
+The examples assume an unprivileged account. A scratch directory from `mktemp -d` is the safe place for anything that creates or deletes files; use absolute paths when ambiguity would be dangerous, and do not prefix commands with `sudo` merely to make errors disappear. The objective is not memorizing a dictionary: it is learning to predict which identity, path, input, output, and system object a command will affect.
 
 > [!tip] The analogy, and where it breaks
 > Talking to a very literal assistant who does exactly what you say, never asks 'are you sure?', and has no undo. The analogy breaks in your favour once you learn it: unlike a human, the assistant is perfectly consistent and composable, so commands can be chained into new tools — but the absence of a confirmation step is genuine, which is why destructive commands deserve deliberate care.
@@ -56,7 +56,7 @@ flowchart LR
     S --> O
 ```
 
-## 1 · Orientation & identity
+## Orientation & identity
 | Command | Does |
 | --- | --- |
 | ⭐ `pwd` | print working directory |
@@ -68,7 +68,7 @@ flowchart LR
 | `tty` | which terminal am I on |
 | `logname` | the login name |
 
-## 2 · System & hardware info
+## System & hardware info
 | Command | Does |
 | --- | --- |
 | ⭐ `uname -a` | kernel, version, architecture (match kernel exploits) |
@@ -83,7 +83,7 @@ flowchart LR
 | `arch` · `nproc` | CPU arch · number of CPUs |
 | `lsb_release -a` | distribution details |
 
-## 3 · Navigating the filesystem
+## Navigating the filesystem
 | Command | Does |
 | --- | --- |
 | ⭐ `ls -la` / `ls -lh` | list all incl. hidden + details / human sizes |
@@ -94,7 +94,7 @@ flowchart LR
 | `realpath file` · `readlink -f` | resolve to an absolute / canonical path |
 | `basename` / `dirname` | strip path to filename / to directory |
 
-## 4 · Reading & viewing files
+## Reading & viewing files
 | Command | Does |
 | --- | --- |
 | ⭐ `cat f` · `tac f` | dump file / dump reversed |
@@ -107,7 +107,7 @@ flowchart LR
 | `strings bin` | printable strings in a binary (creds, URLs) |
 | `xxd f` / `hexdump -C f` | hex + ASCII dump |
 
-## 5 · Creating & manipulating files
+## Creating & manipulating files
 ```shell-session
 $ mkdir -p loot/creds        # make dirs (‑p makes parents)
 $ rmdir emptydir             # remove an EMPTY dir
@@ -117,14 +117,14 @@ $ cp -r src/ dst/            # copy (‑r recursive, ‑p preserve attrs)
 $ mv old new                 # move / rename
 $ rm -rf junk/               # delete recursively  (⚠ irreversible)
 $ ln -s /opt/tool /usr/local/bin/tool    # symbolic link
-$ shred -u secret            # securely overwrite + delete
-$ rename 's/.txt/.md/' *.txt # bulk rename
+$ shred -u secret            # overwrite + delete (ineffective on SSDs, journaling and CoW filesystems)
+$ rename 's/\.txt$/.md/' *.txt # bulk rename (Perl rename)
 $ mktemp                     # safe unique temp file
 ```
 > [!danger] `rm -rf` has no undo
 > There is no recycle bin on the CLI. A stray space — `rm -rf / tmp` instead of `/tmp` — can wipe a system. Read the path twice.
 
-## 6 · Searching — files & content
+## Searching — files & content
 `find` (⭐) is the powerhouse — it walks the live filesystem by any attribute:
 ```shell-session
 $ find / -name "*.conf" 2>/dev/null          # by name
@@ -144,7 +144,7 @@ $ find . -name "*.log" -exec grep -l err {} \;   # run a command per hit
 | `file mystery` | identify a file's real type by content |
 | `fzf` | interactive fuzzy finder |
 
-## 7 · Text processing (the pipe toolkit)
+## Text processing (the pipe toolkit)
 These shine when piped together — full treatment in **I/O Redirection & Piping**.
 | Command | Does |
 | --- | --- |
@@ -160,7 +160,7 @@ These shine when piped together — full treatment in **I/O Redirection & Piping
 | `jq '.key'` | parse & query **JSON** |
 | `rev` · `fold` | reverse lines / wrap width |
 
-## 8 · Permissions & ownership
+## Permissions & ownership
 Deep dive (with the SUID privesc angle) in **Permissions & Process Management**.
 | Command | Does |
 | --- | --- |
@@ -172,7 +172,7 @@ Deep dive (with the SUID privesc angle) in **Permissions & Process Management**.
 | `lsattr` / `chattr +i` | list / set file attributes (`+i` = immutable) |
 | `getcap` / `setcap` | file **capabilities** (`cap_setuid` = privesc) |
 
-## 9 · Users & groups
+## Users & groups
 | Command | Does |
 | --- | --- |
 | ⭐ `sudo CMD` · `sudo -l` | run one command as root · **what may I run as root** |
@@ -183,7 +183,7 @@ Deep dive (with the SUID privesc angle) in **Permissions & Process Management**.
 | `groupadd` / `groups` | create group / show my groups |
 | `chsh` / `chfn` | change login shell / finger info |
 
-## 10 · Processes & jobs
+## Processes & jobs
 Deep dive in **Permissions & Process Management**.
 | Command | Does |
 | --- | --- |
@@ -199,7 +199,7 @@ Deep dive in **Permissions & Process Management**.
 | `watch -n2 CMD` | re-run a command every 2s |
 | `timeout 10 CMD` | kill a command after 10s |
 
-## 11 · Services, scheduling & power (systemd)
+## Services, scheduling & power (systemd)
 | Command | Does |
 | --- | --- |
 | ⭐ `systemctl status\|start\|stop\|restart svc` | control a service |
@@ -211,7 +211,7 @@ Deep dive in **Permissions & Process Management**.
 | `at 'now + 1h'` | one-off scheduled job |
 | `shutdown -h now` · `reboot` · `poweroff` | power control · `init 6` = reboot (legacy) |
 
-## 12 · Package management
+## Package management
 | Family | Install / remove / search |
 | --- | --- |
 | **Debian/Kali/Ubuntu** | `apt update && apt install X` · `apt remove X` · `apt search X` · low-level `dpkg -i pkg.deb` |
@@ -220,7 +220,7 @@ Deep dive in **Permissions & Process Management**.
 | **Cross-distro** | `snap install X` · `flatpak install X` |
 | **Language** | `pip install X` (Python) · `gem install X` (Ruby) · `npm i -g X` (Node) |
 
-## 13 · Networking
+## Networking
 Deep dive (and the `curl` masterclass) in **Networking, Transfers & Curl**.
 | Command | Does |
 | --- | --- |
@@ -236,7 +236,7 @@ Deep dive (and the `curl` masterclass) in **Networking, Transfers & Curl**.
 | `tcpdump -i eth0` | packet capture |
 | `iptables -L` / `nft list ruleset` | firewall rules |
 
-## 14 · File transfer
+## File transfer
 | Command | Does |
 | --- | --- |
 | ⭐ `wget URL` · `curl -O URL` | download over HTTP(S) |
@@ -244,9 +244,9 @@ Deep dive (and the `curl` masterclass) in **Networking, Transfers & Curl**.
 | `sftp user@host` | interactive secure FTP |
 | ⭐ `rsync -avz src/ host:/dst/` | efficient sync (only changed blocks) |
 | `git clone URL` | pull a repo |
-| `python3 -m http.server 80` | serve the current dir instantly |
+| `python3 -m http.server 8000` | serve the current dir instantly (ports below 1024 need root) |
 
-## 15 · Disk & filesystem
+## Disk & filesystem
 | Command | Does |
 | --- | --- |
 | ⭐ `mount` / `umount` | attach / detach a filesystem |
@@ -258,7 +258,7 @@ Deep dive (and the `curl` masterclass) in **Networking, Transfers & Curl**.
 | `ncdu` | interactive disk-usage explorer |
 | `sync` | flush disk write buffers |
 
-## 16 · Compression & archives
+## Compression & archives
 | Task | Command |
 | --- | --- |
 | ⭐ **tar** bundle | `tar -cvf out.tar dir/` · extract `-xvf` · list `-tvf` |
@@ -269,9 +269,9 @@ Deep dive (and the `curl` masterclass) in **Networking, Transfers & Curl**.
 | **7-zip** | `7z a out.7z dir/` · `7z x out.7z` |
 | view compressed | `zcat`, `zless`, `zgrep` |
 
-Mnemonic for `tar`: **c**reate e**x**tra **v**erbose **f**iles **z**ipped → `-czvf`.
+Reading `tar` flags: `c` create, `x` extract, `t` list, `v` verbose, `z` gzip, and `f` means the archive filename follows — so `-czvf out.tar.gz` creates a gzipped archive named `out.tar.gz`.
 
-## 17 · Environment & shell
+## Environment & shell
 | Command | Does |
 | --- | --- |
 | ⭐ `echo $VAR` · `printf` | print a variable / formatted output |
@@ -286,7 +286,7 @@ Mnemonic for `tar`: **c**reate e**x**tra **v**erbose **f**iles **z**ipped → `-
 | `clear` / `reset` | clear screen / fix a broken terminal |
 | ⭐ `tmux` / `screen` / `terminator` | multiplex & split terminals; survive disconnects |
 
-## 18 · Help & documentation
+## Help & documentation
 | Command | Does |
 | --- | --- |
 | ⭐ `man cmd` | full manual (`man 5 passwd` = file-format section) |
@@ -296,7 +296,7 @@ Mnemonic for `tar`: **c**reate e**x**tra **v**erbose **f**iles **z**ipped → `-
 | `info cmd` | GNU hypertext docs |
 | `help` (builtins) | help for shell builtins like `cd`, `export` |
 
-## 19 · Binary inspection & analysis utilities
+## Binary inspection & analysis utilities
 | Command | Does |
 | --- | --- |
 | `strings` · `file` · `xxd` | strings / type / hex of a binary |
@@ -326,7 +326,7 @@ Use a reproducible diagnostic envelope:
 
 ```shell-session
 $ printf 'user=%s dir=%s shell=%s\n' "$(id -un)" "$PWD" "$SHELL"
-user=analyst dir=/srv/lab shell=/bin/bash
+user=analyst dir=/srv/inventory shell=/bin/bash
 $ type -a inventory; file "$(command -v inventory)"; inventory --version
 inventory is /usr/local/bin/inventory
 /usr/local/bin/inventory: ELF 64-bit LSB pie executable, x86-64
@@ -335,6 +335,8 @@ $ inventory --check; rc=$?; printf 'exit=%d\n' "$rc"
 configuration /etc/inventory.yml: line 18: unknown key "destinatoin"
 exit=78
 ```
+
+Exit status 78 is `EX_CONFIG` from `sysexits.h`: the program is telling you the fault is its configuration, not its invocation or its environment.
 
 Read the program's own diagnostics and exit status first, then consult `--help`, the relevant manual page, service logs, and `strace` only when the failing boundary remains unclear. Preserve the original command, quoting, environment, and working directory; changing several simultaneously destroys causality.
 

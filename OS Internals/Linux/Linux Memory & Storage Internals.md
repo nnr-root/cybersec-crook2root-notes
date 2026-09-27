@@ -7,6 +7,7 @@ tags:
   - cyber/defensive/storage
   - type/concept
   - difficulty/hard
+visual-verified: 2026-09-27
 Domain:
   - "[[Linux]]"
 Color: "#FFA500"
@@ -31,7 +32,7 @@ Linux Introduction & Distributions -> Linux CLI & Core Commands -> Linux I-O Red
 
 Four similar words must remain distinct. A **page** is a fixed-size virtual-memory unit; a **frame** is its physical-RAM backing. A **cache** keeps a reusable copy to avoid slower work. A **buffer** temporarily holds data moving between components. A **filesystem** organizes persistent objects and metadata, while a **block layer** schedules requests to block-addressable devices. `free` reporting low unused RAM is not automatically a problem because Linux deliberately uses spare memory as cache.
 
-Prerequisites are files, processes, binary units, and the difference between volatile and persistent data. Start by tracing one file read rather than memorizing tunables. Ask whether a byte currently exists in a process page, page cache, pending writeback, filesystem journal, device cache, or stable media; expert diagnosis depends on that exact state.
+Prerequisites are files, processes, binary units, and the difference between volatile and persistent data. The productive question is never a tunable but a location: ask whether a byte currently exists in a process page, page cache, pending writeback, filesystem journal, device cache, or stable media; expert diagnosis depends on that exact state.
 
 > [!tip] The analogy, and where it breaks
 > A workshop with a small bench (RAM) and a large warehouse (disk), where recently used items stay on the bench and a stack of labelled boxes can be re-labelled into one long shelf. The analogy breaks at encryption and layering — the warehouse can be a stack of translations (partition, LVM, dm-crypt, filesystem) where each layer only sees the one below, so a failure at any level looks like corruption at the top.
@@ -66,8 +67,8 @@ VmRSS:      5160 kB
 VmSwap:        0 kB
 Threads:       1
 $ /usr/bin/time -v sh -c 'dd if=/dev/zero of=/dev/null bs=1M count=64' 2>&1 | grep -E 'Maximum|page faults'
-Maximum resident set size (kbytes): 1968
-Minor (reclaiming a frame) page faults: 211
+Maximum resident set size (kbytes): 2320
+Minor (reclaiming a frame) page faults: 356
 Major (requiring I/O) page faults: 0
 ```
 
@@ -75,13 +76,17 @@ Major (requiring I/O) page faults: 0
 
 Most of what looks consumed is **page cache**: copies of file data the kernel is holding because the memory was otherwise idle, and which it will hand back the instant anything asks. Unused RAM is wasted RAM, so Linux deliberately fills it. The number that answers "am I short of memory" is the **`available`** column, which already accounts for what is reclaimable — not `free`.
 
+
+![[free-memory-anatomy.svg|The 31 GiB of RAM from the free -h output as one bar to scale: 8.2 GiB used, 21 GiB buff/cache, and only 2.1 GiB free. Beneath, an available band of 22 GiB spans the free memory plus the roughly 20 GiB of cache the kernel would hand back on demand. The nearly empty free column looks alarming; the available column shows the host is healthy.]]
+*buff/cache is not "used up" — it is reclaimable file data, which is why available, not free, answers whether the host is short of memory.*
+
 **How you'd spot real pressure:** `available` approaching zero, swap actively being written, or `pgscan`/`pgsteal` climbing in `/proc/vmstat`. A full `free` column with healthy `available` is a working system, not a sick one.
 
 ## Physical allocation: buddy, SLUB & huge pages
 
 The page allocator organizes free physical pages by order using the **buddy allocator**. Adjacent free buddies combine into larger power-of-two blocks; allocations split larger blocks as needed. Fragmentation can prevent high-order allocations even when total free memory appears sufficient. Zones represent addressing and device constraints, while NUMA nodes represent locality to CPU and memory controllers.
 
-The kernel allocates many small objects—dentrites, inodes, task structures, sockets—through slab allocators. **SLUB** maintains object caches and per-CPU freelists to reduce locking and fragmentation. `/proc/slabinfo` and `slabtop` show cache usage. Security hardening can randomize freelists, initialize allocations, and add redzones or sanitizers at performance cost.
+The kernel allocates many small objects—dentries, inodes, task structures, sockets—through slab allocators. **SLUB** maintains object caches and per-CPU freelists to reduce locking and fragmentation. `/proc/slabinfo` and `slabtop` show cache usage. Security hardening can randomize freelists, initialize allocations, and add redzones or sanitizers at performance cost.
 
 Transparent Huge Pages may combine mappings into larger pages, reducing TLB pressure but potentially increasing latency from compaction and copy-on-write. Explicit HugeTLB pages are reserved and managed separately. Workload measurement, not a universal rule, should drive configuration.
 
@@ -121,16 +126,20 @@ nvme0n1          disk              477G
 └─nvme0n1p3      part crypto_LUKS 474G
   └─cryptroot    crypt LVM2_member 474G
     ├─vg-root    lvm  ext4         120G /
-    └─vg-home    lvm  xfs          340G /home
+    ├─vg-home    lvm  xfs          340G /home
+    └─vg-swap    lvm  swap           4G [SWAP]
 $ sudo cryptsetup luksDump /dev/nvme0n1p3 | grep -E 'Version|PBKDF|Cipher'
 Version:        2
 Cipher:         aes-xts-plain64
 PBKDF:          argon2id
 ```
 
+![[luks-lvm-stack.svg|The device-mapper stack for the encrypted partition, drawn as nested layers. On disk, nvme0n1p3 is a 474G crypto_LUKS partition of ciphertext. The dm-crypt mapping cryptroot sits over it, transforming sectors through aes-xts-plain64 once argon2id unlocks the volume key. Above that the decrypted space is an LVM physical volume, carved into vg-root (120G ext4 at /) and vg-home (340G xfs at /home).]]
+*Each layer transforms and sees only the one below, so a fault anywhere surfaces as corruption at the top — and the passphrase protects the bytes only until the volume is unlocked.*
+
 ## Filesystem behavior: ext4, XFS, Btrfs & OverlayFS
 
-**ext4** uses extents, allocation groups, delayed allocation, and a journal for metadata consistency. Journal modes trade ordering and performance. **XFS** scales through allocation groups, extent-based metadata, delayed allocation, and sophisticated online operation; it requires its own repair workflow. **Btrfs** is copy-on-write, checksums data and metadata, supports subvolumes, snapshots, send/receive, compression, and integrated multi-device features. Copy-on-write changes fragmentation, free-space, and overwrite assumptions.
+**ext4** uses extents, block groups, delayed allocation, and a journal for metadata consistency. Journal modes trade ordering and performance. **XFS** scales through allocation groups, extent-based metadata, delayed allocation, and sophisticated online operation; it requires its own repair workflow. **Btrfs** is copy-on-write, checksums data and metadata, supports subvolumes, snapshots, send/receive, compression, and integrated multi-device features. Copy-on-write changes fragmentation, free-space, and overwrite assumptions.
 
 **OverlayFS** merges a read-only lower tree with writable upper and work directories. Containers use it for image layers. A file modified from a lower layer is copied up; deletion creates whiteout metadata. Forensic analysis must inspect all layers and mount configuration rather than only the merged view.
 
@@ -174,8 +183,8 @@ Swap extends anonymous-memory capacity and permits cold pages to leave DRAM. It 
 
 ```shell-session
 $ swapon --show --output=NAME,TYPE,SIZE,USED,PRIO
-NAME           TYPE SIZE USED PRIO
-/dev/dm-2      part   4G 128M   -2
+NAME               TYPE SIZE USED PRIO
+/dev/mapper/vg-swap lvm    4G 128M   -2
 $ numactl --hardware | sed -n '1,8p'
 available: 2 nodes (0-1)
 node 0 cpus: 0 1 2 3 4 5 6 7
@@ -195,7 +204,7 @@ Memory can leak credentials through core dumps, swap, hibernation, use-after-fre
 You should now be able to:
 
 - distinguish virtual from resident memory, cache from free space, filesystem from block device, and encryption from authentication.
-- diagnose faults, reclaim, PSI, OOM, writeback, filesystems, LVM, and LUKS using measured evidence.
+- diagnose faults, reclaim, PSI, OOM, writeback, filesystems, LVM, and LUKS from measured evidence.
 - reason from page tables and allocators through page cache, journaling, device mapper, and durable storage semantics; design pressure controls, encrypted layouts, and recoverable backups.
 
 ---

@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 428" width="720" height="428"
+     role="img" aria-labelledby="lls-s-title lls-s-desc" data-c2r-asset="luks-lvm-stack">
+  <title id="lls-s-title">The encrypted storage stack: partition, LUKS, LVM, filesystem, each layer seeing only the one beneath it</title>
+  <desc id="lls-s-desc">The device-mapper stack for the encrypted partition in the note's lsblk output, drawn as nested layers. On disk, nvme0n1p3 is a 474G crypto_LUKS partition holding only ciphertext. The dm-crypt mapping named cryptroot sits over it, transforming sectors through aes-xts-plain64 once a passphrase unlocks the volume key with argon2id. Above that, the decrypted space becomes an LVM physical volume, which LVM carves into two logical volumes: vg-root, 120G of ext4 mounted at /, and vg-home, 340G of xfs mounted at /home. Each layer transforms the one below and sees nothing above it, which is why a failure at any level looks like corruption at the top, and why the passphrase protects data only until the volume is unlocked.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .part    { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1.25; }
+    .crypt   { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.10; stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.5; }
+    .pv      { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1.25; }
+    .lv      { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .lv-a    { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; }
+    .hit     { fill: transparent; }
+    .key     { fill: var(--c2r-accent, #E8B04C); }
+    .ln      { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 600; }
+    .lk      { fill: var(--c2r-muted, #9BA3AF); font-size: 10px; }
+    .ld      { fill: var(--c2r-text-soft, #C9CED6); font-size: 10.5px; }
+    .lvn     { fill: var(--c2r-text, #E6E8EE); font-size: 12px; font-weight: 600; }
+    .lvf     { fill: var(--c2r-text-soft, #C9CED6); font-size: 10.5px; }
+    .lvm     { fill: var(--c2r-accent, #E8B04C); font-size: 11px; font-weight: 600; }
+    .side    { fill: var(--c2r-muted, #9BA3AF); font-size: 10px; }
+    .read    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .read-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+  ]]></style>
+  <rect class="bg" width="720" height="428" rx="8"/>
+  <text class="title" x="40" y="42">One partition, four translations <tspan class="sub" dx="8">nvme0n1p3 · each layer only sees the layer below</tspan></text>
+  <g id="lls-s-l-part">
+    <rect class="hit" x="44" y="108" width="632" height="34"/>
+    <rect class="part" x="44.5" y="108.5" width="631" height="246" rx="6"/>
+    <text class="ln mono" x="58" y="129">nvme0n1p3</text>
+    <text class="lk" x="144" y="129">partition</text>
+    <text class="ld" x="662" y="129" text-anchor="end">crypto_LUKS · 474G of ciphertext on disk</text>
+  </g>
+  <g id="lls-s-l-crypt">
+    <rect class="hit" x="70" y="148" width="580" height="34"/>
+    <rect class="crypt" x="70.5" y="148.5" width="579" height="201" rx="6"/>
+    <text class="ln mono" x="84" y="169">cryptroot</text>
+    <text class="lk" x="170" y="169">dm-crypt</text>
+    <text class="ld" x="636" y="169" text-anchor="end">aes-xts-plain64 · unlocked with argon2id</text>
+  </g>
+  <g id="lls-s-l-pv">
+    <rect class="hit" x="96" y="188" width="528" height="34"/>
+    <rect class="pv" x="96.5" y="188.5" width="527" height="156" rx="6"/>
+    <text class="ln mono" x="110" y="209">LVM physical volume</text>
+    <text class="lk" x="276" y="209">LVM2_member</text>
+    <text class="ld" x="610" y="209" text-anchor="end">the decrypted 474G, handed to LVM</text>
+  </g>
+  <g id="lls-s-v-vg-root">
+    <rect class="lv hl" x="122.5" y="246.5" width="230.0" height="92" rx="5"/>
+    <text class="lvn mono" x="136.0" y="270">vg-root</text>
+    <text class="lvf mono" x="136.0" y="290">ext4 · 120G</text>
+    <text class="lvm mono" x="136.0" y="312">mounted at /</text>
+    <text class="side" x="136.0" y="330">a filesystem, unaware it sits on crypto</text>
+  </g>
+  <g id="lls-s-v-vg-home">
+    <rect class="lv-a hl" x="367.5" y="246.5" width="230.0" height="92" rx="5"/>
+    <text class="lvn mono" x="381.0" y="270">vg-home</text>
+    <text class="lvf mono" x="381.0" y="290">xfs · 340G</text>
+    <text class="lvm mono" x="381.0" y="312">mounted at /home</text>
+    <text class="side" x="381.0" y="330">a filesystem, unaware it sits on crypto</text>
+  </g>
+  <text class="read" x="40" y="382"><tspan class="read-a">The passphrase protects the bytes only until the volume is unlocked. </tspan>Once cryptroot</text>
+  <text class="read" x="40" y="402">is open, / and /home are ordinary filesystems — and a fault at any layer surfaces as corruption at the top.</text>
+</svg>

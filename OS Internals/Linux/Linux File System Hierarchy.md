@@ -30,7 +30,7 @@ A **file** is a kernel-managed object containing data and metadata. A **director
 
 The visible tree is not one physical disk. A **filesystem** defines how objects and metadata are stored; a **mount** attaches a filesystem at a directory in the unified namespace. Traversing that directory crosses into the mounted filesystem without changing path syntax. Pseudo-filesystems such as `/proc` and `/sys` expose live kernel state rather than persistent disk blocks. The Filesystem Hierarchy Standard describes conventional purpose, not an unbreakable security boundary.
 
-Before proceeding, be able to run `pwd`, `ls -la`, `cd`, `stat`, and `file`. Draw `/` at the top of a page, then place configuration, variable data, user data, executables, devices, and runtime state beneath it. The expert skill is not merely recalling directories: it is resolving a path through namespace, mount, dentry, inode, permissions, and backing storage.
+The commands this note relies on are `pwd`, `ls -la`, `cd`, `stat`, and `file`. The expert skill is not merely recalling directories: it is resolving a path through namespace, mount, dentry, inode, permissions, and backing storage.
 
 ```mermaid
 flowchart TD
@@ -65,10 +65,10 @@ flowchart TD
 | `/home` | Regular users' homes: dotfiles, `~/.ssh/`, `~/.bash_history` | SSH keys → lateral movement; creds in history/dotfiles |
 | `/root` | The **root** user's home (only root enters) | The prize — root's keys, history, notes |
 | `/var` | **Variable** data: `/var/log`, `/var/www`, mail, spool, `/var/backups` | Creds in logs, webshell drops, **log-clearing** (anti-forensics) |
-| `/tmp` | World-writable temp, wiped on reboot (also `/dev/shm`, in RAM) | Stage tools/payloads when `$HOME` is locked |
+| `/tmp` | World-writable temp, usually cleared on reboot (also `/dev/shm`, in RAM) | Stage tools/payloads when `$HOME` is locked |
 | `/media` | **Auto**-mounted removable media (USB, CD) | Data on plugged-in devices |
 | `/mnt` | **Manual** mount point for temporary filesystems | Mounted shares/disks during an engagement |
-| `/dev` | **Device** files: `/dev/sda` (disk), `/dev/null`, `/dev/tcp` (shells) | Raw disk access; `/dev/tcp` reverse shells |
+| `/dev` | **Device** files: `/dev/sda` (disk), `/dev/null`, `/dev/zero` | Raw disk access. `/dev/tcp/<host>/<port>` is not here at all: Bash interprets that path inside redirections, so no such file exists |
 | `/proc` | Virtual FS of **live process/kernel** state: `/proc/<pid>/environ`, `cmdline` | Secrets in env vars, running-process recon |
 | `/sys` | Virtual FS exposing **kernel & hardware** settings | Hardware/driver state |
 
@@ -137,8 +137,8 @@ $ findmnt -T /var/log/auth.log
 TARGET SOURCE         FSTYPE OPTIONS
 /      /dev/dm-0      ext4   rw,relatime,errors=remount-ro
 $ sudo lsof +L1 | head
-COMMAND PID USER FD TYPE DEVICE SIZE/OFF NLINK NAME
-rsyslogd 721 syslog 7w REG 253,0 10485760 0 /var/log/app.log (deleted)
+COMMAND  PID USER   FD TYPE DEVICE SIZE/OFF NLINK   NODE NAME
+rsyslogd 721 syslog 7w REG  253,0 10485760     0 131077 /var/log/app.log (deleted)
 ```
 
 Mount options are security controls. `nosuid` ignores SUID/SGID execution, `nodev` blocks interpretation of device nodes, `noexec` blocks direct binary execution, and read-only mounts reject writes. These are defense-in-depth, not absolute sandboxes: interpreters may still read scripts from a `noexec` filesystem. Namespaces can give processes different mount trees, so inspect the target process's view with `nsenter` or `/proc/<pid>/mountinfo` when containers are involved.

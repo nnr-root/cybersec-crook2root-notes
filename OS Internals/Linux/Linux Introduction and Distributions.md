@@ -48,7 +48,7 @@ flowchart TD
 ```
 
 ## Why Linux dominates cybersecurity
-- **Open-source & auditable.** The entire kernel and userland source is public — you can read exactly what a tool does, patch it, and trust it. It's also free, so a full lab costs nothing.
+- **Open-source & auditable.** The entire kernel and userland source is public — you can read exactly what a tool does, patch it, and trust it. It's also free, so a complete practice environment costs nothing.
 - **Complete system control.** Linux hands you the whole machine: raw sockets, kernel modules, every process and file, and the almighty **`root`** account. Packet crafting, ARP spoofing, and Wi‑Fi monitor mode are impossible on a locked-down consumer OS.
 - **The CLI *is* the system.** Everything is scriptable, pipeable, and remotable over **SSH**. Automation, chained tooling, and headless servers all flow from a first-class command line.
 - **"Everything is a file."** Devices (`/dev/sda`), processes (`/proc`), and kernel state (`/sys`) are exposed as files, so a handful of tools (`cat`, `grep`, `find`) inspect the entire system.
@@ -72,7 +72,7 @@ $ sudo pacman -S nmap          # Arch / BlackArch
 $ sudo dnf install nmap        # Fedora / RHEL
 ```
 
-## Where to run it — four installs
+## Where to run it — five ways to install
 | Method | Best for | Trade-off |
 | --- | --- | --- |
 | **Bare-metal** | Daily driver, wireless & GPU work | Commit the whole disk |
@@ -133,7 +133,7 @@ Bare metal removes the hypervisor from the performance and device path. That giv
 
 A virtual machine provides snapshots, isolated virtual networking, disposable disks, and the ability to model multiple hosts on one laptop. It is ideal for destructive kernel experiments. Its limitations are timing distortion, emulated devices, shared-folder exposure, and imperfect USB/GPU pass-through. Containers are lighter still, but share the host kernel: they isolate processes, not kernels. A container is excellent for pinning tool dependencies, but it is not a safe boundary for arbitrary hostile kernel-facing code.
 
-Remote Linux hosts are often the best answer for repeatable builds or long-running workloads. A dedicated lab server can expose GPU or high-memory resources while the laptop remains a thin client. Treat SSH keys, host verification, firewall policy, and encrypted storage as part of the platform design.
+Remote Linux hosts are often the best answer for repeatable builds or long-running workloads. A dedicated remote server can expose GPU or high-memory resources while the laptop remains a thin client. Treat SSH keys, host verification, firewall policy, and encrypted storage as part of the platform design.
 
 ## Package trust & lifecycle operations
 
@@ -145,11 +145,11 @@ openssh-server:
   Installed: 1:9.6p1-3ubuntu13.8
   Candidate: 1:9.6p1-3ubuntu13.8
   500 http://security.ubuntu.com/ubuntu noble-security/main amd64 Packages
-$ pacman -Si openssh | sed -n '1,8p'
+$ pacman -Si openssh | sed -n '1,4p'
 Repository      : core
 Name            : openssh
 Version         : 9.9p2-1
-Packager        : Arch Linux
+Description     : SSH protocol implementation for remote login, command execution and file transfer
 ```
 
 Rolling systems should be upgraded as a coherent unit rather than cherry-picking core libraries. Fixed releases need timely security updates and planned major-version migration. A security workstation should be reproducible: record package sources, configuration, hardware firmware, encryption layout, and recovery procedure.

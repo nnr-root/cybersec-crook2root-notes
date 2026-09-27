@@ -1,0 +1,51 @@
+# Sidecar for assets/os-internals/luks-lvm-stack.svg
+# Schema: docs/templates/Crook2Root Style Bible.md → "Asset sidecars"
+# Written by luks-lvm-stack.py: edit the generator, not this file.
+
+slug: luks-lvm-stack
+title: "The encrypted storage stack: partition, LUKS, LVM, filesystem, each layer seeing only the one beneath it"
+tier: 2
+kind: diagram
+treatment: static (note) + interactive (website)
+archetype: E
+status: draft
+created: 2026-09-27
+author: Claude (Crook2Root design system)
+files:
+  - path: assets/os-internals/luks-lvm-stack.svg
+    variant: static
+    viewbox: 0 0 720 428
+  - path: assets/os-internals/luks-lvm-stack.interactive.svg
+    variant: interactive
+    viewbox: 0 0 720 606
+  - path: assets/os-internals/luks-lvm-stack.py
+    variant: source
+
+style:
+  tokens: docs/templates/c2r-tokens.css
+  shared: docs/scripts/c2rkit.py
+  territory_default: foundations
+  accent_only: true
+  glow: false
+  narrow_variant: "not needed: drawn at 720 px, the note column"
+  emphasis: "the dm-crypt layer, above which everything is plaintext"
+  resting_frame: "the whole stack, partition to filesystems (static asset)"
+
+used_in:
+  - note: "OS Internals/Linux/Linux Memory & Storage Internals.md"
+
+accessibility:
+  static:
+    title_id: lls-s-title
+    desc_id: lls-s-desc
+  interactive:
+    title_id: lls-i-title
+    desc_id: lls-i-desc
+    fields: "the five stack layers, keyboard focusable"
+
+facts:
+  source: "the note's lsblk tree and luksDump output, parsed from the note"
+  stack: partition (crypto_LUKS) → dm-crypt → LVM PV → logical volumes → filesystems
+  verified: "The generator asserts p3 is crypto_LUKS, its child is the dm-crypt LVM2_member, and the LVs are vg-root (ext4, /) and vg-home (xfs, /home)."
+
+regenerate: "python3 assets/os-internals/luks-lvm-stack.py && python3 docs/scripts/svg-lint.py assets/os-internals/luks-lvm-stack.svg assets/os-internals/luks-lvm-stack.interactive.svg"

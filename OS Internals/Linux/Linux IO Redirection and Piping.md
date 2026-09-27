@@ -6,6 +6,7 @@ tags:
   - cyber/foundations/linux
   - type/technique
   - difficulty/easy
+visual-verified: 2026-09-27
 Domain:
   - "[[Linux]]"
 Color: "#FFA500"
@@ -26,7 +27,7 @@ A command-line program usually begins with three open **file descriptors**: stan
 
 A **redirection** changes one command's descriptor destination. A **pipeline** connects one process's output to another process's input through a bounded kernel buffer. A **separator** decides whether commands run sequentially, conditionally, concurrently, or in a shared syntactic expression. These are related but different operations. The symbols are interpreted by the shell, not normally passed as arguments to the program.
 
-Prerequisites are intentionally small: know how to run `printf`, `cat`, and `wc`, and know that zero exit status means success. Use `printf` instead of ambiguous `echo` behavior in scripts. Start with harmless text in a temporary directory, predict the descriptor graph on paper, execute the line, then compare stdout, stderr, files, and `$?` with your prediction. That habit scales from a two-command pipeline to production evidence processing.
+Prerequisites are intentionally small: know how to run `printf`, `cat`, and `wc`, and know that zero exit status means success. Use `printf` instead of ambiguous `echo` behavior in scripts. The reliable way to read any redirection is to predict the descriptor graph first, then compare stdout, stderr, files, and `$?` with that prediction. The habit scales from a two-command pipeline to production evidence processing.
 
 > [!tip] The analogy, and where it breaks
 > An assembly line where each worker takes what the previous one produced and passes the result along, never storing the whole batch. The analogy breaks in one important place: the line has a *second* chute for rejects (stderr) which by default does not follow the main belt, which is why errors appear on screen even when output is redirected to a file.
@@ -154,6 +155,10 @@ $ cat normal.log
 normal
 ```
 
+
+![[fd-redirection-order.svg|The two orderings replayed on the file-descriptor table. In cmd >all.log 2>&1 the shell points fd 1 at the file, then 2>&1 copies fd 1's now-file destination onto fd 2, so both streams reach the file. In cmd 2>&1 >all.log the copy runs first while fd 1 still points at the terminal, so fd 2 is aimed at the terminal, and only then does fd 1 move to the file.]]
+*2>&1 copies where fd 1 points at that instant; it does not bind fd 2 to fd 1, so moving fd 1 afterwards leaves fd 2 behind.*
+
 Additional descriptors are useful for reliable scripts. `exec 3>audit.log` opens descriptor 3 for the current shell; `printf ... >&3` writes a dedicated audit channel without mixing it into ordinary output. Named pipes created by `mkfifo` provide a filesystem rendezvous between unrelated processes, unlike anonymous pipelines whose endpoints are inherited through process creation.
 
 ## Exit status, pipe failure & safe chaining
@@ -178,11 +183,13 @@ Quote expansions unless word splitting is intentional. `rm $dir/*` behaves unpre
 A pipe has a finite kernel buffer. If the consumer is slow, the producer blocks when the buffer fills: this is **backpressure**. Programs may line-buffer output to a terminal but block-buffer it in a pipe, causing apparently delayed logs. `stdbuf -oL` can request line buffering for compatible programs. `tee` forks a stream to display and storage; process substitution can send copies to multiple analyzers.
 
 ```shell-session
-$ sudo tcpdump -l -n -i any tcp port 22 \
-    | stdbuf -oL awk '/Flags \[S\]/{print strftime(),$3}' \
+$ sudo tcpdump -l -n -i eth0 tcp port 22 \
+    | stdbuf -oL awk '/Flags \[S\]/{print strftime("%F %T"),$3}' \
     | tee -a syn-observations.log
 2026-07-31 14:02:18 192.0.2.40.51544
 ```
+
+Two details make that output reliable. `strftime()` with no argument prints gawk's long default date format, so the `"%F %T"` format is what produces `2026-07-31 14:02:18`. And the capture names one interface: with `-i any`, recent tcpdump adds the interface and direction to every line, which moves the source address out of field `$3`.
 
 When parallelizing, bound concurrency. `xargs -P8` or GNU `parallel -j8` can accelerate hashing or metadata collection, but unbounded background jobs can exhaust PIDs, descriptors, memory, or network capacity. Preserve input-to-output association with explicit labels and unique output paths.
 
@@ -214,7 +221,7 @@ The `-xdev` boundary prevents traversal into mounted pseudo-filesystems, while N
 
 Debug pipelines from left to right. Run each stage independently on a small known input, capture its stdout and stderr separately, and confirm its exit status. Then reconnect one pipe at a time. Enable `set -o pipefail` and inspect `PIPESTATUS` immediately after a Bash pipeline; otherwise a successful final formatter can conceal an upstream read or parse failure. Use `set -x` to reveal expansions, but disable it around secrets because traces can expose values.
 
-Empty output may mean the producer emitted nothing, the parser expected a different delimiter, buffering delayed delivery, or an earlier redirection stole the stream. Duplicate records often result from retry or fan-out semantics. A hung pipeline may be waiting for EOF, blocked by backpressure, or reading from the terminal unexpectedly. Check open descriptors and processes with `lsof -p`, `/proc/<pid>/fd`, `ps --forest`, and a bounded `strace -f -e read,write,pipe,dup2` in a lab.
+Empty output may mean the producer emitted nothing, the parser expected a different delimiter, buffering delayed delivery, or an earlier redirection stole the stream. Duplicate records often result from retry or fan-out semantics. A hung pipeline may be waiting for EOF, blocked by backpressure, or reading from the terminal unexpectedly. Check open descriptors and processes with `lsof -p`, `/proc/<pid>/fd`, `ps --forest`, and a bounded `strace -f -e read,write,pipe,dup2`.
 
 ```shell-session
 $ set -o pipefail

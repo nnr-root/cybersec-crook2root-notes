@@ -74,7 +74,7 @@ The kernel command line is security-sensitive. It controls root device, console,
 
 ```shell-session
 $ cat /proc/cmdline
-BOOT_IMAGE=/vmlinuz-6.8.0-45-generic root=/dev/mapper/vg-root ro quiet splash iommu=on
+root=/dev/mapper/vg-root ro quiet splash intel_iommu=on
 $ bootctl status 2>/dev/null | sed -n '1,12p'
 System:
       Firmware: UEFI 2.80
@@ -84,7 +84,7 @@ System:
 $ efibootmgr -v | head -3
 BootCurrent: 0003
 BootOrder: 0003,0001
-Boot0003* Linux Boot Manager HD(...)/File(\\EFI\\systemd\\systemd-bootx64.efi)
+Boot0003* Linux Boot Manager HD(...)/File(\EFI\systemd\systemd-bootx64.efi)
 ```
 
 ## Kernel initialization & initramfs
@@ -99,7 +99,7 @@ usr/lib/modules/6.8.0-45-generic/kernel/drivers/nvme/host/nvme.ko.zst
 scripts/local-top/cryptroot
 $ systemd-analyze time
 Startup finished in 8.421s (firmware) + 2.318s (loader) + 3.774s (kernel) + 6.902s (userspace) = 21.416s
-graphical.target reached after 6.201s in userspace.
+graphical.target reached after 6.214s in userspace.
 ```
 
 **The deliberate break:** systemd is often described as "init with more features," which implies it does the same thing in the same order, only bigger.
@@ -116,7 +116,7 @@ A service unit defines execution and lifecycle. `Type=simple` considers the proc
 
 ```ini
 [Unit]
-Description=Inventory collector lab
+Description=Inventory collector
 After=network-online.target
 Wants=network-online.target
 
@@ -178,7 +178,7 @@ $ systemctl get-default
 graphical.target
 ```
 
-Practice rollback in the VM: boot the previous entry, verify kernel and services, regenerate the broken initramfs from a mounted/chrooted system if necessary, and document the exact exit criteria for returning to normal boot.
+Rollback follows the same order every time: boot the previous entry, verify the kernel and services, regenerate the broken initramfs from a mounted or chrooted system if necessary, and record the exit criteria for returning to normal boot.
 
 ## Security implications
 
@@ -189,7 +189,7 @@ Boot security is cumulative. Signed firmware handoff is undermined by an editabl
 You should now be able to:
 
 - narrate firmware → bootloader → kernel → initramfs → real root → PID 1 → target.
-- inspect boot state, build and validate units, analyze dependency timing, and recover a root-device or mount failure in a VM.
+- inspect boot state, build and validate units, analyze dependency timing, and recover a root-device or mount failure.
 - design a signed/measured/encrypted chain of trust, explain early-userspace storage discovery, and harden service startup without sacrificing recoverability.
 
 ---

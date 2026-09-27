@@ -6,6 +6,7 @@ tags:
   - cyber/foundations/linux
   - type/technique
   - difficulty/medium
+visual-verified: 2026-09-27
 Domain:
   - "[[Linux]]"
 Color: "#FFA500"
@@ -30,7 +31,7 @@ Every access decision can be reduced to three questions: **who is asking**, **wh
 
 A **program** is executable content stored somewhere; a **process** is one running instance with a PID, memory, credentials, open descriptors, and execution state. A user account does not directly read a file—the kernel evaluates the credentials of a process acting for that user. This distinction explains why changing group membership may require a new login and why SUID execution changes effective identity without changing the human operator.
 
-Prerequisites are paths, users, groups, and binary notation. Begin with files you own in a temporary directory. For every experiment, record `id`, `ls -ld`, the attempted command, its exit status, and the exact error. Never use `chmod 777` or root as a diagnostic shortcut; those destroy the evidence needed to understand the failed authorization decision.
+Prerequisites are paths, users, groups, and binary notation. For every access decision, the facts worth recording are `id`, `ls -ld`, the attempted command, its exit status, and the exact error. `chmod 777` and root are not diagnostic shortcuts; they destroy the evidence needed to understand the failed authorization decision.
 
 > [!tip] The analogy, and where it breaks
 > Building passes with owner, department, and everyone-else access levels. The analogy breaks with SUID: a normal pass that temporarily grants the caretaker's authority for the duration of one specific task. No building would issue that, and it is exactly why SUID binaries are scrutinised so heavily — the escalation is designed in, and its safety depends entirely on the program behaving.
@@ -82,6 +83,9 @@ Beyond `rwx`, three bits change *who/how* a program runs:
 | **Sticky** | `1000` | in a dir, only a file's **owner** can delete it (e.g. `/tmp`) | `drwxrwxrwt` (`t` in others-exec) |
 
 SUID/SGID are the single most important Linux privesc concept — they get the full treatment (with exploitation) in **Advanced Mechanics & PrivEsc**. Here, just *recognise* the `s`: `-rwsr-xr-x` means SUID is set.
+
+![[chmod-bit-word.svg|The mode 4755 as four octal digits of three bits each: the special digit (setuid set, setgid and sticky clear), then the owner triad 7 = rwx, and the group and other triads 5 = r-x. Beneath is the ls -l string it prints. Because setuid is set and the owner has execute, the owner-execute column shows s, giving -rwsr-xr-x.]]
+*The s is not a permission but a change of identity: the program runs as its owner, which is the whole of a SUID-root binary's risk.*
 
 ## Process management
 A **process** is a running program with a **PID** and an owner. Managing them is core to both operating a box and hunting intruders.
@@ -143,11 +147,13 @@ mask::r--
 other::---
 $ namei -l /srv/reports/q3.txt
 f: /srv/reports/q3.txt
-drwxr-xr-x root root /
-drwxr-xr-x root root srv
-drwxr-x--- root audit reports
--rw-r----- root audit q3.txt
+drwxr-xr-x root  root  /
+drwxr-xr-x root  root  srv
+drwxr-x--- root  audit reports
+-rw-r----- root  audit q3.txt
 ```
+
+The ACL grants `analyst` read on the file, yet the access still fails: `analyst` is not in the `audit` group, so it cannot traverse the `reports` directory (`drwxr-x---`) to reach `q3.txt` at all. `namei -l` shows the block one component before the file — a permission on the target is unreachable through a parent you cannot enter.
 
 `namei -l` is invaluable because every directory component requires execute/traverse permission. A readable file remains inaccessible if the caller cannot traverse a parent directory. `umask` subtracts permissions from an application's requested mode; it cannot grant permissions the application did not request.
 

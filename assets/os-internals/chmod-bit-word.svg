@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 414" width="720" height="414"
+     role="img" aria-labelledby="cbw-s-title cbw-s-desc" data-c2r-asset="chmod-bit-word">
+  <title id="cbw-s-title">The mode 4755 as twelve bits: a setuid bit and three rwx triads, and the -rwsr-xr-x it prints</title>
+  <desc id="cbw-s-desc">The Unix permission mode 4755 drawn as four octal digits of three bits each. The first digit, 4, is the special group: the setuid bit is set, the setgid and sticky bits are clear. The next three digits are the owner, group and other triads, each a read bit worth 4, a write bit worth 2 and an execute bit worth 1, so 7 is rwx and 5 is r-x. Underneath is the ten-character string ls -l prints. Because the setuid bit is set and the owner has execute, the owner-execute column shows s instead of x, giving -rwsr-xr-x. That single s is the whole of a setuid binary's danger: it runs as its owner, often root, whoever launches it.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .grp     { fill: none; stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1.25; }
+    .grp-a   { fill: none; stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.5; }
+    .bit     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .bit-1   { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.16; stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; }
+    .bit-s   { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .ch      { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ch-a    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.16; stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.5; }
+    .hit     { fill: transparent; }
+    .gh      { fill: var(--c2r-text, #E6E8EE); font-size: 12px; font-weight: 600; }
+    .gh-a    { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .oct     { fill: var(--c2r-accent, #E8B04C); font-size: 15px; font-weight: 600; }
+    .b1      { fill: var(--c2r-accent, #E8B04C); font-size: 13px; font-weight: 600; }
+    .b0      { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; }
+    .wt      { fill: var(--c2r-muted, #9BA3AF); font-size: 9.5px; }
+    .lc      { fill: var(--c2r-text, #E6E8EE); font-size: 20px; font-weight: 600; }
+    .lc-a    { fill: var(--c2r-accent, #E8B04C); font-size: 20px; font-weight: 600; }
+    .cap     { fill: var(--c2r-muted, #9BA3AF); font-size: 10px; }
+    .read    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .read-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+  ]]></style>
+  <rect class="bg" width="720" height="414" rx="8"/>
+  <text class="title" x="40" y="42">One mode word, four octal digits <tspan class="sub" dx="8">chmod 4755 · special bits, then owner / group / other</tspan></text>
+  <g id="cbw-s-g-special">
+    <rect class="hit" x="42" y="114" width="120" height="230"/>
+    <text class="gh-a" x="102.0" y="130" text-anchor="middle">special</text>
+    <text class="oct mono" x="102.0" y="150" text-anchor="middle">4</text>
+    <rect class="bit-1 hl" x="44.5" y="158.5" width="35.0" height="30" rx="3"/>
+    <text class="b1 mono" x="62.0" y="178" text-anchor="middle">1</text>
+    <text class="wt mono" x="62.0" y="202" text-anchor="middle">su</text>
+    <rect class="bit-s hl" x="84.5" y="158.5" width="35.0" height="30" rx="3"/>
+    <text class="b0 mono" x="102.0" y="178" text-anchor="middle">0</text>
+    <text class="wt mono" x="102.0" y="202" text-anchor="middle">sg</text>
+    <rect class="bit-s hl" x="124.5" y="158.5" width="35.0" height="30" rx="3"/>
+    <text class="b0 mono" x="142.0" y="178" text-anchor="middle">0</text>
+    <text class="wt mono" x="142.0" y="202" text-anchor="middle">st</text>
+    <rect class="grp-a" x="41.5" y="153.5" width="117" height="59" rx="4"/>
+  </g>
+  <g id="cbw-s-g-owner">
+    <rect class="hit" x="176" y="114" width="120" height="230"/>
+    <text class="gh" x="236.0" y="130" text-anchor="middle">owner</text>
+    <text class="oct mono" x="236.0" y="150" text-anchor="middle">7</text>
+    <rect class="bit-1 hl" x="178.5" y="158.5" width="35.0" height="30" rx="3"/>
+    <text class="b1 mono" x="196.0" y="178" text-anchor="middle">1</text>
+    <text class="wt mono" x="196.0" y="202" text-anchor="middle">r4</text>
+    <rect class="bit-1 hl" x="218.5" y="158.5" width="35.0" height="30" rx="3"/>
+    <text class="b1 mono" x="236.0" y="178" text-anchor="middle">1</text>
+    <text class="wt mono" x="236.0" y="202" text-anchor="middle">w2</text>
+    <rect class="bit-1 hl" x="258.5" y="158.5" width="35.0" height="30" rx="3"/>
+    <text class="b1 mono" x="276.0" y="178" text-anchor="middle">1</text>
+    <text class="wt mono" x="276.0" y="202" text-anchor="middle">x1</text>
+    <rect class="grp" x="175.5" y="153.5" width="117" height="59" rx="4"/>
+  </g>
+  <g id="cbw-s-g-group">
+    <rect class="hit" x="310" y="114" width="120" height="230"/>
+    <text class="gh" x="370.0" y="130" text-anchor="middle">group</text>
+    <text class="oct mono" x="370.0" y="150" text-anchor="middle">5</text>
+    <rect class="bit-1 hl" x="312.5" y="158.5" width="35.0" height="30" rx="3"/>
+    <text class="b1 mono" x="330.0" y="178" text-anchor="middle">1</text>
+    <text class="wt mono" x="330.0" y="202" text-anchor="middle">r4</text>
+    <rect class="bit hl" x="352.5" y="158.5" width="35.0" height="30" rx="3"/>
+    <text class="b0 mono" x="370.0" y="178" text-anchor="middle">0</text>
+    <text class="wt mono" x="370.0" y="202" text-anchor="middle">w2</text>
+    <rect class="bit-1 hl" x="392.5" y="158.5" width="35.0" height="30" rx="3"/>
+    <text class="b1 mono" x="410.0" y="178" text-anchor="middle">1</text>
+    <text class="wt mono" x="410.0" y="202" text-anchor="middle">x1</text>
+    <rect class="grp" x="309.5" y="153.5" width="117" height="59" rx="4"/>
+  </g>
+  <g id="cbw-s-g-other">
+    <rect class="hit" x="444" y="114" width="120" height="230"/>
+    <text class="gh" x="504.0" y="130" text-anchor="middle">other</text>
+    <text class="oct mono" x="504.0" y="150" text-anchor="middle">5</text>
+    <rect class="bit-1 hl" x="446.5" y="158.5" width="35.0" height="30" rx="3"/>
+    <text class="b1 mono" x="464.0" y="178" text-anchor="middle">1</text>
+    <text class="wt mono" x="464.0" y="202" text-anchor="middle">r4</text>
+    <rect class="bit hl" x="486.5" y="158.5" width="35.0" height="30" rx="3"/>
+    <text class="b0 mono" x="504.0" y="178" text-anchor="middle">0</text>
+    <text class="wt mono" x="504.0" y="202" text-anchor="middle">w2</text>
+    <rect class="bit-1 hl" x="526.5" y="158.5" width="35.0" height="30" rx="3"/>
+    <text class="b1 mono" x="544.0" y="178" text-anchor="middle">1</text>
+    <text class="wt mono" x="544.0" y="202" text-anchor="middle">x1</text>
+    <rect class="grp" x="443.5" y="153.5" width="117" height="59" rx="4"/>
+  </g>
+  <text class="gh" x="44" y="258">what ls -l prints</text>
+  <rect class="ch" x="44.5" y="272.5" width="27" height="34" rx="3"/>
+  <text class="lc mono" x="57.5" y="297" text-anchor="middle">-</text>
+  <rect class="ch" x="74.5" y="272.5" width="27" height="34" rx="3"/>
+  <text class="lc mono" x="87.5" y="297" text-anchor="middle">r</text>
+  <rect class="ch" x="104.5" y="272.5" width="27" height="34" rx="3"/>
+  <text class="lc mono" x="117.5" y="297" text-anchor="middle">w</text>
+  <rect class="ch-a" x="134.5" y="272.5" width="27" height="34" rx="3"/>
+  <text class="lc-a mono" x="147.5" y="297" text-anchor="middle">s</text>
+  <rect class="ch" x="164.5" y="272.5" width="27" height="34" rx="3"/>
+  <text class="lc mono" x="177.5" y="297" text-anchor="middle">r</text>
+  <rect class="ch" x="194.5" y="272.5" width="27" height="34" rx="3"/>
+  <text class="lc mono" x="207.5" y="297" text-anchor="middle">-</text>
+  <rect class="ch" x="224.5" y="272.5" width="27" height="34" rx="3"/>
+  <text class="lc mono" x="237.5" y="297" text-anchor="middle">x</text>
+  <rect class="ch" x="254.5" y="272.5" width="27" height="34" rx="3"/>
+  <text class="lc mono" x="267.5" y="297" text-anchor="middle">r</text>
+  <rect class="ch" x="284.5" y="272.5" width="27" height="34" rx="3"/>
+  <text class="lc mono" x="297.5" y="297" text-anchor="middle">-</text>
+  <rect class="ch" x="314.5" y="272.5" width="27" height="34" rx="3"/>
+  <text class="lc mono" x="327.5" y="297" text-anchor="middle">x</text>
+  <text class="cap" x="89.0" y="324" text-anchor="middle">type</text>
+  <text class="cap" x="179" y="324" text-anchor="middle">owner</text>
+  <text class="cap" x="269" y="324" text-anchor="middle">group</text>
+  <text class="cap" x="359" y="324" text-anchor="middle">other</text>
+  <text class="b1" x="149" y="340" text-anchor="middle">s ← setuid replaced x here</text>
+  <text class="read" x="40" y="368"><tspan class="read-a">The s is not a permission; it is a change of identity. </tspan>Read and execute are ordinary,</text>
+  <text class="read" x="40" y="388">but the set-user-ID bit runs the program as its owner, which is why a SUID-root binary gets such scrutiny.</text>
+</svg>
