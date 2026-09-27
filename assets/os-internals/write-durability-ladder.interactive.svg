@@ -1,0 +1,201 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 582" width="720" height="582"
+     role="group" aria-labelledby="wdl-i-title wdl-i-desc" data-c2r-asset="write-durability-ladder">
+  <title id="wdl-i-title">Where written bytes are after each call, and which failures they survive: write() returning survives only a process crash</title>
+  <desc id="wdl-i-desc">Four places the same bytes can be, from top to bottom, each reached by a call or event, with three failures across the top. In the process's own buffer, after fwrite returns, they survive nothing. In the kernel page cache, after fflush hands them to write and write returns, they survive a crash of the process but not a kernel panic or a power loss. In the drive's volatile cache, after writeback or fsync submits them, they survive a process crash and a kernel panic but not a power loss. On the stable medium, after fsync returns with a flush or force-unit-access completed, they survive all three. A successful write() is the second row, not the fourth.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .node        { cursor: pointer; outline: none; transition: opacity 160ms ease; }
+    .node .hl    { transition: stroke 160ms ease, fill-opacity 160ms ease; }
+    .detail-card { opacity: 0; pointer-events: none; transition: opacity 160ms ease; }
+    .card   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-accent, #E8B04C); stroke-opacity: 0.45; stroke-width: 1; }
+    .notch  { fill: var(--c2r-surface, #1B2026); }
+    .k      { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; }
+    .v      { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; }
+    .g      { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .g-hl   { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 500; }
+    .c-t    { fill: var(--c2r-text, #E6E8EE); font-size: 14px; font-weight: 600; }
+    .c-m    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .rule-l { stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .idle   { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; }
+    @media (prefers-reduced-motion: reduce) { .node, .node .hl, .detail-card { transition: none; } }
+    .row     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .row-a   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; }
+    .step    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1.25; fill: none; }
+    .sth     { fill: var(--c2r-line-strong, #4A5160); }
+    .yes     { fill: var(--c2r-text-soft, #C9CED6); }
+    .no      { fill: none; stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.5; }
+    .hit     { fill: transparent; }
+    .where   { fill: var(--c2r-text, #E6E8EE); font-size: 12px; font-weight: 600; }
+    .where-a { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .how     { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .col-h   { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .grp     { fill: var(--c2r-text-soft, #C9CED6); font-size: 10.5px; }
+    .read    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .read-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+    .node:hover .hl,
+    svg:not(:has(.node:hover)) .node:focus .hl,
+    svg[data-active="app"] #wdl-i-node-app .hl,
+    svg[data-active="cache"] #wdl-i-node-cache .hl,
+    svg[data-active="dev"] #wdl-i-node-dev .hl,
+    svg[data-active="media"] #wdl-i-node-media .hl { stroke: var(--c2r-accent, #E8B04C); }
+    svg:has(.node:hover) .node:not(:hover),
+    svg:not(:has(.node:hover)):has(.node:focus) .node:not(:focus),
+    svg[data-active] .node { opacity: 0.55; }
+    svg[data-active="app"] #wdl-i-node-app, svg[data-active="cache"] #wdl-i-node-cache, svg[data-active="dev"] #wdl-i-node-dev, svg[data-active="media"] #wdl-i-node-media { opacity: 1; }
+    svg:has(#wdl-i-node-app:hover) #wdl-i-detail-app,
+    svg:not(:has(.node:hover)):has(#wdl-i-node-app:focus) #wdl-i-detail-app,
+    svg[data-active="app"] #wdl-i-detail-app,
+    svg:has(#wdl-i-node-cache:hover) #wdl-i-detail-cache,
+    svg:not(:has(.node:hover)):has(#wdl-i-node-cache:focus) #wdl-i-detail-cache,
+    svg[data-active="cache"] #wdl-i-detail-cache,
+    svg:has(#wdl-i-node-dev:hover) #wdl-i-detail-dev,
+    svg:not(:has(.node:hover)):has(#wdl-i-node-dev:focus) #wdl-i-detail-dev,
+    svg[data-active="dev"] #wdl-i-detail-dev,
+    svg:has(#wdl-i-node-media:hover) #wdl-i-detail-media,
+    svg:not(:has(.node:hover)):has(#wdl-i-node-media:focus) #wdl-i-detail-media,
+    svg[data-active="media"] #wdl-i-detail-media { opacity: 1; }
+    #wdl-i-idle { transition: opacity 160ms ease; }
+    svg:has(.node:hover) #wdl-i-idle, svg:has(.node:focus) #wdl-i-idle, svg[data-active] #wdl-i-idle { opacity: 0; }
+    
+  ]]></style>
+  <rect class="bg" width="720" height="582" rx="8"/>
+  <text class="title" x="40" y="42">Where the bytes are, and what they survive <tspan class="sub" dx="8">one write, followed down the stack</tspan></text>
+  <text class="grp" x="568" y="78" text-anchor="middle">survives a</text>
+  <text class="col-h" x="488" y="98" text-anchor="middle">process crash</text>
+  <text class="col-h" x="568" y="98" text-anchor="middle">kernel panic</text>
+  <text class="col-h" x="648" y="98" text-anchor="middle">power loss</text>
+  <g id="wdl-i-node-app" class="node" tabindex="0" aria-label="In the process&#x27;s buffer, stdio, language runtime" aria-describedby="wdl-i-detail-app">
+    <rect class="row hl" x="40.5" y="116.5" width="639" height="43" rx="6"/>
+    <text class="where" x="56" y="134">the process's own buffer</text>
+    <text class="how mono" x="56" y="150">fwrite() returned</text>
+    <circle class="no" cx="488" cy="137.5" r="6"/>
+    <circle class="no" cx="568" cy="137.5" r="6"/>
+    <circle class="no" cx="648" cy="137.5" r="6"/>
+  </g>
+  <g id="wdl-i-node-cache" class="node" tabindex="0" aria-label="In the page cache, kernel memory, marked dirty" aria-describedby="wdl-i-detail-cache">
+    <rect class="row-a hl" x="54.5" y="170.5" width="625" height="43" rx="6"/>
+    <text class="where-a" x="70" y="188">the kernel page cache</text>
+    <text class="how mono" x="70" y="204">fflush() → write() returned</text>
+    <circle class="yes" cx="488" cy="191.5" r="6"/>
+    <circle class="no" cx="568" cy="191.5" r="6"/>
+    <circle class="no" cx="648" cy="191.5" r="6"/>
+  </g>
+  <g id="wdl-i-node-dev" class="node" tabindex="0" aria-label="In the drive&#x27;s cache, volatile, on the device" aria-describedby="wdl-i-detail-dev">
+    <rect class="row hl" x="68.5" y="224.5" width="611" height="43" rx="6"/>
+    <text class="where" x="84" y="242">the drive's volatile cache</text>
+    <text class="how mono" x="84" y="258">writeback, or fsync() submitted</text>
+    <circle class="yes" cx="488" cy="245.5" r="6"/>
+    <circle class="yes" cx="568" cy="245.5" r="6"/>
+    <circle class="no" cx="648" cy="245.5" r="6"/>
+  </g>
+  <g id="wdl-i-node-media" class="node" tabindex="0" aria-label="On the stable medium, flash or platter" aria-describedby="wdl-i-detail-media">
+    <rect class="row hl" x="82.5" y="278.5" width="597" height="43" rx="6"/>
+    <text class="where" x="98" y="296">the stable medium</text>
+    <text class="how mono" x="98" y="312">fsync() returned: flush or FUA done</text>
+    <circle class="yes" cx="488" cy="299.5" r="6"/>
+    <circle class="yes" cx="568" cy="299.5" r="6"/>
+    <circle class="yes" cx="648" cy="299.5" r="6"/>
+  </g>
+  <text class="read" x="40" y="358"><tspan class="read-a">A successful write() is the second rung, not the last. </tspan>Only fsync() asks for the</text>
+  <text class="read" x="40" y="378">bottom one — on the file, and on its directory after a create or rename.</text>
+  <text id="wdl-i-idle" class="idle" x="360" y="491" text-anchor="middle">Hover a layer, or Tab to it, to see what put the bytes there and what can still lose them.</text>
+  <g id="wdl-i-cards">
+    <g id="wdl-i-detail-app" class="detail-card">
+      <rect class="card" x="40.5" y="412.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M191 413.5 L200 403.5 L209 413.5 Z"/>
+      <path class="card" d="M191 412.5 L200 403.5 L209 412.5" fill="none"/>
+      <text class="c-t" x="62" y="444">In the process's buffer</text>
+      <text class="c-m mono" x="658" y="444" text-anchor="end">stdio, language runtime</text>
+      <line class="rule-l" x1="62" y1="460.5" x2="658" y2="460.5"/>
+      <text class="k" x="62" y="488">got here</text>
+      <text class="v mono" x="190" y="488">fwrite() returned</text>
+      <text class="g" x="390" y="488">nothing has reached the kernel</text>
+      <text class="k" x="62" y="513">survives</text>
+      <text class="v mono" x="190" y="513">nothing</text>
+      <text class="g-hl" x="390" y="513">the process dies, the bytes die</text>
+    </g>
+    <g id="wdl-i-detail-cache" class="detail-card">
+      <rect class="card" x="40.5" y="412.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M191 413.5 L200 403.5 L209 413.5 Z"/>
+      <path class="card" d="M191 412.5 L200 403.5 L209 412.5" fill="none"/>
+      <text class="c-t" x="62" y="444">In the page cache</text>
+      <text class="c-m mono" x="658" y="444" text-anchor="end">kernel memory, marked dirty</text>
+      <line class="rule-l" x1="62" y1="460.5" x2="658" y2="460.5"/>
+      <text class="k" x="62" y="488">got here</text>
+      <text class="v mono" x="190" y="488">write() returned</text>
+      <text class="g-hl" x="390" y="488">what most code treats as done</text>
+      <text class="k" x="62" y="513">survives</text>
+      <text class="v mono" x="190" y="513">a process crash</text>
+      <text class="g" x="390" y="513">the kernel still holds the page</text>
+      <text class="k" x="62" y="538">lost on</text>
+      <text class="v mono" x="190" y="538">panic or power loss</text>
+      <text class="g-hl" x="390" y="538">writeback had not happened yet</text>
+    </g>
+    <g id="wdl-i-detail-dev" class="detail-card">
+      <rect class="card" x="40.5" y="412.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M191 413.5 L200 403.5 L209 413.5 Z"/>
+      <path class="card" d="M191 412.5 L200 403.5 L209 412.5" fill="none"/>
+      <text class="c-t" x="62" y="444">In the drive's cache</text>
+      <text class="c-m mono" x="658" y="444" text-anchor="end">volatile, on the device</text>
+      <line class="rule-l" x1="62" y1="460.5" x2="658" y2="460.5"/>
+      <text class="k" x="62" y="488">got here</text>
+      <text class="v mono" x="190" y="488">writeback or fsync submit</text>
+      <text class="g" x="390" y="488">the device acknowledged receipt</text>
+      <text class="k" x="62" y="513">survives</text>
+      <text class="v mono" x="190" y="513">a kernel panic, usually</text>
+      <text class="g" x="390" y="513">the drive stays powered and completes it</text>
+      <text class="k" x="62" y="538">lost on</text>
+      <text class="v mono" x="190" y="538">power loss</text>
+      <text class="g-hl" x="390" y="538">unless the drive has power-loss protection</text>
+    </g>
+    <g id="wdl-i-detail-media" class="detail-card">
+      <rect class="card" x="40.5" y="412.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M191 413.5 L200 403.5 L209 413.5 Z"/>
+      <path class="card" d="M191 412.5 L200 403.5 L209 412.5" fill="none"/>
+      <text class="c-t" x="62" y="444">On the stable medium</text>
+      <text class="c-m mono" x="658" y="444" text-anchor="end">flash or platter</text>
+      <line class="rule-l" x1="62" y1="460.5" x2="658" y2="460.5"/>
+      <text class="k" x="62" y="488">got here</text>
+      <text class="v mono" x="190" y="488">fsync() returned</text>
+      <text class="g" x="390" y="488">after a cache flush or FUA write</text>
+      <text class="k" x="62" y="513">survives</text>
+      <text class="v mono" x="190" y="513">all three</text>
+      <text class="g" x="390" y="513">if the drive honours flush commands</text>
+      <text class="k" x="62" y="538">and</text>
+      <text class="v mono" x="190" y="538">fsync the directory</text>
+      <text class="g-hl" x="390" y="538">or a new name can still vanish</text>
+    </g>
+  </g>
+</svg>

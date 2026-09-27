@@ -6,6 +6,7 @@ tags:
   - cyber/foundations/theory
   - type/concept
   - difficulty/medium
+visual-verified: 2026-09-27
 Domain:
   - "[[OS Theory and Architecture]]"
 Color: "#FFA500"
@@ -51,7 +52,7 @@ Suppose `P1`, `P2`, and `P3` arrive at time zero with CPU bursts of 5, 3, and 1 
 > [!tip] The analogy, and where it breaks
 > A single doctor with a full waiting room deciding who is seen next: first-come, shortest-appointment-first, or by triage priority. The analogy breaks because the doctor cannot interrupt a consultation mid-sentence and resume it perfectly later — a preemptive scheduler does exactly that thousands of times a second, and the cost of that switch is itself part of what it must optimise.
 
-## 1. Scheduling Model & Metrics
+## Scheduling Model & Metrics
 
 The **short-term scheduler** selects a runnable thread from a ready queue; the **dispatcher** performs the context switch. Admission and memory-pressure decisions are sometimes described as long-term and medium-term scheduling. Contemporary general-purpose systems schedule threads rather than whole processes because threads are the entities that own CPU contexts.
 
@@ -75,7 +76,7 @@ You cannot build it. Shortest-Job-First requires knowing how long each job will 
 
 **How you'd spot the failure:** starvation and priority inversion look alike from outside — a task that never runs. Starvation means higher-priority work keeps arriving; inversion means a *lower*-priority task holds a lock the high-priority one needs. The fix for one makes the other worse, so identify which you have before touching priorities.
 
-## 2. FCFS, SJF & SRTF
+## FCFS, SJF & SRTF
 
 **First-Come, First-Served (FCFS)** is a FIFO queue. It is simple and avoids starvation if jobs eventually finish, but a long CPU-bound task at the head creates the **convoy effect**: short I/O-bound tasks wait, devices become idle, then all wake together.
 
@@ -91,7 +92,7 @@ With `α` near one, recent behavior dominates; with a smaller `α`, history is s
 
 For cybersecurity, the core lesson is adversarial workload shaping. If a service rewards tasks that appear short, a client may split expensive work into many superficially small requests. Admission control must account for aggregate identity, not only individual job size.
 
-## 3. Round Robin
+## Round Robin
 
 **Round Robin (RR)** gives each runnable task a time quantum `q` and rotates unfinished tasks to the queue tail. With N runnable tasks and negligible overhead, each receives roughly `1/N` of the CPU and waits at most `(N-1)q` before another turn.
 
@@ -101,11 +102,16 @@ Quantum selection is the central trade-off:
 - If `q` is too small, timer interrupts, context switches, TLB effects, and cache misses consume useful capacity.
 - If workload count is unbounded, even a sensible `q` produces unacceptable revisit latency.
 
+Run the three jobs from **FCFS, SJF & SRTF** — 8, 4 and 1 ms, all arriving together — under Round Robin with `q = 2`. The CPU serves P1, P2, P3, P1, P2, then P1 alone for its last two quanta: P3 finishes at 5 ms, P2 at 9 and P1 at 13. The waits are 5, 5 and 4 ms, an average of 4.67 — worse than SJF's 2. But every job first runs within 4 ms, for an average response time of 2 ms, exactly what SJF achieved, and Round Robin needed no knowledge of a single burst length to get it. That is the trade Round Robin makes: it gives up some total waiting time so that every job starts soon.
+
+![[scheduling-gantt.svg|The 8, 4 and 1 ms jobs on one 13 ms timeline under three policies. FCFS: waits 0, 8 and 12, average 6.67 ms. SJF: the 1 ms job first, average wait 2 ms. Round Robin with a 2 ms quantum: P1, P2, P3, P1, P2, P1, P1, average wait 4.67 ms but average response 2 ms, the same as SJF.]]
+*SJF's low average wait depends on knowing burst lengths in advance; Round Robin starts every job just as soon without that knowledge.*
+
 Suppose a context switch costs 5 μs. A 1 ms quantum spends about 0.5% of CPU time on the switch itself before accounting for cache disruption; a 50 μs quantum spends about 10%. This simple ratio explains why fairness cannot be pursued independently of hardware cost.
 
 RR protects against a single endless loop better than non-preemptive FCFS, but it does not protect against an identity creating thousands of runnable tasks. Per-user process limits, CPU quotas, and hierarchical scheduling are necessary.
 
-## 4. Priority Scheduling & Inversion
+## Priority Scheduling & Inversion
 
 Priority schedulers select the highest-priority runnable thread. Priorities may be static, derived from importance, or dynamically adjusted from observed behavior. Without **aging**, low-priority jobs may starve.
 
@@ -130,13 +136,13 @@ sequenceDiagram
 
 **Priority inheritance** temporarily raises the holder to the highest waiting priority. A **priority ceiling** assigns a resource a ceiling and raises a holder accordingly, preventing certain deadlocks and bounding inversion. Neither fixes oversized critical sections; security-critical locks need bounded work and observability.
 
-## 5. Multi-Level Feedback Queues
+## Multi-Level Feedback Queues
 
 A **Multi-Level Feedback Queue (MLFQ)** approximates SJF without knowing burst lengths. New tasks enter a high-priority queue with short quanta. A task that consumes its quantum is demoted as likely CPU-bound; a task that blocks quickly remains responsive. Lower queues use larger quanta to reduce overhead. Periodic global boosts prevent starvation.
 
 Naive MLFQ is gameable: a program can yield just before its quantum expires to preserve high priority. Robust accounting tracks cumulative CPU use across yields and enforces quotas over a window. This is a recurring security principle—policy must charge the actor for total cost, not trust a behaviorally convenient boundary.
 
-## 6. Fair Scheduling: CFS & EEVDF Concepts
+## Fair Scheduling: CFS & EEVDF Concepts
 
 Linux's historical **Completely Fair Scheduler (CFS)** models an ideal processor that runs every task simultaneously at a weighted share. Each task accumulates **virtual runtime**; tasks with less weighted runtime are favored. A red-black tree historically made the leftmost, least-served task efficient to select. Nice values translate into weights, so a higher-weight task's virtual runtime advances more slowly for the same physical CPU time.
 
@@ -144,7 +150,7 @@ Modern Linux scheduling incorporates **Earliest Eligible Virtual Deadline First 
 
 Multiprocessor systems add **CPU affinity**, load balancing, NUMA locality, and migration cost. Moving a thread can lose warm caches and place it far from its memory. Security teams may pin sensitive or high-integrity workloads to dedicated cores to reduce jitter and cross-tenant microarchitectural exposure, although pinning can reduce resilience if poorly planned.
 
-## 7. Real-Time Scheduling
+## Real-Time Scheduling
 
 Real-time correctness concerns deadlines, not average speed. **Rate Monotonic Scheduling (RMS)** assigns higher priority to tasks with shorter periods. For N independent periodic tasks with deadlines equal to periods, the classic sufficient utilization bound is:
 
@@ -156,52 +162,55 @@ The bound approaches about 69.3% as N grows. **Earliest Deadline First (EDF)** d
 
 General-purpose kernels also expose fixed-priority FIFO and RR classes. Granting untrusted code real-time priority is dangerous: a non-blocking loop can prevent ordinary administrative and monitoring tasks from running. Systems therefore restrict real-time scheduling, reserve runtime for the kernel, and use watchdogs.
 
-## 8. Starvation, Deadlock & Resource Exhaustion
+## Starvation, Deadlock & Resource Exhaustion
 
 Scheduler starvation is indefinite denial of CPU service. Lock starvation is indefinite denial of a synchronization resource. Deadlock is a cycle in which no participant can proceed. They are distinct and require different evidence: run-queue delay, lock-wait duration, and wait-for graphs.
 
 Availability attacks exploit amplification. A tiny request may trigger catastrophic regular-expression backtracking, expensive decompression, recursive parsing, cryptographic verification, or an unbounded task fan-out. The adversary spends little while the target consumes many CPU-seconds. Effective defenses include complexity-aware input limits, per-principal budgets, bounded worker pools, timeouts, circuit breakers, and backpressure.
 
-Process floods combine PID-table exhaustion, memory pressure, context switching, and scheduler contention. The safe educational pattern is to model limits—not run a fork bomb. Inspect and constrain a disposable shell or container:
+Process floods combine PID-table exhaustion, memory pressure, context switching, and scheduler contention. The defence is to set the ceiling before the flood, not to discover it during one. Here a batch job runs inside a transient systemd scope with a 20% CPU quota and a 64-task limit:
 
 ```bash
 ulimit -u
-ps -eLo pid,tid,psr,stat,pri,ni,pcpu,comm --sort=-pcpu | head
-systemd-run --user --scope -p CPUQuota=20% -p TasksMax=64 ./cpu-lab
+systemd-run --user --scope --unit=render-batch -p CPUQuota=20% -p TasksMax=64 ./render-batch
 ```
 
-Expected observations:
+While it runs, systemd reports the scope's task count and CPU time, and `systemctl show` confirms the quota it translated the percentage into:
 
 ```text
 $ ulimit -u
 256
-$ systemctl --user status run-*.scope
-Tasks: 8 (limit: 64)
-CPU: 4.812s
+$ systemctl --user status render-batch.scope | grep -E 'Tasks|CPU'
+     Tasks: 8 (limit: 64)
+       CPU: 4.812s
+$ systemctl --user show -p CPUQuotaPerSecUSec render-batch.scope
 CPUQuotaPerSecUSec=200ms
 ```
 
-On cgroup v2, `cpu.max` expresses quota and period, while `cpu.stat` exposes usage and throttling:
+On cgroup v2, the scope's own directory holds `cpu.max`, quota and period in microseconds, and `cpu.stat`, usage and throttling:
 
 ```text
-$ cat /sys/fs/cgroup/c2r-lab/cpu.max
+$ cd /sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/render-batch.scope
+$ cat cpu.max
 20000 100000
-$ cat /sys/fs/cgroup/c2r-lab/cpu.stat
+$ cat cpu.stat
 usage_usec 5831042
 nr_periods 308
 nr_throttled 114
 throttled_usec 17299831
 ```
 
+`20000 100000` is the 20% quota: 20 ms of CPU in every 100 ms period.
+
 The nonzero `nr_throttled` proves policy contained CPU demand. In an investigation, correlate it with request rates, identities, thread counts, queue depth, and p95/p99 latency.
 
-## 9. Scheduler Observability & Side Channels
+## Scheduler Observability & Side Channels
 
 Average CPU usage can hide scheduling failures. Important signals include runnable-queue length, per-thread wait time, involuntary context switches, steal time in virtual machines, throttling time, migrations, and deadline misses. Linux tools such as `ps`, `pidstat`, `vmstat`, `perf sched`, and pressure stall information reveal different layers. Equivalent concepts exist in Windows performance counters and event tracing.
 
 Shared cores also create side channels. Simultaneous multithreading lets mutually untrusted threads contend for execution ports, caches, and predictors. Timing may reveal victim behavior even when page permissions are correct. Mitigations include reducing co-tenancy, core scheduling, disabling SMT for selected threat models, partitioning workloads, and removing secret-dependent control flow.
 
-## 11. Troubleshooting & Evidence Interpretation
+## Troubleshooting & Evidence Interpretation
 
 Scheduler problems are frequently misdiagnosed because utilization is easier to see than delay. A host can report 40% average CPU while one latency-sensitive thread waits behind affinity constraints, cgroup throttling, lock contention, or a saturated single core. Troubleshoot from the affected thread outward:
 
@@ -220,7 +229,7 @@ uptime
 vmstat 1 5
 pidstat -u -w -p ALL 1 5
 cat /proc/pressure/cpu
-cat /sys/fs/cgroup/cpu.stat
+cat /sys/fs/cgroup/system.slice/report-api.service/cpu.stat
 ```
 
 Representative output that indicates cgroup throttling is:
@@ -233,7 +242,7 @@ nr_throttled 189
 throttled_usec 24187220
 ```
 
-The PSI `some` value means at least some runnable work was delayed for CPU. The throttling counters show that a bandwidth policy, not merely global contention, denied execution. If `pidstat -w` shows very high involuntary context switches but useful throughput falls, inspect quantum, wake-up patterns, thread-pool size, and lock contention. If a high-priority thread is sleeping, identify its wait object before blaming the scheduler; it may be correctly blocked on I/O or a mutex.
+The PSI `some` value means at least some runnable work was delayed for CPU. The throttling counters show that a bandwidth policy, not merely global contention, denied execution. They exist only in a cgroup that has a `cpu.max` limit — which is why the command reads the service's own directory: the root `/sys/fs/cgroup/cpu.stat` reports usage and nothing about throttling. If `pidstat -w` shows very high involuntary context switches but useful throughput falls, inspect quantum, wake-up patterns, thread-pool size, and lock contention. If a high-priority thread is sleeping, identify its wait object before blaming the scheduler; it may be correctly blocked on I/O or a mutex.
 
 Avoid three common errors. First, `nice` is a weight and policy input, not an exact percentage guarantee. Second, process CPU percentage can exceed 100% when reporting aggregates across cores. Third, load average on Linux includes certain uninterruptible waits, so it is not a synonym for CPU demand. A defensible conclusion names the constrained resource, the scheduling class and hierarchy involved, the affected identity, the measured delay, and the policy change that restores bounded service.
 
@@ -242,7 +251,7 @@ Avoid three common errors. First, `nice` is a weight and policy input, not an ex
 You should now be able to:
 
 - Calculate waiting, response, and turnaround time; distinguish preemptive from non-preemptive scheduling; explain FCFS, SJF, SRTF, RR, and priority scheduling.
-- Tune quantum and priority with awareness of context-switch cost; diagnose starvation and inversion; use CPU quotas, task limits, and scheduler telemetry to contain an authorized resource-exhaustion lab.
+- Tune quantum and priority with awareness of context-switch cost; diagnose starvation and inversion; use CPU quotas, task limits, and scheduler telemetry to contain a runaway or hostile workload.
 - Reason about MLFQ gaming, weighted fairness, EEVDF/CFS concepts, SMP/NUMA placement, real-time schedulability, and adversarial workload economics; design policy that preserves availability under hostile multi-tenant demand.
 
 ---

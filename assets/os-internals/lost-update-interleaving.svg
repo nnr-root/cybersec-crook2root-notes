@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 464" width="720" height="464"
+     role="img" aria-labelledby="lui-s-title lui-s-desc" data-c2r-asset="lost-update-interleaving">
+  <title id="lui-s-title">counter++ run by two threads: without a lock one increment is lost (42), with a mutex both land (43)</title>
+  <desc id="lui-s-desc">Two schedules of the same two increments on a shared counter that starts at 41. Each increment is three steps: load the counter into the thread's register, add one, store it back. Left, without synchronization: thread 1 loads 41, thread 2 loads 41, both add to get 42, thread 1 stores 42, then thread 2 stores 42 over it. The counter ends at 42; one increment vanished without any error. Right, with a mutex: thread 1 locks, loads, adds, stores 42 and unlocks; only then can thread 2 lock and load 42, so it stores 43. The counter ends at 43.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .panel   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .panel-a { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; }
+    .cell    { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .cell-a  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.14; stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; }
+    .hit     { fill: transparent; }
+    .ph      { fill: var(--c2r-text, #E6E8EE); font-size: 12px; font-weight: 600; }
+    .ph-a    { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .col-h   { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .op      { fill: var(--c2r-text-soft, #C9CED6); font-size: 10.5px; }
+    .op-l    { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .mv      { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .mv-a    { fill: var(--c2r-accent, #E8B04C); font-size: 11px; font-weight: 600; }
+    .fin     { fill: var(--c2r-text, #E6E8EE); font-size: 12px; font-weight: 600; }
+    .fin-a   { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .read    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .read-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+  ]]></style>
+  <rect class="bg" width="720" height="464" rx="8"/>
+  <text class="title" x="40" y="42">Two increments, one effect <tspan class="sub" dx="8">counter++ = load, add, store · the counter starts at 41</tspan></text>
+  <g id="lui-s-p-race">
+    <rect class="panel-a hl" x="40.5" y="83.5" width="297" height="220" rx="6"/>
+    <text class="ph-a" x="54" y="104">no synchronization</text>
+    <text class="col-h" x="94" y="122" text-anchor="middle">thread 1</text>
+    <text class="col-h" x="189" y="122" text-anchor="middle">counter</text>
+    <text class="col-h" x="284" y="122" text-anchor="middle">thread 2</text>
+    <text class="op mono" x="94" y="147" text-anchor="middle">load → r=41</text>
+    <rect class="cell" x="169" y="134.5" width="40" height="17" rx="2"/>
+    <text class="mv mono" x="189" y="147" text-anchor="middle">41</text>
+    <text class="op mono" x="284" y="169" text-anchor="middle">load → r=41</text>
+    <rect class="cell" x="169" y="156.5" width="40" height="17" rx="2"/>
+    <text class="mv mono" x="189" y="169" text-anchor="middle">41</text>
+    <text class="op mono" x="94" y="191" text-anchor="middle">add → r=42</text>
+    <rect class="cell" x="169" y="178.5" width="40" height="17" rx="2"/>
+    <text class="mv mono" x="189" y="191" text-anchor="middle">41</text>
+    <text class="op mono" x="284" y="213" text-anchor="middle">add → r=42</text>
+    <rect class="cell" x="169" y="200.5" width="40" height="17" rx="2"/>
+    <text class="mv mono" x="189" y="213" text-anchor="middle">41</text>
+    <text class="op mono" x="94" y="235" text-anchor="middle">store r=42</text>
+    <rect class="cell" x="169" y="222.5" width="40" height="17" rx="2"/>
+    <text class="mv mono" x="189" y="235" text-anchor="middle">42</text>
+    <text class="op mono" x="284" y="257" text-anchor="middle">store r=42</text>
+    <rect class="cell-a" x="169" y="244.5" width="40" height="17" rx="2"/>
+    <text class="mv-a mono" x="189" y="257" text-anchor="middle">42</text>
+    <text class="fin-a" x="54" y="286">ends at 42: one increment lost</text>
+  </g>
+  <g id="lui-s-p-mutex">
+    <rect class="panel hl" x="382.5" y="83.5" width="297" height="308" rx="6"/>
+    <text class="ph" x="396" y="104">with a mutex</text>
+    <text class="col-h" x="436" y="122" text-anchor="middle">thread 1</text>
+    <text class="col-h" x="531" y="122" text-anchor="middle">counter</text>
+    <text class="col-h" x="626" y="122" text-anchor="middle">thread 2</text>
+    <text class="op-l mono" x="436" y="147" text-anchor="middle">lock</text>
+    <rect class="cell" x="511" y="134.5" width="40" height="17" rx="2"/>
+    <text class="mv mono" x="531" y="147" text-anchor="middle">41</text>
+    <text class="op mono" x="436" y="169" text-anchor="middle">load → r=41</text>
+    <rect class="cell" x="511" y="156.5" width="40" height="17" rx="2"/>
+    <text class="mv mono" x="531" y="169" text-anchor="middle">41</text>
+    <text class="op mono" x="436" y="191" text-anchor="middle">add → r=42</text>
+    <rect class="cell" x="511" y="178.5" width="40" height="17" rx="2"/>
+    <text class="mv mono" x="531" y="191" text-anchor="middle">41</text>
+    <text class="op mono" x="436" y="213" text-anchor="middle">store r=42</text>
+    <rect class="cell" x="511" y="200.5" width="40" height="17" rx="2"/>
+    <text class="mv mono" x="531" y="213" text-anchor="middle">42</text>
+    <text class="op-l mono" x="436" y="235" text-anchor="middle">unlock</text>
+    <rect class="cell" x="511" y="222.5" width="40" height="17" rx="2"/>
+    <text class="mv mono" x="531" y="235" text-anchor="middle">42</text>
+    <text class="op-l mono" x="626" y="257" text-anchor="middle">lock</text>
+    <rect class="cell" x="511" y="244.5" width="40" height="17" rx="2"/>
+    <text class="mv mono" x="531" y="257" text-anchor="middle">42</text>
+    <text class="op mono" x="626" y="279" text-anchor="middle">load → r=42</text>
+    <rect class="cell" x="511" y="266.5" width="40" height="17" rx="2"/>
+    <text class="mv mono" x="531" y="279" text-anchor="middle">42</text>
+    <text class="op mono" x="626" y="301" text-anchor="middle">add → r=43</text>
+    <rect class="cell" x="511" y="288.5" width="40" height="17" rx="2"/>
+    <text class="mv mono" x="531" y="301" text-anchor="middle">42</text>
+    <text class="op mono" x="626" y="323" text-anchor="middle">store r=43</text>
+    <rect class="cell" x="511" y="310.5" width="40" height="17" rx="2"/>
+    <text class="mv mono" x="531" y="323" text-anchor="middle">43</text>
+    <text class="op-l mono" x="626" y="345" text-anchor="middle">unlock</text>
+    <rect class="cell" x="511" y="332.5" width="40" height="17" rx="2"/>
+    <text class="mv mono" x="531" y="345" text-anchor="middle">43</text>
+    <text class="fin" x="396" y="374">ends at 43: both increments applied</text>
+  </g>
+  <text class="read" x="40" y="418"><tspan class="read-a">The race is in the gap between load and store. </tspan>Thread 2 read the counter before thread 1</text>
+  <text class="read" x="40" y="438">wrote it back, so its store replaced thread 1's work. A mutex or an atomic increment closes it.</text>
+</svg>

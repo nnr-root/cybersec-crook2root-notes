@@ -6,6 +6,7 @@ tags:
   - cyber/foundations/theory
   - type/concept
   - difficulty/medium
+visual-verified: 2026-09-27
 Domain:
   - "[[OS Theory and Architecture]]"
 Color: "#FFA500"
@@ -44,12 +45,15 @@ Begin with this vocabulary:
 
 When a program executes `write(fd, buffer, 4096)`, at least four distinct events may follow: the kernel validates the descriptor and credentials, copies or maps bytes into kernel-managed memory, marks cached pages dirty, and later sends device requests. The call may return after the second or third event. A subsequent `fsync()` asks the filesystem and device stack to establish a stronger persistence boundary, but even then guarantees depend on hardware, firmware, filesystem, mount options, and the exact object synchronized.
 
+![[write-durability-ladder.svg|Four places the same written bytes can be, top to bottom, against three failures. In the process's buffer after fwrite they survive nothing. In the page cache after write() returns they survive a process crash only. In the drive's volatile cache they also survive a kernel panic. On the stable medium, after fsync returns, they survive power loss too.]]
+*`write()` returning puts the bytes on the second rung; only `fsync()`, honoured by the drive, reaches the last.*
+
 This note should therefore be read end to end. At Crook level, trace a pathname into an open object and a read/write into kernel state. At Operator level, distinguish cache activity from device I/O and collect inode, descriptor, queue, interrupt, and journal evidence. At Root level, reason about crash ordering, namespace races, DMA authority, IOMMU boundaries, and forensic uncertainty across SSDs, snapshots, encryption, and remote storage.
 
 > [!tip] The analogy, and where it breaks
 > A postal clerk who accepts your parcel and hands you a receipt long before it reaches its destination, batching deliveries for efficiency. The analogy breaks at the point that matters for data safety: the receipt does not mean delivery, and if the depot burns down your parcel is gone. That is exactly why a write that 'succeeded' can still be lost without an explicit flush.
 
-## 1. The I/O Stack
+## The I/O Stack
 
 An application sees calls such as `open()`, `read()`, `write()`, `fsync()`, and `ioctl()`. The kernel translates them through several layers: descriptor lookup, VFS objects, a concrete filesystem, page cache, block layer, device driver, controller, and physical medium. Network and character devices use different lower layers, but the same themes remain—queues, completion, buffering, and access control.
 
@@ -84,7 +88,7 @@ sequenceDiagram
 
 The first `write()` returning successfully normally means bytes were accepted into kernel state—not necessarily that they survived power loss. Correct software must know its required durability boundary.
 
-## 2. VFS Objects & Path Resolution
+## VFS Objects & Path Resolution
 
 The **Virtual File System (VFS)** gives diverse filesystems a common object model. Conceptually:
 
@@ -100,7 +104,7 @@ Path resolution walks components under credentials and namespace rules. Security
 
 Mandatory and discretionary access controls may be checked during lookup and access. Network filesystems add server-side identity mapping and cache coherency. A local check cannot authorize an operation that the remote server interprets under different credentials.
 
-## 3. Inodes, Extents & Deletion Semantics
+## Inodes, Extents & Deletion Semantics
 
 An inode maps logical file offsets to physical storage. Historical filesystems used direct and indirect block pointers; modern designs often use **extents**, which encode a contiguous range compactly. Sparse files have logical regions with no allocated blocks and read as zeros. Extended attributes may store labels, access-control data, origin metadata, or application state.
 
@@ -111,21 +115,20 @@ printf 'C2R evidence\n' > /tmp/open-evidence
 tail -f /tmp/open-evidence >/dev/null & watcher=$!
 rm /tmp/open-evidence
 lsof +L1 | head
-kill "$watcher"
 ```
 
 Representative output:
 
 ```text
-COMMAND  PID USER  FD TYPE DEVICE SIZE/OFF NLINK NODE NAME
-tail    8421 lab    3r REG  253,0       13     0 9102 /tmp/open-evidence (deleted)
+COMMAND  PID USER     FD TYPE DEVICE SIZE/OFF NLINK NODE NAME
+tail    8421 analyst  3r REG  253,0       13     0 9102 /tmp/open-evidence (deleted)
 ```
 
 “Deleted” therefore describes namespace state, not immediate byte destruction. Recovery depends on filesystem behavior, subsequent allocation, SSD translation layers, encryption, snapshots, and trim/discard. On modern encrypted or flash storage, simplistic assumptions about overwriting a sector are unreliable.
 
 Forensic artifacts include inode timestamps, directory entries, allocation metadata, extended attributes, journals, logs, snapshots, file slack, and unallocated blocks. Timestamp semantics matter: modification time tracks content, change time tracks inode metadata, and access time may be disabled or coarsened for performance. Creation/birth time exists on many modern filesystems but is not universal.
 
-## 4. Page Cache, Buffering & Memory-Mapped I/O
+## Page Cache, Buffering & Memory-Mapped I/O
 
 The **page cache** stores file data in memory. Reads may be satisfied without device access; writes usually dirty cached pages and return quickly. Background writeback later submits changes. Readahead predicts sequential access, while direct-I/O modes may bypass parts of the cache for specialized workloads.
 
@@ -133,9 +136,10 @@ The **page cache** stores file data in memory. Reads may be satisfied without de
 
 Buffers exist at multiple layers: language runtime, libc, kernel page cache, controller cache, and physical device. `fflush()` drains a userspace stream into the kernel; `fsync()` asks the kernel and filesystem to make file data and necessary metadata durable; directory synchronization may be required after rename or creation. Devices must honor flush and write-order commands correctly.
 
+
 From a security perspective, cached secrets may remain in RAM after the application logically discards them. Memory dumps, hibernation, swap, and core files can preserve copies. Sensitive programs minimize copies, lock selected pages where justified, disable unnecessary dumps, overwrite buffers carefully, and rely on full-disk encryption for data at rest.
 
-## 5. Interrupts, Exceptions & Deferred Work
+## Interrupts, Exceptions & Deferred Work
 
 Polling repeatedly checks a device; interrupts let the device notify the CPU. An **interrupt request (IRQ)** arrives asynchronously. The processor records enough context, changes privilege level as needed, selects a handler through an interrupt vector, and executes a tightly bounded **interrupt service routine**.
 
@@ -143,7 +147,7 @@ Top-half handlers acknowledge hardware and capture minimal state. Slower work is
 
 Exceptions such as page faults are synchronous consequences of the current instruction, unlike external device interrupts. System calls are deliberate controlled transitions. All three enter privileged code, but their origin and restart semantics differ.
 
-Observe interrupts in a lab:
+Per-CPU interrupt counters show where device notifications land:
 
 ```bash
 head -n 12 /proc/interrupts
@@ -160,7 +164,7 @@ Typical columns show per-CPU counts and controller/vector names:
 
 Unexpectedly concentrated counts can indicate poor affinity; rapidly increasing counts with little useful work may indicate a device fault or interrupt-amplification condition.
 
-## 6. DMA, Descriptor Rings & the IOMMU
+## DMA, Descriptor Rings & the IOMMU
 
 Without **Direct Memory Access (DMA)**, the CPU would copy each byte between devices and RAM. Instead, a driver prepares memory buffers and descriptors, programs a controller, and the device transfers data. Modern devices use submission and completion queues or descriptor rings. The CPU and device coordinate ownership bits, producer/consumer indexes, and memory barriers.
 
@@ -170,13 +174,13 @@ A missing or misconfigured IOMMU can let a malicious or compromised peripheral r
 
 DMA does not eliminate CPU coordination. The driver must pin pages, map them for the device, synchronize caches on non-coherent systems, issue memory barriers, and avoid freeing memory before completion. A stale descriptor referencing reused memory becomes a device-assisted use-after-free.
 
-## 7. Device Queues & I/O Scheduling
+## Device Queues & I/O Scheduling
 
 Block requests enter queues where the kernel may merge adjacent operations, prioritize latency-sensitive work, and dispatch to hardware queues. Rotational disks reward minimizing seek distance; SSDs and NVMe support deep parallel queues but can suffer tail-latency spikes under saturation.
 
 Queue depth is both performance control and availability boundary. An unbounded producer can consume memory in queued requests and make legitimate operations wait. Backpressure, per-tenant weights, deadlines, and request cancellation prevent one workload from monopolizing the device.
 
-Inspect a disposable block device workload:
+Device queue statistics and the active I/O scheduler come from two places:
 
 ```bash
 iostat -xz 1 5
@@ -193,7 +197,7 @@ nvme0n1     82.0 410.0   4.21     1.74   67.2
 
 High queue depth plus increasing `await` indicates contention even if CPU remains idle. In incident response, correlate this with process-level I/O, filesystem errors, device resets, and workload identities.
 
-## 8. Journaling & Crash Consistency
+## Journaling & Crash Consistency
 
 A multi-step filesystem operation can fail between steps. Creating a file may allocate an inode, update a directory, allocate data blocks, and update free-space metadata. Power loss after only some writes could corrupt structure. A **journal** records an intended transaction so recovery can replay committed changes or discard incomplete ones.
 
@@ -203,13 +207,13 @@ Filesystem consistency does not equal application consistency. A database transa
 
 Security logs face the same problem. Local journaling can reconstruct metadata transitions, but an attacker with administrative access may alter local evidence. Append-only policy, authenticated forwarding, remote storage, immutable snapshots, and trustworthy time sources increase evidentiary value.
 
-## 9. Forensic Interpretation & Anti-Forensic Limits
+## Forensic Interpretation & Anti-Forensic Limits
 
 An investigator should reconstruct events from independent artifacts rather than treating one timestamp as truth. Compare filesystem metadata, journal transactions, application logs, shell history, audit records, endpoint telemetry, backups, and remote logs. Clock skew, timestamp granularity, mount options, and application behavior affect interpretation.
 
 File carving from unallocated space can recover recognizable content without original metadata, but fragmentation and encryption limit results. SSD garbage collection and TRIM may make unallocated content disappear rapidly. Snapshots can preserve prior versions even after live deletion. Open-but-deleted files can be copied from process descriptors while the process is running.
 
-Authorized anti-forensic testing should validate defensive resilience with harmless canary files and approved scope. The goal is to determine whether remote evidence and snapshots survive local manipulation—not to erase operational logs.
+The defensive question is therefore not whether local evidence can be altered — an administrator can always alter it — but whether remote evidence and snapshots survive that alteration.
 
 **The deliberate break:** a `write()` that returns successfully reads as data on disk — the call succeeded, the file has been written.
 
@@ -217,7 +221,7 @@ It means the data reached the **page cache**. Durability is a separate property 
 
 **How you'd spot it:** treat any durability claim made without an explicit flush as a cache claim. In code, look for `fsync` or `fdatasync` on the file *and* on the directory that names it, since a flushed file with an unflushed directory entry can vanish entirely. In forensics, apply the mirror image: the absence of a filename is not the absence of the data, which is why carving works and why secure deletion has to address extents rather than names.
 
-## 11. Troubleshooting & Evidence Interpretation
+## Troubleshooting & Evidence Interpretation
 
 I/O troubleshooting must identify the layer at which progress or correctness fails. An application timeout may originate in userspace buffering, a lock, VFS path resolution, filesystem writeback, a block queue, a driver reset, controller firmware, the physical medium, or a remote server. Start at the application and move downward only when evidence justifies it.
 
@@ -229,7 +233,7 @@ I/O troubleshooting must identify the layer at which progress or correctness fai
 | Permission denied despite mode bits | ancestor lookup, ACL, MAC policy, namespace, remote identity | `namei`, ACLs, labels, mount namespace, server log | inspecting only the final inode mode |
 | Corruption after restart | incomplete application transaction or storage faults | journal/recovery log, checksums, write ordering | assuming filesystem journaling protects application records |
 
-Use a bounded evidence set in a disposable or authorized environment:
+A bounded first evidence set:
 
 ```bash
 namei -l /path/to/object

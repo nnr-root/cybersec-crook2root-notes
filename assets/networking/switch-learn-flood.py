@@ -17,7 +17,6 @@ the three rules of the note (learn, forward, flood) over the frames below.
     python3 assets/networking/switch-learn-flood.py
 """
 import sys
-from datetime import date
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -295,7 +294,7 @@ def main():
         "treatment": "animated (note) + interactive (website)",
         "archetype": "D",
         "status": "draft",
-        "created": date.today().isoformat(),
+        "created": "2026-09-26",                  # pinned: regenerating must not change the sidecar
         "author": "Claude (Crook2Root design system)",
         "replaces": "assets/networking/switch-learn-flood.png (Gemini, retired)",
         "files": [

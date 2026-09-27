@@ -1,0 +1,51 @@
+# Sidecar for assets/os-internals/scheduling-gantt.svg
+# Schema: docs/templates/Crook2Root Style Bible.md → "Asset sidecars"
+# Written by scheduling-gantt.py: edit the generator, not this file.
+
+slug: scheduling-gantt
+title: "Three jobs of 8, 4 and 1 ms under FCFS, SJF and Round Robin: who waits, and who starts soon"
+tier: 2
+kind: diagram
+treatment: static (note) + interactive (website)
+archetype: B
+status: draft
+created: 2026-09-27
+author: Claude (Crook2Root design system)
+files:
+  - path: assets/os-internals/scheduling-gantt.svg
+    variant: static
+    viewbox: 0 0 720 384
+  - path: assets/os-internals/scheduling-gantt.interactive.svg
+    variant: interactive
+    viewbox: 0 0 720 562
+  - path: assets/os-internals/scheduling-gantt.py
+    variant: source
+
+style:
+  tokens: docs/templates/c2r-tokens.css
+  shared: docs/scripts/c2rkit.py
+  territory_default: foundations
+  accent_only: true
+  glow: false
+  narrow_variant: "not needed: drawn at 720 px, the note column"
+  emphasis: "the 1 ms job's position under each policy, and the equal average response of SJF and RR"
+  resting_frame: all three timelines (static asset)
+
+used_in:
+  - note: OS Internals/OS Theory and Architecture/CPU Scheduling Algorithms.md
+
+accessibility:
+  static:
+    title_id: sgt-s-title
+    desc_id: sgt-s-desc
+  interactive:
+    title_id: sgt-i-title
+    desc_id: sgt-i-desc
+    fields: "the three policies, keyboard focusable"
+
+facts:
+  source: "the note's bursts (8, 4, 1 ms), quantum (2 ms) and stated results, parsed from the note"
+  model: "one CPU, all jobs arrive at 0, no context-switch cost"
+  verified: "The generator simulates FCFS, SJF and RR and asserts waits 0/8/12, 0/1/5 and 5/5/4, RR completions at 5, 9, 13 ms, and equal SJF/RR average response of 2 ms."
+
+regenerate: "python3 assets/os-internals/scheduling-gantt.py && python3 docs/scripts/svg-lint.py assets/os-internals/scheduling-gantt.svg assets/os-internals/scheduling-gantt.interactive.svg"

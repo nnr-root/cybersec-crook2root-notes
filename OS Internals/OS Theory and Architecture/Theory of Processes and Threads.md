@@ -6,6 +6,7 @@ tags:
   - cyber/foundations/theory
   - type/concept
   - difficulty/medium
+visual-verified: 2026-09-27
 Domain:
   - "[[OS Theory and Architecture]]"
 Color: "#FFA500"
@@ -42,7 +43,7 @@ program file → process protection domain → one or more execution threads
 
 Several terms recur throughout the note. **State** means the information required to describe an object at a particular instant. **Context** means the CPU-visible state needed to pause and later resume execution. A **resource** is an OS-managed object such as a file, socket, timer, or shared-memory region. **Concurrency** means tasks overlap in time; **parallelism** means they literally execute at the same instant on different CPU cores. **Synchronization** preserves an intended order when concurrent execution would otherwise make results unpredictable. An **invariant** is a rule that must remain true—for example, “the queue count equals the number of stored jobs.” Security bugs often appear when an unexpected interleaving breaks an invariant.
 
-Read the note in three passes. At **A beginner** level, follow ownership and lifecycle: who created the process, which resources it owns, and which state its threads occupy. At **A practitioner** level, inspect those claims using process listings, tracing, debuggers, and race detectors. At **An expert** level, reason about happens-before relationships, object lifetime, memory ordering, lock graphs, and the exact kernel authority that permits one process to affect another.
+Read the note in three passes. At the **beginner** level, follow ownership and lifecycle: who created the process, which resources it owns, and which state its threads occupy. At the **practitioner** level, inspect those claims using process listings, tracing, debuggers, and race detectors. At the **expert** level, reason about happens-before relationships, object lifetime, memory ordering, lock graphs, and the exact kernel authority that permits one process to affect another.
 
 > [!tip] The analogy, and where it breaks
 > A restaurant kitchen: the recipe is the program, a chef actually cooking it is the process, and several chefs sharing one worktop are threads. The analogy breaks on the sharing — two chefs reaching for the same knife merely wait their turn, whereas two threads touching the same memory without coordination can leave it half-written and corrupt, which is why locks and memory ordering exist at all.
@@ -55,7 +56,7 @@ That distinction is the whole basis of process isolation, and it is why "the mal
 
 **How you'd spot it:** compare the binary and the process separately. A legitimate path with an illegitimate **parent** (`winword.exe` spawning `powershell.exe`) is the signal, and no amount of hashing the file will show it.
 
-## 1. From Program to Process
+## From Program to Process
 
 Launching a program causes the kernel to construct an execution environment. It maps executable segments and libraries, creates a virtual address space, initializes credentials and resource limits, opens inherited handles, builds an initial stack, and creates at least one thread. The process is therefore more than code: it is a **container of resources and authority**.
 
@@ -74,7 +75,7 @@ The kernel records that container in a **Process Control Block (PCB)**. Implemen
 The executable's entry point is not necessarily the first user instruction. A dynamic loader may map libraries, apply relocations, initialize thread-local storage, and invoke constructors first. For defenders, this explains why execution provenance includes loaders and shared objects. For authorized security research, it explains why writable loader state, inherited handles, or unsafe library search paths can alter behavior before `main()` executes.
 
 
-## 2. Process States & Lifecycle
+## Process States & Lifecycle
 
 A process does not continuously occupy a CPU. Its thread transitions through scheduler-visible states:
 
@@ -97,7 +98,7 @@ stateDiagram-v2
 
 Lifecycle operations are security boundaries. Creation must copy or deliberately change credentials; execution must apply set-ID, capability, sandbox, and code-signing policy; termination must release objects without use-after-free conditions. A leaked privileged handle inherited by a child may bypass an otherwise correct authorization design.
 
-## 3. Threads, TCBs & Execution Models
+## Threads, TCBs & Execution Models
 
 Threads in one process share code, global data, heap, memory mappings, and most handles. Each thread owns an instruction pointer, register set, stack, scheduling state, signal mask, and thread-local storage. This private state is represented by a **Thread Control Block (TCB)** or equivalent kernel structure.
 
@@ -113,7 +114,7 @@ Threading models include:
 
 During a **context switch**, the kernel saves the current thread's registers and loads another's, changes address-space context if required, updates accounting, and may perturb caches, branch predictors, and the TLB. Context switches are essential but not free. Excessive runnable threads can spend significant time switching rather than completing work, creating a resource-exhaustion condition even before CPU utilization reaches an obvious limit.
 
-## 4. Inter-Process Communication
+## Inter-Process Communication
 
 Processes need explicit communication because their virtual address spaces are isolated. IPC mechanisms trade simplicity, throughput, trust, and attack surface:
 
@@ -130,7 +131,7 @@ Processes need explicit communication because their virtual address spaces are i
 
 IPC authorization must be checked at endpoint creation and use. A local socket in a world-writable directory can be replaced; a named pipe server may accidentally impersonate an untrusted client; shared-memory permissions may expose secrets. Message boundaries must be validated because a trusted local producer can still be compromised.
 
-## 5. Synchronization Primitives
+## Synchronization Primitives
 
 Synchronization establishes **mutual exclusion**, **ordering**, or **notification**. Choosing the wrong primitive can preserve correctness in a test yet fail under contention.
 
@@ -159,7 +160,7 @@ $ strace -f -e futex ./bounded_queue
 processed=100000 lost=0 duplicate=0
 ```
 
-## 6. Atomics & Memory Ordering
+## Atomics & Memory Ordering
 
 Modern CPUs and compilers may reorder independent operations. Cache-coherence ensures eventual agreement about cache lines, but it does not automatically provide the ordering a high-level algorithm expects. A producer that stores `ready = 1` before its data becomes visible can let a consumer observe the flag and stale data.
 
@@ -175,14 +176,14 @@ assert(atomic_load_explicit(&payload, memory_order_relaxed) == 0xC2);
 
 Security-sensitive lock-free code must also address the ABA problem and reclamation of objects still visible to another thread. Hazard pointers, epochs, and reference counting solve lifetime problems that compare-and-swap cannot.
 
-## 7. Races, TOCTOU & Thread Manipulation
+## Races, TOCTOU & Thread Manipulation
 
 A **data race** occurs when threads access the same location concurrently, at least one access is a write, and synchronization is absent. In languages such as C and C++, a data race may be undefined behavior, allowing compiler transformations that make intuitive reasoning invalid. A broader **race condition** exists whenever correctness depends on event order.
 
-The security archetype is **TOCTOU**: a privileged program checks a pathname, then later re-resolves and uses it. An authorized lab can demonstrate the flaw without touching privileged data:
+The security archetype is **TOCTOU**: a privileged program checks a pathname, then later re-resolves and uses it. The vulnerable pattern is short enough to read whole:
 
 ```c
-/* Deliberately vulnerable laboratory pattern */
+/* Vulnerable: the check and the use resolve the path separately */
 if (access("/tmp/c2r-report", W_OK) == 0) {
     usleep(200000);                    /* widens the race for observation */
     int fd = open("/tmp/c2r-report", O_WRONLY | O_TRUNC);
@@ -202,9 +203,14 @@ WARNING: ThreadSanitizer: data race
 SUMMARY: ThreadSanitizer: data race counter.c:18 in increment
 ```
 
+Line 18 is `counter++`, and the report is worth taking literally, because that one expression is three machine steps: **load** the value into a register, **add** one, **store** it back. Nothing makes the three indivisible. Two threads incrementing a counter that holds 41 can both load 41, both compute 42 and both store 42 — two increments, one effect, and no error anywhere. A mutex around the increment forces the second thread to load only after the first has stored, and the counter reaches 43.
+
+![[lost-update-interleaving.svg|Two schedules of counter++ from 41, each increment split into load, add and store. Without synchronization both threads load 41, both compute 42, and the second store overwrites the first: the counter ends at 42. With a mutex, thread 2 can only lock and load after thread 1 has stored 42, so it stores 43.]]
+*The bug lives between a load and its store: nothing in `counter++` stops another thread from reading in that gap.*
+
 **Thread hijacking** changes a suspended thread's execution context or queued work so it resumes at attacker-controlled code. The underlying lesson is architectural: a thread context is mutable kernel state guarded by process-access rights. Defenses include least-privilege process handles, protected-process mechanisms, code-integrity policy, control-flow protections, and telemetry for unusual cross-process thread operations.
 
-## 8. Deadlock, Livelock, Starvation & Priority Inversion
+## Deadlock, Livelock, Starvation & Priority Inversion
 
 Deadlock requires the four Coffman conditions: mutual exclusion, hold-and-wait, no forced resource preemption, and circular wait. Prevention breaks at least one condition, commonly through a global lock order. Detection builds a wait-for graph and searches for cycles. Avoidance strategies such as the Banker's algorithm grant a request only if the resulting allocation remains in a safe state, although general-purpose kernels rarely know future maximum demand precisely.
 
@@ -212,7 +218,7 @@ Deadlock requires the four Coffman conditions: mutual exclusion, hold-and-wait, 
 
 For cybersecurity, these are availability and isolation concerns. An adversarial request can capture a coarse application lock, exhaust a worker queue, or trigger deadlocked code paths. Defenses include bounded queues, lock timeouts, cancellation, watchdogs, per-tenant quotas, lock-order assertions, and observability for wait duration rather than CPU alone.
 
-## 10. Troubleshooting & Evidence Interpretation
+## Troubleshooting & Evidence Interpretation
 
 Do not diagnose concurrency from one symptom. A frozen application might be deadlocked, blocked on legitimate I/O, waiting on an empty queue, stopped by a debugger, or starved of CPU time. Build an evidence chain:
 
@@ -242,8 +248,8 @@ Representative evidence from a lock wait may look like:
 
 ```text
 TID   STAT WCHAN                    %CPU COMMAND
-4216  Sl   futex_wait_queue_me       0.0 queue-lab
-4217  Sl   futex_wait_queue_me       0.0 queue-lab
+4216  Sl   futex_wait_queue_me       0.0 ledger-sync
+4217  Sl   futex_wait_queue_me       0.0 ledger-sync
 
 Thread 2: pthread_mutex_lock → transfer_a_to_b
 Thread 3: pthread_mutex_lock → transfer_b_to_a
@@ -256,7 +262,7 @@ The stacks alone show waiting; they do not prove a cycle until lock ownership is
 You should now be able to:
 
 - Explain the difference between a program, process, and thread; identify PCB versus TCB state; recognize Ready, Running, Blocked, and Zombie states.
-- Select mutexes, semaphores, condition variables, futex-backed locks, spinlocks, or atomics appropriately; inspect IPC permissions; reproduce and repair a race in an authorized lab.
+- Select mutexes, semaphores, condition variables, futex-backed locks, spinlocks, or atomics appropriately; inspect IPC permissions; diagnose a race from sanitizer and trace evidence and repair it with the right ownership rule.
 - Reason about happens-before relationships and memory ordering; prove a lock order is deadlock-free; diagnose priority inversion; connect process handles, thread context, object lifetime, and scheduler behavior to concrete offensive and defensive security controls.
 
 ---

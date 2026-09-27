@@ -1,0 +1,51 @@
+# Sidecar for assets/os-internals/write-durability-ladder.svg
+# Schema: docs/templates/Crook2Root Style Bible.md → "Asset sidecars"
+# Written by write-durability-ladder.py: edit the generator, not this file.
+
+slug: write-durability-ladder
+title: "Where written bytes are after each call, and which failures they survive: write() returning survives only a process crash"
+tier: 2
+kind: diagram
+treatment: static (note) + interactive (website)
+archetype: E
+status: draft
+created: 2026-09-27
+author: Claude (Crook2Root design system)
+files:
+  - path: assets/os-internals/write-durability-ladder.svg
+    variant: static
+    viewbox: 0 0 720 404
+  - path: assets/os-internals/write-durability-ladder.interactive.svg
+    variant: interactive
+    viewbox: 0 0 720 582
+  - path: assets/os-internals/write-durability-ladder.py
+    variant: source
+
+style:
+  tokens: docs/templates/c2r-tokens.css
+  shared: docs/scripts/c2rkit.py
+  territory_default: foundations
+  accent_only: true
+  glow: false
+  narrow_variant: "not needed: drawn at 720 px, the note column"
+  emphasis: "the page-cache row: where write() returning actually leaves the data"
+  resting_frame: all four layers and three failures (static asset)
+
+used_in:
+  - note: OS Internals/OS Theory and Architecture/I-O and File System Paradigms.md
+
+accessibility:
+  static:
+    title_id: wdl-s-title
+    desc_id: wdl-s-desc
+  interactive:
+    title_id: wdl-i-title
+    desc_id: wdl-i-desc
+    fields: "the four layers, keyboard focusable"
+
+facts:
+  source: "the note's buffering and fsync sections"
+  model: "a failure destroys every layer at or above the one it takes out: process crash (process memory), kernel panic (kernel memory), power loss (volatile device cache)"
+  verified: "The generator derives the survival grid from that rule and asserts it is monotonic, that the page-cache row survives only a process crash, and that the medium row survives all three."
+
+regenerate: "python3 assets/os-internals/write-durability-ladder.py && python3 docs/scripts/svg-lint.py assets/os-internals/write-durability-ladder.svg assets/os-internals/write-durability-ladder.interactive.svg"

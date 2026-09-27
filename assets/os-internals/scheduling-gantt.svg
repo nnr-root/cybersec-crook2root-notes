@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 384" width="720" height="384"
+     role="img" aria-labelledby="sgt-s-title sgt-s-desc" data-c2r-asset="scheduling-gantt">
+  <title id="sgt-s-title">Three jobs of 8, 4 and 1 ms under FCFS, SJF and Round Robin: who waits, and who starts soon</title>
+  <desc id="sgt-s-desc">The same three jobs, all arriving at time zero, scheduled on one CPU three ways and drawn on one 13 millisecond timeline. FCFS runs P1, P2, P3 in arrival order: waits 0, 8 and 12, average 6.67 ms, and the 1 ms job waits 12. SJF runs P3, P2, P1: waits 1, 5 and 0 for P2, P1 and P3, average 2 ms, the minimum — but only because the burst lengths were known. Round Robin with a 2 ms quantum runs P1, P2, P3, P1, P2, then P1 alone: waits 5, 5 and 4, average 4.67 ms, yet every job starts within 4 ms, giving an average response of 2 ms, the same as SJF, without knowing any burst length.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .blk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .blk-3   { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.14; stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; }
+    .grid    { stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .hit     { fill: transparent; }
+    .pn      { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .pn-3    { fill: var(--c2r-accent, #E8B04C); font-size: 11px; font-weight: 600; }
+    .done    { fill: var(--c2r-muted, #9BA3AF); font-size: 9.5px; }
+    .pol     { fill: var(--c2r-text, #E6E8EE); font-size: 12px; font-weight: 600; }
+    .pol-q   { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .ax      { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .col-h   { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .num     { fill: var(--c2r-text-soft, #C9CED6); font-size: 12px; }
+    .num-a   { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .read    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .read-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+  ]]></style>
+  <rect class="bg" width="720" height="384" rx="8"/>
+  <text class="title" x="40" y="42">Who waits, who starts soon <tspan class="sub" dx="8">P1 = 8, P2 = 4, P3 = 1 ms · all arrive at 0 · one CPU</tspan></text>
+  <line class="grid" x1="190.0" y1="104" x2="190.0" y2="278"/>
+  <text class="ax mono" x="190" y="292" text-anchor="middle">0</text>
+  <line class="grid" x1="243.8" y1="104" x2="243.8" y2="278"/>
+  <text class="ax mono" x="243.846" y="292" text-anchor="middle">2</text>
+  <line class="grid" x1="297.7" y1="104" x2="297.7" y2="278"/>
+  <text class="ax mono" x="297.692" y="292" text-anchor="middle">4</text>
+  <line class="grid" x1="351.5" y1="104" x2="351.5" y2="278"/>
+  <text class="ax mono" x="351.538" y="292" text-anchor="middle">6</text>
+  <line class="grid" x1="405.4" y1="104" x2="405.4" y2="278"/>
+  <text class="ax mono" x="405.385" y="292" text-anchor="middle">8</text>
+  <line class="grid" x1="459.2" y1="104" x2="459.2" y2="278"/>
+  <text class="ax mono" x="459.231" y="292" text-anchor="middle">10</text>
+  <line class="grid" x1="513.1" y1="104" x2="513.1" y2="278"/>
+  <text class="ax mono" x="513.077" y="292" text-anchor="middle">12</text>
+  <line class="grid" x1="540.0" y1="104" x2="540.0" y2="278"/>
+  <text class="ax mono" x="540" y="292" text-anchor="middle">13</text>
+  <text class="ax" x="540" y="308" text-anchor="end">milliseconds</text>
+  <text class="col-h" x="614" y="76" text-anchor="middle">averages, ms</text>
+  <text class="col-h" x="596" y="92" text-anchor="end">wait</text>
+  <text class="col-h" x="664" y="92" text-anchor="end">response</text>
+  <g id="sgt-s-r-fcfs">
+    <rect class="hit" x="40" y="102" width="640" height="50"/>
+    <text class="pol" x="40" y="124">FCFS</text>
+    <text class="pol-q" x="40" y="139">arrival order</text>
+    <rect class="blk hl" x="190.5" y="112.5" width="214.4" height="26" rx="2"/>
+    <text class="pn mono" x="297.7" y="129" text-anchor="middle">P1</text>
+    <rect class="blk hl" x="405.9" y="112.5" width="106.7" height="26" rx="2"/>
+    <text class="pn mono" x="459.2" y="129" text-anchor="middle">P2</text>
+    <rect class="blk-3 hl" x="513.6" y="112.5" width="25.9" height="26" rx="2"/>
+    <text class="pn-3 mono" x="526.5" y="129" text-anchor="middle">P3</text>
+    <text class="done mono" x="405.4" y="150" text-anchor="middle">P1✓8</text>
+    <text class="done mono" x="513.1" y="150" text-anchor="middle">P2✓12</text>
+    <text class="done mono" x="540.0" y="161" text-anchor="middle">P3✓13</text>
+    <text class="num mono" x="596" y="129" text-anchor="end">6.67</text>
+    <text class="num mono" x="664" y="129" text-anchor="end">6.67</text>
+  </g>
+  <g id="sgt-s-r-sjf">
+    <rect class="hit" x="40" y="164" width="640" height="50"/>
+    <text class="pol" x="40" y="186">SJF</text>
+    <text class="pol-q" x="40" y="201">shortest burst first</text>
+    <rect class="blk-3 hl" x="190.5" y="174.5" width="25.9" height="26" rx="2"/>
+    <text class="pn-3 mono" x="203.5" y="191" text-anchor="middle">P3</text>
+    <rect class="blk hl" x="217.4" y="174.5" width="106.7" height="26" rx="2"/>
+    <text class="pn mono" x="270.8" y="191" text-anchor="middle">P2</text>
+    <rect class="blk hl" x="325.1" y="174.5" width="214.4" height="26" rx="2"/>
+    <text class="pn mono" x="432.3" y="191" text-anchor="middle">P1</text>
+    <text class="done mono" x="216.9" y="212" text-anchor="middle">P3✓1</text>
+    <text class="done mono" x="324.6" y="212" text-anchor="middle">P2✓5</text>
+    <text class="done mono" x="540.0" y="212" text-anchor="middle">P1✓13</text>
+    <text class="num-a mono" x="596" y="191" text-anchor="end">2.00</text>
+    <text class="num-a mono" x="664" y="191" text-anchor="end">2.00</text>
+  </g>
+  <g id="sgt-s-r-rr">
+    <rect class="hit" x="40" y="226" width="640" height="50"/>
+    <text class="pol" x="40" y="248">Round Robin, q = 2</text>
+    <text class="pol-q" x="40" y="263">rotate every quantum</text>
+    <rect class="blk hl" x="190.5" y="236.5" width="52.8" height="26" rx="2"/>
+    <text class="pn mono" x="216.9" y="253" text-anchor="middle">P1</text>
+    <rect class="blk hl" x="244.3" y="236.5" width="52.8" height="26" rx="2"/>
+    <text class="pn mono" x="270.8" y="253" text-anchor="middle">P2</text>
+    <rect class="blk-3 hl" x="298.2" y="236.5" width="25.9" height="26" rx="2"/>
+    <text class="pn-3 mono" x="311.2" y="253" text-anchor="middle">P3</text>
+    <rect class="blk hl" x="325.1" y="236.5" width="52.8" height="26" rx="2"/>
+    <text class="pn mono" x="351.5" y="253" text-anchor="middle">P1</text>
+    <rect class="blk hl" x="379.0" y="236.5" width="52.8" height="26" rx="2"/>
+    <text class="pn mono" x="405.4" y="253" text-anchor="middle">P2</text>
+    <rect class="blk hl" x="432.8" y="236.5" width="52.8" height="26" rx="2"/>
+    <text class="pn mono" x="459.2" y="253" text-anchor="middle">P1</text>
+    <rect class="blk hl" x="486.7" y="236.5" width="52.8" height="26" rx="2"/>
+    <text class="pn mono" x="513.1" y="253" text-anchor="middle">P1</text>
+    <text class="done mono" x="324.6" y="274" text-anchor="middle">P3✓5</text>
+    <text class="done mono" x="432.3" y="274" text-anchor="middle">P2✓9</text>
+    <text class="done mono" x="540.0" y="274" text-anchor="middle">P1✓13</text>
+    <text class="num mono" x="596" y="253" text-anchor="end">4.67</text>
+    <text class="num-a mono" x="664" y="253" text-anchor="end">2.00</text>
+  </g>
+  <text class="read" x="40" y="338"><tspan class="read-a">SJF wins on waiting only because it knew the burst lengths. </tspan>Round Robin</text>
+  <text class="read" x="40" y="358">knew nothing, waited longer on average, and still started every job as soon as SJF did.</text>
+</svg>

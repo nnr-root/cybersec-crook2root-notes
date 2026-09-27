@@ -1,0 +1,443 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 628" width="720" height="628"
+     role="group" aria-labelledby="vat-i-title vat-i-desc" data-c2r-asset="va-translation-x86-64">
+  <title id="vat-i-title">Translating 0x00007f10abcd1234: four 9-bit table indexes and a 12-bit offset, walked from CR3 to the frame</title>
+  <desc id="vat-i-desc">The 64-bit virtual address 0x00007f10abcd1234 drawn bit by bit under its sixteen hex digits. Bits 63 to 48 are all zero, copying bit 47, which makes the address canonical. Bits 47 to 39 select entry 254 of the top-level PML4 table; bits 38 to 30 select entry 66 of a page-directory-pointer table; bits 29 to 21 select entry 350 of a page directory; bits 20 to 12 select entry 209 of a page table, which holds the physical frame number. Bits 11 to 0 are the offset 0x234, copied unchanged into the physical address. The nine-bit fields do not line up with hex digits, so the indexes cannot be read off the hex at a glance. Each table has 512 entries, and the walk begins at the table whose address is in the CR3 register.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .node        { cursor: pointer; outline: none; transition: opacity 160ms ease; }
+    .node .hl    { transition: stroke 160ms ease, fill-opacity 160ms ease; }
+    .detail-card { opacity: 0; pointer-events: none; transition: opacity 160ms ease; }
+    .card   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-accent, #E8B04C); stroke-opacity: 0.45; stroke-width: 1; }
+    .notch  { fill: var(--c2r-surface, #1B2026); }
+    .k      { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; }
+    .v      { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; }
+    .g      { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .g-hl   { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 500; }
+    .c-t    { fill: var(--c2r-text, #E6E8EE); font-size: 14px; font-weight: 600; }
+    .c-m    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .rule-l { stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .idle   { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; }
+    @media (prefers-reduced-motion: reduce) { .node, .node .hl, .detail-card { transition: none; } }
+    .nib     { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .bit     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line, #2F3440); stroke-width: 0.75; }
+    .bit-s   { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line, #2F3440); stroke-width: 0.75; }
+    .fld     { fill: none; stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1.25; }
+    .fld-a   { fill: none; stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.5; }
+    .tbl     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ent     { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.35; stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; }
+    .frm     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; }
+    .arw     { stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1.25; fill: none; }
+    .arh     { fill: var(--c2r-muted, #9BA3AF); }
+    .hit     { fill: transparent; }
+    .hx      { fill: var(--c2r-text-soft, #C9CED6); font-size: 12px; }
+    .b       { fill: var(--c2r-text, #E6E8EE); font-size: 8.5px; }
+    .b-s     { fill: var(--c2r-muted, #9BA3AF); font-size: 8.5px; }
+    .fn      { fill: var(--c2r-text, #E6E8EE); font-size: 10.5px; font-weight: 600; }
+    .fn-a    { fill: var(--c2r-accent, #E8B04C); font-size: 10.5px; font-weight: 600; }
+    .fv      { fill: var(--c2r-text-soft, #C9CED6); font-size: 10.5px; }
+    .fv-a    { fill: var(--c2r-accent, #E8B04C); font-size: 10.5px; font-weight: 600; }
+    .bn      { fill: var(--c2r-muted, #9BA3AF); font-size: 9px; }
+    .tn      { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .tq      { fill: var(--c2r-muted, #9BA3AF); font-size: 10px; }
+    .read    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .read-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+    .node:hover .hl,
+    svg:not(:has(.node:hover)) .node:focus .hl,
+    svg[data-active="sext"] #vat-i-node-sext .hl,
+    svg[data-active="l4"] #vat-i-node-l4 .hl,
+    svg[data-active="l3"] #vat-i-node-l3 .hl,
+    svg[data-active="l2"] #vat-i-node-l2 .hl,
+    svg[data-active="l1"] #vat-i-node-l1 .hl,
+    svg[data-active="off"] #vat-i-node-off .hl { stroke: var(--c2r-accent, #E8B04C); }
+    svg:has(.node:hover) .node:not(:hover),
+    svg:not(:has(.node:hover)):has(.node:focus) .node:not(:focus),
+    svg[data-active] .node { opacity: 0.55; }
+    svg[data-active="sext"] #vat-i-node-sext, svg[data-active="l4"] #vat-i-node-l4, svg[data-active="l3"] #vat-i-node-l3, svg[data-active="l2"] #vat-i-node-l2, svg[data-active="l1"] #vat-i-node-l1, svg[data-active="off"] #vat-i-node-off { opacity: 1; }
+    svg:has(#vat-i-node-sext:hover) #vat-i-detail-sext,
+    svg:not(:has(.node:hover)):has(#vat-i-node-sext:focus) #vat-i-detail-sext,
+    svg[data-active="sext"] #vat-i-detail-sext,
+    svg:has(#vat-i-node-l4:hover) #vat-i-detail-l4,
+    svg:not(:has(.node:hover)):has(#vat-i-node-l4:focus) #vat-i-detail-l4,
+    svg[data-active="l4"] #vat-i-detail-l4,
+    svg:has(#vat-i-node-l3:hover) #vat-i-detail-l3,
+    svg:not(:has(.node:hover)):has(#vat-i-node-l3:focus) #vat-i-detail-l3,
+    svg[data-active="l3"] #vat-i-detail-l3,
+    svg:has(#vat-i-node-l2:hover) #vat-i-detail-l2,
+    svg:not(:has(.node:hover)):has(#vat-i-node-l2:focus) #vat-i-detail-l2,
+    svg[data-active="l2"] #vat-i-detail-l2,
+    svg:has(#vat-i-node-l1:hover) #vat-i-detail-l1,
+    svg:not(:has(.node:hover)):has(#vat-i-node-l1:focus) #vat-i-detail-l1,
+    svg[data-active="l1"] #vat-i-detail-l1,
+    svg:has(#vat-i-node-off:hover) #vat-i-detail-off,
+    svg:not(:has(.node:hover)):has(#vat-i-node-off:focus) #vat-i-detail-off,
+    svg[data-active="off"] #vat-i-detail-off { opacity: 1; }
+    #vat-i-idle { transition: opacity 160ms ease; }
+    svg:has(.node:hover) #vat-i-idle, svg:has(.node:focus) #vat-i-idle, svg[data-active] #vat-i-idle { opacity: 0; }
+    
+  ]]></style>
+  <rect class="bg" width="720" height="628" rx="8"/>
+  <text class="title" x="40" y="42">One address, four table lookups <tspan class="sub" dx="8">x86-64, 4-level paging, 4 KiB pages</tspan></text>
+  <rect class="nib" x="40.5" y="79.5" width="39" height="20" rx="2"/>
+  <text class="hx mono" x="60" y="94" text-anchor="middle">0</text>
+  <rect class="nib" x="80.5" y="79.5" width="39" height="20" rx="2"/>
+  <text class="hx mono" x="100" y="94" text-anchor="middle">0</text>
+  <rect class="nib" x="120.5" y="79.5" width="39" height="20" rx="2"/>
+  <text class="hx mono" x="140" y="94" text-anchor="middle">0</text>
+  <rect class="nib" x="160.5" y="79.5" width="39" height="20" rx="2"/>
+  <text class="hx mono" x="180" y="94" text-anchor="middle">0</text>
+  <rect class="nib" x="200.5" y="79.5" width="39" height="20" rx="2"/>
+  <text class="hx mono" x="220" y="94" text-anchor="middle">7</text>
+  <rect class="nib" x="240.5" y="79.5" width="39" height="20" rx="2"/>
+  <text class="hx mono" x="260" y="94" text-anchor="middle">f</text>
+  <rect class="nib" x="280.5" y="79.5" width="39" height="20" rx="2"/>
+  <text class="hx mono" x="300" y="94" text-anchor="middle">1</text>
+  <rect class="nib" x="320.5" y="79.5" width="39" height="20" rx="2"/>
+  <text class="hx mono" x="340" y="94" text-anchor="middle">0</text>
+  <rect class="nib" x="360.5" y="79.5" width="39" height="20" rx="2"/>
+  <text class="hx mono" x="380" y="94" text-anchor="middle">a</text>
+  <rect class="nib" x="400.5" y="79.5" width="39" height="20" rx="2"/>
+  <text class="hx mono" x="420" y="94" text-anchor="middle">b</text>
+  <rect class="nib" x="440.5" y="79.5" width="39" height="20" rx="2"/>
+  <text class="hx mono" x="460" y="94" text-anchor="middle">c</text>
+  <rect class="nib" x="480.5" y="79.5" width="39" height="20" rx="2"/>
+  <text class="hx mono" x="500" y="94" text-anchor="middle">d</text>
+  <rect class="nib" x="520.5" y="79.5" width="39" height="20" rx="2"/>
+  <text class="hx mono" x="540" y="94" text-anchor="middle">1</text>
+  <rect class="nib" x="560.5" y="79.5" width="39" height="20" rx="2"/>
+  <text class="hx mono" x="580" y="94" text-anchor="middle">2</text>
+  <rect class="nib" x="600.5" y="79.5" width="39" height="20" rx="2"/>
+  <text class="hx mono" x="620" y="94" text-anchor="middle">3</text>
+  <rect class="nib" x="640.5" y="79.5" width="39" height="20" rx="2"/>
+  <text class="hx mono" x="660" y="94" text-anchor="middle">4</text>
+  <g id="vat-i-node-sext" class="node" tabindex="0" aria-label="Bits 63–48, sign extension" aria-describedby="vat-i-detail-sext">
+    <rect class="hit" x="40" y="120" width="160" height="96"/>
+    <rect class="bit-s" x="40.5" y="124.5" width="9" height="16"/>
+    <text class="b-s mono" x="45.0" y="136" text-anchor="middle">0</text>
+    <rect class="bit-s" x="50.5" y="124.5" width="9" height="16"/>
+    <text class="b-s mono" x="55.0" y="136" text-anchor="middle">0</text>
+    <rect class="bit-s" x="60.5" y="124.5" width="9" height="16"/>
+    <text class="b-s mono" x="65.0" y="136" text-anchor="middle">0</text>
+    <rect class="bit-s" x="70.5" y="124.5" width="9" height="16"/>
+    <text class="b-s mono" x="75.0" y="136" text-anchor="middle">0</text>
+    <rect class="bit-s" x="80.5" y="124.5" width="9" height="16"/>
+    <text class="b-s mono" x="85.0" y="136" text-anchor="middle">0</text>
+    <rect class="bit-s" x="90.5" y="124.5" width="9" height="16"/>
+    <text class="b-s mono" x="95.0" y="136" text-anchor="middle">0</text>
+    <rect class="bit-s" x="100.5" y="124.5" width="9" height="16"/>
+    <text class="b-s mono" x="105.0" y="136" text-anchor="middle">0</text>
+    <rect class="bit-s" x="110.5" y="124.5" width="9" height="16"/>
+    <text class="b-s mono" x="115.0" y="136" text-anchor="middle">0</text>
+    <rect class="bit-s" x="120.5" y="124.5" width="9" height="16"/>
+    <text class="b-s mono" x="125.0" y="136" text-anchor="middle">0</text>
+    <rect class="bit-s" x="130.5" y="124.5" width="9" height="16"/>
+    <text class="b-s mono" x="135.0" y="136" text-anchor="middle">0</text>
+    <rect class="bit-s" x="140.5" y="124.5" width="9" height="16"/>
+    <text class="b-s mono" x="145.0" y="136" text-anchor="middle">0</text>
+    <rect class="bit-s" x="150.5" y="124.5" width="9" height="16"/>
+    <text class="b-s mono" x="155.0" y="136" text-anchor="middle">0</text>
+    <rect class="bit-s" x="160.5" y="124.5" width="9" height="16"/>
+    <text class="b-s mono" x="165.0" y="136" text-anchor="middle">0</text>
+    <rect class="bit-s" x="170.5" y="124.5" width="9" height="16"/>
+    <text class="b-s mono" x="175.0" y="136" text-anchor="middle">0</text>
+    <rect class="bit-s" x="180.5" y="124.5" width="9" height="16"/>
+    <text class="b-s mono" x="185.0" y="136" text-anchor="middle">0</text>
+    <rect class="bit-s" x="190.5" y="124.5" width="9" height="16"/>
+    <text class="b-s mono" x="195.0" y="136" text-anchor="middle">0</text>
+    <rect class="fld hl" x="40.5" y="121.5" width="159" height="21" rx="2"/>
+    <text class="bn mono" x="41" y="154">63</text>
+    <text class="bn mono" x="199" y="154" text-anchor="end">48</text>
+    <text class="fn" x="120.0" y="172" text-anchor="middle">sign extension</text>
+    <text class="fv mono" x="120.0" y="187" text-anchor="middle">0x0000</text>
+  </g>
+  <g id="vat-i-node-l4" class="node" tabindex="0" aria-label="Bits 47–39, PML4 index 254" aria-describedby="vat-i-detail-l4">
+    <rect class="hit" x="200" y="120" width="90" height="96"/>
+    <rect class="bit" x="200.5" y="124.5" width="9" height="16"/>
+    <text class="b mono" x="205.0" y="136" text-anchor="middle">0</text>
+    <rect class="bit" x="210.5" y="124.5" width="9" height="16"/>
+    <text class="b mono" x="215.0" y="136" text-anchor="middle">1</text>
+    <rect class="bit" x="220.5" y="124.5" width="9" height="16"/>
+    <text class="b mono" x="225.0" y="136" text-anchor="middle">1</text>
+    <rect class="bit" x="230.5" y="124.5" width="9" height="16"/>
+    <text class="b mono" x="235.0" y="136" text-anchor="middle">1</text>
+    <rect class="bit" x="240.5" y="124.5" width="9" height="16"/>
+    <text class="b mono" x="245.0" y="136" text-anchor="middle">1</text>
+    <rect class="bit" x="250.5" y="124.5" width="9" height="16"/>
+    <text class="b mono" x="255.0" y="136" text-anchor="middle">1</text>
+    <rect class="bit" x="260.5" y="124.5" width="9" height="16"/>
+    <text class="b mono" x="265.0" y="136" text-anchor="middle">1</text>
+    <rect class="bit" x="270.5" y="124.5" width="9" height="16"/>
+    <text class="b mono" x="275.0" y="136" text-anchor="middle">1</text>
+    <rect class="bit" x="280.5" y="124.5" width="9" height="16"/>
+    <text class="b mono" x="285.0" y="136" text-anchor="middle">0</text>
+    <rect class="fld hl" x="200.5" y="121.5" width="89" height="21" rx="2"/>
+    <text class="bn mono" x="289" y="154" text-anchor="end">39</text>
+    <text class="fn" x="245.0" y="172" text-anchor="middle">PML4 index</text>
+    <text class="fv mono" x="245.0" y="187" text-anchor="middle">254</text>
+  </g>
+  <g id="vat-i-node-l3" class="node" tabindex="0" aria-label="Bits 38–30, PDPT index 66" aria-describedby="vat-i-detail-l3">
+    <rect class="hit" x="290" y="120" width="90" height="96"/>
+    <rect class="bit" x="290.5" y="124.5" width="9" height="16"/>
+    <text class="b mono" x="295.0" y="136" text-anchor="middle">0</text>
+    <rect class="bit" x="300.5" y="124.5" width="9" height="16"/>
+    <text class="b mono" x="305.0" y="136" text-anchor="middle">0</text>
+    <rect class="bit" x="310.5" y="124.5" width="9" height="16"/>
+    <text class="b mono" x="315.0" y="136" text-anchor="middle">1</text>
+    <rect class="bit" x="320.5" y="124.5" width="9" height="16"/>
+    <text class="b mono" x="325.0" y="136" text-anchor="middle">0</text>
+    <rect class="bit" x="330.5" y="124.5" width="9" height="16"/>
+    <text class="b mono" x="335.0" y="136" text-anchor="middle">0</text>
+    <rect class="bit" x="340.5" y="124.5" width="9" height="16"/>
+    <text class="b mono" x="345.0" y="136" text-anchor="middle">0</text>
+    <rect class="bit" x="350.5" y="124.5" width="9" height="16"/>
+    <text class="b mono" x="355.0" y="136" text-anchor="middle">0</text>
+    <rect class="bit" x="360.5" y="124.5" width="9" height="16"/>
+    <text class="b mono" x="365.0" y="136" text-anchor="middle">1</text>
+    <rect class="bit" x="370.5" y="124.5" width="9" height="16"/>
+    <text class="b mono" x="375.0" y="136" text-anchor="middle">0</text>
+    <rect class="fld hl" x="290.5" y="121.5" width="89" height="21" rx="2"/>
+    <text class="bn mono" x="379" y="154" text-anchor="end">30</text>
+    <text class="fn" x="335.0" y="172" text-anchor="middle">PDPT index</text>
+    <text class="fv mono" x="335.0" y="187" text-anchor="middle">66</text>
+  </g>
+  <g id="vat-i-node-l2" class="node" tabindex="0" aria-label="Bits 29–21, PD index 350" aria-describedby="vat-i-detail-l2">
+    <rect class="hit" x="380" y="120" width="90" height="96"/>
+    <rect class="bit" x="380.5" y="124.5" width="9" height="16"/>
+    <text class="b mono" x="385.0" y="136" text-anchor="middle">1</text>
+    <rect class="bit" x="390.5" y="124.5" width="9" height="16"/>
+    <text class="b mono" x="395.0" y="136" text-anchor="middle">0</text>
+    <rect class="bit" x="400.5" y="124.5" width="9" height="16"/>
+    <text class="b mono" x="405.0" y="136" text-anchor="middle">1</text>
+    <rect class="bit" x="410.5" y="124.5" width="9" height="16"/>
+    <text class="b mono" x="415.0" y="136" text-anchor="middle">0</text>
+    <rect class="bit" x="420.5" y="124.5" width="9" height="16"/>
+    <text class="b mono" x="425.0" y="136" text-anchor="middle">1</text>
+    <rect class="bit" x="430.5" y="124.5" width="9" height="16"/>
+    <text class="b mono" x="435.0" y="136" text-anchor="middle">1</text>
+    <rect class="bit" x="440.5" y="124.5" width="9" height="16"/>
+    <text class="b mono" x="445.0" y="136" text-anchor="middle">1</text>
+    <rect class="bit" x="450.5" y="124.5" width="9" height="16"/>
+    <text class="b mono" x="455.0" y="136" text-anchor="middle">1</text>
+    <rect class="bit" x="460.5" y="124.5" width="9" height="16"/>
+    <text class="b mono" x="465.0" y="136" text-anchor="middle">0</text>
+    <rect class="fld hl" x="380.5" y="121.5" width="89" height="21" rx="2"/>
+    <text class="bn mono" x="469" y="154" text-anchor="end">21</text>
+    <text class="fn" x="425.0" y="172" text-anchor="middle">PD index</text>
+    <text class="fv mono" x="425.0" y="187" text-anchor="middle">350</text>
+  </g>
+  <g id="vat-i-node-l1" class="node" tabindex="0" aria-label="Bits 20–12, PT index 209" aria-describedby="vat-i-detail-l1">
+    <rect class="hit" x="470" y="120" width="90" height="96"/>
+    <rect class="bit" x="470.5" y="124.5" width="9" height="16"/>
+    <text class="b mono" x="475.0" y="136" text-anchor="middle">0</text>
+    <rect class="bit" x="480.5" y="124.5" width="9" height="16"/>
+    <text class="b mono" x="485.0" y="136" text-anchor="middle">1</text>
+    <rect class="bit" x="490.5" y="124.5" width="9" height="16"/>
+    <text class="b mono" x="495.0" y="136" text-anchor="middle">1</text>
+    <rect class="bit" x="500.5" y="124.5" width="9" height="16"/>
+    <text class="b mono" x="505.0" y="136" text-anchor="middle">0</text>
+    <rect class="bit" x="510.5" y="124.5" width="9" height="16"/>
+    <text class="b mono" x="515.0" y="136" text-anchor="middle">1</text>
+    <rect class="bit" x="520.5" y="124.5" width="9" height="16"/>
+    <text class="b mono" x="525.0" y="136" text-anchor="middle">0</text>
+    <rect class="bit" x="530.5" y="124.5" width="9" height="16"/>
+    <text class="b mono" x="535.0" y="136" text-anchor="middle">0</text>
+    <rect class="bit" x="540.5" y="124.5" width="9" height="16"/>
+    <text class="b mono" x="545.0" y="136" text-anchor="middle">0</text>
+    <rect class="bit" x="550.5" y="124.5" width="9" height="16"/>
+    <text class="b mono" x="555.0" y="136" text-anchor="middle">1</text>
+    <rect class="fld hl" x="470.5" y="121.5" width="89" height="21" rx="2"/>
+    <text class="bn mono" x="559" y="154" text-anchor="end">12</text>
+    <text class="fn" x="515.0" y="172" text-anchor="middle">PT index</text>
+    <text class="fv mono" x="515.0" y="187" text-anchor="middle">209</text>
+  </g>
+  <g id="vat-i-node-off" class="node" tabindex="0" aria-label="Bits 11–0, offset 0x234" aria-describedby="vat-i-detail-off">
+    <rect class="hit" x="560" y="120" width="120" height="96"/>
+    <rect class="bit" x="560.5" y="124.5" width="9" height="16"/>
+    <text class="b mono" x="565.0" y="136" text-anchor="middle">0</text>
+    <rect class="bit" x="570.5" y="124.5" width="9" height="16"/>
+    <text class="b mono" x="575.0" y="136" text-anchor="middle">0</text>
+    <rect class="bit" x="580.5" y="124.5" width="9" height="16"/>
+    <text class="b mono" x="585.0" y="136" text-anchor="middle">1</text>
+    <rect class="bit" x="590.5" y="124.5" width="9" height="16"/>
+    <text class="b mono" x="595.0" y="136" text-anchor="middle">0</text>
+    <rect class="bit" x="600.5" y="124.5" width="9" height="16"/>
+    <text class="b mono" x="605.0" y="136" text-anchor="middle">0</text>
+    <rect class="bit" x="610.5" y="124.5" width="9" height="16"/>
+    <text class="b mono" x="615.0" y="136" text-anchor="middle">0</text>
+    <rect class="bit" x="620.5" y="124.5" width="9" height="16"/>
+    <text class="b mono" x="625.0" y="136" text-anchor="middle">1</text>
+    <rect class="bit" x="630.5" y="124.5" width="9" height="16"/>
+    <text class="b mono" x="635.0" y="136" text-anchor="middle">1</text>
+    <rect class="bit" x="640.5" y="124.5" width="9" height="16"/>
+    <text class="b mono" x="645.0" y="136" text-anchor="middle">0</text>
+    <rect class="bit" x="650.5" y="124.5" width="9" height="16"/>
+    <text class="b mono" x="655.0" y="136" text-anchor="middle">1</text>
+    <rect class="bit" x="660.5" y="124.5" width="9" height="16"/>
+    <text class="b mono" x="665.0" y="136" text-anchor="middle">0</text>
+    <rect class="bit" x="670.5" y="124.5" width="9" height="16"/>
+    <text class="b mono" x="675.0" y="136" text-anchor="middle">0</text>
+    <rect class="fld-a hl" x="560.5" y="121.5" width="119" height="21" rx="2"/>
+    <text class="bn mono" x="679" y="154" text-anchor="end">0</text>
+    <text class="fn-a" x="620.0" y="172" text-anchor="middle">offset</text>
+    <text class="fv-a mono" x="620.0" y="187" text-anchor="middle">0x234</text>
+  </g>
+  <rect class="tbl" x="40.5" y="271.5" width="56" height="28" rx="4"/>
+  <text class="tn mono" x="68" y="290" text-anchor="middle">CR3</text>
+  <text class="tq" x="68" y="316" text-anchor="middle">root of</text>
+  <text class="tq" x="68" y="329" text-anchor="middle">the walk</text>
+  <rect class="tbl" x="142.5" y="238.5" width="59" height="95" rx="3"/>
+  <rect class="ent" x="145.5" y="282.7" width="53" height="6" rx="1"/>
+  <path class="arw" d="M98.0 286.0 C118.0 286.0 122.0 246 137.0 246"/>
+  <path class="arh" d="M141 246 l-6 -3.5 v7 z"/>
+  <text class="tn" x="172" y="230" text-anchor="middle">PML4</text>
+  <text class="fv mono" x="172" y="350" text-anchor="middle">[254]</text>
+  <text class="tq" x="172" y="364" text-anchor="middle">512 entries</text>
+  <rect class="tbl" x="244.5" y="238.5" width="59" height="95" rx="3"/>
+  <rect class="ent" x="247.5" y="252.6" width="53" height="6" rx="1"/>
+  <path class="arw" d="M201.0 285.7 C221.0 285.7 224.0 246 239.0 246"/>
+  <path class="arh" d="M243 246 l-6 -3.5 v7 z"/>
+  <text class="tn" x="274" y="230" text-anchor="middle">PDPT</text>
+  <text class="fv mono" x="274" y="350" text-anchor="middle">[66]</text>
+  <text class="tq" x="274" y="364" text-anchor="middle">512 entries</text>
+  <rect class="tbl" x="346.5" y="238.5" width="59" height="95" rx="3"/>
+  <rect class="ent" x="349.5" y="298.1" width="53" height="6" rx="1"/>
+  <path class="arw" d="M303.0 255.6 C323.0 255.6 326.0 246 341.0 246"/>
+  <path class="arh" d="M345 246 l-6 -3.5 v7 z"/>
+  <text class="tn" x="376" y="230" text-anchor="middle">PD</text>
+  <text class="fv mono" x="376" y="350" text-anchor="middle">[350]</text>
+  <text class="tq" x="376" y="364" text-anchor="middle">512 entries</text>
+  <rect class="tbl" x="448.5" y="238.5" width="59" height="95" rx="3"/>
+  <rect class="ent" x="451.5" y="275.5" width="53" height="6" rx="1"/>
+  <path class="arw" d="M405.0 301.1 C425.0 301.1 428.0 246 443.0 246"/>
+  <path class="arh" d="M447 246 l-6 -3.5 v7 z"/>
+  <text class="tn" x="478" y="230" text-anchor="middle">PT</text>
+  <text class="fv mono" x="478" y="350" text-anchor="middle">[209]</text>
+  <text class="tq" x="478" y="364" text-anchor="middle">512 entries</text>
+  <rect class="frm" x="568.5" y="238.5" width="111" height="95" rx="3"/>
+  <rect class="ent" x="571.5" y="253.3" width="105" height="6" rx="1"/>
+  <path class="arw" d="M507.0 278.5 C527.0 278.5 548.0 246 563.0 246"/>
+  <path class="arh" d="M567 246 l-6 -3.5 v7 z"/>
+  <text class="tn" x="624" y="230" text-anchor="middle">frame</text>
+  <text class="fv-a mono" x="624" y="350" text-anchor="middle">+ 0x234</text>
+  <text class="tq" x="624" y="364" text-anchor="middle">4 KiB page</text>
+  <text class="read" x="40" y="404"><tspan class="read-a">Four dependent memory reads before the data itself. </tspan>That is the cost the TLB hides:</text>
+  <text class="read" x="40" y="424">a hit skips the whole walk, and only the 12-bit offset ever passes through translation unchanged.</text>
+  <text id="vat-i-idle" class="idle" x="360" y="537" text-anchor="middle">Hover a field, or Tab to it, to see which table entry it selects.</text>
+  <g id="vat-i-cards">
+    <g id="vat-i-detail-sext" class="detail-card">
+      <rect class="card" x="40.5" y="458.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M111 459.5 L120 449.5 L129 459.5 Z"/>
+      <path class="card" d="M111 458.5 L120 449.5 L129 458.5" fill="none"/>
+      <text class="c-t" x="62" y="490">Bits 63–48</text>
+      <text class="c-m mono" x="658" y="490" text-anchor="end">sign extension</text>
+      <line class="rule-l" x1="62" y1="506.5" x2="658" y2="506.5"/>
+      <text class="k" x="62" y="534">value</text>
+      <text class="v mono" x="190" y="534">0x0000</text>
+      <text class="g" x="390" y="534">copies bit 47, which is 0</text>
+      <text class="k" x="62" y="559">rule</text>
+      <text class="v mono" x="190" y="559">canonical form</text>
+      <text class="g-hl" x="390" y="559">anything else faults before any walk</text>
+    </g>
+    <g id="vat-i-detail-l4" class="detail-card">
+      <rect class="card" x="40.5" y="458.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M236 459.5 L245 449.5 L254 459.5 Z"/>
+      <path class="card" d="M236 458.5 L245 449.5 L254 458.5" fill="none"/>
+      <text class="c-t" x="62" y="490">Bits 47–39</text>
+      <text class="c-m mono" x="658" y="490" text-anchor="end">PML4 index 254</text>
+      <line class="rule-l" x1="62" y1="506.5" x2="658" y2="506.5"/>
+      <text class="k" x="62" y="534">binary</text>
+      <text class="v mono" x="190" y="534">011111110</text>
+      <text class="g" x="390" y="534">nine bits: 0 to 511</text>
+      <text class="k" x="62" y="559">reads</text>
+      <text class="v mono" x="190" y="559">PML4[254]</text>
+      <text class="g-hl" x="390" y="559">the table CR3 points to</text>
+    </g>
+    <g id="vat-i-detail-l3" class="detail-card">
+      <rect class="card" x="40.5" y="458.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M326 459.5 L335 449.5 L344 459.5 Z"/>
+      <path class="card" d="M326 458.5 L335 449.5 L344 458.5" fill="none"/>
+      <text class="c-t" x="62" y="490">Bits 38–30</text>
+      <text class="c-m mono" x="658" y="490" text-anchor="end">PDPT index 66</text>
+      <line class="rule-l" x1="62" y1="506.5" x2="658" y2="506.5"/>
+      <text class="k" x="62" y="534">binary</text>
+      <text class="v mono" x="190" y="534">001000010</text>
+      <text class="g" x="390" y="534">nine bits: 0 to 511</text>
+      <text class="k" x="62" y="559">reads</text>
+      <text class="v mono" x="190" y="559">PDPT[66]</text>
+      <text class="g" x="390" y="559">a 1 GiB page can stop here</text>
+    </g>
+    <g id="vat-i-detail-l2" class="detail-card">
+      <rect class="card" x="40.5" y="458.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M416 459.5 L425 449.5 L434 459.5 Z"/>
+      <path class="card" d="M416 458.5 L425 449.5 L434 458.5" fill="none"/>
+      <text class="c-t" x="62" y="490">Bits 29–21</text>
+      <text class="c-m mono" x="658" y="490" text-anchor="end">PD index 350</text>
+      <line class="rule-l" x1="62" y1="506.5" x2="658" y2="506.5"/>
+      <text class="k" x="62" y="534">binary</text>
+      <text class="v mono" x="190" y="534">101011110</text>
+      <text class="g" x="390" y="534">nine bits: 0 to 511</text>
+      <text class="k" x="62" y="559">reads</text>
+      <text class="v mono" x="190" y="559">PD[350]</text>
+      <text class="g" x="390" y="559">a 2 MiB page can stop here</text>
+    </g>
+    <g id="vat-i-detail-l1" class="detail-card">
+      <rect class="card" x="40.5" y="458.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M506 459.5 L515 449.5 L524 459.5 Z"/>
+      <path class="card" d="M506 458.5 L515 449.5 L524 458.5" fill="none"/>
+      <text class="c-t" x="62" y="490">Bits 20–12</text>
+      <text class="c-m mono" x="658" y="490" text-anchor="end">PT index 209</text>
+      <line class="rule-l" x1="62" y1="506.5" x2="658" y2="506.5"/>
+      <text class="k" x="62" y="534">binary</text>
+      <text class="v mono" x="190" y="534">011010001</text>
+      <text class="g" x="390" y="534">nine bits: 0 to 511</text>
+      <text class="k" x="62" y="559">reads</text>
+      <text class="v mono" x="190" y="559">PT[209]</text>
+      <text class="g-hl" x="390" y="559">the PTE: frame number and permission bits</text>
+    </g>
+    <g id="vat-i-detail-off" class="detail-card">
+      <rect class="card" x="40.5" y="458.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M611 459.5 L620 449.5 L629 459.5 Z"/>
+      <path class="card" d="M611 458.5 L620 449.5 L629 458.5" fill="none"/>
+      <text class="c-t" x="62" y="490">Bits 11–0</text>
+      <text class="c-m mono" x="658" y="490" text-anchor="end">offset 0x234</text>
+      <line class="rule-l" x1="62" y1="506.5" x2="658" y2="506.5"/>
+      <text class="k" x="62" y="534">binary</text>
+      <text class="v mono" x="190" y="534">001000110100</text>
+      <text class="g" x="390" y="534">twelve bits: 4,096 bytes</text>
+      <text class="k" x="62" y="559">translation</text>
+      <text class="v mono" x="190" y="559">none</text>
+      <text class="g-hl" x="390" y="559">copied unchanged into the physical address</text>
+    </g>
+  </g>
+</svg>

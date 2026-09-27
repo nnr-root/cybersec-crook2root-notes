@@ -6,6 +6,7 @@ tags:
   - cyber/foundations/theory
   - type/concept
   - difficulty/hard
+visual-verified: 2026-09-27
 Domain:
   - "[[OS Theory and Architecture]]"
 Color: "#FFA500"
@@ -43,12 +44,15 @@ The beginner vocabulary is:
 
 Consider virtual address `0x00007f10abcd1234` in a system using 4 KiB pages. The low 12 bits (`0x234`) are the offset within the page; the remaining high bits identify the virtual page. Translation replaces the virtual page number with a physical frame number but preserves that offset. Permissions are checked during the same operation. Thus, “where are these bytes?” has at least three answers: the virtual address seen by the process, the current physical frame if resident, and the backing source from which the page can be reconstructed.
 
+![[va-translation-x86-64.svg|The address 0x00007f10abcd1234 drawn bit by bit under its hex digits. Bits 63 to 48 copy bit 47 (canonical). Bits 47 to 39 select entry 254 of the PML4 table, 38 to 30 entry 66 of the PDPT, 29 to 21 entry 350 of the page directory, 20 to 12 entry 209 of the page table, and bits 11 to 0 are the offset 0x234 into the 4 KiB frame. The walk starts at the table in CR3.]]
+*The nine-bit indexes cut across hex digits, which is why they cannot be read off the address at a glance; only the 12-bit offset survives translation unchanged.*
+
 At Crook level, learn to distinguish virtual size, resident size, and valid access. At Operator level, interpret mappings, page-fault counters, core dumps, and sanitizer reports. At Root level, reason about translation hierarchies, allocator state, exploit primitives, NUMA placement, TLB coherence, and the security limits of mitigations such as ASLR and NX.
 
 > [!tip] The analogy, and where it breaks
 > A library where every reader is handed a private catalogue whose shelf numbers are translated to real shelves by the librarian, so two readers can use 'shelf 5' without collision. The analogy breaks because the library can also *pretend* to hold books it has not fetched yet — a page fault is the librarian quietly retrieving the volume from storage the instant a reader actually opens it.
 
-## 1. Address Spaces & the MMU
+## Address Spaces & the MMU
 
 A process normally issues **virtual addresses**, not physical addresses. The CPU's **Memory Management Unit (MMU)** translates each virtual page number to a physical frame and checks access permissions. The page offset is unchanged by translation. With 4 KiB pages, the lower 12 address bits are the offset; the remaining bits identify the virtual page.
 
@@ -62,9 +66,10 @@ Virtual memory provides:
 
 Translation is a security decision made on every access. User/supervisor bits prevent ordinary code from reading kernel pages; NX/DEP prevents instruction fetch from data pages; read-only mappings protect code and constants. **W^X** policy avoids pages that are simultaneously writable and executable. These controls constrain exploitation, but they do not repair the originating memory-safety bug.
 
-## 2. Multi-Level Page Tables
+## Multi-Level Page Tables
 
 A flat table for every possible virtual page would be enormous. Architectures use a hierarchy and allocate lower levels only for populated regions. A representative 48-bit x86-64 address is divided into four 9-bit indexes plus a 12-bit offset. Newer modes may add another level.
+
 
 ```mermaid
 flowchart LR
@@ -87,7 +92,7 @@ flowchart LR
 
 Huge pages reduce page-table depth and TLB pressure by mapping larger regions, but internal fragmentation increases and coarse-grained mappings may complicate isolation. Kernel page-table isolation and address-space identifiers reduce either information exposure or TLB flush cost depending on the architecture and threat model.
 
-## 3. TLBs & Translation Coherence
+## TLBs & Translation Coherence
 
 The **Translation Lookaside Buffer (TLB)** caches translations because a page-table walk may require several dependent memory reads before the requested data access occurs. Separate instruction and data TLBs may feed a larger shared level. A TLB miss is not necessarily a page fault: the mapping may be valid but absent from the cache.
 
@@ -95,7 +100,7 @@ When the kernel changes a mapping, stale translations on other cores must be inv
 
 TLBs and caches also expose timing. An attacker who can measure access latency may infer whether a translation or cache line was recently used. Spectre-class attacks exploit speculative execution to create microarchitectural traces even when architectural permission checks ultimately deny the access. Mitigation layers include speculation barriers, isolation, microcode, compiler changes, and reducing secret-dependent memory patterns.
 
-## 4. Demand Paging & Page Faults
+## Demand Paging & Page Faults
 
 **Demand paging** defers physical allocation or disk reads until a page is accessed. The fault handler classifies the event:
 
@@ -106,11 +111,11 @@ TLBs and caches also expose timing. An attacker who can measure access latency m
 
 A **minor fault** can be resolved without storage I/O, such as mapping a page already in the page cache or allocating a zero page. A **major fault** requires reading storage and is far slower. An invalid address or prohibited access produces a process-visible fault such as `SIGSEGV` or a Windows access violation.
 
-Inspect a disposable process:
+A small program makes the counters concrete: `touch-pages 256` maps 256 MiB of anonymous memory, writes one byte to every page, then sleeps. `/usr/bin/time -v` reports its fault counts when it exits; `/proc/<pid>/status` has to be read while it is still sleeping, because the directory disappears with the process:
 
 ```bash
-/usr/bin/time -v ./touch-pages 256
-grep -E 'VmSize|VmRSS|VmSwap' /proc/$(pgrep -n touch-pages)/status
+/usr/bin/time -v ./touch-pages 256 &
+sleep 2; grep -E 'VmSize|VmRSS|VmSwap' /proc/$(pgrep -n touch-pages)/status
 ```
 
 Representative output after touching 256 MiB of anonymously mapped memory:
@@ -126,7 +131,7 @@ VmSwap:        0 kB
 
 The approximately 65,536 touched 4 KiB pages explain the minor-fault count. Reserving the mapping without touching it would increase virtual size while leaving resident size comparatively small.
 
-## 5. Page Replacement & Thrashing
+## Page Replacement & Thrashing
 
 When free memory falls below thresholds, the kernel reclaims pages. The theoretical optimum evicts the page whose next use is farthest in the future, but future references are unknowable. Textbook and practical policies include:
 
@@ -137,9 +142,9 @@ When free memory falls below thresholds, the kernel reclaims pages. The theoreti
 - **Working set:** retain pages used within a recent window, approximating active locality.
 - **LFU variants:** favor frequently used pages but require aging to forget obsolete history.
 
-Dirty anonymous pages need swap; dirty file-backed pages require writeback; clean file-backed pages can be discarded and reread. If active working sets exceed RAM, repeated eviction and refaulting causes **thrashing**. This is an availability risk: an authorized workload that touches memory with poor locality can consume I/O and CPU without allocating beyond its nominal limit. Per-service memory controls, working-set telemetry, swap policy, and pressure-stall metrics are more informative than free-memory percentage alone.
+Dirty anonymous pages need swap; dirty file-backed pages require writeback; clean file-backed pages can be discarded and reread. If active working sets exceed RAM, repeated eviction and refaulting causes **thrashing**. This is an availability risk: a workload that touches memory with poor locality can consume I/O and CPU without allocating beyond its nominal limit. Per-service memory controls, working-set telemetry, swap policy, and pressure-stall metrics are more informative than free-memory percentage alone.
 
-## 6. Copy-on-Write & Shared Pages
+## Copy-on-Write & Shared Pages
 
 After `fork()`, eagerly copying the parent's entire address space would be expensive. **Copy-on-write (COW)** maps parent and child to the same read-only frames. A write triggers a protection fault; the kernel allocates a private frame, copies the content, and updates the writer's page table.
 
@@ -147,7 +152,7 @@ COW also supports private file mappings, snapshots, and deduplication. Correctne
 
 Shared memory deliberately maps the same frames into multiple processes. It requires application synchronization and careful cleanup. Residual data can outlive one participant, and permissions must prevent unrelated principals from attaching.
 
-## 7. Stack, Heap & Memory Corruption
+## Stack, Heap & Memory Corruption
 
 A typical process contains executable text, read-only data, initialized data, BSS, heap mappings, shared libraries, thread stacks, and kernel-provided helper pages. Exact placement varies because of ASLR.
 
@@ -157,7 +162,7 @@ The **heap** serves dynamic allocations whose lifetimes do not follow call nesti
 
 **ASLR** randomizes placement of code, libraries, heap, stack, and sometimes kernel regions. Entropy depends on architecture and alignment. ASLR is weakened by address disclosures, partial pointer overwrites, repeated probing, shared mappings, and forked workers that retain one layout. **DEP/NX**, stack canaries, CFI, CET, pointer authentication, hardened allocators, and memory tagging are complementary layers. No single layer substitutes for memory-safe design.
 
-## 8. NUMA & Placement
+## NUMA & Placement
 
 In a **Non-Uniform Memory Access (NUMA)** system, each CPU socket or node has local memory with lower latency than remote memory. First-touch policy often allocates a page near the thread that first writes it. Migrating threads without pages, or concentrating allocation on one node, can create remote traffic and uneven pressure.
 
@@ -178,7 +183,7 @@ node 1 cpus: 4 5 6 7
 node 1 size: 16122 MB
 ```
 
-## 9. Kernel Allocators: Buddy, Slab & SLUB
+## Kernel Allocators: Buddy, Slab & SLUB
 
 The kernel needs both page-sized blocks and small objects. The **buddy allocator** manages physically contiguous blocks in powers of two. Splitting a larger block produces two buddies; freeing can coalesce buddies when both are available. This is fast but can suffer fragmentation, especially when long-lived allocations pin scattered pages.
 
@@ -191,7 +196,7 @@ head -n 8 /proc/slabinfo
 slabtop -o
 ```
 
-Expected fields include active objects, total objects, object size, and slabs. A steadily increasing object count tied to one cache during an authorized stress test suggests a missing release path.
+Expected fields include active objects, total objects, object size, and slabs. A steadily increasing object count tied to one cache under steady load suggests a missing release path.
 
 **The deliberate break:** a process's memory usage reads as the resident figure a tool reports — that is what it is using, and summing those figures gives what the machine is using.
 
@@ -199,7 +204,7 @@ Pages are **shared, copy-on-write, file-backed and cached**, so resident size co
 
 **How you'd spot it:** sum resident size across processes and compare it to physical memory; a total larger than the installed RAM is the double-counting stating itself plainly. For "what would I get back", the measures that answer are proportional set size and the anonymous-versus-file-backed split. And read slowness with plenty of free memory as thrashing rather than shortage — the major fault rate names that directly, where the free-memory figure never will.
 
-## 11. Troubleshooting & Evidence Interpretation
+## Troubleshooting & Evidence Interpretation
 
 Memory incidents require classification before remediation. “Out of memory” may mean process address-space exhaustion, cgroup limit enforcement, system-wide commit exhaustion, physical-memory pressure, kernel allocation failure, or fragmentation of a required contiguous order. “Segmentation fault” may mean an unmapped address, a write to read-only memory, execution from an NX page, stack exhaustion, or a lifetime bug.
 

@@ -1,0 +1,51 @@
+# Sidecar for assets/os-internals/va-translation-x86-64.svg
+# Schema: docs/templates/Crook2Root Style Bible.md → "Asset sidecars"
+# Written by va-translation-x86-64.py: edit the generator, not this file.
+
+slug: va-translation-x86-64
+title: "Translating 0x00007f10abcd1234: four 9-bit table indexes and a 12-bit offset, walked from CR3 to the frame"
+tier: 2
+kind: diagram
+treatment: static (note) + interactive (website)
+archetype: A
+status: draft
+created: 2026-09-27
+author: Claude (Crook2Root design system)
+files:
+  - path: assets/os-internals/va-translation-x86-64.svg
+    variant: static
+    viewbox: 0 0 720 450
+  - path: assets/os-internals/va-translation-x86-64.interactive.svg
+    variant: interactive
+    viewbox: 0 0 720 628
+  - path: assets/os-internals/va-translation-x86-64.py
+    variant: source
+
+style:
+  tokens: docs/templates/c2r-tokens.css
+  shared: docs/scripts/c2rkit.py
+  territory_default: foundations
+  accent_only: true
+  glow: false
+  narrow_variant: "not needed: drawn at 720 px, the note column"
+  emphasis: "the 12-bit offset that passes through unchanged, and the entry each index selects"
+  resting_frame: the whole address and the whole walk (static asset)
+
+used_in:
+  - note: OS Internals/OS Theory and Architecture/Memory Management and Paging.md
+
+accessibility:
+  static:
+    title_id: vat-s-title
+    desc_id: vat-s-desc
+  interactive:
+    title_id: vat-i-title
+    desc_id: vat-i-desc
+    fields: "the six bit fields, keyboard focusable"
+
+facts:
+  source: "the note's example address 0x00007f10abcd1234 and its offset, parsed from the note"
+  layout: "x86-64 4-level paging: 47-39, 38-30, 29-21, 20-12 index; 11-0 offset; 63-48 sign-extend"
+  verified: "The generator splits the address, asserts it is canonical, the offset is 0x234, and the indexes are 254, 66, 350 and 209, each within a 512-entry table."
+
+regenerate: "python3 assets/os-internals/va-translation-x86-64.py && python3 docs/scripts/svg-lint.py assets/os-internals/va-translation-x86-64.svg assets/os-internals/va-translation-x86-64.interactive.svg"

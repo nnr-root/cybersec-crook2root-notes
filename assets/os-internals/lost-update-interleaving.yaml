@@ -1,0 +1,51 @@
+# Sidecar for assets/os-internals/lost-update-interleaving.svg
+# Schema: docs/templates/Crook2Root Style Bible.md → "Asset sidecars"
+# Written by lost-update-interleaving.py: edit the generator, not this file.
+
+slug: lost-update-interleaving
+title: "counter++ run by two threads: without a lock one increment is lost (42), with a mutex both land (43)"
+tier: 2
+kind: diagram
+treatment: static (note) + interactive (website)
+archetype: B
+status: draft
+created: 2026-09-27
+author: Claude (Crook2Root design system)
+files:
+  - path: assets/os-internals/lost-update-interleaving.svg
+    variant: static
+    viewbox: 0 0 720 464
+  - path: assets/os-internals/lost-update-interleaving.interactive.svg
+    variant: interactive
+    viewbox: 0 0 720 642
+  - path: assets/os-internals/lost-update-interleaving.py
+    variant: source
+
+style:
+  tokens: docs/templates/c2r-tokens.css
+  shared: docs/scripts/c2rkit.py
+  territory_default: foundations
+  accent_only: true
+  glow: false
+  narrow_variant: "not needed: drawn at 720 px, the note column"
+  emphasis: the second store overwriting the first in the unsynchronized schedule
+  resting_frame: both schedules side by side (static asset)
+
+used_in:
+  - note: OS Internals/OS Theory and Architecture/Theory of Processes and Threads.md
+
+accessibility:
+  static:
+    title_id: lui-s-title
+    desc_id: lui-s-desc
+  interactive:
+    title_id: lui-i-title
+    desc_id: lui-i-desc
+    fields: "the two schedules, keyboard focusable"
+
+facts:
+  source: "the note's ThreadSanitizer example (counter.c:18, counter++) and its starting value"
+  model: "one register per thread; LOAD, ADD, STORE; a mutex forbids access while another thread holds it"
+  verified: "The generator executes both schedules and asserts the race ends at 42 and the locked schedule at 43, with the lost update at the final store."
+
+regenerate: "python3 assets/os-internals/lost-update-interleaving.py && python3 docs/scripts/svg-lint.py assets/os-internals/lost-update-interleaving.svg assets/os-internals/lost-update-interleaving.interactive.svg"

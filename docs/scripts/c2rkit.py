@@ -276,15 +276,17 @@ def write_sidecar(path, data, header):
 
 def note_sidecar(here, slug, title, *, archetype, treatment, files, note, emphasis, resting,
                  a11y, facts, replaces=None, created=None, status="draft"):
-    """The standard sidecar of a note asset. `files` = [(filename, variant, viewbox)]."""
+    """The standard sidecar of a note asset. `files` = [(filename, variant, viewbox)].
+    The domain is the generator's own folder: assets/<domain>/<slug>.py."""
     from datetime import date
+    dom = f"assets/{Path(here).name}"
     data = {"slug": slug, "title": title, "tier": 2, "kind": "diagram", "treatment": treatment,
             "archetype": archetype, "status": status, "created": created or date.today().isoformat(),
             "author": "Claude (Crook2Root design system)"}
     if replaces:
         data["replaces"] = replaces
-    data["files"] = [dict({"path": f"assets/networking/{f}", "variant": v}, **({"viewbox": vb} if vb else {}))
-                     for f, v, vb in files] + [{"path": f"assets/networking/{slug}.py", "variant": "source"}]
+    data["files"] = [dict({"path": f"{dom}/{f}", "variant": v}, **({"viewbox": vb} if vb else {}))
+                     for f, v, vb in files] + [{"path": f"{dom}/{slug}.py", "variant": "source"}]
     data["style"] = {"tokens": "docs/templates/c2r-tokens.css", "shared": "docs/scripts/c2rkit.py",
                      "territory_default": "foundations", "accent_only": True, "glow": False,
                      "narrow_variant": "not needed: drawn at 720 px, the note column",
@@ -292,10 +294,10 @@ def note_sidecar(here, slug, title, *, archetype, treatment, files, note, emphas
     data["used_in"] = [{"note": note}]
     data["accessibility"] = a11y
     data["facts"] = facts
-    data["regenerate"] = (f"python3 assets/networking/{slug}.py && python3 docs/scripts/svg-lint.py "
-                          + " ".join(f"assets/networking/{f}" for f, _, _ in files))
+    data["regenerate"] = (f"python3 {dom}/{slug}.py && python3 docs/scripts/svg-lint.py "
+                          + " ".join(f"{dom}/{f}" for f, _, _ in files))
     write_sidecar(Path(here) / f"{slug}.yaml", data,
-                  f"# Sidecar for assets/networking/{slug}.svg\n"
+                  f"# Sidecar for {dom}/{slug}.svg\n"
                   f"# Schema: docs/templates/Crook2Root Style Bible.md → \"Asset sidecars\"\n"
                   f"# Written by {slug}.py: edit the generator, not this file.")
 

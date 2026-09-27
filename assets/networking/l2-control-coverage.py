@@ -232,7 +232,7 @@ def _interactive_overlay(p, ids, ct, ch, H):
 
 def main():
     out = [static().save(HERE / f"{SLUG}.svg"), interactive().save(HERE / f"{SLUG}.interactive.svg")]
-    note_sidecar(HERE, SLUG, TITLE, archetype="matrix",
+    note_sidecar(HERE, SLUG, TITLE, archetype="matrix", created="2026-09-26",
                  treatment="static (note) + interactive (website)",
                  files=[(f"{SLUG}.svg", "static", f"0 0 720 {cyr(5) + 74:g}"),
                         (f"{SLUG}.interactive.svg", "interactive", None)],
