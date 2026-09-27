@@ -1,0 +1,50 @@
+# Sidecar for assets/networking/mtr-hop-latency.svg
+# Schema: docs/templates/Crook2Root Style Bible.md → "Asset sidecars"
+# Written by mtr-hop-latency.py: edit the generator, not this file.
+
+slug: mtr-hop-latency
+title: "An mtr report drawn per hop: latency, jitter and loss enter at hop 4 and persist to the destination"
+tier: 2
+kind: diagram
+treatment: static (note) + interactive (website)
+archetype: B
+status: draft
+created: 2026-09-27
+author: Claude (Crook2Root design system)
+files:
+  - path: assets/networking/mtr-hop-latency.svg
+    variant: static
+    viewbox: 0 0 720 436
+  - path: assets/networking/mtr-hop-latency.interactive.svg
+    variant: interactive
+    viewbox: 0 0 720 614
+  - path: assets/networking/mtr-hop-latency.py
+    variant: source
+
+style:
+  tokens: docs/templates/c2r-tokens.css
+  shared: docs/scripts/c2rkit.py
+  territory_default: foundations
+  accent_only: true
+  glow: false
+  narrow_variant: "not needed: drawn at 720 px, the note column"
+  emphasis: the step at hop 4 and its persistence to the destination
+  resting_frame: all five hops (static asset)
+
+used_in:
+  - note: "Networking/Network Analysis & Troubleshooting/Performance & Latency Analysis.md"
+
+accessibility:
+  static:
+    title_id: mtr-s-title
+    desc_id: mtr-s-desc
+  interactive:
+    title_id: mtr-i-title
+    desc_id: mtr-i-desc
+    fields: "the five hops, keyboard focusable"
+
+facts:
+  source: "the note's mtr --report output, parsed from the note"
+  verified: "The generator parses the five hops and asserts hops 1-3 are clean and under 10 ms, the average jumps by more than 80 ms at hop 4 with loss and a tenfold standard deviation, and the destination carries the same impairment."
+
+regenerate: "python3 assets/networking/mtr-hop-latency.py && python3 docs/scripts/svg-lint.py assets/networking/mtr-hop-latency.svg assets/networking/mtr-hop-latency.interactive.svg"

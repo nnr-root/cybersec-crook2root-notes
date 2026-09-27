@@ -1,0 +1,51 @@
+# Sidecar for assets/networking/pmtu-probe-sizes.svg
+# Schema: docs/templates/Crook2Root Style Bible.md → "Asset sidecars"
+# Written by pmtu-probe-sizes.py: edit the generator, not this file.
+
+slug: pmtu-probe-sizes
+title: "A PMTU black hole in bytes: packets up to 1,428 bytes arrive, 1,500-byte packets vanish, and the limit lies between"
+tier: 2
+kind: diagram
+treatment: static (note) + interactive (website)
+archetype: A
+status: draft
+created: 2026-09-27
+author: Claude (Crook2Root design system)
+files:
+  - path: assets/networking/pmtu-probe-sizes.svg
+    variant: static
+    viewbox: 0 0 720 404
+  - path: assets/networking/pmtu-probe-sizes.interactive.svg
+    variant: interactive
+    viewbox: 0 0 720 582
+  - path: assets/networking/pmtu-probe-sizes.py
+    variant: source
+
+style:
+  tokens: docs/templates/c2r-tokens.css
+  shared: docs/scripts/c2rkit.py
+  territory_default: foundations
+  accent_only: true
+  glow: false
+  narrow_variant: "not needed: drawn at 720 px, the note column"
+  emphasis: "the band between 1,428 and 1,500 bytes where the path's limit must lie"
+  resting_frame: all four packets (static asset)
+
+used_in:
+  - note: "Networking/Network Analysis & Troubleshooting/Structured Network Troubleshooting.md"
+
+accessibility:
+  static:
+    title_id: pms-s-title
+    desc_id: pms-s-desc
+  interactive:
+    title_id: pms-i-title
+    desc_id: pms-i-desc
+    fields: "the four packets, keyboard focusable"
+
+facts:
+  source: "the note's two Don't-Fragment probes and their results, parsed from the note"
+  sizes: "IPv4 20, ICMP 8, TCP 20; Ethernet MTU 1,500 so MSS 1,460"
+  verified: "The generator asserts 1400 + 28 = 1,428 arrives, 1472 + 28 = 1,500 is lost, and derives the bound 1,428 <= limit < 1,500 from those two results."
+
+regenerate: "python3 assets/networking/pmtu-probe-sizes.py && python3 docs/scripts/svg-lint.py assets/networking/pmtu-probe-sizes.svg assets/networking/pmtu-probe-sizes.interactive.svg"

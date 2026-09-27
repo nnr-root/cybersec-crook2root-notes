@@ -6,6 +6,7 @@ tags:
   - cyber/networking/analysis
   - type/technique
   - difficulty/medium
+visual-verified: 2026-09-27
 Domain:
   - "[[Network Analysis & Troubleshooting]]"
 Color: "#42D4F4"
@@ -58,6 +59,7 @@ Node 1: 203.0.113.20:80
 GET /login HTTP/1.1
 Host: track.meridian.test
 User-Agent: curl/8.4.0
+Accept: */*
 
 HTTP/1.1 200 OK
 Content-Type: text/html
@@ -69,19 +71,27 @@ Reassembly is what makes a capture *readable*. For cleartext protocols it recons
 The essential idea for organizing analysis is the **conversation** view — a summary of every endpoint pair, with packet and byte counts:
 
 ```bash
-tshark -r capture.pcap -q -z conv,tcp
+tshark -r capture.pcap -q -z conv,ip
 ```
 
 Expected excerpt:
 
 ```text
-                           |       <-      | |       ->      | |     Total     |
-                           | Frames  Bytes | | Frames  Bytes | | Frames  Bytes |
-10.10.10.22    <-> 93.184... |    412  512340 | |    288   28104 | |    700  540444 |
-10.10.10.99    <-> 185.22... |  88291 14000000| |  44102  3200000| | 132393 17200000|
+================================================================================
+IPv4 Conversations
+Filter:<No Filter>
+                                               |       <-      | |       ->      | |     Total     |
+                                               | Frames  Bytes | | Frames  Bytes | | Frames  Bytes |
+10.10.10.99          <-> 198.51.100.77           5061 334 kB      10112 14 MB       15173 14 MB
+10.10.10.22          <-> 203.0.113.20             412 512 kB        288 28 kB         700 540 kB
 ```
 
-The second row jumps out: a host moving 17 MB in a conversation, heavily outbound, to an unfamiliar address. The conversation view surfaces the anomaly that packet-by-packet reading would never reveal — this is analysis at the pattern scope.
+Read the arrows before the numbers. For each pair, `<-` counts what was sent *to* the first address and `->` what the first address sent. The second row is an ordinary workstation fetching a page: most of the bytes arrive, in `<-`, and the little that leaves is requests and acknowledgements. The first row is the opposite shape. `10.10.10.99` sent 14 MB to an address outside the organisation, in ten thousand full-size frames, and what came back was five thousand frames averaging 66 bytes — acknowledgements, and nothing else.
+
+That asymmetry is the finding, and it needed no payload: a host that uploads fourteen megabytes to an unfamiliar destination and receives only receipts is sending something away. The conversation view surfaces what packet-by-packet reading would never reveal — this is analysis at the pattern scope. (Recent `tshark` versions print the byte columns in rounded units and add *Relative Start* and *Duration* columns, trimmed here.)
+
+![[conversation-direction.svg|The two conversations split by direction, with the average frame size each way. 10.10.10.22 with 203.0.113.20 received 512 kB in frames averaging about 1,240 bytes and sent 28 kB in frames under 100 bytes: a download. 10.10.10.99 with 198.51.100.77 sent 14 MB in near-full frames of about 1,400 bytes and received 334 kB in frames averaging 66 bytes: acknowledgements only.]]
+*Data travels in full frames and acknowledgements in small ones, so frame size alone tells you which way a conversation's bytes flowed.*
 
 ## Baselines: Knowing What Normal Looks Like
 

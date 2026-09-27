@@ -1,0 +1,218 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 634" width="720" height="634"
+     role="group" aria-labelledby="spv-i-title spv-i-desc" data-c2r-asset="switch-port-visibility">
+  <title id="spv-i-title">An unfiltered capture on an ordinary switch port: your own traffic and the flooded frames, nothing else</title>
+  <desc id="spv-i-desc">What happened on the VLAN during the capture, sorted by how the switch delivers it. Three lines of the capture are unicast between the capture host, 10.10.10.14, and 203.0.113.20: the switch sent them because this port owns that MAC address. Two are ARP requests and one is an IPv6 router solicitation: broadcast and link-local multicast, flooded to every port. Everything else never arrived. The ARP replies were unicast back to whoever asked, and WS-030 and DC01 exchanged several megabytes between two other ports. A capture full of plausible traffic, and none of the conversation the responder was looking for.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .node        { cursor: pointer; outline: none; transition: opacity 160ms ease; }
+    .node .hl    { transition: stroke 160ms ease, fill-opacity 160ms ease; }
+    .detail-card { opacity: 0; pointer-events: none; transition: opacity 160ms ease; }
+    .card   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-accent, #E8B04C); stroke-opacity: 0.45; stroke-width: 1; }
+    .notch  { fill: var(--c2r-surface, #1B2026); }
+    .k      { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; }
+    .v      { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; }
+    .g      { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .g-hl   { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 500; }
+    .c-t    { fill: var(--c2r-text, #E6E8EE); font-size: 14px; font-weight: 600; }
+    .c-m    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .rule-l { stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .idle   { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; }
+    @media (prefers-reduced-motion: reduce) { .node, .node .hl, .detail-card { transition: none; } }
+    .row     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .row-x   { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; stroke-dasharray: 4 3; }
+    .sep     { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .yes     { fill: var(--c2r-text-soft, #C9CED6); }
+    .no      { fill: none; stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.5; }
+    .col-h   { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .grp     { fill: var(--c2r-text, #E6E8EE); font-size: 11.5px; font-weight: 600; }
+    .grp-a   { fill: var(--c2r-accent, #E8B04C); font-size: 11.5px; font-weight: 600; }
+    .w       { fill: var(--c2r-text, #E6E8EE); font-size: 12px; }
+    .w-x     { fill: var(--c2r-text-soft, #C9CED6); font-size: 12px; }
+    .how     { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .n       { fill: var(--c2r-text-soft, #C9CED6); font-size: 11px; }
+    .n-a     { fill: var(--c2r-accent, #E8B04C); font-size: 11px; font-weight: 600; }
+    .read    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .read-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+    .node:hover .hl,
+    svg:not(:has(.node:hover)) .node:focus .hl,
+    svg[data-active="own"] #spv-i-node-own .hl,
+    svg[data-active="bcast"] #spv-i-node-bcast .hl,
+    svg[data-active="mcast"] #spv-i-node-mcast .hl,
+    svg[data-active="reply"] #spv-i-node-reply .hl,
+    svg[data-active="peer"] #spv-i-node-peer .hl { stroke: var(--c2r-accent, #E8B04C); }
+    svg:has(.node:hover) .node:not(:hover),
+    svg:not(:has(.node:hover)):has(.node:focus) .node:not(:focus),
+    svg[data-active] .node { opacity: 0.55; }
+    svg[data-active="own"] #spv-i-node-own, svg[data-active="bcast"] #spv-i-node-bcast, svg[data-active="mcast"] #spv-i-node-mcast, svg[data-active="reply"] #spv-i-node-reply, svg[data-active="peer"] #spv-i-node-peer { opacity: 1; }
+    svg:has(#spv-i-node-own:hover) #spv-i-detail-own,
+    svg:not(:has(.node:hover)):has(#spv-i-node-own:focus) #spv-i-detail-own,
+    svg[data-active="own"] #spv-i-detail-own,
+    svg:has(#spv-i-node-bcast:hover) #spv-i-detail-bcast,
+    svg:not(:has(.node:hover)):has(#spv-i-node-bcast:focus) #spv-i-detail-bcast,
+    svg[data-active="bcast"] #spv-i-detail-bcast,
+    svg:has(#spv-i-node-mcast:hover) #spv-i-detail-mcast,
+    svg:not(:has(.node:hover)):has(#spv-i-node-mcast:focus) #spv-i-detail-mcast,
+    svg[data-active="mcast"] #spv-i-detail-mcast,
+    svg:has(#spv-i-node-reply:hover) #spv-i-detail-reply,
+    svg:not(:has(.node:hover)):has(#spv-i-node-reply:focus) #spv-i-detail-reply,
+    svg[data-active="reply"] #spv-i-detail-reply,
+    svg:has(#spv-i-node-peer:hover) #spv-i-detail-peer,
+    svg:not(:has(.node:hover)):has(#spv-i-node-peer:focus) #spv-i-detail-peer,
+    svg[data-active="peer"] #spv-i-detail-peer { opacity: 1; }
+    #spv-i-idle { transition: opacity 160ms ease; }
+    svg:has(.node:hover) #spv-i-idle, svg:has(.node:focus) #spv-i-idle, svg[data-active] #spv-i-idle { opacity: 0; }
+    
+  ]]></style>
+  <rect class="bg" width="720" height="634" rx="8"/>
+  <text class="title" x="40" y="42">What this switch port was sent <tspan class="sub" dx="8">tcpdump, no filter, promiscuous mode, no mirror</tspan></text>
+  <text class="col-h" x="574" y="84">in the capture</text>
+  <text class="col-h" x="40" y="84">on the VLAN during the capture</text>
+  <text class="grp" x="40" y="106">reached this port</text>
+  <g id="spv-i-node-own" class="node" tabindex="0" aria-label="Your own traffic, 3 lines" aria-describedby="spv-i-detail-own">
+    <rect class="row hl" x="40.5" y="118.5" width="639" height="37" rx="6"/>
+    <text class="w mono" x="56" y="135">10.10.10.14 ↔ 203.0.113.20, HTTPS</text>
+    <text class="how" x="56" y="149">unicast to this port's MAC</text>
+    <circle class="yes" cx="580" cy="136.5" r="5"/>
+    <text class="n mono" x="592" y="140.5">3 lines</text>
+  </g>
+  <g id="spv-i-node-bcast" class="node" tabindex="0" aria-label="ARP requests, 2 lines" aria-describedby="spv-i-detail-bcast">
+    <rect class="row hl" x="40.5" y="164.5" width="639" height="37" rx="6"/>
+    <text class="w mono" x="56" y="181">ARP requests</text>
+    <text class="how" x="56" y="195">broadcast: flooded to every port</text>
+    <circle class="yes" cx="580" cy="182.5" r="5"/>
+    <text class="n mono" x="592" y="186.5">2 lines</text>
+  </g>
+  <g id="spv-i-node-mcast" class="node" tabindex="0" aria-label="IPv6 router solicitation, 1 line" aria-describedby="spv-i-detail-mcast">
+    <rect class="row hl" x="40.5" y="210.5" width="639" height="37" rx="6"/>
+    <text class="w mono" x="56" y="227">IPv6 router solicitation</text>
+    <text class="how" x="56" y="241">link-local multicast: flooded</text>
+    <circle class="yes" cx="580" cy="228.5" r="5"/>
+    <text class="n mono" x="592" y="232.5">1 line</text>
+  </g>
+  <line class="sep" x1="40" y1="260" x2="680" y2="260"/>
+  <text class="grp-a" x="40" y="284">never reached this port</text>
+  <g id="spv-i-node-reply" class="node" tabindex="0" aria-label="The ARP replies, never here" aria-describedby="spv-i-detail-reply">
+    <rect class="row-x hl" x="40.5" y="296.5" width="639" height="37" rx="6"/>
+    <text class="w-x mono" x="56" y="313">the ARP replies</text>
+    <text class="how" x="56" y="327">unicast to whoever asked</text>
+    <circle class="no" cx="580" cy="314.5" r="5"/>
+    <text class="n-a" x="592" y="318.5">none</text>
+  </g>
+  <g id="spv-i-node-peer" class="node" tabindex="0" aria-label="WS-030 ↔ DC01, never here" aria-describedby="spv-i-detail-peer">
+    <rect class="row-x hl" x="40.5" y="342.5" width="639" height="37" rx="6"/>
+    <text class="w-x mono" x="56" y="359">WS-030 ↔ DC01, several MB</text>
+    <text class="how" x="56" y="373">unicast between two other ports</text>
+    <circle class="no" cx="580" cy="360.5" r="5"/>
+    <text class="n-a" x="592" y="364.5">none</text>
+  </g>
+  <text class="read" x="40" y="410"><tspan class="read-a">Promiscuous mode cannot ask for frames the switch never sends. </tspan>The capture</text>
+  <text class="read" x="40" y="430">describes this port — to see WS-030 and DC01 you need a mirror, a tap, or a place in their path.</text>
+  <text id="spv-i-idle" class="idle" x="360" y="543" text-anchor="middle">Hover a row, or Tab to it, to see how the switch delivered it.</text>
+  <g id="spv-i-cards">
+    <g id="spv-i-detail-own" class="detail-card">
+      <rect class="card" x="40.5" y="464.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M191 465.5 L200 455.5 L209 465.5 Z"/>
+      <path class="card" d="M191 464.5 L200 455.5 L209 464.5" fill="none"/>
+      <text class="c-t" x="62" y="496">Your own traffic</text>
+      <text class="c-m mono" x="658" y="496" text-anchor="end">3 lines</text>
+      <line class="rule-l" x1="62" y1="512.5" x2="658" y2="512.5"/>
+      <text class="k" x="62" y="540">delivered</text>
+      <text class="v mono" x="190" y="540">unicast</text>
+      <text class="g" x="390" y="540">this port owns the destination MAC</text>
+      <text class="k" x="62" y="565">tells you</text>
+      <text class="v mono" x="190" y="565">about this host</text>
+      <text class="g" x="390" y="565">and nothing about the segment</text>
+    </g>
+    <g id="spv-i-detail-bcast" class="detail-card">
+      <rect class="card" x="40.5" y="464.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M191 465.5 L200 455.5 L209 465.5 Z"/>
+      <path class="card" d="M191 464.5 L200 455.5 L209 464.5" fill="none"/>
+      <text class="c-t" x="62" y="496">ARP requests</text>
+      <text class="c-m mono" x="658" y="496" text-anchor="end">2 lines</text>
+      <line class="rule-l" x1="62" y1="512.5" x2="658" y2="512.5"/>
+      <text class="k" x="62" y="540">delivered</text>
+      <text class="v mono" x="190" y="540">broadcast</text>
+      <text class="g" x="390" y="540">every port gets a copy</text>
+      <text class="k" x="62" y="565">but</text>
+      <text class="v mono" x="190" y="565">only the questions</text>
+      <text class="g-hl" x="390" y="565">the answers are unicast</text>
+    </g>
+    <g id="spv-i-detail-mcast" class="detail-card">
+      <rect class="card" x="40.5" y="464.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M191 465.5 L200 455.5 L209 465.5 Z"/>
+      <path class="card" d="M191 464.5 L200 455.5 L209 464.5" fill="none"/>
+      <text class="c-t" x="62" y="496">IPv6 router solicitation</text>
+      <text class="c-m mono" x="658" y="496" text-anchor="end">1 line</text>
+      <line class="rule-l" x1="62" y1="512.5" x2="658" y2="512.5"/>
+      <text class="k" x="62" y="540">to</text>
+      <text class="v mono" x="190" y="540">ff02::2</text>
+      <text class="g" x="390" y="540">all routers, link-local scope</text>
+      <text class="k" x="62" y="565">delivered</text>
+      <text class="v mono" x="190" y="565">flooded</text>
+      <text class="g" x="390" y="565">like a broadcast on this switch</text>
+    </g>
+    <g id="spv-i-detail-reply" class="detail-card">
+      <rect class="card" x="40.5" y="464.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M191 465.5 L200 455.5 L209 465.5 Z"/>
+      <path class="card" d="M191 464.5 L200 455.5 L209 464.5" fill="none"/>
+      <text class="c-t" x="62" y="496">The ARP replies</text>
+      <text class="c-m mono" x="658" y="496" text-anchor="end">never here</text>
+      <line class="rule-l" x1="62" y1="512.5" x2="658" y2="512.5"/>
+      <text class="k" x="62" y="540">delivered</text>
+      <text class="v mono" x="190" y="540">unicast</text>
+      <text class="g-hl" x="390" y="540">straight back to the asker</text>
+      <text class="k" x="62" y="565">so</text>
+      <text class="v mono" x="190" y="565">half of every ARP exchange</text>
+      <text class="g" x="390" y="565">is missing from this capture</text>
+    </g>
+    <g id="spv-i-detail-peer" class="detail-card">
+      <rect class="card" x="40.5" y="464.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M191 465.5 L200 455.5 L209 465.5 Z"/>
+      <path class="card" d="M191 464.5 L200 455.5 L209 464.5" fill="none"/>
+      <text class="c-t" x="62" y="496">WS-030 ↔ DC01</text>
+      <text class="c-m mono" x="658" y="496" text-anchor="end">never here</text>
+      <line class="rule-l" x1="62" y1="512.5" x2="658" y2="512.5"/>
+      <text class="k" x="62" y="540">delivered</text>
+      <text class="v mono" x="190" y="540">unicast</text>
+      <text class="g-hl" x="390" y="540">between two other ports</text>
+      <text class="k" x="62" y="565">size</text>
+      <text class="v mono" x="190" y="565">several megabytes</text>
+      <text class="g-hl" x="390" y="565">not one byte captured</text>
+      <text class="k" x="62" y="590">to see it</text>
+      <text class="v mono" x="190" y="590">SPAN, tap, or chokepoint</text>
+      <text class="g" x="390" y="590">not a tcpdump flag</text>
+    </g>
+  </g>
+</svg>

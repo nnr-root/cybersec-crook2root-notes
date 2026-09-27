@@ -6,6 +6,7 @@ tags:
   - cyber/networking/analysis
   - type/technique
   - difficulty/medium
+visual-verified: 2026-09-27
 Domain:
   - "[[Network Analysis & Troubleshooting]]"
 Color: "#42D4F4"
@@ -51,12 +52,15 @@ Promiscuous mode tells your NIC to stop discarding frames not addressed to it. I
 10.10.10.14.52418 > 203.0.113.20.443: Flags [.], ack 1, win 502
 203.0.113.20.443 > 10.10.10.14.52418: Flags [P.], seq 1:1449, length 1448
 ARP, Request who-has 10.10.10.30 tell 10.10.10.1, length 28
-ARP, Reply 10.10.10.30 is-at 00:00:5e:00:53:1e, length 28
+ARP, Request who-has 10.10.10.1 tell 10.10.10.30, length 28
 10.10.10.14.52418 > 203.0.113.20.443: Flags [.], ack 1449, win 501
 IP6 fe80::200:5eff:fe00:5330 > ff02::2: ICMP6, router solicitation
 ```
 
-Every unicast line has `10.10.10.14` on one side of it — the capture host's own address. The `ARP` and IPv6 multicast lines are there because those are flooded to every port by design. `WS-030` and `DC01` exchanged several megabytes during this capture and not one byte of it appears, because the switch had no reason to send it here.
+Every unicast line has `10.10.10.14` on one side of it — the capture host's own address. The `ARP` and IPv6 multicast lines are there because those are flooded to every port by design — and notice that both ARP lines are *requests*. The replies to them are unicast to whoever asked, so this port never sees them either. `WS-030` and `DC01` exchanged several megabytes during this capture and not one byte of it appears, because the switch had no reason to send it here.
+
+![[switch-port-visibility.svg|What happened on the VLAN during the capture, sorted by how the switch delivers it. Reached this port: three unicast lines between the capture host 10.10.10.14 and 203.0.113.20, two ARP requests flooded as broadcast, and one IPv6 router solicitation flooded as link-local multicast. Never reached this port: the ARP replies, unicast back to whoever asked, and the several-megabyte WS-030 to DC01 transfer, unicast between two other ports.]]
+*A switch sends a port its own unicast and everything flooded — the conversation you came to capture is in neither.*
 
 The mistake this causes is worse than an empty capture, because the capture is not empty. It is full of plausible traffic, and a responder who concludes "I captured the segment and the traffic you describe never happened" has stated something about their switch port and attributed it to the network.
 
@@ -83,9 +87,9 @@ They are also **two different languages**, which is the mechanical reason the co
 | SYN only | `tcp[tcpflags] & tcp-syn != 0` | `tcp.flags.syn == 1 && tcp.flags.ack == 0` |
 | not this subnet | `not net 10.10.10.0/24` | `!(ip.addr == 10.10.10.0/24)` |
 
-The two columns are close enough to look interchangeable and are not. Typing a display filter into `tcpdump` fails loudly, which is harmless. The reverse is the dangerous direction: `tcp port 443` typed into Wireshark's display-filter bar is accepted as a valid *expression* — `tcp`, `port` and `443` parse — and shows you a subset of packets that has nothing to do with what you asked for, with no error to warn you.
+The two columns are close enough to look interchangeable and are not, but crossing them is the harmless mistake, because it fails loudly in both directions: `tcpdump` rejects `ip.addr == 10.10.10.14` with a syntax error, and Wireshark's display-filter bar turns red on `tcp port 443` and refuses to apply it, since its grammar needs an operator between a field and a value.
 
-Only one of these two mistakes announces itself, which is worth knowing before an incident rather than during one.
+The expensive mistake is a filter that is perfectly valid and narrower than the question. `tcp port 443` records an HTTPS conversation completely — and silently omits the ICMP `fragmentation needed` message a router sends back about it, because that packet's own protocol is ICMP, not TCP, even though it quotes port 443 inside. That is the one packet that explains a large transfer stalling while small requests succeed, and a capture filter written to "focus on the HTTPS traffic" discarded it before anyone looked. No error is raised, because nothing went wrong: the filter did exactly what it said.
 
 The practical rule: **use a capture filter to control volume on a busy link** (you cannot record everything on a gigabit link, and recording irrelevant traffic buries the signal), and **use display filters to explore** what you captured. The danger of an overly narrow capture filter is that you discard the very packet that would have explained the problem — the retransmission, the reset, the error — so on anything but the busiest links, capture broadly and filter the display narrowly.
 

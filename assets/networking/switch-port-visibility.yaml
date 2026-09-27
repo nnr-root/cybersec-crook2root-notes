@@ -1,0 +1,51 @@
+# Sidecar for assets/networking/switch-port-visibility.svg
+# Schema: docs/templates/Crook2Root Style Bible.md → "Asset sidecars"
+# Written by switch-port-visibility.py: edit the generator, not this file.
+
+slug: switch-port-visibility
+title: "An unfiltered capture on an ordinary switch port: your own traffic and the flooded frames, nothing else"
+tier: 2
+kind: diagram
+treatment: static (note) + interactive (website)
+archetype: E
+status: draft
+created: 2026-09-27
+author: Claude (Crook2Root design system)
+files:
+  - path: assets/networking/switch-port-visibility.svg
+    variant: static
+    viewbox: 0 0 720 456
+  - path: assets/networking/switch-port-visibility.interactive.svg
+    variant: interactive
+    viewbox: 0 0 720 634
+  - path: assets/networking/switch-port-visibility.py
+    variant: source
+
+style:
+  tokens: docs/templates/c2r-tokens.css
+  shared: docs/scripts/c2rkit.py
+  territory_default: foundations
+  accent_only: true
+  glow: false
+  narrow_variant: "not needed: drawn at 720 px, the note column"
+  emphasis: the two kinds of traffic that never reached the port
+  resting_frame: all five kinds of traffic (static asset)
+
+used_in:
+  - note: "Networking/Network Analysis & Troubleshooting/Packet Capture & Analysis.md"
+
+accessibility:
+  static:
+    title_id: spv-s-title
+    desc_id: spv-s-desc
+  interactive:
+    title_id: spv-i-title
+    desc_id: spv-i-desc
+    fields: "the five kinds of traffic, keyboard focusable"
+
+facts:
+  source: "the note's unfiltered tcpdump excerpt, parsed from the note"
+  rule: a switch sends unicast to the owning port only; broadcast and link-local multicast to all
+  verified: "The generator classifies the six lines and asserts three are unicast involving 10.10.10.14, two are ARP requests, one is ff02:: multicast, and no ARP reply appears."
+
+regenerate: "python3 assets/networking/switch-port-visibility.py && python3 docs/scripts/svg-lint.py assets/networking/switch-port-visibility.svg assets/networking/switch-port-visibility.interactive.svg"

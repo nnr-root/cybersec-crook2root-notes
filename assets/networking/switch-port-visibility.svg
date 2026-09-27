@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 456" width="720" height="456"
+     role="img" aria-labelledby="spv-s-title spv-s-desc" data-c2r-asset="switch-port-visibility">
+  <title id="spv-s-title">An unfiltered capture on an ordinary switch port: your own traffic and the flooded frames, nothing else</title>
+  <desc id="spv-s-desc">What happened on the VLAN during the capture, sorted by how the switch delivers it. Three lines of the capture are unicast between the capture host, 10.10.10.14, and 203.0.113.20: the switch sent them because this port owns that MAC address. Two are ARP requests and one is an IPv6 router solicitation: broadcast and link-local multicast, flooded to every port. Everything else never arrived. The ARP replies were unicast back to whoever asked, and WS-030 and DC01 exchanged several megabytes between two other ports. A capture full of plausible traffic, and none of the conversation the responder was looking for.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .row     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .row-x   { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; stroke-dasharray: 4 3; }
+    .sep     { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .yes     { fill: var(--c2r-text-soft, #C9CED6); }
+    .no      { fill: none; stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.5; }
+    .col-h   { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .grp     { fill: var(--c2r-text, #E6E8EE); font-size: 11.5px; font-weight: 600; }
+    .grp-a   { fill: var(--c2r-accent, #E8B04C); font-size: 11.5px; font-weight: 600; }
+    .w       { fill: var(--c2r-text, #E6E8EE); font-size: 12px; }
+    .w-x     { fill: var(--c2r-text-soft, #C9CED6); font-size: 12px; }
+    .how     { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .n       { fill: var(--c2r-text-soft, #C9CED6); font-size: 11px; }
+    .n-a     { fill: var(--c2r-accent, #E8B04C); font-size: 11px; font-weight: 600; }
+    .read    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .read-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+  ]]></style>
+  <rect class="bg" width="720" height="456" rx="8"/>
+  <text class="title" x="40" y="42">What this switch port was sent <tspan class="sub" dx="8">tcpdump, no filter, promiscuous mode, no mirror</tspan></text>
+  <text class="col-h" x="574" y="84">in the capture</text>
+  <text class="col-h" x="40" y="84">on the VLAN during the capture</text>
+  <text class="grp" x="40" y="106">reached this port</text>
+  <g id="spv-s-r-own">
+    <rect class="row hl" x="40.5" y="118.5" width="639" height="37" rx="6"/>
+    <text class="w mono" x="56" y="135">10.10.10.14 ↔ 203.0.113.20, HTTPS</text>
+    <text class="how" x="56" y="149">unicast to this port's MAC</text>
+    <circle class="yes" cx="580" cy="136.5" r="5"/>
+    <text class="n mono" x="592" y="140.5">3 lines</text>
+  </g>
+  <g id="spv-s-r-bcast">
+    <rect class="row hl" x="40.5" y="164.5" width="639" height="37" rx="6"/>
+    <text class="w mono" x="56" y="181">ARP requests</text>
+    <text class="how" x="56" y="195">broadcast: flooded to every port</text>
+    <circle class="yes" cx="580" cy="182.5" r="5"/>
+    <text class="n mono" x="592" y="186.5">2 lines</text>
+  </g>
+  <g id="spv-s-r-mcast">
+    <rect class="row hl" x="40.5" y="210.5" width="639" height="37" rx="6"/>
+    <text class="w mono" x="56" y="227">IPv6 router solicitation</text>
+    <text class="how" x="56" y="241">link-local multicast: flooded</text>
+    <circle class="yes" cx="580" cy="228.5" r="5"/>
+    <text class="n mono" x="592" y="232.5">1 line</text>
+  </g>
+  <line class="sep" x1="40" y1="260" x2="680" y2="260"/>
+  <text class="grp-a" x="40" y="284">never reached this port</text>
+  <g id="spv-s-r-reply">
+    <rect class="row-x hl" x="40.5" y="296.5" width="639" height="37" rx="6"/>
+    <text class="w-x mono" x="56" y="313">the ARP replies</text>
+    <text class="how" x="56" y="327">unicast to whoever asked</text>
+    <circle class="no" cx="580" cy="314.5" r="5"/>
+    <text class="n-a" x="592" y="318.5">none</text>
+  </g>
+  <g id="spv-s-r-peer">
+    <rect class="row-x hl" x="40.5" y="342.5" width="639" height="37" rx="6"/>
+    <text class="w-x mono" x="56" y="359">WS-030 ↔ DC01, several MB</text>
+    <text class="how" x="56" y="373">unicast between two other ports</text>
+    <circle class="no" cx="580" cy="360.5" r="5"/>
+    <text class="n-a" x="592" y="364.5">none</text>
+  </g>
+  <text class="read" x="40" y="410"><tspan class="read-a">Promiscuous mode cannot ask for frames the switch never sends. </tspan>The capture</text>
+  <text class="read" x="40" y="430">describes this port — to see WS-030 and DC01 you need a mirror, a tap, or a place in their path.</text>
+</svg>

@@ -6,6 +6,7 @@ tags:
   - cyber/networking/analysis
   - type/technique
   - difficulty/medium
+visual-verified: 2026-09-27
 Domain:
   - "[[Network Analysis & Troubleshooting]]"
 Color: "#42D4F4"
@@ -65,7 +66,7 @@ Expected excerpt:
 rtt min/avg/max/mdev = 11.204/14.882/48.201/7.113 ms
 ```
 
-Read all four values. `avg` is the typical delay. `max` far above `avg`, and a large `mdev` (mean deviation), indicate **jitter** — inconsistent latency, the killer for real-time media even when the average looks fine. A steady 40 ms is fine for a call; an average of 15 ms that spikes to 48 ms is not.
+Read all four values. `avg` is the typical delay. `max` far above `avg`, and a large `mdev` (mean deviation), indicate **jitter** — inconsistent latency, the killer for real-time media even when the average looks fine. A steady 40 ms is easier on a call than an average of 15 ms that swings to 48, because the receiving end has to buffer for the worst delay it sees, not the average one.
 
 **Throughput** is measured by an active test that actually moves data:
 
@@ -82,7 +83,7 @@ Expected excerpt:
 
 935 Mbits/sec on a gigabit link is healthy. If throughput is far below the link's bandwidth, the bottleneck is elsewhere — loss, latency (via the bandwidth-delay product from the transport branch), a slow endpoint, or a constrained device on the path.
 
-**The bandwidth-delay product** ties latency and throughput together, and explains a frequent mystery: on a high-latency link, throughput is capped by how much data can be in flight (the window) divided by the round-trip time. A gigabit link with 100 ms latency and a too-small window delivers a fraction of its capacity — and the fix is tuning the window, not adding bandwidth. This is why "we have a fast link but transfers are slow" is so often a latency-and-windowing problem, not a capacity one.
+**The bandwidth-delay product** ties latency and throughput together, and explains a frequent mystery: on a high-latency link, throughput is capped by how much data can be in flight (the window) divided by the round-trip time. A gigabit link with 100 ms latency and a 64 KiB window delivers 65,536 bytes per round trip, about 5.2 Mbit/s — half a percent of its capacity. Filling it takes 12.5 MB in flight, and the fix is tuning the window, not adding bandwidth. This is why "we have a fast link but transfers are slow" is so often a latency-and-windowing problem, not a capacity one.
 
 ## Finding Where the Slowness Is
 
@@ -105,6 +106,9 @@ HOST: workstation          Loss%   Snt   Last   Avg  Best  Wrst StDev
 
 The story is at hop 4: latency jumps from 9 ms to 88 ms and loss and jitter appear, and both persist to the destination. That hop is where the problem enters. Critically — and this is the persistent misreading from the ICMP leaf — **only impairment that continues to the destination matters.** Loss at an intermediate hop that does *not* persist to later hops is a reporting artifact (that hop deprioritizing ICMP), not a real problem. Here it persists, so it is real.
 
+![[mtr-hop-latency.svg|Five hops on one latency axis, each showing best to worst, the average plus and minus one standard deviation, and loss. Hops 1 to 3 sit under 10 ms with no loss. At hop 4, 192.0.2.23, the average jumps by 82 ms to 91 ms with a 12 ms standard deviation and 2.1 percent loss, and the destination shows the same impairment.]]
+*The step, the jitter and the loss all begin at hop 4 and are still present at the destination — that persistence is what makes them real.*
+
 ```mermaid
 flowchart LR
     A["Symptom: 'slow'"] --> B{"Which metric?"}
@@ -119,9 +123,9 @@ flowchart LR
 
 **The deliberate break:** "the network is slow" invites adding bandwidth, because bandwidth is the number everyone in the conversation understands.
 
-Four distinct metrics hide inside that word and only one of them is capacity, so the reflex fixes the problem roughly a quarter of the time. In a security context it does something worse than waste money: a saturated link is equally consistent with a backup job, an exfiltration transfer and a volumetric attack, and "we need more bandwidth" closes the investigation before anyone has established which. The upgrade then arrives, the symptom eases, and the cause is never named.
+Four distinct metrics hide inside that word and only one of them is capacity, so the reflex fixes only the case where capacity really was the limit. In a security context it does something worse than waste money: a saturated link is equally consistent with a backup job, an exfiltration transfer and a volumetric attack, and "we need more bandwidth" closes the investigation before anyone has established which. The upgrade then arrives, the symptom eases, and the cause is never named.
 
-**How you'd spot it:** refuse to act on "slow" until it has resolved into one of the four numbers — bandwidth, throughput, latency or loss — because each points at a different fix. Then ask the ownership question: a link at capacity with no accountable owner for the traffic is the shape of both exfiltration and a flood, and what separates them is which flow, to which host, in what pattern. None of those questions are answerable from a megabits figure.
+**How you'd spot it:** refuse to act on "slow" until it has resolved into one of the four numbers — bandwidth, throughput, latency or jitter, with loss checked alongside because it degrades the rest — since each points at a different fix. Then ask the ownership question: a link at capacity with no accountable owner for the traffic is the shape of both exfiltration and a flood, and what separates them is which flow, to which host, in what pattern. None of those questions are answerable from a megabits figure.
 
 ## Security Implications
 

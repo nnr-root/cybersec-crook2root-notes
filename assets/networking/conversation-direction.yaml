@@ -1,0 +1,51 @@
+# Sidecar for assets/networking/conversation-direction.svg
+# Schema: docs/templates/Crook2Root Style Bible.md → "Asset sidecars"
+# Written by conversation-direction.py: edit the generator, not this file.
+
+slug: conversation-direction
+title: "Two conversations read by direction: a page download and a fourteen-megabyte upload answered only by acknowledgements"
+tier: 2
+kind: diagram
+treatment: static (note) + interactive (website)
+archetype: E
+status: draft
+created: 2026-09-27
+author: Claude (Crook2Root design system)
+files:
+  - path: assets/networking/conversation-direction.svg
+    variant: static
+    viewbox: 0 0 720 416
+  - path: assets/networking/conversation-direction.interactive.svg
+    variant: interactive
+    viewbox: 0 0 720 594
+  - path: assets/networking/conversation-direction.py
+    variant: source
+
+style:
+  tokens: docs/templates/c2r-tokens.css
+  shared: docs/scripts/c2rkit.py
+  territory_default: foundations
+  accent_only: true
+  glow: false
+  narrow_variant: "not needed: drawn at 720 px, the note column"
+  emphasis: "10.10.10.99's outbound direction: near-full frames out, acknowledgements back"
+  resting_frame: "both conversations, both directions (static asset)"
+
+used_in:
+  - note: "Networking/Network Analysis & Troubleshooting/Traffic Analysis & Flow Inspection.md"
+
+accessibility:
+  static:
+    title_id: cvd-s-title
+    desc_id: cvd-s-desc
+  interactive:
+    title_id: cvd-i-title
+    desc_id: cvd-i-desc
+    fields: "the two conversations, keyboard focusable"
+
+facts:
+  source: "the note's tshark -z conv,ip excerpt, parsed from the note"
+  columns: "<- = frames and bytes sent to the first address; -> = sent by it"
+  verified: "The generator checks the frame columns sum to the totals, then asserts the download is inbound-heavy with small outbound frames and the other conversation sends over forty times more than it receives, in near-full frames, answered by frames under 70 bytes."
+
+regenerate: "python3 assets/networking/conversation-direction.py && python3 docs/scripts/svg-lint.py assets/networking/conversation-direction.svg assets/networking/conversation-direction.interactive.svg"

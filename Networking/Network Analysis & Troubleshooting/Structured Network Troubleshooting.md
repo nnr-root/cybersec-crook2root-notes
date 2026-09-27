@@ -6,6 +6,7 @@ tags:
   - cyber/networking/analysis
   - type/technique
   - difficulty/medium
+visual-verified: 2026-09-27
 Domain:
   - "[[Network Analysis & Troubleshooting]]"
 Color: "#42D4F4"
@@ -122,13 +123,13 @@ curl -sS -o /dev/null -w '%{http_code} %{size_download}\n' --max-time 10 https:/
 ```
 
 ```text
-200 1274
+200 612
 curl: (28) Operation timed out after 10001 milliseconds with 0 bytes received
 ```
 
 The site is not down. The small page returns; the large one hangs with **zero bytes received**, after a TLS handshake that plainly completed. An application that was broken would return a `500`, or an error page, or something — a response that stalls before the first byte of body, only on the larger resource, is not a symptom applications produce.
 
-This is the PMTU black hole from [[Encapsulation & Protocol Data Units]], and confirming it takes one more command:
+This is the PMTU black hole from **Encapsulation & Protocol Data Units**, and confirming it takes one more command:
 
 ```bash
 ping -M do -s 1472 -c 2 203.0.113.20
@@ -140,7 +141,12 @@ ping -M do -s 1400 -c 2 203.0.113.20
 2 packets transmitted, 2 received, 0% packet loss
 ```
 
-A 1472-byte payload with Don't Fragment set vanishes silently while 1400 gets through, so something on the path drops oversized packets without returning the ICMP message that would have told the sender to send smaller ones. The handshake and the small page fit; the large response does not.
+A 1472-byte payload with Don't Fragment set — a 1,500-byte packet once the 20-byte IP and 8-byte ICMP headers are added — vanishes silently while 1400 (1,428 bytes) gets through, so the path's limit lies somewhere between the two, and something on it drops oversized packets without returning the ICMP message that would have told the sender to send smaller ones. The small page travels in packets under that limit; the large response is sent in full-size segments, and every one of them is dropped.
+
+![[pmtu-probe-sizes.svg|Four packets drawn to scale against the 1,500-byte link MTU, headers shaded. The default ping is 84 bytes and arrives. The Don't-Fragment probe of 1,428 bytes arrives. The 1,500-byte probe is dropped with no ICMP message back, and so is every full-size 1,500-byte TCP segment of the large response. The path's limit lies somewhere from 1,428 up to 1,499 bytes.]]
+*Two probes bracket the limit; a 64-byte ping never could, because it only tests reachability, not size.*
+
+The handshake survived for the same reason the small page did, and it is worth being exact about why: this server's certificate chain is short enough that its first flight fits under the limit. With a typical two-certificate chain, that flight runs past 1,500 bytes and the same fault stalls the TLS handshake itself — the other common face of a black hole, and the one that looks most like a certificate problem.
 
 Three things about this case are worth keeping. The symptom named the wrong thing — "the site is down" was a site that was up. Every layered check passed, and the table's last line would have sent this to the application team, who would have found nothing and sent it back. And the fault was in Layer 3, *below* the pivot, in the one respect the ping at the top did not test: a 64-byte ping proves reachability and says nothing about size. Passing a layer means passing the test you ran, not the layer.
 

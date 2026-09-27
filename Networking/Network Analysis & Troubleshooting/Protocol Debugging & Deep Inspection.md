@@ -49,11 +49,14 @@ tshark -r handshake.pcap -Y 'tls.handshake' -T fields \
 Expected excerpt:
 
 ```text
-1    1    0x0303       # ClientHello
-2    2    0x0303       # ServerHello
-2    11   0x0303       # Certificate
-5    15                # CertificateVerify
+4	1	0x0303
+6	2,11,12,14	0x0303
+8	16	
 ```
+
+This is a TLS 1.2 handshake, and reading it means knowing what the numbers are. Frame 4 is the ClientHello (type 1). Frame 6 carries four handshake messages in one reassembled TCP payload — ServerHello (2), Certificate (11), ServerKeyExchange (12) and ServerHelloDone (14) — which is why `tshark` prints them as one comma-separated list, and why the version column appears once: only the Hello messages carry that field. Frame 8 is the client's key exchange (16). Both sides' Finished messages are there too, but they are sent after ChangeCipherSpec, already encrypted, so they have no readable type and print nothing at all.
+
+The same command against a TLS 1.3 server prints only types 1 and 2, because everything after the ServerHello — the certificate included — is encrypted. That is not a failed handshake, and mistaking it for one is the first misreading this view invites.
 
 Debugging a failed TLS handshake means knowing the expected sequence (ClientHello → ServerHello → Certificate → key exchange → Finished, from the HTTPS leaf) and finding where the capture diverges. If the ServerHello never appears, the server rejected the ClientHello — perhaps no shared cipher, a mismatch visible by comparing the client's offered ciphers against the server's configuration. If it fails after the Certificate, it is validation — the deviation localizes the cause to a specific step, and the fix follows from which step failed.
 
@@ -69,11 +72,11 @@ Expected excerpt:
 Errors (2)
     Malformed Packet (Exception occurred)
 Warnings (14)
-    TCP Retransmission
     TCP Previous segment not captured
-Notes (31)
-    TCP Dup ACK
     TCP Zero Window
+Notes (31)
+    TCP Retransmission
+    TCP Dup ACK
 ```
 
 Each entry is a lead. `TCP Zero Window` means a receiver's buffer filled and it told the sender to stop — an endpoint-side bottleneck, from the transport branch. `TCP Previous segment not captured` means the capture itself missed packets (a capture-point problem, from the capture leaf) or genuine loss. Reading these correctly requires knowing what each protocol event means — the Expert flags where to look, but the analyst's protocol knowledge interprets it.

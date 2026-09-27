@@ -66,7 +66,7 @@ nc -vz track.meridian.test 443
 Expected excerpt:
 
 ```text
-Connection to track.meridian.test (203.0.113.20) 443 port [tcp/*] succeeded!
+Connection to track.meridian.test (203.0.113.20) 443 port [tcp/https] succeeded!
 ```
 
 An open port is positive proof the host is up *and* the service is listening — a stronger, more useful result than ping, because it tests what you actually care about.
@@ -83,7 +83,7 @@ PING 203.0.113.20 (203.0.113.20) 56(84) bytes of data.
 --- 203.0.113.20 ping statistics ---
 3 packets transmitted, 0 received, 100% packet loss, time 2043ms
 
-Connection to 203.0.113.20 443 port [tcp/*] succeeded!
+Connection to 203.0.113.20 443 port [tcp/https] succeeded!
 ```
 
 `100% packet loss` sits directly above `succeeded`. Both results are correct and they are answers to different questions: the first says no ICMP echo reply came back, the second says a TCP handshake completed. Only one of those was ever a question about whether the host was up.

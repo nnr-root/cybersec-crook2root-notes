@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 416" width="720" height="416"
+     role="img" aria-labelledby="cvd-s-title cvd-s-desc" data-c2r-asset="conversation-direction">
+  <title id="cvd-s-title">Two conversations read by direction: a page download and a fourteen-megabyte upload answered only by acknowledgements</title>
+  <desc id="cvd-s-desc">The two rows of the note's conversation table, split by direction. For 10.10.10.22 talking to 203.0.113.20, 512 kB arrived in 412 frames averaging about 1,243 bytes, and 28 kB left in 288 frames averaging about 97 bytes: requests and acknowledgements, the ordinary shape of a download. For 10.10.10.99 talking to 198.51.100.77, the shape is reversed: 14 MB left in 10,112 near-full frames averaging about 1,384 bytes, and only 334 kB came back in 5,061 frames averaging about 66 bytes — acknowledgements and nothing else. No payload was read to see this.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .row     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .row-a   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; }
+    .track   { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .bar     { fill: var(--c2r-text-soft, #C9CED6); fill-opacity: 0.35; stroke: var(--c2r-text-soft, #C9CED6); stroke-width: 1; }
+    .bar-a   { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.35; stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; }
+    .col-h   { fill: var(--c2r-text, #E6E8EE); font-size: 11.5px; font-weight: 600; }
+    .col-q   { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .pa      { fill: var(--c2r-text, #E6E8EE); font-size: 12px; }
+    .pb      { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .big     { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .big-a   { fill: var(--c2r-accent, #E8B04C); font-size: 13px; font-weight: 600; }
+    .q       { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .q-a     { fill: var(--c2r-accent, #E8B04C); font-size: 10.5px; font-weight: 600; }
+    .ax      { fill: var(--c2r-muted, #9BA3AF); font-size: 9.5px; }
+    .read    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .read-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+  ]]></style>
+  <rect class="bg" width="720" height="416" rx="8"/>
+  <text class="title" x="40" y="42">Which way the bytes went <tspan class="sub" dx="8">tshark -z conv,ip · split by direction, average frame size</tspan></text>
+  <text class="col-h" x="150" y="82">&lt;-  arrived at the first address</text>
+  <text class="col-h" x="412" y="82">-&gt;  sent by the first address</text>
+  <text class="ax" x="56" y="98">bytes / frame</text>
+  <text class="ax mono" x="150" y="98" text-anchor="start">0</text>
+  <text class="ax mono" x="268" y="98" text-anchor="middle">750</text>
+  <text class="ax mono" x="386" y="98" text-anchor="middle">1,500</text>
+  <text class="ax mono" x="412" y="98" text-anchor="start">0</text>
+  <text class="ax mono" x="530" y="98" text-anchor="middle">750</text>
+  <text class="ax mono" x="648" y="98" text-anchor="middle">1,500</text>
+  <g id="cvd-s-c-up">
+    <rect class="row-a hl" x="40.5" y="108.5" width="639" height="106" rx="6"/>
+    <text class="pa mono" x="56" y="138">10.10.10.99</text>
+    <text class="pb" x="56" y="154">with</text>
+    <text class="pb mono" x="56" y="170">198.51.100.77</text>
+    <text class="big mono" x="150" y="138">334 kB</text>
+    <text class="q" x="226" y="138">in 5,061 frames</text>
+    <rect class="track" x="150.5" y="152.5" width="235" height="13" rx="2"/>
+    <rect class="bar hl" x="150.5" y="152.5" width="9.4" height="13" rx="2"/>
+    <text class="q" x="150" y="182">≈ 66 bytes per frame · acknowledgements</text>
+    <text class="big-a mono" x="412" y="138">14 MB</text>
+    <text class="q" x="488" y="138">in 10,112 frames</text>
+    <rect class="track" x="412.5" y="152.5" width="235" height="13" rx="2"/>
+    <rect class="bar-a hl" x="412.5" y="152.5" width="216.8" height="13" rx="2"/>
+    <text class="q-a" x="412" y="182">≈ 1,384 bytes per frame · data</text>
+  </g>
+  <g id="cvd-s-c-down">
+    <rect class="row hl" x="40.5" y="226.5" width="639" height="106" rx="6"/>
+    <text class="pa mono" x="56" y="256">10.10.10.22</text>
+    <text class="pb" x="56" y="272">with</text>
+    <text class="pb mono" x="56" y="288">203.0.113.20</text>
+    <text class="big mono" x="150" y="256">512 kB</text>
+    <text class="q" x="226" y="256">in 412 frames</text>
+    <rect class="track" x="150.5" y="270.5" width="235" height="13" rx="2"/>
+    <rect class="bar hl" x="150.5" y="270.5" width="194.5" height="13" rx="2"/>
+    <text class="q" x="150" y="300">≈ 1,243 bytes per frame · data</text>
+    <text class="big mono" x="412" y="256">28 kB</text>
+    <text class="q" x="488" y="256">in 288 frames</text>
+    <rect class="track" x="412.5" y="270.5" width="235" height="13" rx="2"/>
+    <rect class="bar hl" x="412.5" y="270.5" width="14.3" height="13" rx="2"/>
+    <text class="q" x="412" y="300">≈ 97 bytes per frame · requests and acks</text>
+  </g>
+  <text class="read" x="40" y="370"><tspan class="read-a">The shape is the finding. </tspan>A download brings big frames in and sends small ones out; 10.10.10.99 sent</text>
+  <text class="read" x="40" y="390">about 42 times more than it received, to an outside address, and got back only receipts.</text>
+</svg>

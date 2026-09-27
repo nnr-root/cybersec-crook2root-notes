@@ -1,0 +1,306 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 614" width="720" height="614"
+     role="group" aria-labelledby="mtr-i-title mtr-i-desc" data-c2r-asset="mtr-hop-latency">
+  <title id="mtr-i-title">An mtr report drawn per hop: latency, jitter and loss enter at hop 4 and persist to the destination</title>
+  <desc id="mtr-i-desc">Five hops from the workstation to 192.0.2.10, thirty probes each, on one latency axis from 0 to 150 milliseconds. For each hop a thin line spans best to worst, a band spans the average plus and minus one standard deviation, and a dot marks the average. Hops 1 to 3 sit under 10 milliseconds with tight bands and no loss. At hop 4, 192.0.2.23, the average jumps to 91 milliseconds, the worst probe reaches 140, the standard deviation grows to 12, and 2.1 percent of probes are lost. The destination shows the same: 91 milliseconds average and 2.0 percent loss. Because the impairment continues to the destination, it is real, and it enters at hop 4.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .node        { cursor: pointer; outline: none; transition: opacity 160ms ease; }
+    .node .hl    { transition: stroke 160ms ease, fill-opacity 160ms ease; }
+    .detail-card { opacity: 0; pointer-events: none; transition: opacity 160ms ease; }
+    .card   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-accent, #E8B04C); stroke-opacity: 0.45; stroke-width: 1; }
+    .notch  { fill: var(--c2r-surface, #1B2026); }
+    .k      { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; }
+    .v      { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; }
+    .g      { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .g-hl   { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 500; }
+    .c-t    { fill: var(--c2r-text, #E6E8EE); font-size: 14px; font-weight: 600; }
+    .c-m    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .rule-l { stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .idle   { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; }
+    @media (prefers-reduced-motion: reduce) { .node, .node .hl, .detail-card { transition: none; } }
+    .grid    { stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .axis    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .rng     { stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1.25; }
+    .rng-a   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; }
+    .sd      { fill: var(--c2r-text-soft, #C9CED6); fill-opacity: 0.35; }
+    .sd-a    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.35; }
+    .avg     { fill: var(--c2r-text, #E6E8EE); }
+    .avg-a   { fill: var(--c2r-accent, #E8B04C); }
+    .row     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .row-a   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; }
+    .step    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; stroke-dasharray: 3 3; fill: none; }
+    .step-h  { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .hn      { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .ad      { fill: var(--c2r-text, #E6E8EE); font-size: 11.5px; }
+    .ax      { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .col-h   { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .ls      { fill: var(--c2r-text-soft, #C9CED6); font-size: 11px; }
+    .ls-a    { fill: var(--c2r-accent, #E8B04C); font-size: 11px; font-weight: 600; }
+    .note-a  { fill: var(--c2r-accent, #E8B04C); font-size: 11px; font-weight: 600; }
+    .read    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .read-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+    .node:hover .hl,
+    svg:not(:has(.node:hover)) .node:focus .hl,
+    svg[data-active="1"] #mtr-i-node-1 .hl,
+    svg[data-active="2"] #mtr-i-node-2 .hl,
+    svg[data-active="3"] #mtr-i-node-3 .hl,
+    svg[data-active="4"] #mtr-i-node-4 .hl,
+    svg[data-active="5"] #mtr-i-node-5 .hl { stroke: var(--c2r-accent, #E8B04C); }
+    svg:has(.node:hover) .node:not(:hover),
+    svg:not(:has(.node:hover)):has(.node:focus) .node:not(:focus),
+    svg[data-active] .node { opacity: 0.55; }
+    svg[data-active="1"] #mtr-i-node-1, svg[data-active="2"] #mtr-i-node-2, svg[data-active="3"] #mtr-i-node-3, svg[data-active="4"] #mtr-i-node-4, svg[data-active="5"] #mtr-i-node-5 { opacity: 1; }
+    svg:has(#mtr-i-node-1:hover) #mtr-i-detail-1,
+    svg:not(:has(.node:hover)):has(#mtr-i-node-1:focus) #mtr-i-detail-1,
+    svg[data-active="1"] #mtr-i-detail-1,
+    svg:has(#mtr-i-node-2:hover) #mtr-i-detail-2,
+    svg:not(:has(.node:hover)):has(#mtr-i-node-2:focus) #mtr-i-detail-2,
+    svg[data-active="2"] #mtr-i-detail-2,
+    svg:has(#mtr-i-node-3:hover) #mtr-i-detail-3,
+    svg:not(:has(.node:hover)):has(#mtr-i-node-3:focus) #mtr-i-detail-3,
+    svg[data-active="3"] #mtr-i-detail-3,
+    svg:has(#mtr-i-node-4:hover) #mtr-i-detail-4,
+    svg:not(:has(.node:hover)):has(#mtr-i-node-4:focus) #mtr-i-detail-4,
+    svg[data-active="4"] #mtr-i-detail-4,
+    svg:has(#mtr-i-node-5:hover) #mtr-i-detail-5,
+    svg:not(:has(.node:hover)):has(#mtr-i-node-5:focus) #mtr-i-detail-5,
+    svg[data-active="5"] #mtr-i-detail-5 { opacity: 1; }
+    #mtr-i-idle { transition: opacity 160ms ease; }
+    svg:has(.node:hover) #mtr-i-idle, svg:has(.node:focus) #mtr-i-idle, svg[data-active] #mtr-i-idle { opacity: 0; }
+    
+  ]]></style>
+  <rect class="bg" width="720" height="614" rx="8"/>
+  <text class="title" x="40" y="42">Where the delay enters <tspan class="sub" dx="8">mtr, 30 probes per hop · best–worst, average ± σ, loss</tspan></text>
+  <line class="grid" x1="246.0" y1="104" x2="246.0" y2="326"/>
+  <text class="ax mono" x="246" y="342" text-anchor="middle">0</text>
+  <line class="grid" x1="304.7" y1="104" x2="304.7" y2="326"/>
+  <text class="ax mono" x="304.667" y="342" text-anchor="middle">25</text>
+  <line class="grid" x1="363.3" y1="104" x2="363.3" y2="326"/>
+  <text class="ax mono" x="363.333" y="342" text-anchor="middle">50</text>
+  <line class="grid" x1="422.0" y1="104" x2="422.0" y2="326"/>
+  <text class="ax mono" x="422" y="342" text-anchor="middle">75</text>
+  <line class="grid" x1="480.7" y1="104" x2="480.7" y2="326"/>
+  <text class="ax mono" x="480.667" y="342" text-anchor="middle">100</text>
+  <line class="grid" x1="539.3" y1="104" x2="539.3" y2="326"/>
+  <text class="ax mono" x="539.333" y="342" text-anchor="middle">125</text>
+  <line class="grid" x1="598.0" y1="104" x2="598.0" y2="326"/>
+  <text class="ax mono" x="598" y="342" text-anchor="middle">150</text>
+  <text class="ax" x="598" y="358" text-anchor="end">milliseconds, round trip</text>
+  <text class="col-h" x="626" y="96">loss</text>
+  <text class="col-h" x="40" y="96">hop</text>
+  <g id="mtr-i-node-1" class="node" tabindex="0" aria-label="Hop 1, 10.10.10.1" aria-describedby="mtr-i-detail-1">
+    <rect class="row hl" x="40.5" y="110.5" width="639" height="35" rx="6"/>
+    <line class="grid" x1="246.0" y1="114" x2="246.0" y2="141"/>
+    <line class="grid" x1="304.7" y1="114" x2="304.7" y2="141"/>
+    <line class="grid" x1="363.3" y1="114" x2="363.3" y2="141"/>
+    <line class="grid" x1="422.0" y1="114" x2="422.0" y2="141"/>
+    <line class="grid" x1="480.7" y1="114" x2="480.7" y2="141"/>
+    <line class="grid" x1="539.3" y1="114" x2="539.3" y2="141"/>
+    <line class="grid" x1="598.0" y1="114" x2="598.0" y2="141"/>
+    <text class="hn mono" x="54" y="132.0">1</text>
+    <text class="ad mono" x="76" y="132.0">10.10.10.1</text>
+    <line class="rng" x1="246.9" y1="128.0" x2="248.8" y2="128.0"/>
+    <line class="rng" x1="246.9" y1="123.0" x2="246.9" y2="133.0"/>
+    <line class="rng" x1="248.8" y1="123.0" x2="248.8" y2="133.0"/>
+    <rect class="sd" x="246.9" y="122.0" width="2.0" height="12" rx="2"/>
+    <circle class="avg" cx="247.4" cy="128.0" r="4"/>
+    <text class="ls mono" x="626" y="132.0">0.0%</text>
+  </g>
+  <g id="mtr-i-node-2" class="node" tabindex="0" aria-label="Hop 2, 10.10.250.1" aria-describedby="mtr-i-detail-2">
+    <rect class="row hl" x="40.5" y="154.5" width="639" height="35" rx="6"/>
+    <line class="grid" x1="246.0" y1="158" x2="246.0" y2="185"/>
+    <line class="grid" x1="304.7" y1="158" x2="304.7" y2="185"/>
+    <line class="grid" x1="363.3" y1="158" x2="363.3" y2="185"/>
+    <line class="grid" x1="422.0" y1="158" x2="422.0" y2="185"/>
+    <line class="grid" x1="480.7" y1="158" x2="480.7" y2="185"/>
+    <line class="grid" x1="539.3" y1="158" x2="539.3" y2="185"/>
+    <line class="grid" x1="598.0" y1="158" x2="598.0" y2="185"/>
+    <text class="hn mono" x="54" y="176.0">2</text>
+    <text class="ad mono" x="76" y="176.0">10.10.250.1</text>
+    <line class="rng" x1="248.3" y1="172.0" x2="250.9" y2="172.0"/>
+    <line class="rng" x1="248.3" y1="167.0" x2="248.3" y2="177.0"/>
+    <line class="rng" x1="250.9" y1="167.0" x2="250.9" y2="177.0"/>
+    <rect class="sd" x="248.3" y="166.0" width="2.0" height="12" rx="2"/>
+    <circle class="avg" cx="248.8" cy="172.0" r="4"/>
+    <text class="ls mono" x="626" y="176.0">0.0%</text>
+  </g>
+  <g id="mtr-i-node-3" class="node" tabindex="0" aria-label="Hop 3, 203.0.113.1" aria-describedby="mtr-i-detail-3">
+    <rect class="row hl" x="40.5" y="198.5" width="639" height="35" rx="6"/>
+    <line class="grid" x1="246.0" y1="202" x2="246.0" y2="229"/>
+    <line class="grid" x1="304.7" y1="202" x2="304.7" y2="229"/>
+    <line class="grid" x1="363.3" y1="202" x2="363.3" y2="229"/>
+    <line class="grid" x1="422.0" y1="202" x2="422.0" y2="229"/>
+    <line class="grid" x1="480.7" y1="202" x2="480.7" y2="229"/>
+    <line class="grid" x1="539.3" y1="202" x2="539.3" y2="229"/>
+    <line class="grid" x1="598.0" y1="202" x2="598.0" y2="229"/>
+    <text class="hn mono" x="54" y="220.0">3</text>
+    <text class="ad mono" x="76" y="220.0">203.0.113.1</text>
+    <line class="rng" x1="266.7" y1="216.0" x2="269.7" y2="216.0"/>
+    <line class="rng" x1="266.7" y1="211.0" x2="266.7" y2="221.0"/>
+    <line class="rng" x1="269.7" y1="211.0" x2="269.7" y2="221.0"/>
+    <rect class="sd" x="266.9" y="210.0" width="2.0" height="12" rx="2"/>
+    <circle class="avg" cx="267.6" cy="216.0" r="4"/>
+    <text class="ls mono" x="626" y="220.0">0.0%</text>
+  </g>
+  <g id="mtr-i-node-4" class="node" tabindex="0" aria-label="Hop 4, 192.0.2.23" aria-describedby="mtr-i-detail-4">
+    <rect class="row-a hl" x="40.5" y="242.5" width="639" height="35" rx="6"/>
+    <line class="grid" x1="246.0" y1="246" x2="246.0" y2="273"/>
+    <line class="grid" x1="304.7" y1="246" x2="304.7" y2="273"/>
+    <line class="grid" x1="363.3" y1="246" x2="363.3" y2="273"/>
+    <line class="grid" x1="422.0" y1="246" x2="422.0" y2="273"/>
+    <line class="grid" x1="480.7" y1="246" x2="480.7" y2="273"/>
+    <line class="grid" x1="539.3" y1="246" x2="539.3" y2="273"/>
+    <line class="grid" x1="598.0" y1="246" x2="598.0" y2="273"/>
+    <text class="hn mono" x="54" y="264.0">4</text>
+    <text class="ad mono" x="76" y="264.0">192.0.2.23</text>
+    <line class="rng-a" x1="445.5" y1="260.0" x2="575.0" y2="260.0"/>
+    <line class="rng-a" x1="445.5" y1="255.0" x2="445.5" y2="265.0"/>
+    <line class="rng-a" x1="575.0" y1="255.0" x2="575.0" y2="265.0"/>
+    <rect class="sd-a" x="430.9" y="254.0" width="58.2" height="12" rx="2"/>
+    <circle class="avg-a" cx="460.0" cy="260.0" r="4"/>
+    <text class="ls-a mono" x="626" y="264.0">2.1%</text>
+  </g>
+  <g id="mtr-i-node-5" class="node" tabindex="0" aria-label="Hop 5, 192.0.2.10" aria-describedby="mtr-i-detail-5">
+    <rect class="row-a hl" x="40.5" y="286.5" width="639" height="35" rx="6"/>
+    <line class="grid" x1="246.0" y1="290" x2="246.0" y2="317"/>
+    <line class="grid" x1="304.7" y1="290" x2="304.7" y2="317"/>
+    <line class="grid" x1="363.3" y1="290" x2="363.3" y2="317"/>
+    <line class="grid" x1="422.0" y1="290" x2="422.0" y2="317"/>
+    <line class="grid" x1="480.7" y1="290" x2="480.7" y2="317"/>
+    <line class="grid" x1="539.3" y1="290" x2="539.3" y2="317"/>
+    <line class="grid" x1="598.0" y1="290" x2="598.0" y2="317"/>
+    <text class="hn mono" x="54" y="308.0">5</text>
+    <text class="ad mono" x="76" y="308.0">192.0.2.10</text>
+    <line class="rng-a" x1="448.0" y1="304.0" x2="572.0" y2="304.0"/>
+    <line class="rng-a" x1="448.0" y1="299.0" x2="448.0" y2="309.0"/>
+    <line class="rng-a" x1="572.0" y1="299.0" x2="572.0" y2="309.0"/>
+    <rect class="sd-a" x="431.4" y="298.0" width="55.4" height="12" rx="2"/>
+    <circle class="avg-a" cx="459.1" cy="304.0" r="4"/>
+    <text class="ls-a mono" x="626" y="308.0">2.0%</text>
+  </g>
+  <path class="step" d="M274.6 216.0 H460.0 V253.0"/>
+  <path class="step-h" d="M456.0 248.0 L460.0 254.0 L464.0 248.0"/>
+  <text class="note-a" x="363.803" y="210" text-anchor="middle">+82 ms enters here</text>
+  <text class="read" x="40" y="390"><tspan class="read-a">Only impairment that reaches the destination is real. </tspan>Here the jump, the jitter and the loss</text>
+  <text class="read" x="40" y="410">all start at hop 4 and are still there at hop 5 — so hop 4 is where the problem enters.</text>
+  <text id="mtr-i-idle" class="idle" x="360" y="523" text-anchor="middle">Hover a hop, or Tab to it, to read its line of the report.</text>
+  <g id="mtr-i-cards">
+    <g id="mtr-i-detail-1" class="detail-card">
+      <rect class="card" x="40.5" y="444.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M101 445.5 L110 435.5 L119 445.5 Z"/>
+      <path class="card" d="M101 444.5 L110 435.5 L119 444.5" fill="none"/>
+      <text class="c-t" x="62" y="476">Hop 1</text>
+      <text class="c-m mono" x="658" y="476" text-anchor="end">10.10.10.1</text>
+      <line class="rule-l" x1="62" y1="492.5" x2="658" y2="492.5"/>
+      <text class="k" x="62" y="520">average</text>
+      <text class="v mono" x="190" y="520">0.6 ms</text>
+      <text class="g" x="390" y="520">best 0.4 · worst 1.2</text>
+      <text class="k" x="62" y="545">jitter</text>
+      <text class="v mono" x="190" y="545">σ 0.2 ms</text>
+      <text class="g" x="390" y="545">spread of the thirty probes</text>
+      <text class="k" x="62" y="570">loss</text>
+      <text class="v mono" x="190" y="570">0.0%</text>
+      <text class="g" x="390" y="570">the local gateway, under a millisecond</text>
+    </g>
+    <g id="mtr-i-detail-2" class="detail-card">
+      <rect class="card" x="40.5" y="444.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M101 445.5 L110 435.5 L119 445.5 Z"/>
+      <path class="card" d="M101 444.5 L110 435.5 L119 444.5" fill="none"/>
+      <text class="c-t" x="62" y="476">Hop 2</text>
+      <text class="c-m mono" x="658" y="476" text-anchor="end">10.10.250.1</text>
+      <line class="rule-l" x1="62" y1="492.5" x2="658" y2="492.5"/>
+      <text class="k" x="62" y="520">average</text>
+      <text class="v mono" x="190" y="520">1.2 ms</text>
+      <text class="g" x="390" y="520">best 1.0 · worst 2.1</text>
+      <text class="k" x="62" y="545">jitter</text>
+      <text class="v mono" x="190" y="545">σ 0.2 ms</text>
+      <text class="g" x="390" y="545">spread of the thirty probes</text>
+      <text class="k" x="62" y="570">loss</text>
+      <text class="v mono" x="190" y="570">0.0%</text>
+      <text class="g" x="390" y="570">the core, still near</text>
+    </g>
+    <g id="mtr-i-detail-3" class="detail-card">
+      <rect class="card" x="40.5" y="444.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M101 445.5 L110 435.5 L119 445.5 Z"/>
+      <path class="card" d="M101 444.5 L110 435.5 L119 444.5" fill="none"/>
+      <text class="c-t" x="62" y="476">Hop 3</text>
+      <text class="c-m mono" x="658" y="476" text-anchor="end">203.0.113.1</text>
+      <line class="rule-l" x1="62" y1="492.5" x2="658" y2="492.5"/>
+      <text class="k" x="62" y="520">average</text>
+      <text class="v mono" x="190" y="520">9.2 ms</text>
+      <text class="g" x="390" y="520">best 8.8 · worst 10.1</text>
+      <text class="k" x="62" y="545">jitter</text>
+      <text class="v mono" x="190" y="545">σ 0.3 ms</text>
+      <text class="g" x="390" y="545">spread of the thirty probes</text>
+      <text class="k" x="62" y="570">loss</text>
+      <text class="v mono" x="190" y="570">0.0%</text>
+      <text class="g" x="390" y="570">the edge of the provider: 9 ms and clean</text>
+    </g>
+    <g id="mtr-i-detail-4" class="detail-card">
+      <rect class="card" x="40.5" y="444.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M101 445.5 L110 435.5 L119 445.5 Z"/>
+      <path class="card" d="M101 444.5 L110 435.5 L119 444.5" fill="none"/>
+      <text class="c-t" x="62" y="476">Hop 4</text>
+      <text class="c-m mono" x="658" y="476" text-anchor="end">192.0.2.23</text>
+      <line class="rule-l" x1="62" y1="492.5" x2="658" y2="492.5"/>
+      <text class="k" x="62" y="520">average</text>
+      <text class="v mono" x="190" y="520">91.2 ms</text>
+      <text class="g-hl" x="390" y="520">best 85.0 · worst 140.2</text>
+      <text class="k" x="62" y="545">jitter</text>
+      <text class="v mono" x="190" y="545">σ 12.4 ms</text>
+      <text class="g-hl" x="390" y="545">spread of the thirty probes</text>
+      <text class="k" x="62" y="570">loss</text>
+      <text class="v mono" x="190" y="570">2.1%</text>
+      <text class="g-hl" x="390" y="570">impairment appears here</text>
+    </g>
+    <g id="mtr-i-detail-5" class="detail-card">
+      <rect class="card" x="40.5" y="444.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M101 445.5 L110 435.5 L119 445.5 Z"/>
+      <path class="card" d="M101 444.5 L110 435.5 L119 444.5" fill="none"/>
+      <text class="c-t" x="62" y="476">Hop 5</text>
+      <text class="c-m mono" x="658" y="476" text-anchor="end">192.0.2.10</text>
+      <line class="rule-l" x1="62" y1="492.5" x2="658" y2="492.5"/>
+      <text class="k" x="62" y="520">average</text>
+      <text class="v mono" x="190" y="520">90.8 ms</text>
+      <text class="g-hl" x="390" y="520">best 86.1 · worst 138.9</text>
+      <text class="k" x="62" y="545">jitter</text>
+      <text class="v mono" x="190" y="545">σ 11.8 ms</text>
+      <text class="g-hl" x="390" y="545">spread of the thirty probes</text>
+      <text class="k" x="62" y="570">loss</text>
+      <text class="v mono" x="190" y="570">2.0%</text>
+      <text class="g-hl" x="390" y="570">and persists: so it is real</text>
+    </g>
+  </g>
+</svg>
