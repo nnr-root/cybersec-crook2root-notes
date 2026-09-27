@@ -1,0 +1,188 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 608" width="720" height="608"
+     role="img" aria-labelledby="sd-a-title sd-a-desc" data-c2r-asset="static-dead-nexthop">
+  <title id="sd-a-title">A static route outlives its next hop: the route resolves, the packet vanishes</title>
+  <desc id="sd-a-desc">WS-014's routing table has a default route via 10.10.10.1 and a static route for 10.20.0.0/24 via 10.10.10.254. The router at 10.10.10.254 has failed. A packet for 10.20.0.5 matches the static route and is sent towards 10.10.10.254 anyway, and disappears. The three checks from the note, in order: ip route get 10.20.0.5 answers via 10.10.10.254, so the route is intact; ip neigh show 10.10.10.254 answers FAILED, so nothing answers ARP at that address; ping 10.10.10.254 loses every packet. The route's health and the next hop's health are different facts, and a static route never checks the second.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .bar     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .pip     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .pip-n   { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; font-weight: 600; }
+    .pip-fill{ fill: var(--c2r-accent, #E8B04C); }
+    .pip-nd  { fill: var(--c2r-ground, #13171B); font-size: 11px; font-weight: 600; }
+    .st      { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .st-b    { fill: var(--c2r-text, #E6E8EE); font-weight: 600; }
+    .tok     { fill: var(--c2r-accent, #E8B04C); }
+    .host    { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .dead    { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 4 3; }
+    .seg     { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 3; stroke-linecap: round; }
+    .drop    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1.5; }
+    .drop-d  { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1.5; stroke-dasharray: 3 3; }
+    .path-a  { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .x-mark  { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2.25; stroke-linecap: round; fill: none; }
+    .tbl     { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .row-hl  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .d-n     { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 600; }
+    .d-a     { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .t-h     { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .t-v     { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .t-q     { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .seg-l   { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .cmd     { fill: var(--c2r-text-soft, #C9CED6); font-size: 11.5px; }
+    .out     { fill: var(--c2r-text, #E6E8EE); font-size: 11.5px; }
+    .out-a   { fill: var(--c2r-accent, #E8B04C); font-size: 11.5px; font-weight: 600; }
+    .gl      { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .gl-a    { fill: var(--c2r-accent, #E8B04C); font-size: 11px; font-weight: 600; }
+    .drow    { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .read    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .read-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+
+    /* Resting frame (reduced motion, print): the picture the note describes. */
+    .status, .tok { opacity: 0; }
+    .summary { opacity: 1; }
+    .s1-1x, .s2-2x, .s3-3x, .s4-4x, .s5-5x { opacity: 0; }
+    @media (prefers-reduced-motion: no-preference) {
+      .summary { opacity: 0; }
+      @keyframes sd-a-s1-1x { 0.00% { opacity: 0; } 2.67% { opacity: 0; } 4.67% { opacity: 1; } 20.67% { opacity: 1; } 22.67% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s1-1x { animation: sd-a-s1-1x 15s ease-in-out infinite; }
+      @keyframes sd-a-s1-5 { 0.00% { opacity: 0; } 2.67% { opacity: 0; } 4.67% { opacity: 1; } 95.67% { opacity: 1; } 97.67% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s1-5 { animation: sd-a-s1-5 15s ease-in-out infinite; }
+      @keyframes sd-a-s2-2x { 0.00% { opacity: 0; } 22.67% { opacity: 0; } 24.67% { opacity: 1; } 39.33% { opacity: 1; } 41.33% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s2-2x { animation: sd-a-s2-2x 15s ease-in-out infinite; }
+      @keyframes sd-a-s2-5 { 0.00% { opacity: 0; } 22.67% { opacity: 0; } 24.67% { opacity: 1; } 95.67% { opacity: 1; } 97.67% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s2-5 { animation: sd-a-s2-5 15s ease-in-out infinite; }
+      @keyframes sd-a-s3-3x { 0.00% { opacity: 0; } 41.33% { opacity: 0; } 43.33% { opacity: 1; } 56.67% { opacity: 1; } 58.67% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s3-3x { animation: sd-a-s3-3x 15s ease-in-out infinite; }
+      @keyframes sd-a-s3-5 { 0.00% { opacity: 0; } 41.33% { opacity: 0; } 43.33% { opacity: 1; } 95.67% { opacity: 1; } 97.67% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s3-5 { animation: sd-a-s3-5 15s ease-in-out infinite; }
+      @keyframes sd-a-s4-4x { 0.00% { opacity: 0; } 58.67% { opacity: 0; } 60.67% { opacity: 1; } 74.00% { opacity: 1; } 76.00% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s4-4x { animation: sd-a-s4-4x 15s ease-in-out infinite; }
+      @keyframes sd-a-s4-5 { 0.00% { opacity: 0; } 58.67% { opacity: 0; } 60.67% { opacity: 1; } 95.67% { opacity: 1; } 97.67% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s4-5 { animation: sd-a-s4-5 15s ease-in-out infinite; }
+      @keyframes sd-a-s5-5 { 0.00% { opacity: 0; } 76.00% { opacity: 0; } 78.00% { opacity: 1; } 95.67% { opacity: 1; } 97.67% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s5-5 { animation: sd-a-s5-5 15s ease-in-out infinite; }
+      @keyframes sd-a-s5-5x { 0.00% { opacity: 0; } 76.00% { opacity: 0; } 78.00% { opacity: 1; } 95.67% { opacity: 1; } 97.67% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s5-5x { animation: sd-a-s5-5x 15s ease-in-out infinite; }
+      @keyframes sd-a-p1 { 0%, 4.33% { opacity: 0; transform: translate(0px, 0px); } 5.33% { opacity: 1; transform: translate(0px, 0px); } 17.33% { opacity: 1; transform: translate(448px, 0px); } 19.00% { opacity: 1; transform: translate(448px, 0px); } 20.00%, 100% { opacity: 0; transform: translate(448px, 0px); } }
+      .p1 { animation: sd-a-p1 15s ease-in-out infinite; }
+      @keyframes sd-a-p2 { 0%, 23.00% { opacity: 0; transform: translate(0px, 0px); } 24.00% { opacity: 1; transform: translate(0px, 0px); } 29.33% { opacity: 1; transform: translate(0px, 26px); } 31.00% { opacity: 1; transform: translate(0px, 26px); } 32.00%, 100% { opacity: 0; transform: translate(0px, 26px); } }
+      .p2 { animation: sd-a-p2 15s ease-in-out infinite; }
+    }
+    svg:hover .anim, svg[data-paused] .anim { animation-play-state: paused; }
+  ]]></style>
+  <rect class="bg" width="720" height="608" rx="8"/>
+  <text class="title" x="40" y="42">A route is a claim, not a measurement <tspan class="sub" dx="8">the next hop died; the table did not notice</tspan></text>
+  <line class="seg" x1="60" y1="196" x2="660" y2="196"/>
+  <text class="seg-l" x="660" y="188" text-anchor="end">VLAN 10</text>
+  <g id="sd-a-n-ws">
+    <line class="drop" x1="100" y1="162" x2="100" y2="196"/>
+    <rect class="host hl" x="49.5" y="110.5" width="101" height="51" rx="6"/>
+    <text class="d-n" x="100" y="132" text-anchor="middle">WS-014</text>
+    <text class="d-a mono" x="100" y="148" text-anchor="middle">10.10.10.14</text>
+  </g>
+  <rect class="tbl" x="176.5" y="91.5" width="336" height="70" rx="6"/>
+  <text class="t-h" x="188" y="108">WS-014 · ip route</text>
+  <text class="t-q mono" x="188" y="128">default via 10.10.10.1  proto dhcp</text>
+  <rect class="row-hl" x="177" y="136" width="335" height="20"/>
+  <text class="t-v mono" x="188" y="150">10.20.0.0/24 via 10.10.10.254  proto static</text>
+  <g id="sd-a-n-gw">
+    <line class="drop" x1="330" y1="196" x2="330" y2="226"/>
+    <rect class="host hl" x="274.5" y="226.5" width="111" height="49" rx="6"/>
+    <text class="d-n" x="330" y="247" text-anchor="middle">gateway</text>
+    <text class="d-a mono" x="330" y="263" text-anchor="middle">10.10.10.1</text>
+  </g>
+  <g id="sd-a-n-r254">
+    <line class="drop-d" x1="548" y1="196" x2="548" y2="226"/>
+    <rect class="dead hl" x="492.5" y="226.5" width="111" height="49" rx="6"/>
+    <text class="d-n" x="548" y="247" text-anchor="middle">next hop</text>
+    <text class="d-a mono" x="548" y="263" text-anchor="middle">10.10.10.254</text>
+  </g>
+  <path class="x-mark" d="M586 232 l12 12 m0 -12 l-12 12"/>
+  <line class="drop-d" x1="548" y1="276" x2="548" y2="316"/>
+  <rect class="dead" x="492.5" y="316.5" width="111" height="34" rx="6"/>
+  <text class="d-a mono" x="548" y="338" text-anchor="middle">10.20.0.0/24</text>
+  <g class="anim s2-5">
+    <path class="path-a" d="M100 162 V192 H548 V224"/>
+    <text class="gl-a" x="324.0" y="186" text-anchor="middle">to 10.20.0.5, via .254 — and gone</text>
+  </g>
+  <circle class="tok anim p1" cx="100" cy="196" r="5"/>
+  <circle class="tok anim p2" cx="548" cy="196" r="5"/>
+  <text class="t-h" x="40" y="380">three questions, asked separately</text>
+  <g class="anim s3-5">
+    <g id="sd-a-q-0">
+      <rect class="drow hl" x="40.5" y="392.5" width="639" height="29" rx="5"/>
+      <text class="cmd mono" x="54" y="411">ip route get 10.20.0.5</text>
+      <text class="out mono" x="262" y="411">10.20.0.5 via 10.10.10.254</text>
+      <text class="gl" x="666" y="411" text-anchor="end">a route exists</text>
+    </g>
+  </g>
+  <g class="anim s4-5">
+    <g id="sd-a-q-1">
+      <rect class="drow hl" x="40.5" y="428.5" width="639" height="29" rx="5"/>
+      <text class="cmd mono" x="54" y="447">ip neigh show 10.10.10.254</text>
+      <text class="out-a mono" x="262" y="447">10.10.10.254 FAILED</text>
+      <text class="gl-a" x="666" y="447" text-anchor="end">nobody answers ARP</text>
+    </g>
+  </g>
+  <g class="anim s5-5">
+    <g id="sd-a-q-2">
+      <rect class="drow hl" x="40.5" y="464.5" width="639" height="29" rx="5"/>
+      <text class="cmd mono" x="54" y="483">ping -c 2 10.10.10.254</text>
+      <text class="out-a mono" x="262" y="483">2 sent, 0 received · 100% loss</text>
+      <text class="gl-a" x="666" y="483" text-anchor="end">the next hop is gone</text>
+    </g>
+  </g>
+  <g class="anim s5-5">
+    <text class="read" x="40" y="522"><tspan class="read-a">The route is intact; its next hop is not. </tspan>Only the neighbour table records the second fact.</text>
+  </g>
+  <g id="sd-a-status">
+    <rect class="bar" x="40.5" y="552.5" width="639" height="39" rx="8"/>
+    <circle class="pip" cx="62" cy="572" r="9"/><text class="pip-n" x="62" y="576" text-anchor="middle">1</text>
+    <g class="anim s1-5"><circle class="pip-fill" cx="62" cy="572" r="9"/><text class="pip-nd" x="62" y="576" text-anchor="middle">1</text></g>
+    <circle class="pip" cx="90" cy="572" r="9"/><text class="pip-n" x="90" y="576" text-anchor="middle">2</text>
+    <g class="anim s2-5"><circle class="pip-fill" cx="90" cy="572" r="9"/><text class="pip-nd" x="90" y="576" text-anchor="middle">2</text></g>
+    <circle class="pip" cx="118" cy="572" r="9"/><text class="pip-n" x="118" y="576" text-anchor="middle">3</text>
+    <g class="anim s3-5"><circle class="pip-fill" cx="118" cy="572" r="9"/><text class="pip-nd" x="118" y="576" text-anchor="middle">3</text></g>
+    <circle class="pip" cx="146" cy="572" r="9"/><text class="pip-n" x="146" y="576" text-anchor="middle">4</text>
+    <g class="anim s4-5"><circle class="pip-fill" cx="146" cy="572" r="9"/><text class="pip-nd" x="146" y="576" text-anchor="middle">4</text></g>
+    <circle class="pip" cx="174" cy="572" r="9"/><text class="pip-n" x="174" y="576" text-anchor="middle">5</text>
+    <g class="anim s5-5"><circle class="pip-fill" cx="174" cy="572" r="9"/><text class="pip-nd" x="174" y="576" text-anchor="middle">5</text></g>
+    <text class="summary st" x="198" y="577"><tspan class="st-b">route</tspan>: present · <tspan class="st-b">neighbour</tspan>: FAILED · <tspan class="st-b">ping</tspan>: 100% loss</text>
+    <text class="status st anim s1-1x" x="198" y="577"><tspan class="st-b">Match.</tspan> 10.20.0.5 matches the static /24: send to 10.10.10.254.</text>
+    <text class="status st anim s2-2x" x="198" y="577"><tspan class="st-b">Vanish.</tspan> The next hop is dead. The packet goes nowhere, silently.</text>
+    <text class="status st anim s3-3x" x="198" y="577"><tspan class="st-b">Route?</tspan> ip route get: a route exists. The configuration is intact.</text>
+    <text class="status st anim s4-4x" x="198" y="577"><tspan class="st-b">Neighbour?</tspan> ip neigh: FAILED. Nothing answers at 10.10.10.254.</text>
+    <text class="status st anim s5-5x" x="198" y="577"><tspan class="st-b">Ping?</tspan> 100% loss confirms it. Static routing never asked.</text>
+  </g>
+</svg>

@@ -1,0 +1,201 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 710" width="720" height="710"
+     role="group" aria-labelledby="fh-i-title fh-i-desc" data-c2r-asset="fhrp-failover">
+  <title id="fh-i-title">First-hop redundancy: R1 fails, R2 takes over the virtual gateway, and WS-014 notices nothing</title>
+  <desc id="fh-i-desc">Two routers on VLAN 10, R1 at 10.10.10.2 and R2 at 10.10.10.3, share the virtual gateway 10.10.10.1 with the virtual MAC 00:00:5e:00:53:01. WS-014 knows only the virtual address. Step 1: R1 is master, forwards WS-014's traffic and sends hellos to R2. Step 2: R1 fails and its hellos stop. Step 3: R2 enters master state, takes the virtual IP and the same virtual MAC, and sends a gratuitous ARP so the switches learn where that MAC now lives. Step 4: traffic continues through R2. WS-014's neighbour entry for 10.10.10.1 reads identically before and after: lladdr 00:00:5e:00:53:01, REACHABLE.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .node        { cursor: pointer; outline: none; transition: opacity 160ms ease; }
+    .node .hl    { transition: stroke 160ms ease, fill-opacity 160ms ease; }
+    .detail-card { opacity: 0; pointer-events: none; transition: opacity 160ms ease; }
+    .card   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-accent, #E8B04C); stroke-opacity: 0.45; stroke-width: 1; }
+    .notch  { fill: var(--c2r-surface, #1B2026); }
+    .k      { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; }
+    .v      { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; }
+    .g      { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .g-hl   { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 500; }
+    .c-t    { fill: var(--c2r-text, #E6E8EE); font-size: 14px; font-weight: 600; }
+    .c-m    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .rule-l { stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .idle   { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; }
+    @media (prefers-reduced-motion: reduce) { .node, .node .hl, .detail-card { transition: none; } }
+    .host    { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .dead    { fill: var(--c2r-ground, #13171B); fill-opacity: 0.55; stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 4 3; }
+    .seg     { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 3; stroke-linecap: round; }
+    .seg-a   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 3; stroke-linecap: round; }
+    .drop    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1.5; }
+    .hello   { stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1.25; stroke-dasharray: 3 4; fill: none; }
+    .vip     { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.14; stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.5; }
+    .x-mark  { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2.25; stroke-linecap: round; fill: none; }
+    .d-n     { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 600; }
+    .d-a     { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .v-t     { fill: var(--c2r-accent, #E8B04C); font-size: 11px; font-weight: 600; }
+    .v-q     { fill: var(--c2r-text-soft, #C9CED6); font-size: 10.5px; }
+    .log     { fill: var(--c2r-text-soft, #C9CED6); font-size: 10.5px;
+               paint-order: stroke; stroke: var(--c2r-ground, #13171B); stroke-width: 4px; stroke-linejoin: round; }
+    .lab     { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .lab-a   { fill: var(--c2r-accent, #E8B04C); font-size: 11px; font-weight: 600; }
+    .tbl     { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .t-v     { fill: var(--c2r-text, #E6E8EE); font-size: 11.5px; }
+    .t-h     { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .read    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .read-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+    .node:hover .hl,
+    svg:not(:has(.node:hover)) .node:focus .hl,
+    svg[data-active="ws"] #fh-i-node-ws .hl,
+    svg[data-active="r1"] #fh-i-node-r1 .hl,
+    svg[data-active="r2"] #fh-i-node-r2 .hl { stroke: var(--c2r-accent, #E8B04C); }
+    svg:has(.node:hover) .node:not(:hover),
+    svg:not(:has(.node:hover)):has(.node:focus) .node:not(:focus),
+    svg[data-active] .node { opacity: 0.55; }
+    svg[data-active="ws"] #fh-i-node-ws, svg[data-active="r1"] #fh-i-node-r1, svg[data-active="r2"] #fh-i-node-r2 { opacity: 1; }
+    svg:has(#fh-i-node-ws:hover) #fh-i-detail-ws,
+    svg:not(:has(.node:hover)):has(#fh-i-node-ws:focus) #fh-i-detail-ws,
+    svg[data-active="ws"] #fh-i-detail-ws,
+    svg:has(#fh-i-node-r1:hover) #fh-i-detail-r1,
+    svg:not(:has(.node:hover)):has(#fh-i-node-r1:focus) #fh-i-detail-r1,
+    svg[data-active="r1"] #fh-i-detail-r1,
+    svg:has(#fh-i-node-r2:hover) #fh-i-detail-r2,
+    svg:not(:has(.node:hover)):has(#fh-i-node-r2:focus) #fh-i-detail-r2,
+    svg[data-active="r2"] #fh-i-detail-r2 { opacity: 1; }
+    #fh-i-idle { transition: opacity 160ms ease; }
+    svg:has(.node:hover) #fh-i-idle, svg:has(.node:focus) #fh-i-idle, svg[data-active] #fh-i-idle { opacity: 0; }
+    
+  ]]></style>
+  <rect class="bg" width="720" height="710" rx="8"/>
+  <text class="title" x="40" y="42">One gateway address, two routers <tspan class="sub" dx="8">the failover happens behind a name the host never re-learns</tspan></text>
+  <line class="seg" x1="60" y1="196" x2="664" y2="196"/>
+  <text class="lab" x="664" y="188" text-anchor="end">VLAN 10</text>
+  <g id="fh-i-node-ws" class="node" tabindex="0" aria-label="WS-014, 10.10.10.14" aria-describedby="fh-i-detail-ws">
+    <line class="drop" x1="110" y1="160" x2="110" y2="196"/>
+    <rect class="host hl" x="44.5" y="108.5" width="131" height="51" rx="6"/>
+    <text class="d-n" x="110" y="130" text-anchor="middle">WS-014</text>
+    <text class="d-a mono" x="110" y="146" text-anchor="middle">gateway 10.10.10.1</text>
+  </g>
+  <g id="fh-i-node-r1" class="node" tabindex="0" aria-label="R1, 10.10.10.2 · priority 110" aria-describedby="fh-i-detail-r1">
+    <line class="drop" x1="360" y1="196" x2="360" y2="226"/>
+    <rect class="host hl" x="304.5" y="226.5" width="111" height="53" rx="6"/>
+    <text class="d-n" x="360" y="247" text-anchor="middle">R1</text>
+    <text class="d-a mono" x="360" y="264" text-anchor="middle">10.10.10.2</text>
+  </g>
+  <g id="fh-i-node-r2" class="node" tabindex="0" aria-label="R2, 10.10.10.3 · priority 100" aria-describedby="fh-i-detail-r2">
+    <line class="drop" x1="570" y1="196" x2="570" y2="226"/>
+    <rect class="host hl" x="514.5" y="226.5" width="111" height="53" rx="6"/>
+    <text class="d-n" x="570" y="247" text-anchor="middle">R2</text>
+    <text class="d-a mono" x="570" y="264" text-anchor="middle">10.10.10.3</text>
+  </g>
+  <g>
+    <rect class="dead" x="304.5" y="226.5" width="111" height="53" rx="6"/>
+    <path class="x-mark" d="M396 232 l12 12 m0 -12 l-12 12"/>
+    <text class="lab" x="465.0" y="238" text-anchor="middle">hellos stop</text>
+  </g>
+  <g>
+    <rect class="vip" x="499.5" y="290.5" width="141" height="38" rx="5"/>
+    <text class="v-t mono" x="570" y="306" text-anchor="middle">10.10.10.1</text>
+    <text class="v-q mono" x="570" y="321" text-anchor="middle">00:00:5e:00:53:01</text>
+  </g>
+  <g>
+    <text class="log mono" x="630" y="212" text-anchor="end">Entering MASTER STATE</text>
+  </g>
+  <rect class="tbl" x="40.5" y="350.5" width="639" height="78" rx="6"/>
+  <text class="t-h mono" x="54" y="370">WS-014$ ip neigh show 10.10.10.1</text>
+  <text class="t-h" x="54" y="392">before</text>
+  <text class="t-v mono" x="112" y="392">10.10.10.1 dev eth0 lladdr 00:00:5e:00:53:01 REACHABLE</text>
+  <g>
+  <text class="t-h" x="54" y="414">after</text>
+    <text class="t-v mono" x="112" y="414">10.10.10.1 dev eth0 lladdr 00:00:5e:00:53:01 REACHABLE</text>
+    <text class="lab-a" x="666" y="414" text-anchor="end">identical</text>
+  </g>
+  <g>
+    <text class="read" x="40" y="460"><tspan class="read-a">A router died and the host has no record of it. </tspan>The gateway belongs to whoever wins</text>
+    <text class="read" x="40" y="480">the election — which is why the election must be authenticated.</text>
+  </g>
+  <text id="fh-i-idle" class="idle" x="360" y="606" text-anchor="middle">Hover a device, or Tab to it, to see its part in the failover.</text>
+  <g id="fh-i-cards">
+    <g id="fh-i-detail-ws" class="detail-card">
+      <rect class="card" x="40.5" y="514.5" width="639" height="175" rx="8"/>
+      <path class="notch" d="M101 515.5 L110 505.5 L119 515.5 Z"/>
+      <path class="card" d="M101 514.5 L110 505.5 L119 514.5" fill="none"/>
+      <text class="c-t" x="62" y="546">WS-014</text>
+      <text class="c-m mono" x="658" y="546" text-anchor="end">10.10.10.14</text>
+      <line class="rule-l" x1="62" y1="562.5" x2="658" y2="562.5"/>
+      <text class="k" x="62" y="590">gateway</text>
+      <text class="v mono" x="190" y="590">10.10.10.1</text>
+      <text class="g" x="390" y="590">the only one it knows</text>
+      <text class="k" x="62" y="615">resolves it to</text>
+      <text class="v mono" x="190" y="615">00:00:5e:00:53:01</text>
+      <text class="g-hl" x="390" y="615">before and after the failover</text>
+      <text class="k" x="62" y="640">sees</text>
+      <text class="v mono" x="190" y="640">nothing</text>
+      <text class="g" x="390" y="640">no re-resolution, no timeout</text>
+    </g>
+    <g id="fh-i-detail-r1" class="detail-card">
+      <rect class="card" x="40.5" y="514.5" width="639" height="175" rx="8"/>
+      <path class="notch" d="M351 515.5 L360 505.5 L369 515.5 Z"/>
+      <path class="card" d="M351 514.5 L360 505.5 L369 514.5" fill="none"/>
+      <text class="c-t" x="62" y="546">R1</text>
+      <text class="c-m mono" x="658" y="546" text-anchor="end">10.10.10.2 · priority 110</text>
+      <line class="rule-l" x1="62" y1="562.5" x2="658" y2="562.5"/>
+      <text class="k" x="62" y="590">role</text>
+      <text class="v mono" x="190" y="590">master, until it fails</text>
+      <text class="g" x="390" y="590">answers ARP for the virtual IP</text>
+      <text class="k" x="62" y="615">sends</text>
+      <text class="v mono" x="190" y="615">hellos</text>
+      <text class="g" x="390" y="615">R2 listens for them</text>
+      <text class="k" x="62" y="640">tracking</text>
+      <text class="v mono" x="190" y="640">should lower its priority</text>
+      <text class="g-hl" x="390" y="640">if its uplink dies but it lives</text>
+    </g>
+    <g id="fh-i-detail-r2" class="detail-card">
+      <rect class="card" x="40.5" y="514.5" width="639" height="175" rx="8"/>
+      <path class="notch" d="M561 515.5 L570 505.5 L579 515.5 Z"/>
+      <path class="card" d="M561 514.5 L570 505.5 L579 514.5" fill="none"/>
+      <text class="c-t" x="62" y="546">R2</text>
+      <text class="c-m mono" x="658" y="546" text-anchor="end">10.10.10.3 · priority 100</text>
+      <line class="rule-l" x1="62" y1="562.5" x2="658" y2="562.5"/>
+      <text class="k" x="62" y="590">role</text>
+      <text class="v mono" x="190" y="590">backup, then master</text>
+      <text class="g" x="390" y="590">when the hellos stop</text>
+      <text class="k" x="62" y="615">takes</text>
+      <text class="v mono" x="190" y="615">the virtual IP and MAC</text>
+      <text class="g-hl" x="390" y="615">so hosts need not re-resolve</text>
+      <text class="k" x="62" y="640">announces</text>
+      <text class="v mono" x="190" y="640">a gratuitous ARP</text>
+      <text class="g" x="390" y="640">switches learn the MAC's new port</text>
+      <text class="k" x="62" y="665">risk</text>
+      <text class="v mono" x="190" y="665">an unauthenticated election</text>
+      <text class="g-hl" x="390" y="665">anyone louder can win it</text>
+    </g>
+  </g>
+</svg>

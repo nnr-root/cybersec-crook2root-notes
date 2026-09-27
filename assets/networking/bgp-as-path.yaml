@@ -1,0 +1,50 @@
+# Sidecar for assets/networking/bgp-as-path.svg
+# Schema: docs/templates/Crook2Root Style Bible.md → "Asset sidecars"
+# Written by bgp-as-path.py: edit the generator, not this file.
+
+slug: bgp-as-path
+title: "How a BGP announcement travels: the AS-path grows, loops are refused, the origin is checked"
+tier: 2
+kind: diagram
+treatment: animated (note) + interactive (website)
+archetype: B
+status: draft
+created: 2026-09-27
+author: Claude (Crook2Root design system)
+files:
+  - path: assets/networking/bgp-as-path.svg
+    variant: animated
+    viewbox: 0 0 720 520
+  - path: assets/networking/bgp-as-path.interactive.svg
+    variant: interactive
+    viewbox: 0 0 720 638
+  - path: assets/networking/bgp-as-path.py
+    variant: source
+
+style:
+  tokens: docs/templates/c2r-tokens.css
+  shared: docs/scripts/c2rkit.py
+  territory_default: foundations
+  accent_only: true
+  glow: false
+  narrow_variant: "not needed: drawn at 720 px, the note column"
+  emphasis: "each prepended AS, the refused loop, and the one number origin validation checks"
+  resting_frame: "the full chain, the refused loop and the origin check"
+
+used_in:
+  - note: "Networking/Routing & the Network Layer/BGP & Internet Routing.md"
+
+accessibility:
+  animated:
+    title_id: bgp-a-title
+    desc_id: bgp-a-desc
+  interactive:
+    title_id: bgp-i-title
+    desc_id: bgp-i-desc
+    fields: "the four autonomous systems, keyboard focusable"
+
+facts:
+  source: "the note's AS chain and show ip bgp output; ASNs from RFC 5398 per Lab Topology"
+  verified: "The generator propagates the announcement, asserts each received path, that 64501 rejects a path containing itself, and that origin validation returns valid."
+
+regenerate: "python3 assets/networking/bgp-as-path.py && python3 docs/scripts/svg-lint.py assets/networking/bgp-as-path.svg assets/networking/bgp-as-path.interactive.svg"

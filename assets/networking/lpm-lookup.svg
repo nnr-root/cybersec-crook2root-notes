@@ -1,0 +1,413 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 456" width="720" height="456"
+     role="img" aria-labelledby="lpm-a-title lpm-a-desc" data-c2r-asset="lpm-lookup">
+  <title id="lpm-a-title">Longest-prefix match: four routes, four destinations, and which route wins each</title>
+  <desc id="lpm-a-desc">A routing table with four routes: the default route 0.0.0.0/0 via 10.10.10.1, 10.10.0.0/16 via 10.10.10.253, 10.10.20.0/24 via 10.10.10.254, and the host route 10.10.20.50/32 via 10.10.10.252. For each destination, the destination's bits are compared with each route's network bits, up to that route's prefix length. 10.10.20.50 matches all four; the /32 is longest and wins: via .252. 10.10.20.77 fails the /32 in the last octet and wins on the /24: via .254. 10.10.99.5 fails the /24 in the third octet and wins on the /16: via .253. 192.0.2.10 fails every route except the default: via .1.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .bar     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .pip     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .pip-n   { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; font-weight: 600; }
+    .pip-fill{ fill: var(--c2r-accent, #E8B04C); }
+    .pip-nd  { fill: var(--c2r-ground, #13171B); font-size: 11px; font-weight: 600; }
+    .st      { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .st-b    { fill: var(--c2r-text, #E6E8EE); font-weight: 600; }
+    .tok     { fill: var(--c2r-accent, #E8B04C); }
+    .row     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .row-m   { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.07; stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .row-w   { fill: none; stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.75; }
+    .dst     { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-accent, #E8B04C); stroke-width: 1; }
+    .bit     { fill: var(--c2r-text-soft, #C9CED6); font-size: 11px; }
+    .bit-q   { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .bit-d   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .miss    { fill: none; stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; }
+    .plen    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.10; }
+    .n       { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 600; }
+    .n-q     { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .nh      { fill: var(--c2r-text-soft, #C9CED6); font-size: 11.5px; }
+    .nh-a    { fill: var(--c2r-accent, #E8B04C); font-size: 11.5px; font-weight: 600; }
+    .verd    { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .verd-a  { fill: var(--c2r-accent, #E8B04C); font-size: 10.5px; font-weight: 600; }
+    .res     { fill: var(--c2r-text-soft, #C9CED6); font-size: 11.5px; }
+    .res-a   { fill: var(--c2r-accent, #E8B04C); font-size: 11.5px; font-weight: 600; }
+    .col-h   { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+
+    /* Resting frame (reduced motion, print): the picture the note describes. */
+    .status, .tok { opacity: 0; }
+    .summary { opacity: 1; }
+    .s1-1x, .s2-2x, .s3-3x, .s4-4x { opacity: 0; }
+    @media (prefers-reduced-motion: no-preference) {
+      .summary { opacity: 0; }
+      @keyframes lpm-a-s1-1 { 0.00% { opacity: 0; } 2.50% { opacity: 0; } 4.38% { opacity: 1; } 24.38% { opacity: 1; } 26.25% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s1-1 { animation: lpm-a-s1-1 16s ease-in-out infinite; }
+      @keyframes lpm-a-s1-1x { 0.00% { opacity: 0; } 2.50% { opacity: 0; } 4.38% { opacity: 1; } 24.38% { opacity: 1; } 26.25% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s1-1x { animation: lpm-a-s1-1x 16s ease-in-out infinite; }
+      @keyframes lpm-a-s1-4 { 0.00% { opacity: 0; } 2.50% { opacity: 0; } 4.38% { opacity: 1; } 95.94% { opacity: 1; } 97.81% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s1-4 { animation: lpm-a-s1-4 16s ease-in-out infinite; }
+      @keyframes lpm-a-s2-2x { 0.00% { opacity: 0; } 26.25% { opacity: 0; } 28.12% { opacity: 1; } 48.12% { opacity: 1; } 50.00% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s2-2x { animation: lpm-a-s2-2x 16s ease-in-out infinite; }
+      @keyframes lpm-a-s2-4 { 0.00% { opacity: 0; } 26.25% { opacity: 0; } 28.12% { opacity: 1; } 95.94% { opacity: 1; } 97.81% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s2-4 { animation: lpm-a-s2-4 16s ease-in-out infinite; }
+      @keyframes lpm-a-s3-3x { 0.00% { opacity: 0; } 50.00% { opacity: 0; } 51.88% { opacity: 1; } 71.88% { opacity: 1; } 73.75% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s3-3x { animation: lpm-a-s3-3x 16s ease-in-out infinite; }
+      @keyframes lpm-a-s3-4 { 0.00% { opacity: 0; } 50.00% { opacity: 0; } 51.88% { opacity: 1; } 95.94% { opacity: 1; } 97.81% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s3-4 { animation: lpm-a-s3-4 16s ease-in-out infinite; }
+      @keyframes lpm-a-s4-4 { 0.00% { opacity: 0; } 73.75% { opacity: 0; } 75.63% { opacity: 1; } 95.94% { opacity: 1; } 97.81% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s4-4 { animation: lpm-a-s4-4 16s ease-in-out infinite; }
+      @keyframes lpm-a-s4-4x { 0.00% { opacity: 0; } 73.75% { opacity: 0; } 75.63% { opacity: 1; } 95.94% { opacity: 1; } 97.81% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s4-4x { animation: lpm-a-s4-4x 16s ease-in-out infinite; }
+    }
+    svg:hover .anim, svg[data-paused] .anim { animation-play-state: paused; }
+  ]]></style>
+  <rect class="bg" width="720" height="456" rx="8"/>
+  <text class="title" x="40" y="42">Longest-prefix match <tspan class="sub" dx="8">every match is valid; the most specific one wins</tspan></text>
+  <text class="col-h" x="566" y="92">next hop</text>
+  <g id="lpm-a-route-default">
+    <rect class="row hl" x="40.5" y="146.5" width="639" height="33" rx="6"/>
+    <text class="n mono" x="52" y="164">0.0.0.0/0</text>
+    <text class="n-q" x="52" y="177">prefix length 0</text>
+    <text class="bit-q" x="214" y="167">no bits to compare: matches everything</text>
+    <text class="nh mono" x="566" y="167">via .1</text>
+  </g>
+  <g id="lpm-a-route-r16">
+    <rect class="row hl" x="40.5" y="186.5" width="639" height="33" rx="6"/>
+    <text class="n mono" x="52" y="204">10.10.0.0/16</text>
+    <text class="n-q" x="52" y="217">prefix length 16</text>
+    <rect class="plen" x="211" y="190" width="173" height="26" rx="3"/>
+    <text class="bit mono" x="219.0" y="207" text-anchor="middle">0</text>
+    <text class="bit mono" x="229.0" y="207" text-anchor="middle">0</text>
+    <text class="bit mono" x="239.0" y="207" text-anchor="middle">0</text>
+    <text class="bit mono" x="249.0" y="207" text-anchor="middle">0</text>
+    <text class="bit mono" x="259.0" y="207" text-anchor="middle">1</text>
+    <text class="bit mono" x="269.0" y="207" text-anchor="middle">0</text>
+    <text class="bit mono" x="279.0" y="207" text-anchor="middle">1</text>
+    <text class="bit mono" x="289.0" y="207" text-anchor="middle">0</text>
+    <text class="bit mono" x="306.0" y="207" text-anchor="middle">0</text>
+    <text class="bit mono" x="316.0" y="207" text-anchor="middle">0</text>
+    <text class="bit mono" x="326.0" y="207" text-anchor="middle">0</text>
+    <text class="bit mono" x="336.0" y="207" text-anchor="middle">0</text>
+    <text class="bit mono" x="346.0" y="207" text-anchor="middle">1</text>
+    <text class="bit mono" x="356.0" y="207" text-anchor="middle">0</text>
+    <text class="bit mono" x="366.0" y="207" text-anchor="middle">1</text>
+    <text class="bit mono" x="376.0" y="207" text-anchor="middle">0</text>
+    <text class="nh mono" x="566" y="207">via .253</text>
+  </g>
+  <g id="lpm-a-route-r24">
+    <rect class="row hl" x="40.5" y="226.5" width="639" height="33" rx="6"/>
+    <text class="n mono" x="52" y="244">10.10.20.0/24</text>
+    <text class="n-q" x="52" y="257">prefix length 24</text>
+    <rect class="plen" x="211" y="230" width="260" height="26" rx="3"/>
+    <text class="bit mono" x="219.0" y="247" text-anchor="middle">0</text>
+    <text class="bit mono" x="229.0" y="247" text-anchor="middle">0</text>
+    <text class="bit mono" x="239.0" y="247" text-anchor="middle">0</text>
+    <text class="bit mono" x="249.0" y="247" text-anchor="middle">0</text>
+    <text class="bit mono" x="259.0" y="247" text-anchor="middle">1</text>
+    <text class="bit mono" x="269.0" y="247" text-anchor="middle">0</text>
+    <text class="bit mono" x="279.0" y="247" text-anchor="middle">1</text>
+    <text class="bit mono" x="289.0" y="247" text-anchor="middle">0</text>
+    <text class="bit mono" x="306.0" y="247" text-anchor="middle">0</text>
+    <text class="bit mono" x="316.0" y="247" text-anchor="middle">0</text>
+    <text class="bit mono" x="326.0" y="247" text-anchor="middle">0</text>
+    <text class="bit mono" x="336.0" y="247" text-anchor="middle">0</text>
+    <text class="bit mono" x="346.0" y="247" text-anchor="middle">1</text>
+    <text class="bit mono" x="356.0" y="247" text-anchor="middle">0</text>
+    <text class="bit mono" x="366.0" y="247" text-anchor="middle">1</text>
+    <text class="bit mono" x="376.0" y="247" text-anchor="middle">0</text>
+    <text class="bit mono" x="393.0" y="247" text-anchor="middle">0</text>
+    <text class="bit mono" x="403.0" y="247" text-anchor="middle">0</text>
+    <text class="bit mono" x="413.0" y="247" text-anchor="middle">0</text>
+    <text class="bit mono" x="423.0" y="247" text-anchor="middle">1</text>
+    <text class="bit mono" x="433.0" y="247" text-anchor="middle">0</text>
+    <text class="bit mono" x="443.0" y="247" text-anchor="middle">1</text>
+    <text class="bit mono" x="453.0" y="247" text-anchor="middle">0</text>
+    <text class="bit mono" x="463.0" y="247" text-anchor="middle">0</text>
+    <text class="nh mono" x="566" y="247">via .254</text>
+  </g>
+  <g id="lpm-a-route-r32">
+    <rect class="row hl" x="40.5" y="266.5" width="639" height="33" rx="6"/>
+    <text class="n mono" x="52" y="284">10.10.20.50/32</text>
+    <text class="n-q" x="52" y="297">prefix length 32</text>
+    <rect class="plen" x="211" y="270" width="347" height="26" rx="3"/>
+    <text class="bit mono" x="219.0" y="287" text-anchor="middle">0</text>
+    <text class="bit mono" x="229.0" y="287" text-anchor="middle">0</text>
+    <text class="bit mono" x="239.0" y="287" text-anchor="middle">0</text>
+    <text class="bit mono" x="249.0" y="287" text-anchor="middle">0</text>
+    <text class="bit mono" x="259.0" y="287" text-anchor="middle">1</text>
+    <text class="bit mono" x="269.0" y="287" text-anchor="middle">0</text>
+    <text class="bit mono" x="279.0" y="287" text-anchor="middle">1</text>
+    <text class="bit mono" x="289.0" y="287" text-anchor="middle">0</text>
+    <text class="bit mono" x="306.0" y="287" text-anchor="middle">0</text>
+    <text class="bit mono" x="316.0" y="287" text-anchor="middle">0</text>
+    <text class="bit mono" x="326.0" y="287" text-anchor="middle">0</text>
+    <text class="bit mono" x="336.0" y="287" text-anchor="middle">0</text>
+    <text class="bit mono" x="346.0" y="287" text-anchor="middle">1</text>
+    <text class="bit mono" x="356.0" y="287" text-anchor="middle">0</text>
+    <text class="bit mono" x="366.0" y="287" text-anchor="middle">1</text>
+    <text class="bit mono" x="376.0" y="287" text-anchor="middle">0</text>
+    <text class="bit mono" x="393.0" y="287" text-anchor="middle">0</text>
+    <text class="bit mono" x="403.0" y="287" text-anchor="middle">0</text>
+    <text class="bit mono" x="413.0" y="287" text-anchor="middle">0</text>
+    <text class="bit mono" x="423.0" y="287" text-anchor="middle">1</text>
+    <text class="bit mono" x="433.0" y="287" text-anchor="middle">0</text>
+    <text class="bit mono" x="443.0" y="287" text-anchor="middle">1</text>
+    <text class="bit mono" x="453.0" y="287" text-anchor="middle">0</text>
+    <text class="bit mono" x="463.0" y="287" text-anchor="middle">0</text>
+    <text class="bit mono" x="480.0" y="287" text-anchor="middle">0</text>
+    <text class="bit mono" x="490.0" y="287" text-anchor="middle">0</text>
+    <text class="bit mono" x="500.0" y="287" text-anchor="middle">1</text>
+    <text class="bit mono" x="510.0" y="287" text-anchor="middle">1</text>
+    <text class="bit mono" x="520.0" y="287" text-anchor="middle">0</text>
+    <text class="bit mono" x="530.0" y="287" text-anchor="middle">0</text>
+    <text class="bit mono" x="540.0" y="287" text-anchor="middle">1</text>
+    <text class="bit mono" x="550.0" y="287" text-anchor="middle">0</text>
+    <text class="nh mono" x="566" y="287">via .252</text>
+  </g>
+  <g class="anim s1-1">
+    <rect class="dst" x="40.5" y="100.5" width="639" height="33" rx="6"/>
+    <text class="n mono" x="52" y="118">10.10.20.50</text>
+    <text class="n-q" x="52" y="131">destination</text>
+    <text class="bit-d mono" x="219.0" y="121" text-anchor="middle">0</text>
+    <text class="bit-d mono" x="229.0" y="121" text-anchor="middle">0</text>
+    <text class="bit-d mono" x="239.0" y="121" text-anchor="middle">0</text>
+    <text class="bit-d mono" x="249.0" y="121" text-anchor="middle">0</text>
+    <text class="bit-d mono" x="259.0" y="121" text-anchor="middle">1</text>
+    <text class="bit-d mono" x="269.0" y="121" text-anchor="middle">0</text>
+    <text class="bit-d mono" x="279.0" y="121" text-anchor="middle">1</text>
+    <text class="bit-d mono" x="289.0" y="121" text-anchor="middle">0</text>
+    <text class="bit-d mono" x="306.0" y="121" text-anchor="middle">0</text>
+    <text class="bit-d mono" x="316.0" y="121" text-anchor="middle">0</text>
+    <text class="bit-d mono" x="326.0" y="121" text-anchor="middle">0</text>
+    <text class="bit-d mono" x="336.0" y="121" text-anchor="middle">0</text>
+    <text class="bit-d mono" x="346.0" y="121" text-anchor="middle">1</text>
+    <text class="bit-d mono" x="356.0" y="121" text-anchor="middle">0</text>
+    <text class="bit-d mono" x="366.0" y="121" text-anchor="middle">1</text>
+    <text class="bit-d mono" x="376.0" y="121" text-anchor="middle">0</text>
+    <text class="bit-d mono" x="393.0" y="121" text-anchor="middle">0</text>
+    <text class="bit-d mono" x="403.0" y="121" text-anchor="middle">0</text>
+    <text class="bit-d mono" x="413.0" y="121" text-anchor="middle">0</text>
+    <text class="bit-d mono" x="423.0" y="121" text-anchor="middle">1</text>
+    <text class="bit-d mono" x="433.0" y="121" text-anchor="middle">0</text>
+    <text class="bit-d mono" x="443.0" y="121" text-anchor="middle">1</text>
+    <text class="bit-d mono" x="453.0" y="121" text-anchor="middle">0</text>
+    <text class="bit-d mono" x="463.0" y="121" text-anchor="middle">0</text>
+    <text class="bit-d mono" x="480.0" y="121" text-anchor="middle">0</text>
+    <text class="bit-d mono" x="490.0" y="121" text-anchor="middle">0</text>
+    <text class="bit-d mono" x="500.0" y="121" text-anchor="middle">1</text>
+    <text class="bit-d mono" x="510.0" y="121" text-anchor="middle">1</text>
+    <text class="bit-d mono" x="520.0" y="121" text-anchor="middle">0</text>
+    <text class="bit-d mono" x="530.0" y="121" text-anchor="middle">0</text>
+    <text class="bit-d mono" x="540.0" y="121" text-anchor="middle">1</text>
+    <text class="bit-d mono" x="550.0" y="121" text-anchor="middle">0</text>
+    <rect class="row-m" x="40.5" y="146.5" width="639" height="33" rx="6"/>
+    <text class="verd" x="628" y="167">match</text>
+    <rect class="row-m" x="40.5" y="186.5" width="639" height="33" rx="6"/>
+    <text class="verd" x="628" y="207">match</text>
+    <rect class="row-m" x="40.5" y="226.5" width="639" height="33" rx="6"/>
+    <text class="verd" x="628" y="247">match</text>
+    <rect class="row-m" x="40.5" y="266.5" width="639" height="33" rx="6"/>
+    <rect class="row-w" x="40.5" y="266.5" width="639" height="33" rx="6"/>
+    <text class="verd-a" x="628" y="287">wins</text>
+  </g>
+  <g class="anim s2-2x">
+    <rect class="dst" x="40.5" y="100.5" width="639" height="33" rx="6"/>
+    <text class="n mono" x="52" y="118">10.10.20.77</text>
+    <text class="n-q" x="52" y="131">destination</text>
+    <text class="bit-d mono" x="219.0" y="121" text-anchor="middle">0</text>
+    <text class="bit-d mono" x="229.0" y="121" text-anchor="middle">0</text>
+    <text class="bit-d mono" x="239.0" y="121" text-anchor="middle">0</text>
+    <text class="bit-d mono" x="249.0" y="121" text-anchor="middle">0</text>
+    <text class="bit-d mono" x="259.0" y="121" text-anchor="middle">1</text>
+    <text class="bit-d mono" x="269.0" y="121" text-anchor="middle">0</text>
+    <text class="bit-d mono" x="279.0" y="121" text-anchor="middle">1</text>
+    <text class="bit-d mono" x="289.0" y="121" text-anchor="middle">0</text>
+    <text class="bit-d mono" x="306.0" y="121" text-anchor="middle">0</text>
+    <text class="bit-d mono" x="316.0" y="121" text-anchor="middle">0</text>
+    <text class="bit-d mono" x="326.0" y="121" text-anchor="middle">0</text>
+    <text class="bit-d mono" x="336.0" y="121" text-anchor="middle">0</text>
+    <text class="bit-d mono" x="346.0" y="121" text-anchor="middle">1</text>
+    <text class="bit-d mono" x="356.0" y="121" text-anchor="middle">0</text>
+    <text class="bit-d mono" x="366.0" y="121" text-anchor="middle">1</text>
+    <text class="bit-d mono" x="376.0" y="121" text-anchor="middle">0</text>
+    <text class="bit-d mono" x="393.0" y="121" text-anchor="middle">0</text>
+    <text class="bit-d mono" x="403.0" y="121" text-anchor="middle">0</text>
+    <text class="bit-d mono" x="413.0" y="121" text-anchor="middle">0</text>
+    <text class="bit-d mono" x="423.0" y="121" text-anchor="middle">1</text>
+    <text class="bit-d mono" x="433.0" y="121" text-anchor="middle">0</text>
+    <text class="bit-d mono" x="443.0" y="121" text-anchor="middle">1</text>
+    <text class="bit-d mono" x="453.0" y="121" text-anchor="middle">0</text>
+    <text class="bit-d mono" x="463.0" y="121" text-anchor="middle">0</text>
+    <text class="bit-d mono" x="480.0" y="121" text-anchor="middle">0</text>
+    <text class="bit-d mono" x="490.0" y="121" text-anchor="middle">1</text>
+    <text class="bit-d mono" x="500.0" y="121" text-anchor="middle">0</text>
+    <text class="bit-d mono" x="510.0" y="121" text-anchor="middle">0</text>
+    <text class="bit-d mono" x="520.0" y="121" text-anchor="middle">1</text>
+    <text class="bit-d mono" x="530.0" y="121" text-anchor="middle">1</text>
+    <text class="bit-d mono" x="540.0" y="121" text-anchor="middle">0</text>
+    <text class="bit-d mono" x="550.0" y="121" text-anchor="middle">1</text>
+    <rect class="row-m" x="40.5" y="146.5" width="639" height="33" rx="6"/>
+    <text class="verd" x="628" y="167">match</text>
+    <rect class="row-m" x="40.5" y="186.5" width="639" height="33" rx="6"/>
+    <text class="verd" x="628" y="207">match</text>
+    <rect class="row-m" x="40.5" y="226.5" width="639" height="33" rx="6"/>
+    <rect class="row-w" x="40.5" y="226.5" width="639" height="33" rx="6"/>
+    <text class="verd-a" x="628" y="247">wins</text>
+    <rect class="miss" x="484.5" y="273.5" width="11" height="18" rx="2"/>
+    <text class="verd" x="628" y="287">bit 26</text>
+  </g>
+  <g class="anim s3-3x">
+    <rect class="dst" x="40.5" y="100.5" width="639" height="33" rx="6"/>
+    <text class="n mono" x="52" y="118">10.10.99.5</text>
+    <text class="n-q" x="52" y="131">destination</text>
+    <text class="bit-d mono" x="219.0" y="121" text-anchor="middle">0</text>
+    <text class="bit-d mono" x="229.0" y="121" text-anchor="middle">0</text>
+    <text class="bit-d mono" x="239.0" y="121" text-anchor="middle">0</text>
+    <text class="bit-d mono" x="249.0" y="121" text-anchor="middle">0</text>
+    <text class="bit-d mono" x="259.0" y="121" text-anchor="middle">1</text>
+    <text class="bit-d mono" x="269.0" y="121" text-anchor="middle">0</text>
+    <text class="bit-d mono" x="279.0" y="121" text-anchor="middle">1</text>
+    <text class="bit-d mono" x="289.0" y="121" text-anchor="middle">0</text>
+    <text class="bit-d mono" x="306.0" y="121" text-anchor="middle">0</text>
+    <text class="bit-d mono" x="316.0" y="121" text-anchor="middle">0</text>
+    <text class="bit-d mono" x="326.0" y="121" text-anchor="middle">0</text>
+    <text class="bit-d mono" x="336.0" y="121" text-anchor="middle">0</text>
+    <text class="bit-d mono" x="346.0" y="121" text-anchor="middle">1</text>
+    <text class="bit-d mono" x="356.0" y="121" text-anchor="middle">0</text>
+    <text class="bit-d mono" x="366.0" y="121" text-anchor="middle">1</text>
+    <text class="bit-d mono" x="376.0" y="121" text-anchor="middle">0</text>
+    <text class="bit-d mono" x="393.0" y="121" text-anchor="middle">0</text>
+    <text class="bit-d mono" x="403.0" y="121" text-anchor="middle">1</text>
+    <text class="bit-d mono" x="413.0" y="121" text-anchor="middle">1</text>
+    <text class="bit-d mono" x="423.0" y="121" text-anchor="middle">0</text>
+    <text class="bit-d mono" x="433.0" y="121" text-anchor="middle">0</text>
+    <text class="bit-d mono" x="443.0" y="121" text-anchor="middle">0</text>
+    <text class="bit-d mono" x="453.0" y="121" text-anchor="middle">1</text>
+    <text class="bit-d mono" x="463.0" y="121" text-anchor="middle">1</text>
+    <text class="bit-d mono" x="480.0" y="121" text-anchor="middle">0</text>
+    <text class="bit-d mono" x="490.0" y="121" text-anchor="middle">0</text>
+    <text class="bit-d mono" x="500.0" y="121" text-anchor="middle">0</text>
+    <text class="bit-d mono" x="510.0" y="121" text-anchor="middle">0</text>
+    <text class="bit-d mono" x="520.0" y="121" text-anchor="middle">0</text>
+    <text class="bit-d mono" x="530.0" y="121" text-anchor="middle">1</text>
+    <text class="bit-d mono" x="540.0" y="121" text-anchor="middle">0</text>
+    <text class="bit-d mono" x="550.0" y="121" text-anchor="middle">1</text>
+    <rect class="row-m" x="40.5" y="146.5" width="639" height="33" rx="6"/>
+    <text class="verd" x="628" y="167">match</text>
+    <rect class="row-m" x="40.5" y="186.5" width="639" height="33" rx="6"/>
+    <rect class="row-w" x="40.5" y="186.5" width="639" height="33" rx="6"/>
+    <text class="verd-a" x="628" y="207">wins</text>
+    <rect class="miss" x="397.5" y="233.5" width="11" height="18" rx="2"/>
+    <text class="verd" x="628" y="247">bit 18</text>
+    <rect class="miss" x="397.5" y="273.5" width="11" height="18" rx="2"/>
+    <text class="verd" x="628" y="287">bit 18</text>
+  </g>
+  <g class="anim s4-4x">
+    <rect class="dst" x="40.5" y="100.5" width="639" height="33" rx="6"/>
+    <text class="n mono" x="52" y="118">192.0.2.10</text>
+    <text class="n-q" x="52" y="131">destination</text>
+    <text class="bit-d mono" x="219.0" y="121" text-anchor="middle">1</text>
+    <text class="bit-d mono" x="229.0" y="121" text-anchor="middle">1</text>
+    <text class="bit-d mono" x="239.0" y="121" text-anchor="middle">0</text>
+    <text class="bit-d mono" x="249.0" y="121" text-anchor="middle">0</text>
+    <text class="bit-d mono" x="259.0" y="121" text-anchor="middle">0</text>
+    <text class="bit-d mono" x="269.0" y="121" text-anchor="middle">0</text>
+    <text class="bit-d mono" x="279.0" y="121" text-anchor="middle">0</text>
+    <text class="bit-d mono" x="289.0" y="121" text-anchor="middle">0</text>
+    <text class="bit-d mono" x="306.0" y="121" text-anchor="middle">0</text>
+    <text class="bit-d mono" x="316.0" y="121" text-anchor="middle">0</text>
+    <text class="bit-d mono" x="326.0" y="121" text-anchor="middle">0</text>
+    <text class="bit-d mono" x="336.0" y="121" text-anchor="middle">0</text>
+    <text class="bit-d mono" x="346.0" y="121" text-anchor="middle">0</text>
+    <text class="bit-d mono" x="356.0" y="121" text-anchor="middle">0</text>
+    <text class="bit-d mono" x="366.0" y="121" text-anchor="middle">0</text>
+    <text class="bit-d mono" x="376.0" y="121" text-anchor="middle">0</text>
+    <text class="bit-d mono" x="393.0" y="121" text-anchor="middle">0</text>
+    <text class="bit-d mono" x="403.0" y="121" text-anchor="middle">0</text>
+    <text class="bit-d mono" x="413.0" y="121" text-anchor="middle">0</text>
+    <text class="bit-d mono" x="423.0" y="121" text-anchor="middle">0</text>
+    <text class="bit-d mono" x="433.0" y="121" text-anchor="middle">0</text>
+    <text class="bit-d mono" x="443.0" y="121" text-anchor="middle">0</text>
+    <text class="bit-d mono" x="453.0" y="121" text-anchor="middle">1</text>
+    <text class="bit-d mono" x="463.0" y="121" text-anchor="middle">0</text>
+    <text class="bit-d mono" x="480.0" y="121" text-anchor="middle">0</text>
+    <text class="bit-d mono" x="490.0" y="121" text-anchor="middle">0</text>
+    <text class="bit-d mono" x="500.0" y="121" text-anchor="middle">0</text>
+    <text class="bit-d mono" x="510.0" y="121" text-anchor="middle">0</text>
+    <text class="bit-d mono" x="520.0" y="121" text-anchor="middle">1</text>
+    <text class="bit-d mono" x="530.0" y="121" text-anchor="middle">0</text>
+    <text class="bit-d mono" x="540.0" y="121" text-anchor="middle">1</text>
+    <text class="bit-d mono" x="550.0" y="121" text-anchor="middle">0</text>
+    <rect class="row-m" x="40.5" y="146.5" width="639" height="33" rx="6"/>
+    <rect class="row-w" x="40.5" y="146.5" width="639" height="33" rx="6"/>
+    <text class="verd-a" x="628" y="167">wins</text>
+    <rect class="miss" x="213.5" y="193.5" width="11" height="18" rx="2"/>
+    <text class="verd" x="628" y="207">bit 1</text>
+    <rect class="miss" x="213.5" y="233.5" width="11" height="18" rx="2"/>
+    <text class="verd" x="628" y="247">bit 1</text>
+    <rect class="miss" x="213.5" y="273.5" width="11" height="18" rx="2"/>
+    <text class="verd" x="628" y="287">bit 1</text>
+  </g>
+  <text class="col-h" x="40" y="330">ip route get</text>
+  <g class="anim s1-4">
+    <text class="res mono" x="40" y="352">10.10.20.50</text>
+    <text class="res-a mono" x="40" y="370">→ via .252 (/32)</text>
+  </g>
+  <g class="anim s2-4">
+    <text class="res mono" x="200" y="352">10.10.20.77</text>
+    <text class="res-a mono" x="200" y="370">→ via .254 (/24)</text>
+  </g>
+  <g class="anim s3-4">
+    <text class="res mono" x="360" y="352">10.10.99.5</text>
+    <text class="res-a mono" x="360" y="370">→ via .253 (/16)</text>
+  </g>
+  <g class="anim s4-4">
+    <text class="res mono" x="520" y="352">192.0.2.10</text>
+    <text class="res-a mono" x="520" y="370">→ via .1 (/0)</text>
+  </g>
+  <g id="lpm-a-status">
+    <rect class="bar" x="40.5" y="400.5" width="639" height="39" rx="8"/>
+    <circle class="pip" cx="62" cy="420" r="9"/><text class="pip-n" x="62" y="424" text-anchor="middle">1</text>
+    <g class="anim s1-4"><circle class="pip-fill" cx="62" cy="420" r="9"/><text class="pip-nd" x="62" y="424" text-anchor="middle">1</text></g>
+    <circle class="pip" cx="90" cy="420" r="9"/><text class="pip-n" x="90" y="424" text-anchor="middle">2</text>
+    <g class="anim s2-4"><circle class="pip-fill" cx="90" cy="420" r="9"/><text class="pip-nd" x="90" y="424" text-anchor="middle">2</text></g>
+    <circle class="pip" cx="118" cy="420" r="9"/><text class="pip-n" x="118" y="424" text-anchor="middle">3</text>
+    <g class="anim s3-4"><circle class="pip-fill" cx="118" cy="420" r="9"/><text class="pip-nd" x="118" y="424" text-anchor="middle">3</text></g>
+    <circle class="pip" cx="146" cy="420" r="9"/><text class="pip-n" x="146" y="424" text-anchor="middle">4</text>
+    <g class="anim s4-4"><circle class="pip-fill" cx="146" cy="420" r="9"/><text class="pip-nd" x="146" y="424" text-anchor="middle">4</text></g>
+    <text class="summary st" x="170" y="425"><tspan class="st-b">longest match wins</tspan> · metric only breaks a tie</text>
+    <text class="status st anim s1-1x" x="170" y="425"><tspan class="st-b">10.10.20.50.</tspan> All four routes match. The /32 is longest: via .252.</text>
+    <text class="status st anim s2-2x" x="170" y="425"><tspan class="st-b">10.10.20.77.</tspan> The /32 fails at bit 26. The /24 wins: via .254.</text>
+    <text class="status st anim s3-3x" x="170" y="425"><tspan class="st-b">10.10.99.5.</tspan> The /24 fails in the third octet. The /16 wins: via .253.</text>
+    <text class="status st anim s4-4x" x="170" y="425"><tspan class="st-b">192.0.2.10.</tspan> Only the default matches: via .1.</text>
+  </g>
+</svg>

@@ -6,6 +6,7 @@ tags:
   - cyber/networking/routing
   - type/technique
   - difficulty/hard
+visual-verified: 2026-09-27
 Domain:
   - "[[Routing & the Network Layer]]"
 Color: "#42D4F4"
@@ -78,6 +79,8 @@ A value of 1 is strict reverse-path filtering, 2 is loose mode, 0 is off. On an 
 Read both lines, because one of them alone will mislead you. Linux takes the **larger** of `conf.all` and the interface's own setting, not the interface's setting. The output above does not mean filtering is off on `eth1` — the effective value is `max(1, 0)`, so `eth1` is in strict mode. The consequence runs the wrong way round from the intuition: setting an interface to `0` cannot turn filtering off while `all` is `1`, and an operator who disables it on the one interface with asymmetric routing will find the packets still dropped and the setting still reading `0`. Only lowering `conf.all` changes anything, which lowers it everywhere.
 
 This is worth knowing before you deploy strict mode rather than after. A single asymmetric path that appears later has no per-interface escape hatch.
+
+![[urpf-check.svg|A router with VLAN 10 on eth0, VLAN 20 on eth2 and its default route out eth1 receives three packets on eth0 and asks where the reply to each source would leave. 10.10.10.14: back out eth0, so strict and loose both pass it. 10.10.20.10, DC01's address arriving from VLAN 10: back out eth2, so strict drops it and loose passes it. 192.0.2.66, an outside address arriving from VLAN 10: back via the default on eth1, so strict drops it and loose passes it, because a default route reaches everything.]]
 
 Ingress filtering is one of the few controls where deploying it protects *others* more than yourself — it stops *your* network from being used to attack someone else. This is precisely why it is under-deployed and why coordinated efforts exist to encourage it: the benefit is collective.
 

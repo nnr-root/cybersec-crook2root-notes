@@ -6,6 +6,7 @@ tags:
   - cyber/networking/routing
   - type/concept
   - difficulty/easy
+visual-verified: 2026-09-27
 Domain:
   - "[[Routing & the Network Layer]]"
 Color: "#42D4F4"
@@ -99,15 +100,8 @@ Expected excerpt:
 
 Read the second and third lines together. `10.10.20.77` and `10.10.99.5` differ in one octet and leave by different next hops, because one of them falls inside `10.10.20.0/24` and the other does not. Nothing about the addresses says so; only the table does.
 
-```mermaid
-flowchart TD
-    P["Destination IP"] --> M["Find ALL matching routes"]
-    M --> L["Select longest prefix (most specific)"]
-    L --> T{"Tie on prefix length?"}
-    T -->|"No"| N["Forward to that next hop"]
-    T -->|"Yes"| Me["Lowest metric wins"]
-    Me --> N
-```
+![[lpm-lookup.svg|The four-route table — the default via 10.10.10.1, 10.10.0.0/16 via .253, 10.10.20.0/24 via .254, and 10.10.20.50/32 via .252 — drawn bit by bit, with each destination compared against every route up to that route's prefix length. 10.10.20.50 matches all four and the /32 wins. 10.10.20.77 fails the /32 at bit 26 and the /24 wins. 10.10.99.5 fails the /24 in the third octet and the /16 wins. 192.0.2.10 matches only the default.]]
+*Every matching route is valid; the one that fixes the most bits wins. The first mismatching bit is where each losing route drops out.*
 
 ## RIB and FIB: Knowledge versus Action
 

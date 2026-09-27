@@ -6,6 +6,7 @@ tags:
   - cyber/networking/routing
   - type/concept
   - difficulty/hard
+visual-verified: 2026-09-27
 Domain:
   - "[[Routing & the Network Layer]]"
 Color: "#42D4F4"
@@ -30,13 +31,7 @@ Interior protocols route inside one organization, where every router is trusted 
 
 **BGP (Border Gateway Protocol)** is the protocol they use. It is the **exterior gateway protocol** that glues the Internet together, and it works on a fundamentally different principle from interior protocols: instead of computing shortest paths over a shared map, BGP is a **path-vector** protocol in which each AS *announces* which blocks of addresses it can reach and *through which sequence of autonomous systems*. Its neighbours accept those announcements, prepend their own AS number, and pass them on.
 
-```mermaid
-flowchart LR
-    A["AS 64500 announces 203.0.113.0/24"] --> B["AS 64501 hears: reach via [64500]"]
-    B --> C["AS 64502 hears: reach via [64501, 64500]"]
-    C --> D["AS 64503 hears: reach via [64502, 64501, 64500]"]
-    D --> P["Each AS picks a best path and re-advertises with itself prepended"]
-```
+![[bgp-as-path.svg|AS 64500 originates 203.0.113.0/24. AS 64501 hears the path 64500 and prepends itself; AS 64502 hears 64501 64500; AS 64503 hears 64502 64501 64500. When AS 64502 sends the route back towards AS 64501, 64501 finds its own number in the path and rejects it. At the far end AS 64503 checks the origin, the rightmost AS, against a signed Route Origin Authorization naming AS 64500: valid — and nothing checks the rest of the path.]]
 
 The **AS-path** — the list of autonomous systems a route has traversed — serves two purposes. It lets each AS apply policy (prefer this neighbour, avoid that one), and it prevents loops: an AS that sees its own number already in a path rejects the announcement. Crucially, path selection is driven by **policy**, not by shortest distance. An AS chooses routes based on business relationships — which neighbours it pays, which pay it, which it peers with for free — so the path a packet takes across the Internet reflects commercial agreements as much as geography.
 

@@ -1,0 +1,194 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 552" width="720" height="552"
+     role="img" aria-labelledby="urpf-a-title urpf-a-desc" data-c2r-asset="urpf-check">
+  <title id="urpf-a-title">Reverse-path filtering: three packets arrive on eth0, strict and loose decide differently</title>
+  <desc id="urpf-a-desc">A router with VLAN 10 on eth0, VLAN 20 on eth2, and its default route out eth1 towards the upstream. Three packets arrive on eth0. The router asks, for each source address: would my route back to it leave by eth0? 10.10.10.14, WS-014's real address: the route back is eth0, so strict and loose both pass it. 10.10.20.10, DC01's address arriving from VLAN 10: the route back is eth2, so strict drops it; loose passes it, because a route exists. 192.0.2.66, an outside address arriving from VLAN 10: the route back is the default via eth1, so strict drops it, and loose passes it, because on Linux the default route counts. On Linux the effective setting for an interface is the larger of conf.all and its own value, so all=1 with eth1=0 is still strict.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .bar     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .pip     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .pip-n   { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; font-weight: 600; }
+    .pip-fill{ fill: var(--c2r-accent, #E8B04C); }
+    .pip-nd  { fill: var(--c2r-ground, #13171B); font-size: 11px; font-weight: 600; }
+    .st      { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .st-b    { fill: var(--c2r-text, #E6E8EE); font-weight: 600; }
+    .tok     { fill: var(--c2r-accent, #E8B04C); }
+    .rtr     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .net     { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .wire    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1.5; }
+    .in      { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; }
+    .back    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.5; stroke-dasharray: 4 3; fill: none; }
+    .head    { fill: var(--c2r-accent, #E8B04C); }
+    .d-n     { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 600; }
+    .d-a     { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .if      { fill: var(--c2r-text-soft, #C9CED6); font-size: 10.5px; }
+    .lab-a   { fill: var(--c2r-accent, #E8B04C); font-size: 11px; font-weight: 600;
+               paint-order: stroke; stroke: var(--c2r-ground, #13171B); stroke-width: 4px; stroke-linejoin: round; }
+    .row     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .col-h   { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .c       { fill: var(--c2r-text, #E6E8EE); font-size: 11.5px; }
+    .c-q     { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .ok      { fill: var(--c2r-text-soft, #C9CED6); font-size: 11.5px; }
+    .drop    { fill: var(--c2r-accent, #E8B04C); font-size: 11.5px; font-weight: 600; }
+    .read    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .read-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+
+    /* Resting frame (reduced motion, print): the picture the note describes. */
+    .status, .tok { opacity: 0; }
+    .summary { opacity: 1; }
+    .s1-1x, .s2-2x, .s3-3x, .s4-4x { opacity: 0; }
+    @media (prefers-reduced-motion: no-preference) {
+      .summary { opacity: 0; }
+      @keyframes urpf-a-s1-1 { 0.00% { opacity: 0; } 2.67% { opacity: 0; } 4.67% { opacity: 1; } 24.67% { opacity: 1; } 26.67% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s1-1 { animation: urpf-a-s1-1 15s ease-in-out infinite; }
+      @keyframes urpf-a-s1-1x { 0.00% { opacity: 0; } 2.67% { opacity: 0; } 4.67% { opacity: 1; } 24.67% { opacity: 1; } 26.67% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s1-1x { animation: urpf-a-s1-1x 15s ease-in-out infinite; }
+      @keyframes urpf-a-s1-4 { 0.00% { opacity: 0; } 2.67% { opacity: 0; } 4.67% { opacity: 1; } 95.67% { opacity: 1; } 97.67% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s1-4 { animation: urpf-a-s1-4 15s ease-in-out infinite; }
+      @keyframes urpf-a-s2-2x { 0.00% { opacity: 0; } 26.67% { opacity: 0; } 28.67% { opacity: 1; } 48.67% { opacity: 1; } 50.67% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s2-2x { animation: urpf-a-s2-2x 15s ease-in-out infinite; }
+      @keyframes urpf-a-s2-4 { 0.00% { opacity: 0; } 26.67% { opacity: 0; } 28.67% { opacity: 1; } 95.67% { opacity: 1; } 97.67% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s2-4 { animation: urpf-a-s2-4 15s ease-in-out infinite; }
+      @keyframes urpf-a-s3-3x { 0.00% { opacity: 0; } 50.67% { opacity: 0; } 52.67% { opacity: 1; } 72.67% { opacity: 1; } 74.67% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s3-3x { animation: urpf-a-s3-3x 15s ease-in-out infinite; }
+      @keyframes urpf-a-s3-4 { 0.00% { opacity: 0; } 50.67% { opacity: 0; } 52.67% { opacity: 1; } 95.67% { opacity: 1; } 97.67% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s3-4 { animation: urpf-a-s3-4 15s ease-in-out infinite; }
+      @keyframes urpf-a-s4-4 { 0.00% { opacity: 0; } 74.67% { opacity: 0; } 76.67% { opacity: 1; } 95.67% { opacity: 1; } 97.67% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s4-4 { animation: urpf-a-s4-4 15s ease-in-out infinite; }
+      @keyframes urpf-a-s4-4x { 0.00% { opacity: 0; } 74.67% { opacity: 0; } 76.67% { opacity: 1; } 95.67% { opacity: 1; } 97.67% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s4-4x { animation: urpf-a-s4-4x 15s ease-in-out infinite; }
+    }
+    svg:hover .anim, svg[data-paused] .anim { animation-play-state: paused; }
+  ]]></style>
+  <rect class="bg" width="720" height="552" rx="8"/>
+  <text class="title" x="40" y="42">Reverse-path filtering <tspan class="sub" dx="8">would the reply leave by the interface this packet came in on?</tspan></text>
+  <line class="wire" x1="290" y1="136" x2="155" y2="136"/>
+  <rect class="net" x="45.5" y="114.5" width="109" height="43" rx="6"/>
+  <text class="d-n" x="100" y="133" text-anchor="middle">VLAN 10</text>
+  <text class="d-a mono" x="100" y="149" text-anchor="middle">10.10.10.0/24</text>
+  <line class="wire" x1="430" y1="136" x2="565" y2="136"/>
+  <rect class="net" x="565.5" y="114.5" width="109" height="43" rx="6"/>
+  <text class="d-n" x="620" y="133" text-anchor="middle">upstream</text>
+  <text class="d-a mono" x="620" y="149" text-anchor="middle">default route</text>
+  <line class="wire" x1="360" y1="174" x2="360" y2="224"/>
+  <rect class="net" x="305.5" y="224.5" width="109" height="43" rx="6"/>
+  <text class="d-n" x="360" y="243" text-anchor="middle">VLAN 20</text>
+  <text class="d-a mono" x="360" y="259" text-anchor="middle">10.10.20.0/24</text>
+  <g id="urpf-a-n-rtr">
+    <rect class="rtr hl" x="289.5" y="98.5" width="141" height="75" rx="8"/>
+    <text class="d-n" x="360" y="126" text-anchor="middle">router</text>
+    <text class="d-a" x="360" y="143" text-anchor="middle">rp_filter on eth0</text>
+  </g>
+  <text class="if mono" x="310" y="160" text-anchor="middle">eth0</text>
+  <text class="if mono" x="410" y="160" text-anchor="middle">eth1</text>
+  <text class="if mono" x="360" y="166" text-anchor="middle">eth2</text>
+  <g class="anim s1-1">
+    <line class="in" x1="155" y1="130" x2="282" y2="130"/>
+    <path class="head" d="M290 130 l-9 -4.5 v9 z"/>
+    <text class="lab-a mono" x="222.5" y="122" text-anchor="middle">src 10.10.10.14</text>
+    <line class="back" x1="286" y1="144" x2="168" y2="144"/>
+    <path class="head" d="M162 144 l9 -4.5 v9 z"/>
+    <text class="lab-a" x="272" y="162" text-anchor="end">reply would leave by eth0</text>
+  </g>
+  <g class="anim s2-2x">
+    <line class="in" x1="155" y1="130" x2="282" y2="130"/>
+    <path class="head" d="M290 130 l-9 -4.5 v9 z"/>
+    <text class="lab-a mono" x="222.5" y="122" text-anchor="middle">src 10.10.20.10</text>
+    <line class="back" x1="368" y1="176" x2="368" y2="216"/>
+    <path class="head" d="M368 222 l-4.5 -9 h9 z"/>
+    <text class="lab-a" x="378" y="203.0" text-anchor="start">reply would leave by eth2</text>
+  </g>
+  <g class="anim s3-3x">
+    <line class="in" x1="155" y1="130" x2="282" y2="130"/>
+    <path class="head" d="M290 130 l-9 -4.5 v9 z"/>
+    <text class="lab-a mono" x="222.5" y="122" text-anchor="middle">src 192.0.2.66</text>
+    <line class="back" x1="434" y1="144" x2="552" y2="144"/>
+    <path class="head" d="M558 144 l-9 -4.5 v9 z"/>
+    <text class="lab-a" x="496.0" y="162" text-anchor="middle">reply would leave by eth1</text>
+  </g>
+  <text class="col-h" x="54" y="308">source on eth0</text>
+  <text class="col-h" x="420" y="308">route back</text>
+  <text class="col-h" x="560" y="308" text-anchor="middle">strict (1)</text>
+  <text class="col-h" x="636" y="308" text-anchor="middle">loose (2)</text>
+  <g class="anim s1-4">
+    <g id="urpf-a-row-p1">
+      <rect class="row hl" x="40.5" y="318.5" width="639" height="28" rx="5"/>
+      <text class="c mono" x="54" y="337">10.10.10.14</text>
+      <text class="c-q" x="180" y="337">WS-014, its real address</text>
+      <text class="c mono" x="420" y="337">eth0</text>
+      <text class="ok" x="560" y="337" text-anchor="middle">pass</text>
+      <text class="ok" x="636" y="337" text-anchor="middle">pass</text>
+    </g>
+  </g>
+  <g class="anim s2-4">
+    <g id="urpf-a-row-p2">
+      <rect class="row hl" x="40.5" y="352.5" width="639" height="28" rx="5"/>
+      <text class="c mono" x="54" y="371">10.10.20.10</text>
+      <text class="c-q" x="180" y="371">DC01's address, sent from VLAN 10</text>
+      <text class="c mono" x="420" y="371">eth2</text>
+      <text class="drop" x="560" y="371" text-anchor="middle">drop</text>
+      <text class="ok" x="636" y="371" text-anchor="middle">pass</text>
+    </g>
+  </g>
+  <g class="anim s3-4">
+    <g id="urpf-a-row-p3">
+      <rect class="row hl" x="40.5" y="386.5" width="639" height="28" rx="5"/>
+      <text class="c mono" x="54" y="405">192.0.2.66</text>
+      <text class="c-q" x="180" y="405">an outside address, sent from VLAN 10</text>
+      <text class="c mono" x="420" y="405">eth1</text>
+      <text class="drop" x="560" y="405" text-anchor="middle">drop</text>
+      <text class="ok" x="636" y="405" text-anchor="middle">pass</text>
+    </g>
+  </g>
+  <g class="anim s4-4">
+    <text class="read" x="40" y="446"><tspan class="read-a">Loose passed every spoof here, </tspan>because a default route can reach anything. On Linux,</text>
+    <text class="read" x="40" y="466">the effective value is max(conf.all, conf.eth1) = max(1, 0) = 1: setting one interface to 0 changes nothing.</text>
+  </g>
+  <g id="urpf-a-status">
+    <rect class="bar" x="40.5" y="496.5" width="639" height="39" rx="8"/>
+    <circle class="pip" cx="62" cy="516" r="9"/><text class="pip-n" x="62" y="520" text-anchor="middle">1</text>
+    <g class="anim s1-4"><circle class="pip-fill" cx="62" cy="516" r="9"/><text class="pip-nd" x="62" y="520" text-anchor="middle">1</text></g>
+    <circle class="pip" cx="90" cy="516" r="9"/><text class="pip-n" x="90" y="520" text-anchor="middle">2</text>
+    <g class="anim s2-4"><circle class="pip-fill" cx="90" cy="516" r="9"/><text class="pip-nd" x="90" y="520" text-anchor="middle">2</text></g>
+    <circle class="pip" cx="118" cy="516" r="9"/><text class="pip-n" x="118" y="520" text-anchor="middle">3</text>
+    <g class="anim s3-4"><circle class="pip-fill" cx="118" cy="516" r="9"/><text class="pip-nd" x="118" y="520" text-anchor="middle">3</text></g>
+    <circle class="pip" cx="146" cy="516" r="9"/><text class="pip-n" x="146" y="520" text-anchor="middle">4</text>
+    <g class="anim s4-4"><circle class="pip-fill" cx="146" cy="516" r="9"/><text class="pip-nd" x="146" y="520" text-anchor="middle">4</text></g>
+    <text class="summary st" x="170" y="521"><tspan class="st-b">strict</tspan> catches both spoofs · <tspan class="st-b">loose</tspan> catches neither here</text>
+    <text class="status st anim s1-1x" x="170" y="521"><tspan class="st-b">10.10.10.14.</tspan> The route back leaves by eth0. Both modes pass it.</text>
+    <text class="status st anim s2-2x" x="170" y="521"><tspan class="st-b">10.10.20.10.</tspan> The route back is eth2. Strict drops; loose passes.</text>
+    <text class="status st anim s3-3x" x="170" y="521"><tspan class="st-b">192.0.2.66.</tspan> Back via the default, eth1. Strict drops; loose passes.</text>
+    <text class="status st anim s4-4x" x="170" y="521"><tspan class="st-b">The rule.</tspan> Linux uses max(all, interface): all=1 wins.</text>
+  </g>
+</svg>

@@ -1,0 +1,428 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 580" width="720" height="580"
+     role="img" aria-labelledby="cti-a-title cti-a-desc" data-c2r-asset="count-to-infinity">
+  <title id="cti-a-title">Count-to-infinity: three RIP routers, one lost link, and a loop that lasts fourteen rounds</title>
+  <desc id="cti-a-desc">Three RIP routers in a line, A, B and C, with VLAN 30 attached to C. Before the failure A is 3 hops from VLAN 30, B is 2 and C is 1. C loses its link and marks the network 16, unreachable. In round 1, B's old advertisement of 2 reaches C, which believes it and installs 3 via B, while B, hearing 16 from C and 3 from A, installs 4 via A: A and B now point at each other, a routing loop. Every round the numbers climb, two at a time: 5, 4, 5; 5, 6, 5; and so on. In round 13 B reaches 16; in round 14 all three reach 16 and the network is finally declared unreachable — fourteen rounds, about seven minutes at RIP's 30-second update timer, during which packets for VLAN 30 loop between A and B until their TTL expires.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .bar     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .pip     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .pip-n   { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; font-weight: 600; }
+    .pip-fill{ fill: var(--c2r-accent, #E8B04C); }
+    .pip-nd  { fill: var(--c2r-ground, #13171B); font-size: 11px; font-weight: 600; }
+    .st      { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .st-b    { fill: var(--c2r-text, #E6E8EE); font-weight: 600; }
+    .tok     { fill: var(--c2r-accent, #E8B04C); }
+    .rtr     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .net     { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 4 3; }
+    .link    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1.5; }
+    .loop    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.75; fill: none; }
+    .loop-h  { fill: var(--c2r-accent, #E8B04C); }
+    .x-mark  { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2.25; stroke-linecap: round; fill: none; }
+    .r-n     { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; font-weight: 600; }
+    .dist    { fill: var(--c2r-text, #E6E8EE); font-size: 20px; font-weight: 600; }
+    .dist-a  { fill: var(--c2r-accent, #E8B04C); font-size: 20px; font-weight: 600; }
+    .via     { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .state   { fill: var(--c2r-text, #E6E8EE); font-size: 12px; font-weight: 600; }
+    .grid    { stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .inf     { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1; stroke-dasharray: 4 3; }
+    .ax      { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .ax-a    { fill: var(--c2r-accent, #E8B04C); font-size: 10.5px; font-weight: 600; }
+    .lA      { stroke: var(--c2r-text, #E6E8EE); stroke-width: 1.75; fill: none; }
+    .lB      { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .lC      { stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1.5; stroke-dasharray: 4 3; fill: none; }
+    .mark    { stroke: var(--c2r-text-soft, #C9CED6); stroke-width: 1; }
+    .loopband{ fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.07; }
+    .read    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .read-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+    .stv     { opacity: 0; }
+    .stv-rest{ opacity: 1; }
+
+    /* Resting frame (reduced motion, print): the picture the note describes. */
+    .status, .tok { opacity: 0; }
+    .summary { opacity: 1; }
+    .s1-1x, .s2-2x, .s3-3x, .s4-4x, .s5-5x { opacity: 0; }
+    @media (prefers-reduced-motion: no-preference) {
+      .summary { opacity: 0; }
+      @keyframes cti-a-s1-1x { 0.00% { opacity: 0; } 2.00% { opacity: 0; } 3.50% { opacity: 1; } 10.50% { opacity: 1; } 12.00% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s1-1x { animation: cti-a-s1-1x 20s ease-in-out infinite; }
+      @keyframes cti-a-s1-5 { 0.00% { opacity: 0; } 2.00% { opacity: 0; } 3.50% { opacity: 1; } 96.75% { opacity: 1; } 98.25% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s1-5 { animation: cti-a-s1-5 20s ease-in-out infinite; }
+      @keyframes cti-a-s2-2x { 0.00% { opacity: 0; } 12.00% { opacity: 0; } 13.50% { opacity: 1; } 20.50% { opacity: 1; } 22.00% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s2-2x { animation: cti-a-s2-2x 20s ease-in-out infinite; }
+      @keyframes cti-a-s2-5 { 0.00% { opacity: 0; } 12.00% { opacity: 0; } 13.50% { opacity: 1; } 96.75% { opacity: 1; } 98.25% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s2-5 { animation: cti-a-s2-5 20s ease-in-out infinite; }
+      @keyframes cti-a-s3-3x { 0.00% { opacity: 0; } 22.00% { opacity: 0; } 23.50% { opacity: 1; } 35.50% { opacity: 1; } 37.00% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s3-3x { animation: cti-a-s3-3x 20s ease-in-out infinite; }
+      @keyframes cti-a-s3-5 { 0.00% { opacity: 0; } 22.00% { opacity: 0; } 23.50% { opacity: 1; } 96.75% { opacity: 1; } 98.25% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s3-5 { animation: cti-a-s3-5 20s ease-in-out infinite; }
+      @keyframes cti-a-s4-4x { 0.00% { opacity: 0; } 37.00% { opacity: 0; } 38.50% { opacity: 1; } 78.50% { opacity: 1; } 80.00% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s4-4x { animation: cti-a-s4-4x 20s ease-in-out infinite; }
+      @keyframes cti-a-s4-5 { 0.00% { opacity: 0; } 37.00% { opacity: 0; } 38.50% { opacity: 1; } 96.75% { opacity: 1; } 98.25% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s4-5 { animation: cti-a-s4-5 20s ease-in-out infinite; }
+      @keyframes cti-a-s5-5 { 0.00% { opacity: 0; } 80.00% { opacity: 0; } 81.50% { opacity: 1; } 96.75% { opacity: 1; } 98.25% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s5-5 { animation: cti-a-s5-5 20s ease-in-out infinite; }
+      @keyframes cti-a-s5-5x { 0.00% { opacity: 0; } 80.00% { opacity: 0; } 81.50% { opacity: 1; } 96.75% { opacity: 1; } 98.25% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s5-5x { animation: cti-a-s5-5x 20s ease-in-out infinite; }
+      @keyframes cti-a-s0 { 0.00% { opacity: 1 } 11.95% { opacity: 1 } 12.00% { opacity: 0 } 98.20% { opacity: 0 } 100.00% { opacity: 1 } }
+      .s0 { animation: cti-a-s0 20s step-end infinite; }
+      @keyframes cti-a-s1 { 0.00% { opacity: 0 } 11.95% { opacity: 0 } 12.00% { opacity: 1 } 21.95% { opacity: 1 } 22.00% { opacity: 0 } 100.00% { opacity: 0 } }
+      .s1 { animation: cti-a-s1 20s step-end infinite; }
+      @keyframes cti-a-s2 { 0.00% { opacity: 0 } 21.95% { opacity: 0 } 22.00% { opacity: 1 } 36.95% { opacity: 1 } 37.00% { opacity: 0 } 100.00% { opacity: 0 } }
+      .s2 { animation: cti-a-s2 20s step-end infinite; }
+      @keyframes cti-a-s3 { 0.00% { opacity: 0 } 36.95% { opacity: 0 } 37.00% { opacity: 1 } 40.53% { opacity: 1 } 40.58% { opacity: 0 } 100.00% { opacity: 0 } }
+      .s3 { animation: cti-a-s3 20s step-end infinite; }
+      @keyframes cti-a-s4 { 0.00% { opacity: 0 } 40.53% { opacity: 0 } 40.58% { opacity: 1 } 44.12% { opacity: 1 } 44.17% { opacity: 0 } 100.00% { opacity: 0 } }
+      .s4 { animation: cti-a-s4 20s step-end infinite; }
+      @keyframes cti-a-s5 { 0.00% { opacity: 0 } 44.12% { opacity: 0 } 44.17% { opacity: 1 } 47.70% { opacity: 1 } 47.75% { opacity: 0 } 100.00% { opacity: 0 } }
+      .s5 { animation: cti-a-s5 20s step-end infinite; }
+      @keyframes cti-a-s6 { 0.00% { opacity: 0 } 47.70% { opacity: 0 } 47.75% { opacity: 1 } 51.28% { opacity: 1 } 51.33% { opacity: 0 } 100.00% { opacity: 0 } }
+      .s6 { animation: cti-a-s6 20s step-end infinite; }
+      @keyframes cti-a-s7 { 0.00% { opacity: 0 } 51.28% { opacity: 0 } 51.33% { opacity: 1 } 54.87% { opacity: 1 } 54.92% { opacity: 0 } 100.00% { opacity: 0 } }
+      .s7 { animation: cti-a-s7 20s step-end infinite; }
+      @keyframes cti-a-s8 { 0.00% { opacity: 0 } 54.87% { opacity: 0 } 54.92% { opacity: 1 } 58.45% { opacity: 1 } 58.50% { opacity: 0 } 100.00% { opacity: 0 } }
+      .s8 { animation: cti-a-s8 20s step-end infinite; }
+      @keyframes cti-a-s9 { 0.00% { opacity: 0 } 58.45% { opacity: 0 } 58.50% { opacity: 1 } 62.03% { opacity: 1 } 62.08% { opacity: 0 } 100.00% { opacity: 0 } }
+      .s9 { animation: cti-a-s9 20s step-end infinite; }
+      @keyframes cti-a-s10 { 0.00% { opacity: 0 } 62.03% { opacity: 0 } 62.08% { opacity: 1 } 65.62% { opacity: 1 } 65.67% { opacity: 0 } 100.00% { opacity: 0 } }
+      .s10 { animation: cti-a-s10 20s step-end infinite; }
+      @keyframes cti-a-s11 { 0.00% { opacity: 0 } 65.62% { opacity: 0 } 65.67% { opacity: 1 } 69.20% { opacity: 1 } 69.25% { opacity: 0 } 100.00% { opacity: 0 } }
+      .s11 { animation: cti-a-s11 20s step-end infinite; }
+      @keyframes cti-a-s12 { 0.00% { opacity: 0 } 69.20% { opacity: 0 } 69.25% { opacity: 1 } 72.78% { opacity: 1 } 72.83% { opacity: 0 } 100.00% { opacity: 0 } }
+      .s12 { animation: cti-a-s12 20s step-end infinite; }
+      @keyframes cti-a-s13 { 0.00% { opacity: 0 } 72.78% { opacity: 0 } 72.83% { opacity: 1 } 76.37% { opacity: 1 } 76.42% { opacity: 0 } 100.00% { opacity: 0 } }
+      .s13 { animation: cti-a-s13 20s step-end infinite; }
+      @keyframes cti-a-s14 { 0.00% { opacity: 0 } 76.37% { opacity: 0 } 76.42% { opacity: 1 } 79.95% { opacity: 1 } 80.00% { opacity: 0 } 100.00% { opacity: 0 } }
+      .s14 { animation: cti-a-s14 20s step-end infinite; }
+      @keyframes cti-a-s15 { 0.00% { opacity: 0 } 79.95% { opacity: 0 } 80.00% { opacity: 1 } 98.20% { opacity: 1 } 98.25% { opacity: 0 } 100.00% { opacity: 0 } }
+      .s15 { animation: cti-a-s15 20s step-end infinite; }
+    }
+    svg:hover .anim, svg[data-paused] .anim { animation-play-state: paused; }
+  ]]></style>
+  <rect class="bg" width="720" height="580" rx="8"/>
+  <text class="title" x="40" y="42">Count-to-infinity <tspan class="sub" dx="8">RIP, three routers in a line, one link lost</tspan></text>
+  <line class="link" x1="170" y1="121.0" x2="240" y2="121.0"/>
+  <line class="link" x1="340" y1="121.0" x2="410" y2="121.0"/>
+  <line class="link" x1="510" y1="121.0" x2="564" y2="121.0"/>
+  <path class="x-mark" d="M530 114 l14 14 m0 -14 l-14 14"/>
+  <rect class="net" x="564.5" y="100.5" width="111" height="41" rx="6"/>
+  <text class="r-n" x="620" y="119" text-anchor="middle">VLAN 30</text>
+  <text class="via mono" x="620" y="134" text-anchor="middle">10.10.30.0/24</text>
+  <g id="cti-a-r-A">
+    <rect class="rtr hl" x="70.5" y="92.5" width="99" height="57" rx="6"/>
+    <text class="r-n" x="82" y="109">A</text>
+  </g>
+  <g id="cti-a-r-B">
+    <rect class="rtr hl" x="240.5" y="92.5" width="99" height="57" rx="6"/>
+    <text class="r-n" x="252" y="109">B</text>
+  </g>
+  <g id="cti-a-r-C">
+    <rect class="rtr hl" x="410.5" y="92.5" width="99" height="57" rx="6"/>
+    <text class="r-n" x="422" y="109">C</text>
+  </g>
+  <g class="stv anim s0">
+    <text class="dist mono" x="126" y="128" text-anchor="middle">3</text>
+    <text class="via" x="120" y="143" text-anchor="middle">via B</text>
+    <text class="dist mono" x="296" y="128" text-anchor="middle">2</text>
+    <text class="via" x="290" y="143" text-anchor="middle">via C</text>
+    <text class="dist mono" x="466" y="128" text-anchor="middle">1</text>
+    <text class="via" x="460" y="143" text-anchor="middle">direct</text>
+    <text class="state" x="40" y="180">before</text>
+    <line class="mark" x1="96.0" y1="242" x2="96.0" y2="410"/>
+  </g>
+  <g class="stv anim s1">
+    <text class="dist mono" x="126" y="128" text-anchor="middle">3</text>
+    <text class="via" x="120" y="143" text-anchor="middle">via B</text>
+    <text class="dist mono" x="296" y="128" text-anchor="middle">2</text>
+    <text class="via" x="290" y="143" text-anchor="middle">via C</text>
+    <text class="dist-a mono" x="466" y="128" text-anchor="middle">16</text>
+    <text class="via" x="460" y="143" text-anchor="middle">unreachable</text>
+    <text class="state" x="40" y="180">link down</text>
+    <line class="mark" x1="133.6" y1="242" x2="133.6" y2="410"/>
+  </g>
+  <g class="stv stv-rest anim s2">
+    <text class="dist mono" x="126" y="128" text-anchor="middle">3</text>
+    <text class="via" x="120" y="143" text-anchor="middle">via B</text>
+    <text class="dist mono" x="296" y="128" text-anchor="middle">4</text>
+    <text class="via" x="290" y="143" text-anchor="middle">via A</text>
+    <text class="dist mono" x="466" y="128" text-anchor="middle">3</text>
+    <text class="via" x="460" y="143" text-anchor="middle">via B</text>
+    <text class="state" x="40" y="180">round 1</text>
+    <path class="loop" d="M140 152 C160 178 250 178 270 154"/>
+    <path class="loop-h" d="M270 152 l-8 5 l7 3 z"/>
+    <path class="loop" d="M278 152 C260 190 150 190 132 154"/>
+    <path class="loop-h" d="M132 152 l8 5 l-7 3 z"/>
+    <text class="ax-a" x="205.0" y="200" text-anchor="middle">loop: A → B → A</text>
+    <line class="mark" x1="171.2" y1="242" x2="171.2" y2="410"/>
+  </g>
+  <g class="stv anim s3">
+    <text class="dist mono" x="126" y="128" text-anchor="middle">5</text>
+    <text class="via" x="120" y="143" text-anchor="middle">via B</text>
+    <text class="dist mono" x="296" y="128" text-anchor="middle">4</text>
+    <text class="via" x="290" y="143" text-anchor="middle">via A</text>
+    <text class="dist mono" x="466" y="128" text-anchor="middle">5</text>
+    <text class="via" x="460" y="143" text-anchor="middle">via B</text>
+    <text class="state" x="40" y="180">round 2</text>
+    <path class="loop" d="M140 152 C160 178 250 178 270 154"/>
+    <path class="loop-h" d="M270 152 l-8 5 l7 3 z"/>
+    <path class="loop" d="M278 152 C260 190 150 190 132 154"/>
+    <path class="loop-h" d="M132 152 l8 5 l-7 3 z"/>
+    <text class="ax-a" x="205.0" y="200" text-anchor="middle">loop: A → B → A</text>
+    <line class="mark" x1="208.8" y1="242" x2="208.8" y2="410"/>
+  </g>
+  <g class="stv anim s4">
+    <text class="dist mono" x="126" y="128" text-anchor="middle">5</text>
+    <text class="via" x="120" y="143" text-anchor="middle">via B</text>
+    <text class="dist mono" x="296" y="128" text-anchor="middle">6</text>
+    <text class="via" x="290" y="143" text-anchor="middle">via A</text>
+    <text class="dist mono" x="466" y="128" text-anchor="middle">5</text>
+    <text class="via" x="460" y="143" text-anchor="middle">via B</text>
+    <text class="state" x="40" y="180">round 3</text>
+    <path class="loop" d="M140 152 C160 178 250 178 270 154"/>
+    <path class="loop-h" d="M270 152 l-8 5 l7 3 z"/>
+    <path class="loop" d="M278 152 C260 190 150 190 132 154"/>
+    <path class="loop-h" d="M132 152 l8 5 l-7 3 z"/>
+    <text class="ax-a" x="205.0" y="200" text-anchor="middle">loop: A → B → A</text>
+    <line class="mark" x1="246.4" y1="242" x2="246.4" y2="410"/>
+  </g>
+  <g class="stv anim s5">
+    <text class="dist mono" x="126" y="128" text-anchor="middle">7</text>
+    <text class="via" x="120" y="143" text-anchor="middle">via B</text>
+    <text class="dist mono" x="296" y="128" text-anchor="middle">6</text>
+    <text class="via" x="290" y="143" text-anchor="middle">via A</text>
+    <text class="dist mono" x="466" y="128" text-anchor="middle">7</text>
+    <text class="via" x="460" y="143" text-anchor="middle">via B</text>
+    <text class="state" x="40" y="180">round 4</text>
+    <path class="loop" d="M140 152 C160 178 250 178 270 154"/>
+    <path class="loop-h" d="M270 152 l-8 5 l7 3 z"/>
+    <path class="loop" d="M278 152 C260 190 150 190 132 154"/>
+    <path class="loop-h" d="M132 152 l8 5 l-7 3 z"/>
+    <text class="ax-a" x="205.0" y="200" text-anchor="middle">loop: A → B → A</text>
+    <line class="mark" x1="284.0" y1="242" x2="284.0" y2="410"/>
+  </g>
+  <g class="stv anim s6">
+    <text class="dist mono" x="126" y="128" text-anchor="middle">7</text>
+    <text class="via" x="120" y="143" text-anchor="middle">via B</text>
+    <text class="dist mono" x="296" y="128" text-anchor="middle">8</text>
+    <text class="via" x="290" y="143" text-anchor="middle">via A</text>
+    <text class="dist mono" x="466" y="128" text-anchor="middle">7</text>
+    <text class="via" x="460" y="143" text-anchor="middle">via B</text>
+    <text class="state" x="40" y="180">round 5</text>
+    <path class="loop" d="M140 152 C160 178 250 178 270 154"/>
+    <path class="loop-h" d="M270 152 l-8 5 l7 3 z"/>
+    <path class="loop" d="M278 152 C260 190 150 190 132 154"/>
+    <path class="loop-h" d="M132 152 l8 5 l-7 3 z"/>
+    <text class="ax-a" x="205.0" y="200" text-anchor="middle">loop: A → B → A</text>
+    <line class="mark" x1="321.6" y1="242" x2="321.6" y2="410"/>
+  </g>
+  <g class="stv anim s7">
+    <text class="dist mono" x="126" y="128" text-anchor="middle">9</text>
+    <text class="via" x="120" y="143" text-anchor="middle">via B</text>
+    <text class="dist mono" x="296" y="128" text-anchor="middle">8</text>
+    <text class="via" x="290" y="143" text-anchor="middle">via A</text>
+    <text class="dist mono" x="466" y="128" text-anchor="middle">9</text>
+    <text class="via" x="460" y="143" text-anchor="middle">via B</text>
+    <text class="state" x="40" y="180">round 6</text>
+    <path class="loop" d="M140 152 C160 178 250 178 270 154"/>
+    <path class="loop-h" d="M270 152 l-8 5 l7 3 z"/>
+    <path class="loop" d="M278 152 C260 190 150 190 132 154"/>
+    <path class="loop-h" d="M132 152 l8 5 l-7 3 z"/>
+    <text class="ax-a" x="205.0" y="200" text-anchor="middle">loop: A → B → A</text>
+    <line class="mark" x1="359.2" y1="242" x2="359.2" y2="410"/>
+  </g>
+  <g class="stv anim s8">
+    <text class="dist mono" x="126" y="128" text-anchor="middle">9</text>
+    <text class="via" x="120" y="143" text-anchor="middle">via B</text>
+    <text class="dist mono" x="296" y="128" text-anchor="middle">10</text>
+    <text class="via" x="290" y="143" text-anchor="middle">via A</text>
+    <text class="dist mono" x="466" y="128" text-anchor="middle">9</text>
+    <text class="via" x="460" y="143" text-anchor="middle">via B</text>
+    <text class="state" x="40" y="180">round 7</text>
+    <path class="loop" d="M140 152 C160 178 250 178 270 154"/>
+    <path class="loop-h" d="M270 152 l-8 5 l7 3 z"/>
+    <path class="loop" d="M278 152 C260 190 150 190 132 154"/>
+    <path class="loop-h" d="M132 152 l8 5 l-7 3 z"/>
+    <text class="ax-a" x="205.0" y="200" text-anchor="middle">loop: A → B → A</text>
+    <line class="mark" x1="396.8" y1="242" x2="396.8" y2="410"/>
+  </g>
+  <g class="stv anim s9">
+    <text class="dist mono" x="126" y="128" text-anchor="middle">11</text>
+    <text class="via" x="120" y="143" text-anchor="middle">via B</text>
+    <text class="dist mono" x="296" y="128" text-anchor="middle">10</text>
+    <text class="via" x="290" y="143" text-anchor="middle">via A</text>
+    <text class="dist mono" x="466" y="128" text-anchor="middle">11</text>
+    <text class="via" x="460" y="143" text-anchor="middle">via B</text>
+    <text class="state" x="40" y="180">round 8</text>
+    <path class="loop" d="M140 152 C160 178 250 178 270 154"/>
+    <path class="loop-h" d="M270 152 l-8 5 l7 3 z"/>
+    <path class="loop" d="M278 152 C260 190 150 190 132 154"/>
+    <path class="loop-h" d="M132 152 l8 5 l-7 3 z"/>
+    <text class="ax-a" x="205.0" y="200" text-anchor="middle">loop: A → B → A</text>
+    <line class="mark" x1="434.4" y1="242" x2="434.4" y2="410"/>
+  </g>
+  <g class="stv anim s10">
+    <text class="dist mono" x="126" y="128" text-anchor="middle">11</text>
+    <text class="via" x="120" y="143" text-anchor="middle">via B</text>
+    <text class="dist mono" x="296" y="128" text-anchor="middle">12</text>
+    <text class="via" x="290" y="143" text-anchor="middle">via A</text>
+    <text class="dist mono" x="466" y="128" text-anchor="middle">11</text>
+    <text class="via" x="460" y="143" text-anchor="middle">via B</text>
+    <text class="state" x="40" y="180">round 9</text>
+    <path class="loop" d="M140 152 C160 178 250 178 270 154"/>
+    <path class="loop-h" d="M270 152 l-8 5 l7 3 z"/>
+    <path class="loop" d="M278 152 C260 190 150 190 132 154"/>
+    <path class="loop-h" d="M132 152 l8 5 l-7 3 z"/>
+    <text class="ax-a" x="205.0" y="200" text-anchor="middle">loop: A → B → A</text>
+    <line class="mark" x1="472.0" y1="242" x2="472.0" y2="410"/>
+  </g>
+  <g class="stv anim s11">
+    <text class="dist mono" x="126" y="128" text-anchor="middle">13</text>
+    <text class="via" x="120" y="143" text-anchor="middle">via B</text>
+    <text class="dist mono" x="296" y="128" text-anchor="middle">12</text>
+    <text class="via" x="290" y="143" text-anchor="middle">via A</text>
+    <text class="dist mono" x="466" y="128" text-anchor="middle">13</text>
+    <text class="via" x="460" y="143" text-anchor="middle">via B</text>
+    <text class="state" x="40" y="180">round 10</text>
+    <path class="loop" d="M140 152 C160 178 250 178 270 154"/>
+    <path class="loop-h" d="M270 152 l-8 5 l7 3 z"/>
+    <path class="loop" d="M278 152 C260 190 150 190 132 154"/>
+    <path class="loop-h" d="M132 152 l8 5 l-7 3 z"/>
+    <text class="ax-a" x="205.0" y="200" text-anchor="middle">loop: A → B → A</text>
+    <line class="mark" x1="509.6" y1="242" x2="509.6" y2="410"/>
+  </g>
+  <g class="stv anim s12">
+    <text class="dist mono" x="126" y="128" text-anchor="middle">13</text>
+    <text class="via" x="120" y="143" text-anchor="middle">via B</text>
+    <text class="dist mono" x="296" y="128" text-anchor="middle">14</text>
+    <text class="via" x="290" y="143" text-anchor="middle">via A</text>
+    <text class="dist mono" x="466" y="128" text-anchor="middle">13</text>
+    <text class="via" x="460" y="143" text-anchor="middle">via B</text>
+    <text class="state" x="40" y="180">round 11</text>
+    <path class="loop" d="M140 152 C160 178 250 178 270 154"/>
+    <path class="loop-h" d="M270 152 l-8 5 l7 3 z"/>
+    <path class="loop" d="M278 152 C260 190 150 190 132 154"/>
+    <path class="loop-h" d="M132 152 l8 5 l-7 3 z"/>
+    <text class="ax-a" x="205.0" y="200" text-anchor="middle">loop: A → B → A</text>
+    <line class="mark" x1="547.2" y1="242" x2="547.2" y2="410"/>
+  </g>
+  <g class="stv anim s13">
+    <text class="dist mono" x="126" y="128" text-anchor="middle">15</text>
+    <text class="via" x="120" y="143" text-anchor="middle">via B</text>
+    <text class="dist mono" x="296" y="128" text-anchor="middle">14</text>
+    <text class="via" x="290" y="143" text-anchor="middle">via A</text>
+    <text class="dist mono" x="466" y="128" text-anchor="middle">15</text>
+    <text class="via" x="460" y="143" text-anchor="middle">via B</text>
+    <text class="state" x="40" y="180">round 12</text>
+    <path class="loop" d="M140 152 C160 178 250 178 270 154"/>
+    <path class="loop-h" d="M270 152 l-8 5 l7 3 z"/>
+    <path class="loop" d="M278 152 C260 190 150 190 132 154"/>
+    <path class="loop-h" d="M132 152 l8 5 l-7 3 z"/>
+    <text class="ax-a" x="205.0" y="200" text-anchor="middle">loop: A → B → A</text>
+    <line class="mark" x1="584.8" y1="242" x2="584.8" y2="410"/>
+  </g>
+  <g class="stv anim s14">
+    <text class="dist mono" x="126" y="128" text-anchor="middle">15</text>
+    <text class="via" x="120" y="143" text-anchor="middle">via B</text>
+    <text class="dist-a mono" x="296" y="128" text-anchor="middle">16</text>
+    <text class="via" x="290" y="143" text-anchor="middle">unreachable</text>
+    <text class="dist mono" x="466" y="128" text-anchor="middle">15</text>
+    <text class="via" x="460" y="143" text-anchor="middle">via B</text>
+    <text class="state" x="40" y="180">round 13</text>
+    <line class="mark" x1="622.4" y1="242" x2="622.4" y2="410"/>
+  </g>
+  <g class="stv anim s15">
+    <text class="dist-a mono" x="126" y="128" text-anchor="middle">16</text>
+    <text class="via" x="120" y="143" text-anchor="middle">unreachable</text>
+    <text class="dist-a mono" x="296" y="128" text-anchor="middle">16</text>
+    <text class="via" x="290" y="143" text-anchor="middle">unreachable</text>
+    <text class="dist-a mono" x="466" y="128" text-anchor="middle">16</text>
+    <text class="via" x="460" y="143" text-anchor="middle">unreachable</text>
+    <text class="state" x="40" y="180">round 14</text>
+    <line class="mark" x1="660.0" y1="242" x2="660.0" y2="410"/>
+  </g>
+  <rect class="loopband" x="171.2" y="250" width="413.6" height="160"/>
+  <line class="grid" x1="96" y1="410.0" x2="660" y2="410.0"/>
+  <text class="ax mono" x="88" y="414" text-anchor="end">0</text>
+  <line class="grid" x1="96" y1="370.0" x2="660" y2="370.0"/>
+  <text class="ax mono" x="88" y="374" text-anchor="end">4</text>
+  <line class="grid" x1="96" y1="330.0" x2="660" y2="330.0"/>
+  <text class="ax mono" x="88" y="334" text-anchor="end">8</text>
+  <line class="grid" x1="96" y1="290.0" x2="660" y2="290.0"/>
+  <text class="ax mono" x="88" y="294" text-anchor="end">12</text>
+  <line class="inf" x1="96" y1="250.0" x2="660" y2="250.0"/>
+  <text class="ax-a mono" x="88" y="254" text-anchor="end">16</text>
+  <text class="ax-a" x="660" y="244" text-anchor="end">16 = unreachable</text>
+  <path class="lA" d="M96.0 380.0 H133.6 V380.0 H171.2 V380.0 H208.8 V360.0 H246.4 V360.0 H284.0 V340.0 H321.6 V340.0 H359.2 V320.0 H396.8 V320.0 H434.4 V300.0 H472.0 V300.0 H509.6 V280.0 H547.2 V280.0 H584.8 V260.0 H622.4 V260.0 H660.0 V250.0"/>
+  <path class="lB" d="M96.0 390.0 H133.6 V390.0 H171.2 V370.0 H208.8 V370.0 H246.4 V350.0 H284.0 V350.0 H321.6 V330.0 H359.2 V330.0 H396.8 V310.0 H434.4 V310.0 H472.0 V290.0 H509.6 V290.0 H547.2 V270.0 H584.8 V270.0 H622.4 V250.0 H660.0 V250.0"/>
+  <path class="lC" d="M96.0 400.0 H133.6 V250.0 H171.2 V380.0 H208.8 V360.0 H246.4 V360.0 H284.0 V340.0 H321.6 V340.0 H359.2 V320.0 H396.8 V320.0 H434.4 V300.0 H472.0 V300.0 H509.6 V280.0 H547.2 V280.0 H584.8 V260.0 H622.4 V260.0 H660.0 V250.0"/>
+  <text class="ax mono" x="96" y="426" text-anchor="end">before</text>
+  <text class="ax" x="128.6" y="264" text-anchor="end">C: link down</text>
+  <text class="ax mono" x="171.2" y="426" text-anchor="middle">1</text>
+  <text class="ax mono" x="208.8" y="426" text-anchor="middle">2</text>
+  <text class="ax mono" x="284" y="426" text-anchor="middle">4</text>
+  <text class="ax mono" x="359.2" y="426" text-anchor="middle">6</text>
+  <text class="ax mono" x="434.4" y="426" text-anchor="middle">8</text>
+  <text class="ax mono" x="509.6" y="426" text-anchor="middle">10</text>
+  <text class="ax mono" x="584.8" y="426" text-anchor="middle">12</text>
+  <text class="ax mono" x="660" y="426" text-anchor="middle">14</text>
+  <text class="ax" x="100" y="444">round · RIP updates every 30 s · 14 rounds ≈ 7 minutes</text>
+  <line class="lA" x1="490" y1="440" x2="510" y2="440"/>
+  <text class="ax" x="516" y="444">A</text>
+  <line class="lB" x1="550" y1="440" x2="570" y2="440"/>
+  <text class="ax" x="576" y="444">B</text>
+  <line class="lC" x1="610" y1="440" x2="630" y2="440"/>
+  <text class="ax" x="636" y="444">C</text>
+  <text class="ax-a" x="177.2" y="280">A and B point at each other</text>
+  <text class="read" x="40" y="474"><tspan class="read-a">Nothing works it out; a ceiling stops it. </tspan>For rounds 1 to 12 packets for VLAN 30</text>
+  <text class="read" x="40" y="494">circle between A and B until their TTL expires, while the numbers climb two at a time to 16.</text>
+  <g id="cti-a-status">
+    <rect class="bar" x="40.5" y="524.5" width="639" height="39" rx="8"/>
+    <circle class="pip" cx="62" cy="544" r="9"/><text class="pip-n" x="62" y="548" text-anchor="middle">1</text>
+    <g class="anim s1-5"><circle class="pip-fill" cx="62" cy="544" r="9"/><text class="pip-nd" x="62" y="548" text-anchor="middle">1</text></g>
+    <circle class="pip" cx="90" cy="544" r="9"/><text class="pip-n" x="90" y="548" text-anchor="middle">2</text>
+    <g class="anim s2-5"><circle class="pip-fill" cx="90" cy="544" r="9"/><text class="pip-nd" x="90" y="548" text-anchor="middle">2</text></g>
+    <circle class="pip" cx="118" cy="544" r="9"/><text class="pip-n" x="118" y="548" text-anchor="middle">3</text>
+    <g class="anim s3-5"><circle class="pip-fill" cx="118" cy="544" r="9"/><text class="pip-nd" x="118" y="548" text-anchor="middle">3</text></g>
+    <circle class="pip" cx="146" cy="544" r="9"/><text class="pip-n" x="146" y="548" text-anchor="middle">4</text>
+    <g class="anim s4-5"><circle class="pip-fill" cx="146" cy="544" r="9"/><text class="pip-nd" x="146" y="548" text-anchor="middle">4</text></g>
+    <circle class="pip" cx="174" cy="544" r="9"/><text class="pip-n" x="174" y="548" text-anchor="middle">5</text>
+    <g class="anim s5-5"><circle class="pip-fill" cx="174" cy="544" r="9"/><text class="pip-nd" x="174" y="548" text-anchor="middle">5</text></g>
+    <text class="summary st" x="198" y="549"><tspan class="st-b">round 1</tspan> the loop forms · <tspan class="st-b">round 14</tspan> the cap ends it, ≈ 7 minutes later</text>
+    <text class="status st anim s1-1x" x="198" y="549"><tspan class="st-b">Before.</tspan> A 3, B 2, C 1: every route points towards C.</text>
+    <text class="status st anim s2-2x" x="198" y="549"><tspan class="st-b">Link down.</tspan> C marks VLAN 30 unreachable: 16.</text>
+    <text class="status st anim s3-3x" x="198" y="549"><tspan class="st-b">Round 1.</tspan> C believes B's stale 2; B turns to A. A loop.</text>
+    <text class="status st anim s4-4x" x="198" y="549"><tspan class="st-b">Rounds 2–13.</tspan> The loop holds while the numbers climb by two.</text>
+    <text class="status st anim s5-5x" x="198" y="549"><tspan class="st-b">Round 14.</tspan> Everyone reaches 16. About seven minutes, gone.</text>
+  </g>
+</svg>

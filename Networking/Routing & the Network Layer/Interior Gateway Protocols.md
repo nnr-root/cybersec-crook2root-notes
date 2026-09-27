@@ -6,6 +6,7 @@ tags:
   - cyber/networking/routing
   - type/concept
   - difficulty/medium
+visual-verified: 2026-09-27
 Domain:
   - "[[Routing & the Network Layer]]"
 Color: "#42D4F4"
@@ -78,6 +79,8 @@ Read round 1 closely, because everything follows from it. `C` knows its own link
 Look at the next-hop column from round 1 onward: `A->B` and `B->A`. That is a routing loop, and it stays there for thirteen more rounds while the numbers climb by two. Packets for VLAN 30 are not dropped during this — they are forwarded, endlessly, between two routers that each believe the other has the answer, until the TTL kills them.
 
 The cap is what ends it. At round 14 every router reaches 16 and declares the network unreachable. RIP's default update timer is 30 seconds, so those fourteen rounds are roughly seven minutes of a live loop — and the only thing that finally stops it is a hard-coded ceiling, not the protocol working out what happened. Split horizon and route poisoning exist to attack this specific pathology, and none of them remove it in every topology.
+
+![[count-to-infinity.svg|The same three routers, simulated round by round, with each router's distance to VLAN 30 plotted to scale. Before the failure A, B and C sit at 3, 2 and 1. C's link fails and C jumps to 16. In round 1, C believes B's stale 2 and B turns to A, so A and B point at each other — a routing loop. From round 1 to round 12 the loop holds while the distances climb two at a time; B reaches 16 in round 13 and all three reach 16 in round 14, about seven minutes after the link failed.]]
 
 RIP survives in small and legacy networks for its simplicity, but its convergence behaviour makes it unsuitable for anything large. It is worth understanding mainly because its failure modes illuminate why link-state routing was invented.
 

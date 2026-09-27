@@ -1,0 +1,50 @@
+# Sidecar for assets/networking/static-dead-nexthop.svg
+# Schema: docs/templates/Crook2Root Style Bible.md → "Asset sidecars"
+# Written by static-dead-nexthop.py: edit the generator, not this file.
+
+slug: static-dead-nexthop
+title: "A static route outlives its next hop: the route resolves, the packet vanishes"
+tier: 2
+kind: diagram
+treatment: animated (note) + interactive (website)
+archetype: D
+status: draft
+created: 2026-09-27
+author: Claude (Crook2Root design system)
+files:
+  - path: assets/networking/static-dead-nexthop.svg
+    variant: animated
+    viewbox: 0 0 720 608
+  - path: assets/networking/static-dead-nexthop.interactive.svg
+    variant: interactive
+    viewbox: 0 0 720 726
+  - path: assets/networking/static-dead-nexthop.py
+    variant: source
+
+style:
+  tokens: docs/templates/c2r-tokens.css
+  shared: docs/scripts/c2rkit.py
+  territory_default: foundations
+  accent_only: true
+  glow: false
+  narrow_variant: "not needed: drawn at 720 px, the note column"
+  emphasis: "the path into the dead next hop, and FAILED in the neighbour check"
+  resting_frame: "the path, the three checks and the reading"
+
+used_in:
+  - note: "Networking/Routing & the Network Layer/Static Routing & Default Gateways.md"
+
+accessibility:
+  animated:
+    title_id: sd-a-title
+    desc_id: sd-a-desc
+  interactive:
+    title_id: sd-i-title
+    desc_id: sd-i-desc
+    fields: "the three devices, keyboard focusable"
+
+facts:
+  source: "the note's routes and its three-command diagnosis of a dead next hop"
+  verified: The generator runs the route lookup for 10.20.0.5 and asserts it selects the static route via 10.10.10.254.
+
+regenerate: "python3 assets/networking/static-dead-nexthop.py && python3 docs/scripts/svg-lint.py assets/networking/static-dead-nexthop.svg assets/networking/static-dead-nexthop.interactive.svg"

@@ -1,0 +1,51 @@
+# Sidecar for assets/networking/lpm-lookup.svg
+# Schema: docs/templates/Crook2Root Style Bible.md → "Asset sidecars"
+# Written by lpm-lookup.py: edit the generator, not this file.
+
+slug: lpm-lookup
+title: "Longest-prefix match: four routes, four destinations, and which route wins each"
+tier: 2
+kind: diagram
+treatment: animated (note) + interactive (website)
+archetype: E
+status: draft
+created: 2026-09-27
+author: Claude (Crook2Root design system)
+files:
+  - path: assets/networking/lpm-lookup.svg
+    variant: animated
+    viewbox: 0 0 720 456
+  - path: assets/networking/lpm-lookup.interactive.svg
+    variant: interactive
+    viewbox: 0 0 720 574
+  - path: assets/networking/lpm-lookup.py
+    variant: source
+
+style:
+  tokens: docs/templates/c2r-tokens.css
+  shared: docs/scripts/c2rkit.py
+  territory_default: foundations
+  accent_only: true
+  glow: false
+  narrow_variant: "not needed: drawn at 720 px, the note column"
+  emphasis: "the first mismatching bit on each losing route, and the winning row"
+  resting_frame: "10.10.20.50 against all four routes, with all four answers listed"
+
+used_in:
+  - note: "Networking/Routing & the Network Layer/IP Forwarding & the Routing Table.md"
+
+accessibility:
+  animated:
+    title_id: lpm-a-title
+    desc_id: lpm-a-desc
+  interactive:
+    title_id: lpm-i-title
+    desc_id: lpm-i-desc
+    fields: "the four routes, keyboard focusable"
+
+facts:
+  source: "the note's four-route table and its ip route get trace"
+  rule: a route matches when the first N bits agree (N = prefix length); longest match wins
+  verified: "The generator computes every match and winner and asserts the note's four next hops."
+
+regenerate: "python3 assets/networking/lpm-lookup.py && python3 docs/scripts/svg-lint.py assets/networking/lpm-lookup.svg assets/networking/lpm-lookup.interactive.svg"

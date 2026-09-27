@@ -1,0 +1,227 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 638" width="720" height="638"
+     role="group" aria-labelledby="bgp-i-title bgp-i-desc" data-c2r-asset="bgp-as-path">
+  <title id="bgp-i-title">How a BGP announcement travels: the AS-path grows, loops are refused, the origin is checked</title>
+  <desc id="bgp-i-desc">AS 64500, Meridian, originates 203.0.113.0/24. AS 64501 hears it with the AS-path 64500, prepends its own number and passes it on; AS 64502 hears 64501 64500; AS 64503 hears 64502 64501 64500. Read right to left, the path is the route's history. When AS 64502 advertises the route back towards AS 64501, 64501 finds its own number in the path and rejects it: that is BGP's loop prevention. Finally AS 64503 checks the origin, the rightmost AS, against a signed Route Origin Authorization that names AS 64500 for 203.0.113.0/24: valid. Origin validation checks that last number only, not the path in front of it.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .node        { cursor: pointer; outline: none; transition: opacity 160ms ease; }
+    .node .hl    { transition: stroke 160ms ease, fill-opacity 160ms ease; }
+    .detail-card { opacity: 0; pointer-events: none; transition: opacity 160ms ease; }
+    .card   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-accent, #E8B04C); stroke-opacity: 0.45; stroke-width: 1; }
+    .notch  { fill: var(--c2r-surface, #1B2026); }
+    .k      { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; }
+    .v      { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; }
+    .g      { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .g-hl   { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 500; }
+    .c-t    { fill: var(--c2r-text, #E6E8EE); font-size: 14px; font-weight: 600; }
+    .c-m    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .rule-l { stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .idle   { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; }
+    @media (prefers-reduced-motion: reduce) { .node, .node .hl, .detail-card { transition: none; } }
+    .as      { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .as-o    { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.5; }
+    .wire    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.75; }
+    .wire-q  { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1.5; stroke-dasharray: 4 3; fill: none; }
+    .head    { fill: var(--c2r-accent, #E8B04C); }
+    .head-q  { fill: var(--c2r-line-strong, #4A5160); }
+    .x-mark  { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2.25; stroke-linecap: round; fill: none; }
+    .a-n     { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .a-r     { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .pfx     { fill: var(--c2r-text-soft, #C9CED6); font-size: 11px; }
+    .path    { fill: var(--c2r-text, #E6E8EE); font-size: 11.5px; }
+    .path-a  { fill: var(--c2r-accent, #E8B04C); font-size: 11.5px; font-weight: 600; }
+    .lab     { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .lab-a   { fill: var(--c2r-accent, #E8B04C); font-size: 11px; font-weight: 600; }
+    .box     { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .read    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .read-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+    .node:hover .hl,
+    svg:not(:has(.node:hover)) .node:focus .hl,
+    svg[data-active="64500"] #bgp-i-node-64500 .hl,
+    svg[data-active="64501"] #bgp-i-node-64501 .hl,
+    svg[data-active="64502"] #bgp-i-node-64502 .hl,
+    svg[data-active="64503"] #bgp-i-node-64503 .hl { stroke: var(--c2r-accent, #E8B04C); }
+    svg:has(.node:hover) .node:not(:hover),
+    svg:not(:has(.node:hover)):has(.node:focus) .node:not(:focus),
+    svg[data-active] .node { opacity: 0.55; }
+    svg[data-active="64500"] #bgp-i-node-64500, svg[data-active="64501"] #bgp-i-node-64501, svg[data-active="64502"] #bgp-i-node-64502, svg[data-active="64503"] #bgp-i-node-64503 { opacity: 1; }
+    svg:has(#bgp-i-node-64500:hover) #bgp-i-detail-64500,
+    svg:not(:has(.node:hover)):has(#bgp-i-node-64500:focus) #bgp-i-detail-64500,
+    svg[data-active="64500"] #bgp-i-detail-64500,
+    svg:has(#bgp-i-node-64501:hover) #bgp-i-detail-64501,
+    svg:not(:has(.node:hover)):has(#bgp-i-node-64501:focus) #bgp-i-detail-64501,
+    svg[data-active="64501"] #bgp-i-detail-64501,
+    svg:has(#bgp-i-node-64502:hover) #bgp-i-detail-64502,
+    svg:not(:has(.node:hover)):has(#bgp-i-node-64502:focus) #bgp-i-detail-64502,
+    svg[data-active="64502"] #bgp-i-detail-64502,
+    svg:has(#bgp-i-node-64503:hover) #bgp-i-detail-64503,
+    svg:not(:has(.node:hover)):has(#bgp-i-node-64503:focus) #bgp-i-detail-64503,
+    svg[data-active="64503"] #bgp-i-detail-64503 { opacity: 1; }
+    #bgp-i-idle { transition: opacity 160ms ease; }
+    svg:has(.node:hover) #bgp-i-idle, svg:has(.node:focus) #bgp-i-idle, svg[data-active] #bgp-i-idle { opacity: 0; }
+    
+  ]]></style>
+  <rect class="bg" width="720" height="638" rx="8"/>
+  <text class="title" x="40" y="42">The AS-path <tspan class="sub" dx="8">each network prepends itself and passes the claim on</tspan></text>
+  <g id="bgp-i-node-64500" class="node" tabindex="0" aria-label="AS 64500, Meridian · the origin" aria-describedby="bgp-i-detail-64500">
+    <rect class="as-o hl" x="35.5" y="96.5" width="129" height="53" rx="6"/>
+    <text class="a-n" x="100" y="118" text-anchor="middle">AS 64500</text>
+    <text class="a-r" x="100" y="135" text-anchor="middle">origin · Meridian</text>
+  </g>
+  <g id="bgp-i-node-64501" class="node" tabindex="0" aria-label="AS 64501, Meridian&#x27;s upstream" aria-describedby="bgp-i-detail-64501">
+    <rect class="as hl" x="208.5" y="96.5" width="129" height="53" rx="6"/>
+    <text class="a-n" x="273" y="118" text-anchor="middle">AS 64501</text>
+    <text class="a-r" x="273" y="135" text-anchor="middle">transit</text>
+  </g>
+  <g id="bgp-i-node-64502" class="node" tabindex="0" aria-label="AS 64502, transit" aria-describedby="bgp-i-detail-64502">
+    <rect class="as hl" x="381.5" y="96.5" width="129" height="53" rx="6"/>
+    <text class="a-n" x="446" y="118" text-anchor="middle">AS 64502</text>
+    <text class="a-r" x="446" y="135" text-anchor="middle">transit</text>
+  </g>
+  <g id="bgp-i-node-64503" class="node" tabindex="0" aria-label="AS 64503, far away" aria-describedby="bgp-i-detail-64503">
+    <rect class="as hl" x="554.5" y="96.5" width="129" height="53" rx="6"/>
+    <text class="a-n" x="619" y="118" text-anchor="middle">AS 64503</text>
+    <text class="a-r" x="619" y="135" text-anchor="middle">far away</text>
+  </g>
+  <g>
+    <text class="pfx mono" x="100" y="186" text-anchor="middle">203.0.113.0/24</text>
+    <text class="lab" x="100" y="204" text-anchor="middle">originated here</text>
+  </g>
+  <g>
+    <line class="wire" x1="166" y1="123.0" x2="199" y2="123.0"/>
+    <path class="head" d="M207 123.0 l-9 -4.5 v9 z"/>
+    <text class="pfx mono" x="273" y="186" text-anchor="middle">203.0.113.0/24</text>
+    <text class="path mono" x="273" y="204" text-anchor="middle"><tspan class="path-a">64500</tspan></text>
+  </g>
+  <g>
+    <line class="wire" x1="339" y1="123.0" x2="372" y2="123.0"/>
+    <path class="head" d="M380 123.0 l-9 -4.5 v9 z"/>
+    <text class="pfx mono" x="446" y="186" text-anchor="middle">203.0.113.0/24</text>
+    <text class="path mono" x="446" y="204" text-anchor="middle"><tspan class="path-a">64501</tspan> 64500</text>
+  </g>
+  <g>
+    <line class="wire" x1="512" y1="123.0" x2="545" y2="123.0"/>
+    <path class="head" d="M553 123.0 l-9 -4.5 v9 z"/>
+    <text class="pfx mono" x="619" y="186" text-anchor="middle">203.0.113.0/24</text>
+    <text class="path mono" x="619" y="204" text-anchor="middle"><tspan class="path-a">64502</tspan> 64501 64500</text>
+  </g>
+  <text class="lab" x="40" y="222">received AS-path, newest first; the rightmost AS is the origin</text>
+  <g>
+    <path class="wire-q" d="M446 220 V262 H283"/>
+    <path class="head-q" d="M275 262 l9 -4.5 v9 z"/>
+    <path class="x-mark" d="M257 256 l12 12 m0 -12 l-12 12"/>
+    <text class="path mono" x="359.5" y="254" text-anchor="middle">64502 <tspan class="path-a">64501</tspan> 64500</text>
+    <text class="lab-a" x="251" y="266" text-anchor="end">my own number: rejected</text>
+  </g>
+  <g>
+    <rect class="box" x="330.5" y="318.5" width="349" height="62" rx="6"/>
+    <text class="lab" x="344" y="338">ROA, signed · 203.0.113.0/24 · origin AS 64500 · max /24</text>
+    <text class="path mono" x="344" y="362">origin in the path: <tspan class="path-a">64500</tspan> → valid</text>
+    <line class="wire-q" x1="619" y1="212" x2="619" y2="318"/>
+  </g>
+  <g>
+    <text class="read" x="40" y="414"><tspan class="read-a">The path is a claim built by others. </tspan>Origin validation checks its last number;</text>
+    <text class="read" x="40" y="434">it does not check the numbers in front of it — the gap path validation exists to close.</text>
+  </g>
+  <text id="bgp-i-idle" class="idle" x="360" y="547" text-anchor="middle">Hover a network, or Tab to it, to see what it hears and what it checks.</text>
+  <g id="bgp-i-cards">
+    <g id="bgp-i-detail-64500" class="detail-card">
+      <rect class="card" x="40.5" y="468.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M91 469.5 L100 459.5 L109 469.5 Z"/>
+      <path class="card" d="M91 468.5 L100 459.5 L109 468.5" fill="none"/>
+      <text class="c-t" x="62" y="500">AS 64500</text>
+      <text class="c-m mono" x="658" y="500" text-anchor="end">Meridian · the origin</text>
+      <line class="rule-l" x1="62" y1="516.5" x2="658" y2="516.5"/>
+      <text class="k" x="62" y="544">announces</text>
+      <text class="v mono" x="190" y="544">203.0.113.0/24</text>
+      <text class="g-hl" x="390" y="544">its own address space</text>
+      <text class="k" x="62" y="569">publishes</text>
+      <text class="v mono" x="190" y="569">a ROA</text>
+      <text class="g-hl" x="390" y="569">signing AS 64500 as the origin</text>
+      <text class="k" x="62" y="594">can monitor</text>
+      <text class="v mono" x="190" y="594">who originates it</text>
+      <text class="g" x="390" y="594">a foreign origin is a hijack</text>
+    </g>
+    <g id="bgp-i-detail-64501" class="detail-card">
+      <rect class="card" x="40.5" y="468.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M264 469.5 L273 459.5 L282 469.5 Z"/>
+      <path class="card" d="M264 468.5 L273 459.5 L282 468.5" fill="none"/>
+      <text class="c-t" x="62" y="500">AS 64501</text>
+      <text class="c-m mono" x="658" y="500" text-anchor="end">Meridian's upstream</text>
+      <line class="rule-l" x1="62" y1="516.5" x2="658" y2="516.5"/>
+      <text class="k" x="62" y="544">hears</text>
+      <text class="v mono" x="190" y="544">64500</text>
+      <text class="k" x="62" y="569">passes on</text>
+      <text class="v mono" x="190" y="569">64501 64500</text>
+      <text class="g" x="390" y="569">its own number prepended</text>
+      <text class="k" x="62" y="594">refuses</text>
+      <text class="v mono" x="190" y="594">any path with 64501</text>
+      <text class="g-hl" x="390" y="594">that is the loop rule</text>
+    </g>
+    <g id="bgp-i-detail-64502" class="detail-card">
+      <rect class="card" x="40.5" y="468.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M437 469.5 L446 459.5 L455 469.5 Z"/>
+      <path class="card" d="M437 468.5 L446 459.5 L455 468.5" fill="none"/>
+      <text class="c-t" x="62" y="500">AS 64502</text>
+      <text class="c-m mono" x="658" y="500" text-anchor="end">transit</text>
+      <line class="rule-l" x1="62" y1="516.5" x2="658" y2="516.5"/>
+      <text class="k" x="62" y="544">hears</text>
+      <text class="v mono" x="190" y="544">64501 64500</text>
+      <text class="g" x="390" y="544">the note's show ip bgp</text>
+      <text class="k" x="62" y="569">chooses by</text>
+      <text class="v mono" x="190" y="569">policy</text>
+      <text class="g-hl" x="390" y="569">who it pays, who pays it</text>
+      <text class="k" x="62" y="594">passes on</text>
+      <text class="v mono" x="190" y="594">64502 64501 64500</text>
+    </g>
+    <g id="bgp-i-detail-64503" class="detail-card">
+      <rect class="card" x="40.5" y="468.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M610 469.5 L619 459.5 L628 469.5 Z"/>
+      <path class="card" d="M610 468.5 L619 459.5 L628 468.5" fill="none"/>
+      <text class="c-t" x="62" y="500">AS 64503</text>
+      <text class="c-m mono" x="658" y="500" text-anchor="end">far away</text>
+      <line class="rule-l" x1="62" y1="516.5" x2="658" y2="516.5"/>
+      <text class="k" x="62" y="544">hears</text>
+      <text class="v mono" x="190" y="544">64502 64501 64500</text>
+      <text class="g" x="390" y="544">read right to left</text>
+      <text class="k" x="62" y="569">validates</text>
+      <text class="v mono" x="190" y="569">origin 64500</text>
+      <text class="g-hl" x="390" y="569">against the ROA: valid</text>
+      <text class="k" x="62" y="594">cannot see</text>
+      <text class="v mono" x="190" y="594">if the path is true</text>
+      <text class="g-hl" x="390" y="594">only its last number is signed</text>
+    </g>
+  </g>
+</svg>

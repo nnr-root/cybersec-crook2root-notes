@@ -8,6 +8,7 @@ tags:
   - difficulty/medium
 thread-exempt:
   - "00:00:5e:00:01: the VRRP virtual MAC block — a protocol constant derived from the VRID, not a host address the lab can assign"
+visual-verified: 2026-09-27
 Domain:
   - "[[Routing & the Network Layer]]"
 Color: "#42D4F4"
@@ -57,19 +58,7 @@ On Meridian's workstation VLAN that is three addresses, and only one of them is 
 - The other is **standby** (or **backup**), monitoring the active router through periodic hello messages and ready to take over.
 - If the standby stops hearing the active router's hellos, it concludes the active has failed and **assumes the virtual IP and virtual MAC** itself.
 
-```mermaid
-sequenceDiagram
-    participant H as WS-014 (gateway = 10.10.10.1)
-    participant A as R1 10.10.10.2 (master)
-    participant B as R2 10.10.10.3 (backup)
-    H->>A: Traffic to virtual gateway 10.10.10.1
-    A->>A: Forwards normally
-    A-->>B: Periodic hello ("I am alive")
-    Note over A: R1 fails
-    B->>B: Hellos stop -> take over virtual IP + virtual MAC
-    B-->>H: Gratuitous ARP: virtual MAC is now here
-    H->>B: Traffic to 10.10.10.1 continues, unaware anything changed
-```
+![[fhrp-failover.svg|R1 at 10.10.10.2 and R2 at 10.10.10.3 share the virtual gateway 10.10.10.1 with the virtual MAC 00:00:5e:00:53:01. R1 is master and sends hellos to R2. R1 fails and its hellos stop. R2 enters master state, takes the same virtual IP and virtual MAC, and sends a gratuitous ARP. WS-014's neighbour entry for 10.10.10.1 reads identically before and after.]]
 
 The critical detail is the **virtual MAC**. Because the standby takes over not just the virtual IP but the same virtual MAC, the host's ARP cache is still correct after failover — the gateway is still at the same MAC address, just reachable through a different physical router now. The host does not need to re-resolve ARP, which is what makes failover fast and transparent. The standby sends a gratuitous ARP so the switches update which port leads to the virtual MAC, and traffic continues within seconds.
 

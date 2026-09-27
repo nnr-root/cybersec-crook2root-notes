@@ -1,0 +1,51 @@
+# Sidecar for assets/networking/fhrp-failover.svg
+# Schema: docs/templates/Crook2Root Style Bible.md → "Asset sidecars"
+# Written by fhrp-failover.py: edit the generator, not this file.
+
+slug: fhrp-failover
+title: "First-hop redundancy: R1 fails, R2 takes over the virtual gateway, and WS-014 notices nothing"
+tier: 2
+kind: diagram
+treatment: animated (note) + interactive (website)
+archetype: D
+status: draft
+created: 2026-09-27
+author: Claude (Crook2Root design system)
+files:
+  - path: assets/networking/fhrp-failover.svg
+    variant: animated
+    viewbox: 0 0 720 566
+  - path: assets/networking/fhrp-failover.interactive.svg
+    variant: interactive
+    viewbox: 0 0 720 710
+  - path: assets/networking/fhrp-failover.py
+    variant: source
+
+style:
+  tokens: docs/templates/c2r-tokens.css
+  shared: docs/scripts/c2rkit.py
+  territory_default: foundations
+  accent_only: true
+  glow: false
+  narrow_variant: "not needed: drawn at 720 px, the note column"
+  emphasis: "the virtual address moving from R1 to R2, and the unchanged neighbour entry"
+  resting_frame: "after the failover: R2 holds the virtual gateway; both neighbour lines shown"
+
+used_in:
+  - note: "Networking/Routing & the Network Layer/First-Hop Redundancy & Gateway Failover.md"
+
+accessibility:
+  animated:
+    title_id: fh-a-title
+    desc_id: fh-a-desc
+  interactive:
+    title_id: fh-i-title
+    desc_id: fh-i-desc
+    fields: "the three devices, keyboard focusable"
+
+facts:
+  source: "the note's VRRP example; addresses from The Thread (Routers on VLAN 10)"
+  priorities: 110 and 100 are illustrative; the note states only that the highest wins
+  verified: "The generator elects the master from priority and liveness, asserts R1 before and R2 after, and that the host's neighbour entry is unchanged."
+
+regenerate: "python3 assets/networking/fhrp-failover.py && python3 docs/scripts/svg-lint.py assets/networking/fhrp-failover.svg assets/networking/fhrp-failover.interactive.svg"

@@ -1,0 +1,182 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 520" width="720" height="520"
+     role="img" aria-labelledby="bgp-a-title bgp-a-desc" data-c2r-asset="bgp-as-path">
+  <title id="bgp-a-title">How a BGP announcement travels: the AS-path grows, loops are refused, the origin is checked</title>
+  <desc id="bgp-a-desc">AS 64500, Meridian, originates 203.0.113.0/24. AS 64501 hears it with the AS-path 64500, prepends its own number and passes it on; AS 64502 hears 64501 64500; AS 64503 hears 64502 64501 64500. Read right to left, the path is the route's history. When AS 64502 advertises the route back towards AS 64501, 64501 finds its own number in the path and rejects it: that is BGP's loop prevention. Finally AS 64503 checks the origin, the rightmost AS, against a signed Route Origin Authorization that names AS 64500 for 203.0.113.0/24: valid. Origin validation checks that last number only, not the path in front of it.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .bar     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .pip     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .pip-n   { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; font-weight: 600; }
+    .pip-fill{ fill: var(--c2r-accent, #E8B04C); }
+    .pip-nd  { fill: var(--c2r-ground, #13171B); font-size: 11px; font-weight: 600; }
+    .st      { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .st-b    { fill: var(--c2r-text, #E6E8EE); font-weight: 600; }
+    .tok     { fill: var(--c2r-accent, #E8B04C); }
+    .as      { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .as-o    { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.5; }
+    .wire    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.75; }
+    .wire-q  { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1.5; stroke-dasharray: 4 3; fill: none; }
+    .head    { fill: var(--c2r-accent, #E8B04C); }
+    .head-q  { fill: var(--c2r-line-strong, #4A5160); }
+    .x-mark  { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2.25; stroke-linecap: round; fill: none; }
+    .a-n     { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .a-r     { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .pfx     { fill: var(--c2r-text-soft, #C9CED6); font-size: 11px; }
+    .path    { fill: var(--c2r-text, #E6E8EE); font-size: 11.5px; }
+    .path-a  { fill: var(--c2r-accent, #E8B04C); font-size: 11.5px; font-weight: 600; }
+    .lab     { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .lab-a   { fill: var(--c2r-accent, #E8B04C); font-size: 11px; font-weight: 600; }
+    .box     { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .read    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .read-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+
+    /* Resting frame (reduced motion, print): the picture the note describes. */
+    .status, .tok { opacity: 0; }
+    .summary { opacity: 1; }
+    .s1-1x, .s2-2x, .s3-3x, .s4-4x, .s5-5x, .s6-6x { opacity: 0; }
+    @media (prefers-reduced-motion: no-preference) {
+      .summary { opacity: 0; }
+      @keyframes bgp-a-s1-1x { 0.00% { opacity: 0; } 2.35% { opacity: 0; } 4.12% { opacity: 1; } 15.88% { opacity: 1; } 17.65% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s1-1x { animation: bgp-a-s1-1x 17s ease-in-out infinite; }
+      @keyframes bgp-a-s1-6 { 0.00% { opacity: 0; } 2.35% { opacity: 0; } 4.12% { opacity: 1; } 96.18% { opacity: 1; } 97.94% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s1-6 { animation: bgp-a-s1-6 17s ease-in-out infinite; }
+      @keyframes bgp-a-s2-2x { 0.00% { opacity: 0; } 17.65% { opacity: 0; } 19.41% { opacity: 1; } 31.18% { opacity: 1; } 32.94% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s2-2x { animation: bgp-a-s2-2x 17s ease-in-out infinite; }
+      @keyframes bgp-a-s2-6 { 0.00% { opacity: 0; } 17.65% { opacity: 0; } 19.41% { opacity: 1; } 96.18% { opacity: 1; } 97.94% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s2-6 { animation: bgp-a-s2-6 17s ease-in-out infinite; }
+      @keyframes bgp-a-s3-3x { 0.00% { opacity: 0; } 32.94% { opacity: 0; } 34.71% { opacity: 1; } 46.47% { opacity: 1; } 48.24% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s3-3x { animation: bgp-a-s3-3x 17s ease-in-out infinite; }
+      @keyframes bgp-a-s3-6 { 0.00% { opacity: 0; } 32.94% { opacity: 0; } 34.71% { opacity: 1; } 96.18% { opacity: 1; } 97.94% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s3-6 { animation: bgp-a-s3-6 17s ease-in-out infinite; }
+      @keyframes bgp-a-s4-4x { 0.00% { opacity: 0; } 48.24% { opacity: 0; } 50.00% { opacity: 1; } 61.76% { opacity: 1; } 63.53% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s4-4x { animation: bgp-a-s4-4x 17s ease-in-out infinite; }
+      @keyframes bgp-a-s4-6 { 0.00% { opacity: 0; } 48.24% { opacity: 0; } 50.00% { opacity: 1; } 96.18% { opacity: 1; } 97.94% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s4-6 { animation: bgp-a-s4-6 17s ease-in-out infinite; }
+      @keyframes bgp-a-s5-5x { 0.00% { opacity: 0; } 63.53% { opacity: 0; } 65.29% { opacity: 1; } 77.06% { opacity: 1; } 78.82% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s5-5x { animation: bgp-a-s5-5x 17s ease-in-out infinite; }
+      @keyframes bgp-a-s5-6 { 0.00% { opacity: 0; } 63.53% { opacity: 0; } 65.29% { opacity: 1; } 96.18% { opacity: 1; } 97.94% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s5-6 { animation: bgp-a-s5-6 17s ease-in-out infinite; }
+      @keyframes bgp-a-s6-6 { 0.00% { opacity: 0; } 78.82% { opacity: 0; } 80.59% { opacity: 1; } 96.18% { opacity: 1; } 97.94% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s6-6 { animation: bgp-a-s6-6 17s ease-in-out infinite; }
+      @keyframes bgp-a-s6-6x { 0.00% { opacity: 0; } 78.82% { opacity: 0; } 80.59% { opacity: 1; } 96.18% { opacity: 1; } 97.94% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s6-6x { animation: bgp-a-s6-6x 17s ease-in-out infinite; }
+    }
+    svg:hover .anim, svg[data-paused] .anim { animation-play-state: paused; }
+  ]]></style>
+  <rect class="bg" width="720" height="520" rx="8"/>
+  <text class="title" x="40" y="42">The AS-path <tspan class="sub" dx="8">each network prepends itself and passes the claim on</tspan></text>
+  <g id="bgp-a-as-64500">
+    <rect class="as-o hl" x="35.5" y="96.5" width="129" height="53" rx="6"/>
+    <text class="a-n" x="100" y="118" text-anchor="middle">AS 64500</text>
+    <text class="a-r" x="100" y="135" text-anchor="middle">origin · Meridian</text>
+  </g>
+  <g id="bgp-a-as-64501">
+    <rect class="as hl" x="208.5" y="96.5" width="129" height="53" rx="6"/>
+    <text class="a-n" x="273" y="118" text-anchor="middle">AS 64501</text>
+    <text class="a-r" x="273" y="135" text-anchor="middle">transit</text>
+  </g>
+  <g id="bgp-a-as-64502">
+    <rect class="as hl" x="381.5" y="96.5" width="129" height="53" rx="6"/>
+    <text class="a-n" x="446" y="118" text-anchor="middle">AS 64502</text>
+    <text class="a-r" x="446" y="135" text-anchor="middle">transit</text>
+  </g>
+  <g id="bgp-a-as-64503">
+    <rect class="as hl" x="554.5" y="96.5" width="129" height="53" rx="6"/>
+    <text class="a-n" x="619" y="118" text-anchor="middle">AS 64503</text>
+    <text class="a-r" x="619" y="135" text-anchor="middle">far away</text>
+  </g>
+  <g class="anim s1-6">
+    <text class="pfx mono" x="100" y="186" text-anchor="middle">203.0.113.0/24</text>
+    <text class="lab" x="100" y="204" text-anchor="middle">originated here</text>
+  </g>
+  <g class="anim s2-6">
+    <line class="wire" x1="166" y1="123.0" x2="199" y2="123.0"/>
+    <path class="head" d="M207 123.0 l-9 -4.5 v9 z"/>
+    <text class="pfx mono" x="273" y="186" text-anchor="middle">203.0.113.0/24</text>
+    <text class="path mono" x="273" y="204" text-anchor="middle"><tspan class="path-a">64500</tspan></text>
+  </g>
+  <g class="anim s3-6">
+    <line class="wire" x1="339" y1="123.0" x2="372" y2="123.0"/>
+    <path class="head" d="M380 123.0 l-9 -4.5 v9 z"/>
+    <text class="pfx mono" x="446" y="186" text-anchor="middle">203.0.113.0/24</text>
+    <text class="path mono" x="446" y="204" text-anchor="middle"><tspan class="path-a">64501</tspan> 64500</text>
+  </g>
+  <g class="anim s4-6">
+    <line class="wire" x1="512" y1="123.0" x2="545" y2="123.0"/>
+    <path class="head" d="M553 123.0 l-9 -4.5 v9 z"/>
+    <text class="pfx mono" x="619" y="186" text-anchor="middle">203.0.113.0/24</text>
+    <text class="path mono" x="619" y="204" text-anchor="middle"><tspan class="path-a">64502</tspan> 64501 64500</text>
+  </g>
+  <text class="lab" x="40" y="222">received AS-path, newest first; the rightmost AS is the origin</text>
+  <g class="anim s5-6">
+    <path class="wire-q" d="M446 220 V262 H283"/>
+    <path class="head-q" d="M275 262 l9 -4.5 v9 z"/>
+    <path class="x-mark" d="M257 256 l12 12 m0 -12 l-12 12"/>
+    <text class="path mono" x="359.5" y="254" text-anchor="middle">64502 <tspan class="path-a">64501</tspan> 64500</text>
+    <text class="lab-a" x="251" y="266" text-anchor="end">my own number: rejected</text>
+  </g>
+  <g class="anim s6-6">
+    <rect class="box" x="330.5" y="318.5" width="349" height="62" rx="6"/>
+    <text class="lab" x="344" y="338">ROA, signed · 203.0.113.0/24 · origin AS 64500 · max /24</text>
+    <text class="path mono" x="344" y="362">origin in the path: <tspan class="path-a">64500</tspan> → valid</text>
+    <line class="wire-q" x1="619" y1="212" x2="619" y2="318"/>
+  </g>
+  <g class="anim s6-6">
+    <text class="read" x="40" y="414"><tspan class="read-a">The path is a claim built by others. </tspan>Origin validation checks its last number;</text>
+    <text class="read" x="40" y="434">it does not check the numbers in front of it — the gap path validation exists to close.</text>
+  </g>
+  <g id="bgp-a-status">
+    <rect class="bar" x="40.5" y="464.5" width="639" height="39" rx="8"/>
+    <circle class="pip" cx="62" cy="484" r="9"/><text class="pip-n" x="62" y="488" text-anchor="middle">1</text>
+    <g class="anim s1-6"><circle class="pip-fill" cx="62" cy="484" r="9"/><text class="pip-nd" x="62" y="488" text-anchor="middle">1</text></g>
+    <circle class="pip" cx="90" cy="484" r="9"/><text class="pip-n" x="90" y="488" text-anchor="middle">2</text>
+    <g class="anim s2-6"><circle class="pip-fill" cx="90" cy="484" r="9"/><text class="pip-nd" x="90" y="488" text-anchor="middle">2</text></g>
+    <circle class="pip" cx="118" cy="484" r="9"/><text class="pip-n" x="118" y="488" text-anchor="middle">3</text>
+    <g class="anim s3-6"><circle class="pip-fill" cx="118" cy="484" r="9"/><text class="pip-nd" x="118" y="488" text-anchor="middle">3</text></g>
+    <circle class="pip" cx="146" cy="484" r="9"/><text class="pip-n" x="146" y="488" text-anchor="middle">4</text>
+    <g class="anim s4-6"><circle class="pip-fill" cx="146" cy="484" r="9"/><text class="pip-nd" x="146" y="488" text-anchor="middle">4</text></g>
+    <circle class="pip" cx="174" cy="484" r="9"/><text class="pip-n" x="174" y="488" text-anchor="middle">5</text>
+    <g class="anim s5-6"><circle class="pip-fill" cx="174" cy="484" r="9"/><text class="pip-nd" x="174" y="488" text-anchor="middle">5</text></g>
+    <circle class="pip" cx="202" cy="484" r="9"/><text class="pip-n" x="202" y="488" text-anchor="middle">6</text>
+    <g class="anim s6-6"><circle class="pip-fill" cx="202" cy="484" r="9"/><text class="pip-nd" x="202" y="488" text-anchor="middle">6</text></g>
+    <text class="summary st" x="226" y="489"><tspan class="st-b">prepend</tspan> · <tspan class="st-b">refuse your own number</tspan> · check the <tspan class="st-b">origin</tspan></text>
+    <text class="status st anim s1-1x" x="226" y="489"><tspan class="st-b">Originate.</tspan> AS 64500 announces 203.0.113.0/24.</text>
+    <text class="status st anim s2-2x" x="226" y="489"><tspan class="st-b">Prepend.</tspan> AS 64501 hears the path 64500 and passes it on.</text>
+    <text class="status st anim s3-3x" x="226" y="489"><tspan class="st-b">Prepend.</tspan> AS 64502 hears 64501 64500.</text>
+    <text class="status st anim s4-4x" x="226" y="489"><tspan class="st-b">Prepend.</tspan> AS 64503 hears 64502 64501 64500.</text>
+    <text class="status st anim s5-5x" x="226" y="489"><tspan class="st-b">Loop check.</tspan> Sent back to 64501, the path contains 64501: rejected.</text>
+    <text class="status st anim s6-6x" x="226" y="489"><tspan class="st-b">Origin check.</tspan> The ROA names AS 64500: valid. The path is unchecked.</text>
+  </g>
+</svg>

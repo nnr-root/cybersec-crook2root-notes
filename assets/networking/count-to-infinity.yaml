@@ -1,0 +1,51 @@
+# Sidecar for assets/networking/count-to-infinity.svg
+# Schema: docs/templates/Crook2Root Style Bible.md → "Asset sidecars"
+# Written by count-to-infinity.py: edit the generator, not this file.
+
+slug: count-to-infinity
+title: "Count-to-infinity: three RIP routers, one lost link, and a loop that lasts fourteen rounds"
+tier: 2
+kind: diagram
+treatment: animated (note) + interactive (website)
+archetype: B
+status: draft
+created: 2026-09-27
+author: Claude (Crook2Root design system)
+files:
+  - path: assets/networking/count-to-infinity.svg
+    variant: animated
+    viewbox: 0 0 720 580
+  - path: assets/networking/count-to-infinity.interactive.svg
+    variant: interactive
+    viewbox: 0 0 720 698
+  - path: assets/networking/count-to-infinity.py
+    variant: source
+
+style:
+  tokens: docs/templates/c2r-tokens.css
+  shared: docs/scripts/c2rkit.py
+  territory_default: foundations
+  accent_only: true
+  glow: false
+  narrow_variant: "not needed: drawn at 720 px, the note column"
+  emphasis: the A-B loop and the band of rounds it lasts
+  resting_frame: "round 1, the moment the loop forms, over the full to-scale chart"
+
+used_in:
+  - note: "Networking/Routing & the Network Layer/Interior Gateway Protocols.md"
+
+accessibility:
+  animated:
+    title_id: cti-a-title
+    desc_id: cti-a-desc
+  interactive:
+    title_id: cti-i-title
+    desc_id: cti-i-desc
+    fields: "the three routers, keyboard focusable"
+
+facts:
+  source: "the note's three-router count-to-infinity table"
+  model: "synchronous RIP rounds, no split horizon; an update from the current next hop is always accepted, from another neighbour only if strictly better; infinity 16"
+  verified: "The generator simulates the rounds and asserts the note's rows (rounds 1, 2, 3, 13, 14), the next hops, and that the loop lasts from round 1 to round 12."
+
+regenerate: "python3 assets/networking/count-to-infinity.py && python3 docs/scripts/svg-lint.py assets/networking/count-to-infinity.svg assets/networking/count-to-infinity.interactive.svg"

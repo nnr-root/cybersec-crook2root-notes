@@ -1,0 +1,51 @@
+# Sidecar for assets/networking/urpf-check.svg
+# Schema: docs/templates/Crook2Root Style Bible.md → "Asset sidecars"
+# Written by urpf-check.py: edit the generator, not this file.
+
+slug: urpf-check
+title: "Reverse-path filtering: three packets arrive on eth0, strict and loose decide differently"
+tier: 2
+kind: diagram
+treatment: animated (note) + interactive (website)
+archetype: D
+status: draft
+created: 2026-09-27
+author: Claude (Crook2Root design system)
+files:
+  - path: assets/networking/urpf-check.svg
+    variant: animated
+    viewbox: 0 0 720 552
+  - path: assets/networking/urpf-check.interactive.svg
+    variant: interactive
+    viewbox: 0 0 720 670
+  - path: assets/networking/urpf-check.py
+    variant: source
+
+style:
+  tokens: docs/templates/c2r-tokens.css
+  shared: docs/scripts/c2rkit.py
+  territory_default: foundations
+  accent_only: true
+  glow: false
+  narrow_variant: "not needed: drawn at 720 px, the note column"
+  emphasis: "the route back for each source, and the column where strict and loose part"
+  resting_frame: "the first packet's check and the full verdict table"
+
+used_in:
+  - note: "Networking/Routing & the Network Layer/Routing Security & Path Validation.md"
+
+accessibility:
+  animated:
+    title_id: urpf-a-title
+    desc_id: urpf-a-desc
+  interactive:
+    title_id: urpf-i-title
+    desc_id: urpf-i-desc
+    fields: "the router and the three packets, keyboard focusable"
+
+facts:
+  source: "the note's definitions of strict and loose uRPF and its rp_filter sysctl output"
+  linux: "rp_filter 1 = strict, 2 = loose, 0 = off; effective value = max(conf.all, conf.<iface>)"
+  verified: "The generator computes each packet's reverse route and both verdicts, and the effective rp_filter value, and asserts them."
+
+regenerate: "python3 assets/networking/urpf-check.py && python3 docs/scripts/svg-lint.py assets/networking/urpf-check.svg assets/networking/urpf-check.interactive.svg"

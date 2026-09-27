@@ -50,7 +50,9 @@ EXAMPLE_FENCE = re.compile(r"^```(shell-session|console|bash|shell|powershell|te
 # A diagram or a field table is a concrete anchor too — the visual standard makes
 # Mermaid the primary visual, so "distance to the first shell command" is the
 # wrong question to ask of a note that opens on one.
-VISUAL_ANCHOR = re.compile(r"^```mermaid|^\|.*\|\s*$", re.M)
+# An authored SVG embed (assets/<domain>/, generator-backed) is a concrete anchor too:
+# it replaced Mermaid diagrams that already counted.
+VISUAL_ANCHOR = re.compile(r"^```mermaid|^\|.*\|\s*$|^!\[\[[^\]|]+\.svg[|\]]", re.M)
 
 # ── errors ────────────────────────────────────────────────────────────────────
 # Target the construction that does the damage, not the word.

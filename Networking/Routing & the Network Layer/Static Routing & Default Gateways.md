@@ -6,6 +6,7 @@ tags:
   - cyber/networking/routing
   - type/concept
   - difficulty/medium
+visual-verified: 2026-09-27
 Domain:
   - "[[Routing & the Network Layer]]"
 Color: "#42D4F4"
@@ -119,6 +120,8 @@ Expected excerpt when the next hop is down:
 ```
 
 Read those three answers in order. The route resolves perfectly, so the configuration is intact. The neighbour entry reads `FAILED`, so the gateway is not answering ARP on the segment — the box asked for its MAC address and got silence. The ping then confirms what the neighbour table already said. The route's health and the next hop's health are different facts, and static routing conflates them because it never checks; the neighbour table is the only place on the host where the second fact is recorded.
+
+![[static-dead-nexthop.svg|WS-014's table holds a default route via 10.10.10.1 and a static route for 10.20.0.0/24 via 10.10.10.254. The router at 10.10.10.254 has failed. A packet for 10.20.0.5 matches the static route and is sent towards the dead next hop, where it disappears. Below, the three checks in order: ip route get finds the route, ip neigh reports 10.10.10.254 FAILED, and ping loses every packet.]]
 
 ## Security Implications
 
