@@ -1,0 +1,200 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 484" width="720" height="484"
+     role="img" aria-labelledby="br-s-title br-s-desc" data-c2r-asset="blast-radius">
+  <title id="br-s-title">Blast radius: what one compromised workstation reaches, before and after segmentation</title>
+  <desc id="br-s-desc">From WS-014, the same scan across three VLANs, twice. Flat and routed, it reaches six hosts and twenty-six open ports: WS-030, DC01, FS01, APP01, LOG01 and SCAN-07. With inter-VLAN policy permitting only what a workstation needs, and host isolation on the access VLAN, it reaches three hosts and six ports: DC01 on 53, 88, 389 and 445, FS01 on 445, APP01 on 443. Three hosts vanish entirely: WS-030, the admin workstation one SMB hop away; SCAN-07, a telnet device on old firmware; and LOG01, the SIEM, which collects from hosts and had no reason to accept connections from them. DC01 still answers on 445 because a domain member needs it — the honest limit of segmentation.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .panel   { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .host    { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .host-g  { fill: none; stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .host-k  { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; }
+    .pill    { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .pill-x  { fill: none; stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 2 2; }
+    .h-n     { fill: var(--c2r-text, #E6E8EE); font-size: 11.5px; font-weight: 600; }
+    .h-ng    { fill: var(--c2r-muted, #9BA3AF); font-size: 11.5px; font-weight: 600; }
+    .h-a     { fill: var(--c2r-muted, #9BA3AF); font-size: 9.5px; }
+    .pt      { fill: var(--c2r-text-soft, #C9CED6); font-size: 9.5px; }
+    .pt-x    { fill: var(--c2r-muted, #9BA3AF); font-size: 9.5px; }
+    .ct      { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .ct-a    { fill: var(--c2r-accent, #E8B04C); font-size: 13px; font-weight: 600; }
+    .ct-q    { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .big     { fill: var(--c2r-text, #E6E8EE); font-size: 26px; font-weight: 600; }
+    .big-a   { fill: var(--c2r-accent, #E8B04C); font-size: 26px; font-weight: 600; }
+    .arr     { stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1.5; }
+    .arr-h   { fill: var(--c2r-muted, #9BA3AF); }
+    .gone    { fill: var(--c2r-accent, #E8B04C); font-size: 10px; font-weight: 600; }
+    .read    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .read-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+  ]]></style>
+  <rect class="bg" width="720" height="484" rx="8"/>
+  <text class="title" x="40" y="42">Blast radius, as a number <tspan class="sub" dx="8">what WS-014 can reach, the same scan twice</tspan></text>
+  <text class="ct" x="40" y="92">Before segmentation</text>
+  <text class="ct-q" x="40" y="107">flat &amp; routed</text>
+  <g id="br-s-h-before-ws-030">
+    <rect class="host" x="40.5" y="116.5" width="355" height="31" rx="5"/>
+    <text class="h-n" x="52" y="130">WS-030</text>
+    <text class="h-a mono" x="52" y="143">10.10.10.30</text>
+    <rect class="pill" x="124.5" y="124.5" width="24.4" height="15" rx="3"/>
+    <text class="pt mono" x="136.2" y="135" text-anchor="middle">135</text>
+    <rect class="pill" x="151.9" y="124.5" width="24.4" height="15" rx="3"/>
+    <text class="pt mono" x="163.6" y="135" text-anchor="middle">139</text>
+    <rect class="pill" x="179.3" y="124.5" width="24.4" height="15" rx="3"/>
+    <text class="pt mono" x="191.0" y="135" text-anchor="middle">445</text>
+    <rect class="pill" x="206.7" y="124.5" width="30.2" height="15" rx="3"/>
+    <text class="pt mono" x="221.3" y="135" text-anchor="middle">3389</text>
+  </g>
+  <g id="br-s-h-before-dc01">
+    <rect class="host" x="40.5" y="156.5" width="355" height="31" rx="5"/>
+    <text class="h-n" x="52" y="170">DC01</text>
+    <text class="h-a mono" x="52" y="183">10.10.20.10</text>
+    <rect class="pill" x="124.5" y="164.5" width="18.6" height="15" rx="3"/>
+    <text class="pt mono" x="133.3" y="175" text-anchor="middle">53</text>
+    <rect class="pill" x="146.1" y="164.5" width="18.6" height="15" rx="3"/>
+    <text class="pt mono" x="154.9" y="175" text-anchor="middle">88</text>
+    <rect class="pill" x="167.7" y="164.5" width="24.4" height="15" rx="3"/>
+    <text class="pt mono" x="179.4" y="175" text-anchor="middle">135</text>
+    <rect class="pill" x="195.1" y="164.5" width="24.4" height="15" rx="3"/>
+    <text class="pt mono" x="206.8" y="175" text-anchor="middle">139</text>
+    <rect class="pill" x="222.5" y="164.5" width="24.4" height="15" rx="3"/>
+    <text class="pt mono" x="234.2" y="175" text-anchor="middle">389</text>
+    <rect class="pill" x="249.9" y="164.5" width="24.4" height="15" rx="3"/>
+    <text class="pt mono" x="261.6" y="175" text-anchor="middle">445</text>
+    <rect class="pill" x="277.3" y="164.5" width="24.4" height="15" rx="3"/>
+    <text class="pt mono" x="289.0" y="175" text-anchor="middle">636</text>
+    <rect class="pill" x="304.7" y="164.5" width="30.2" height="15" rx="3"/>
+    <text class="pt mono" x="319.3" y="175" text-anchor="middle">3268</text>
+    <rect class="pill" x="337.9" y="164.5" width="30.2" height="15" rx="3"/>
+    <text class="pt mono" x="352.5" y="175" text-anchor="middle">3389</text>
+  </g>
+  <g id="br-s-h-before-fs01">
+    <rect class="host" x="40.5" y="196.5" width="355" height="31" rx="5"/>
+    <text class="h-n" x="52" y="210">FS01</text>
+    <text class="h-a mono" x="52" y="223">10.10.20.20</text>
+    <rect class="pill" x="124.5" y="204.5" width="24.4" height="15" rx="3"/>
+    <text class="pt mono" x="136.2" y="215" text-anchor="middle">135</text>
+    <rect class="pill" x="151.9" y="204.5" width="24.4" height="15" rx="3"/>
+    <text class="pt mono" x="163.6" y="215" text-anchor="middle">139</text>
+    <rect class="pill" x="179.3" y="204.5" width="24.4" height="15" rx="3"/>
+    <text class="pt mono" x="191.0" y="215" text-anchor="middle">445</text>
+    <rect class="pill" x="206.7" y="204.5" width="30.2" height="15" rx="3"/>
+    <text class="pt mono" x="221.3" y="215" text-anchor="middle">3389</text>
+  </g>
+  <g id="br-s-h-before-app01">
+    <rect class="host" x="40.5" y="236.5" width="355" height="31" rx="5"/>
+    <text class="h-n" x="52" y="250">APP01</text>
+    <text class="h-a mono" x="52" y="263">10.10.20.30</text>
+    <rect class="pill" x="124.5" y="244.5" width="18.6" height="15" rx="3"/>
+    <text class="pt mono" x="133.3" y="255" text-anchor="middle">22</text>
+    <rect class="pill" x="146.1" y="244.5" width="18.6" height="15" rx="3"/>
+    <text class="pt mono" x="154.9" y="255" text-anchor="middle">80</text>
+    <rect class="pill" x="167.7" y="244.5" width="24.4" height="15" rx="3"/>
+    <text class="pt mono" x="179.4" y="255" text-anchor="middle">443</text>
+    <rect class="pill" x="195.1" y="244.5" width="30.2" height="15" rx="3"/>
+    <text class="pt mono" x="209.7" y="255" text-anchor="middle">3306</text>
+  </g>
+  <g id="br-s-h-before-log01">
+    <rect class="host" x="40.5" y="276.5" width="355" height="31" rx="5"/>
+    <text class="h-n" x="52" y="290">LOG01</text>
+    <text class="h-a mono" x="52" y="303">10.10.20.40</text>
+    <rect class="pill" x="124.5" y="284.5" width="18.6" height="15" rx="3"/>
+    <text class="pt mono" x="133.3" y="295" text-anchor="middle">22</text>
+    <rect class="pill" x="146.1" y="284.5" width="24.4" height="15" rx="3"/>
+    <text class="pt mono" x="157.8" y="295" text-anchor="middle">443</text>
+    <rect class="pill" x="173.5" y="284.5" width="30.2" height="15" rx="3"/>
+    <text class="pt mono" x="188.1" y="295" text-anchor="middle">9200</text>
+  </g>
+  <g id="br-s-h-before-scan-07">
+    <rect class="host" x="40.5" y="316.5" width="355" height="31" rx="5"/>
+    <text class="h-n" x="52" y="330">SCAN-07</text>
+    <text class="h-a mono" x="52" y="343">10.10.30.7</text>
+    <rect class="pill" x="124.5" y="324.5" width="18.6" height="15" rx="3"/>
+    <text class="pt mono" x="133.3" y="335" text-anchor="middle">23</text>
+    <rect class="pill" x="146.1" y="324.5" width="18.6" height="15" rx="3"/>
+    <text class="pt mono" x="154.9" y="335" text-anchor="middle">80</text>
+  </g>
+  <text class="ct-a" x="412" y="92">After segmentation</text>
+  <text class="ct-q" x="412" y="107">inter-VLAN policy + host isolation</text>
+  <g id="br-s-h-after-ws-030">
+    <rect class="host-g" x="412.5" y="116.5" width="267" height="31" rx="5"/>
+    <text class="h-ng" x="424" y="130">WS-030</text>
+    <text class="h-a mono" x="424" y="143">10.10.10.30</text>
+    <text class="gone" x="668" y="131" text-anchor="end">unreachable</text>
+  </g>
+  <g id="br-s-h-after-dc01">
+    <rect class="host-k" x="412.5" y="156.5" width="267" height="31" rx="5"/>
+    <text class="h-n" x="424" y="170">DC01</text>
+    <text class="h-a mono" x="424" y="183">10.10.20.10</text>
+    <rect class="pill" x="496.5" y="164.5" width="18.6" height="15" rx="3"/>
+    <text class="pt mono" x="505.3" y="175" text-anchor="middle">53</text>
+    <rect class="pill" x="518.1" y="164.5" width="18.6" height="15" rx="3"/>
+    <text class="pt mono" x="526.9" y="175" text-anchor="middle">88</text>
+    <rect class="pill" x="539.7" y="164.5" width="24.4" height="15" rx="3"/>
+    <text class="pt mono" x="551.4" y="175" text-anchor="middle">389</text>
+    <rect class="pill" x="567.1" y="164.5" width="24.4" height="15" rx="3"/>
+    <text class="pt mono" x="578.8" y="175" text-anchor="middle">445</text>
+  </g>
+  <g id="br-s-h-after-fs01">
+    <rect class="host-k" x="412.5" y="196.5" width="267" height="31" rx="5"/>
+    <text class="h-n" x="424" y="210">FS01</text>
+    <text class="h-a mono" x="424" y="223">10.10.20.20</text>
+    <rect class="pill" x="496.5" y="204.5" width="24.4" height="15" rx="3"/>
+    <text class="pt mono" x="508.2" y="215" text-anchor="middle">445</text>
+  </g>
+  <g id="br-s-h-after-app01">
+    <rect class="host-k" x="412.5" y="236.5" width="267" height="31" rx="5"/>
+    <text class="h-n" x="424" y="250">APP01</text>
+    <text class="h-a mono" x="424" y="263">10.10.20.30</text>
+    <rect class="pill" x="496.5" y="244.5" width="24.4" height="15" rx="3"/>
+    <text class="pt mono" x="508.2" y="255" text-anchor="middle">443</text>
+  </g>
+  <g id="br-s-h-after-log01">
+    <rect class="host-g" x="412.5" y="276.5" width="267" height="31" rx="5"/>
+    <text class="h-ng" x="424" y="290">LOG01</text>
+    <text class="h-a mono" x="424" y="303">10.10.20.40</text>
+    <text class="gone" x="668" y="291" text-anchor="end">unreachable</text>
+  </g>
+  <g id="br-s-h-after-scan-07">
+    <rect class="host-g" x="412.5" y="316.5" width="267" height="31" rx="5"/>
+    <text class="h-ng" x="424" y="330">SCAN-07</text>
+    <text class="h-a mono" x="424" y="343">10.10.30.7</text>
+    <text class="gone" x="668" y="331" text-anchor="end">unreachable</text>
+  </g>
+  <text class="big" x="40" y="398">6 hosts · 26 ports</text>
+  <text class="big-a" x="412" y="398">3 hosts · 6 ports</text>
+  <line class="arr" x1="302" y1="390" x2="392" y2="390"/>
+  <path class="arr-h" d="M398 390 l-7 -4 v8 z"/>
+  <text class="read" x="40" y="438"><tspan class="read-a">Twenty-six services down to six — that ratio is the blast radius. </tspan></text>
+  <text class="read" x="40" y="458">DC01 still answers on 445 because a domain member needs it: segmentation removes what nobody needed.</text>
+</svg>

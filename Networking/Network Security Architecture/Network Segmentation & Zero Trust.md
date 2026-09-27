@@ -6,6 +6,7 @@ tags:
   - cyber/networking/secarch
   - type/concept
   - difficulty/medium
+visual-verified: 2026-09-27
 Domain:
   - "[[Network Security Architecture]]"
 Color: "#42D4F4"
@@ -88,9 +89,13 @@ Now with inter-VLAN policy permitting only what a workstation actually needs, an
 
 Twenty-six services down to six. That ratio is the blast radius, and the note's later claims about containment mean exactly this and nothing more mystical.
 
+![[blast-radius.svg|The two scans from WS-014 side by side. Before segmentation, with the three VLANs routed flat, it reaches six hosts and twenty-six open ports: WS-030, DC01, FS01, APP01, LOG01 and SCAN-07. After inter-VLAN policy and host isolation, it reaches three hosts and six ports: DC01 on 53, 88, 389 and 445, FS01 on 445 and APP01 on 443. WS-030, SCAN-07 and LOG01 become unreachable.]]
+*Six hosts and twenty-six ports down to three and six. The three hosts that vanish are the ones the next paragraph names.*
+
 Three of the removals matter more than the count suggests. `WS-030` vanishing is the lateral-movement path closing — the IT admin's workstation was one SMB hop from the finance analyst's, which is the single most valuable hop an attacker on VLAN 10 has. `SCAN-07` vanishing removes a device running telnet on ancient firmware from a compromised laptop's reach entirely. And `LOG01` vanishing matters in the other direction: the SIEM collects *from* hosts and has no reason to accept connections from them, so its reachability was pure exposure with no function behind it.
 
 Note what did *not* change. `DC01` still answers on 445, because a domain member genuinely needs it, and that is the honest limit of segmentation: it removes the flows nobody needed and leaves the ones the business runs on. An attacker with a valid credential still has Kerberos, LDAP and SMB to a domain controller — which is precisely the gap the rest of this note exists to close, and why segmentation alone is a step rather than an answer.
+
 ## Step One: Segmentation
 
 **Segmentation** divides the flat interior into zones separated by controls, so that compromising one zone does not grant access to the others. Instead of one trusted network, there are many smaller ones with firewalls, ACLs, or VLANs between them, and traffic crossing a zone boundary is subject to policy.

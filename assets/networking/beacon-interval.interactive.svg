@@ -1,0 +1,212 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 524" width="720" height="524"
+     role="group" aria-labelledby="bcn-i-title bcn-i-desc" data-c2r-asset="beacon-interval">
+  <title id="bcn-i-title">One host's proxy log on a time axis: a five-minute rhythm, one large transfer, one denied attempt</title>
+  <desc id="bcn-i-desc">Every connection WS-014 made through the proxy over forty minutes, placed by timestamp, with its size on a logarithmic scale. Seven were allowed, all to cdn.meridian-freight.test. The gaps between them are 300.01, 299.98, 300.04, 299.98 and 300.01 seconds, then 600 — one check-in slot is empty. Six of the seven transfers are about 1,430 bytes; the sixth allowed connection moved 84,219 bytes, about sixty times more. In the empty slot sits the one denied connection, to known-bad.example. The rhythm, not any single line, is the finding.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .node        { cursor: pointer; outline: none; transition: opacity 160ms ease; }
+    .node .hl    { transition: stroke 160ms ease, fill-opacity 160ms ease; }
+    .detail-card { opacity: 0; pointer-events: none; transition: opacity 160ms ease; }
+    .card   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-accent, #E8B04C); stroke-opacity: 0.45; stroke-width: 1; }
+    .notch  { fill: var(--c2r-surface, #1B2026); }
+    .k      { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; }
+    .v      { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; }
+    .g      { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .g-hl   { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 500; }
+    .c-t    { fill: var(--c2r-text, #E6E8EE); font-size: 14px; font-weight: 600; }
+    .c-m    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .rule-l { stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .idle   { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; }
+    @media (prefers-reduced-motion: reduce) { .node, .node .hl, .detail-card { transition: none; } }
+    .axis    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .slot    { stroke: var(--c2r-line, #2F3440); stroke-width: 1; stroke-dasharray: 2 4; }
+    .grid    { stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .stem    { stroke: var(--c2r-text-soft, #C9CED6); stroke-width: 2; }
+    .stem-a  { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2.5; }
+    .dot     { fill: var(--c2r-text-soft, #C9CED6); }
+    .dot-a   { fill: var(--c2r-accent, #E8B04C); }
+    .deny    { fill: none; stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.5; }
+    .ax      { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .gap     { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .lab     { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lab-a   { fill: var(--c2r-accent, #E8B04C); font-size: 11px; font-weight: 600; }
+    .lab-q   { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .read    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .read-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+    .node:hover .hl,
+    svg:not(:has(.node:hover)) .node:focus .hl,
+    svg[data-active="a0"] #bcn-i-node-a0 .hl,
+    svg[data-active="big"] #bcn-i-node-big .hl,
+    svg[data-active="deny"] #bcn-i-node-deny .hl { stroke: var(--c2r-accent, #E8B04C); }
+    svg:has(.node:hover) .node:not(:hover),
+    svg:not(:has(.node:hover)):has(.node:focus) .node:not(:focus),
+    svg[data-active] .node { opacity: 0.55; }
+    svg[data-active="a0"] #bcn-i-node-a0, svg[data-active="big"] #bcn-i-node-big, svg[data-active="deny"] #bcn-i-node-deny { opacity: 1; }
+    svg:has(#bcn-i-node-a0:hover) #bcn-i-detail-a0,
+    svg:not(:has(.node:hover)):has(#bcn-i-node-a0:focus) #bcn-i-detail-a0,
+    svg[data-active="a0"] #bcn-i-detail-a0,
+    svg:has(#bcn-i-node-big:hover) #bcn-i-detail-big,
+    svg:not(:has(.node:hover)):has(#bcn-i-node-big:focus) #bcn-i-detail-big,
+    svg[data-active="big"] #bcn-i-detail-big,
+    svg:has(#bcn-i-node-deny:hover) #bcn-i-detail-deny,
+    svg:not(:has(.node:hover)):has(#bcn-i-node-deny:focus) #bcn-i-detail-deny,
+    svg[data-active="deny"] #bcn-i-detail-deny { opacity: 1; }
+    #bcn-i-idle { transition: opacity 160ms ease; }
+    svg:has(.node:hover) #bcn-i-idle, svg:has(.node:focus) #bcn-i-idle, svg[data-active] #bcn-i-idle { opacity: 0; }
+    
+  ]]></style>
+  <rect class="bg" width="720" height="524" rx="8"/>
+  <text class="title" x="40" y="42">What WS-014 contacted <tspan class="sub" dx="8">the proxy log, placed on a clock · sizes on a log scale</tspan></text>
+  <line class="grid" x1="70" y1="206.0" x2="660" y2="206.0"/>
+  <text class="ax" x="62" y="210" text-anchor="end">1 KB</text>
+  <line class="grid" x1="70" y1="146.0" x2="660" y2="146.0"/>
+  <text class="ax" x="62" y="150" text-anchor="end">10 KB</text>
+  <line class="grid" x1="70" y1="86.0" x2="660" y2="86.0"/>
+  <text class="ax" x="62" y="90" text-anchor="end">100 KB</text>
+  <line class="slot" x1="70.0" y1="80" x2="70.0" y2="206"/>
+  <text class="ax mono" x="70" y="222" text-anchor="middle">0</text>
+  <line class="slot" x1="143.8" y1="80" x2="143.8" y2="206"/>
+  <text class="ax mono" x="143.75" y="222" text-anchor="middle">5</text>
+  <line class="slot" x1="217.5" y1="80" x2="217.5" y2="206"/>
+  <text class="ax mono" x="217.5" y="222" text-anchor="middle">10</text>
+  <line class="slot" x1="291.2" y1="80" x2="291.2" y2="206"/>
+  <text class="ax mono" x="291.25" y="222" text-anchor="middle">15</text>
+  <line class="slot" x1="365.0" y1="80" x2="365.0" y2="206"/>
+  <text class="ax mono" x="365" y="222" text-anchor="middle">20</text>
+  <line class="slot" x1="438.8" y1="80" x2="438.8" y2="206"/>
+  <text class="ax mono" x="438.75" y="222" text-anchor="middle">25</text>
+  <line class="slot" x1="512.5" y1="80" x2="512.5" y2="206"/>
+  <text class="ax mono" x="512.5" y="222" text-anchor="middle">30</text>
+  <line class="slot" x1="586.2" y1="80" x2="586.2" y2="206"/>
+  <text class="ax mono" x="586.25" y="222" text-anchor="middle">35</text>
+  <line class="slot" x1="660.0" y1="80" x2="660.0" y2="206"/>
+  <text class="ax mono" x="660" y="222" text-anchor="middle">40</text>
+  <text class="ax" x="660" y="238" text-anchor="end">minutes after the first check-in</text>
+  <line class="axis" x1="70" y1="206" x2="660" y2="206"/>
+  <g id="bcn-i-node-a0" class="node" tabindex="0" aria-label="A check-in, cdn.meridian-freight.test:443" aria-describedby="bcn-i-detail-a0">
+    <line class="stem" x1="70.0" y1="206" x2="70.0" y2="196.9"/>
+    <circle class="dot" cx="70.0" cy="196.9" r="4"/>
+  </g>
+  <g id="bcn-i-e-a1">
+    <line class="stem" x1="143.8" y1="206" x2="143.8" y2="196.6"/>
+    <circle class="dot" cx="143.8" cy="196.6" r="4"/>
+  </g>
+  <g id="bcn-i-e-a2">
+    <line class="stem" x1="217.5" y1="206" x2="217.5" y2="196.9"/>
+    <circle class="dot" cx="217.5" cy="196.9" r="4"/>
+  </g>
+  <g id="bcn-i-e-a3">
+    <line class="stem" x1="291.3" y1="206" x2="291.3" y2="196.5"/>
+    <circle class="dot" cx="291.3" cy="196.5" r="4"/>
+  </g>
+  <g id="bcn-i-e-a4">
+    <line class="stem" x1="365.0" y1="206" x2="365.0" y2="196.7"/>
+    <circle class="dot" cx="365.0" cy="196.7" r="4"/>
+  </g>
+  <g id="bcn-i-node-big" class="node" tabindex="0" aria-label="The large transfer, 84,219 bytes" aria-describedby="bcn-i-detail-big">
+    <line class="stem-a" x1="438.8" y1="206" x2="438.8" y2="90.5"/>
+    <circle class="dot-a" cx="438.8" cy="90.5" r="4"/>
+  </g>
+  <g id="bcn-i-node-deny" class="node" tabindex="0" aria-label="The denied attempt, known-bad.example:443" aria-describedby="bcn-i-detail-deny">
+    <circle class="deny" cx="512.6" cy="196" r="6"/>
+  <text class="lab-a" x="512.58" y="182" text-anchor="middle">denied</text>
+  </g>
+  <g id="bcn-i-e-a7">
+    <line class="stem" x1="586.3" y1="206" x2="586.3" y2="196.6"/>
+    <circle class="dot" cx="586.3" cy="196.6" r="4"/>
+  </g>
+  <text class="ax" x="62" y="258" text-anchor="end">gap, s</text>
+  <text class="gap mono" x="106.877" y="258" text-anchor="middle">300.01</text>
+  <text class="gap mono" x="180.626" y="258" text-anchor="middle">299.98</text>
+  <text class="gap mono" x="254.377" y="258" text-anchor="middle">300.04</text>
+  <text class="gap mono" x="328.129" y="258" text-anchor="middle">299.98</text>
+  <text class="gap mono" x="401.877" y="258" text-anchor="middle">300.01</text>
+  <text class="gap mono" x="512.502" y="258" text-anchor="middle">599.99</text>
+  <text class="lab-a" x="446.753" y="94.4754">84,219 bytes</text>
+  <text class="lab" x="217.498" y="184.68" text-anchor="middle">≈ 1,430 bytes, every five minutes</text>
+  <text class="read" x="40" y="300"><tspan class="read-a">Every allowed line is the incident. </tspan>A person does not return every 300 seconds to within a</text>
+  <text class="read" x="40" y="320">twentieth of a second; software does. The denied line fills the one missing slot.</text>
+  <text id="bcn-i-idle" class="idle" x="360" y="433" text-anchor="middle">Hover a connection, or Tab to it, to read its log line.</text>
+  <g id="bcn-i-cards">
+    <g id="bcn-i-detail-a0" class="detail-card">
+      <rect class="card" x="40.5" y="354.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M61 355.5 L70 345.5 L79 355.5 Z"/>
+      <path class="card" d="M61 354.5 L70 345.5 L79 354.5" fill="none"/>
+      <text class="c-t" x="62" y="386">A check-in</text>
+      <text class="c-m mono" x="658" y="386" text-anchor="end">cdn.meridian-freight.test:443</text>
+      <line class="rule-l" x1="62" y1="402.5" x2="658" y2="402.5"/>
+      <text class="k" x="62" y="430">verdict</text>
+      <text class="v mono" x="190" y="430">ALLOWED</text>
+      <text class="g" x="390" y="430">a CDN category, not known-bad</text>
+      <text class="k" x="62" y="455">size</text>
+      <text class="v mono" x="190" y="455">≈ 1,430 bytes</text>
+      <text class="g-hl" x="390" y="455">a fixed-shape check-in</text>
+      <text class="k" x="62" y="480">next</text>
+      <text class="v mono" x="190" y="480">300 s later</text>
+      <text class="g-hl" x="390" y="480">to a twentieth of a second</text>
+    </g>
+    <g id="bcn-i-detail-big" class="detail-card">
+      <rect class="card" x="40.5" y="354.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M430 355.5 L439 345.5 L448 355.5 Z"/>
+      <path class="card" d="M430 354.5 L439 345.5 L448 354.5" fill="none"/>
+      <text class="c-t" x="62" y="386">The large transfer</text>
+      <text class="c-m mono" x="658" y="386" text-anchor="end">84,219 bytes</text>
+      <line class="rule-l" x1="62" y1="402.5" x2="658" y2="402.5"/>
+      <text class="k" x="62" y="430">verdict</text>
+      <text class="v mono" x="190" y="430">ALLOWED</text>
+      <text class="g" x="390" y="430">same destination, same rhythm</text>
+      <text class="k" x="62" y="455">size</text>
+      <text class="v mono" x="190" y="455">≈ 59× a check-in</text>
+      <text class="g-hl" x="390" y="455">something was sent</text>
+    </g>
+    <g id="bcn-i-detail-deny" class="detail-card">
+      <rect class="card" x="40.5" y="354.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M504 355.5 L513 345.5 L522 355.5 Z"/>
+      <path class="card" d="M504 354.5 L513 345.5 L522 354.5" fill="none"/>
+      <text class="c-t" x="62" y="386">The denied attempt</text>
+      <text class="c-m mono" x="658" y="386" text-anchor="end">known-bad.example:443</text>
+      <line class="rule-l" x1="62" y1="402.5" x2="658" y2="402.5"/>
+      <text class="k" x="62" y="430">verdict</text>
+      <text class="v mono" x="190" y="430">DENIED</text>
+      <text class="g" x="390" y="430">category: malware</text>
+      <text class="k" x="62" y="455">timing</text>
+      <text class="v mono" x="190" y="455">the missing slot</text>
+      <text class="g-hl" x="390" y="455">where a check-in should be</text>
+      <text class="k" x="62" y="480">so</text>
+      <text class="v mono" x="190" y="480">one domain on a list</text>
+      <text class="g" x="390" y="480">the allowed lines found the channel</text>
+    </g>
+  </g>
+</svg>

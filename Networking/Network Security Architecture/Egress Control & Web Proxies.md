@@ -6,6 +6,7 @@ tags:
   - cyber/networking/secarch
   - type/concept
   - difficulty/medium
+visual-verified: 2026-09-27
 Domain:
   - "[[Network Security Architecture]]"
 Color: "#42D4F4"
@@ -108,6 +109,9 @@ awk '$3=="10.10.10.14"' /var/log/squid/access.log | tail -8
 ```
 
 Every `ALLOWED` line is the incident. Subtract the timestamps: 300.01, 299.98, 300.04, 299.98, 300.01 — a five-minute interval holding to a fraction of a second across the whole window. That is a thing software does and people do not. The transfer sizes cluster around 1,430 bytes because a check-in has a fixed shape, and the one line at 84 KB is the moment the implant was given something to send. The destination was permitted throughout, since `cdn.meridian-freight.test` was categorised as a content-delivery domain and nothing about it was known-bad at the time.
+
+![[beacon-interval.svg|The eight log lines above placed on a forty-minute time axis, with transfer size on a logarithmic scale. Seven allowed connections to cdn.meridian-freight.test, spaced 300.01, 299.98, 300.04, 299.98 and 300.01 seconds apart and then 600, with one five-minute slot empty. Six are about 1,430 bytes; one is 84,219 bytes. The single denied connection, to known-bad.example, sits in the empty slot.]]
+*The rhythm is the finding. No single line would have raised an eyebrow; eight of them on a clock cannot be mistaken for a person.*
 
 Now compare the two views. The `DENIED` line proves the malware category list contained one domain this implant tried once — useful, and it identifies nothing. The `ALLOWED` lines identify the channel, the interval, the moment of exfiltration, and the domain to block and search for across every other host. The control that produced the second view was, for this entire episode, permitting the traffic.
 

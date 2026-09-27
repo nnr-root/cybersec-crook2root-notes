@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 392" width="720" height="392"
+     role="img" aria-labelledby="sc2-s-title sc2-s-desc" data-c2r-asset="sensor-coverage">
+  <title id="sc2-s-title">Sensor coverage: four flows, two sensors, and the conversation neither one sees</title>
+  <desc id="sc2-s-desc">Two sensors: one on the perimeter link at the edge, one on a mirror of the core router that carries traffic routed between VLANs. An inbound connection from the Internet to edge crosses only the edge link: the perimeter sensor sees it. WS-014 reaching the Internet crosses its access switch, the core and the edge: both sensors see it. WS-014 reaching FS01 on the server VLAN is routed through the core: the core mirror sees it, the perimeter does not. WS-014 reaching WS-030 on the same VLAN is switched locally and crosses neither: no sensor sees it. That is where lateral movement within a segment happens.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .row     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .row-b   { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; }
+    .yes     { fill: var(--c2r-text-soft, #C9CED6); }
+    .no      { fill: none; stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1.25; stroke-dasharray: 2 2; }
+    .col-h   { fill: var(--c2r-text, #E6E8EE); font-size: 11.5px; font-weight: 600; }
+    .col-q   { fill: var(--c2r-muted, #9BA3AF); font-size: 10px; }
+    .f-n     { fill: var(--c2r-text, #E6E8EE); font-size: 12px; font-weight: 600; }
+    .f-q     { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .f-p     { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .v       { fill: var(--c2r-text-soft, #C9CED6); font-size: 10.5px; }
+    .v-a     { fill: var(--c2r-accent, #E8B04C); font-size: 11px; font-weight: 600; }
+    .read    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .read-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+  ]]></style>
+  <rect class="bg" width="720" height="392" rx="8"/>
+  <text class="title" x="40" y="42">What each sensor sees <tspan class="sub" dx="8">a sensor sees only the links it is attached to</tspan></text>
+  <text class="col-h" x="470" y="92" text-anchor="middle">perimeter sensor</text>
+  <text class="col-q" x="470" y="106" text-anchor="middle">on the edge link</text>
+  <text class="col-h" x="590" y="92" text-anchor="middle">core mirror</text>
+  <text class="col-q" x="590" y="106" text-anchor="middle">on the inter-VLAN router</text>
+  <g id="sc2-s-f-in">
+    <rect class="row hl" x="40.5" y="120.5" width="639" height="41" rx="6"/>
+    <text class="f-n" x="56" y="138">the Internet → edge.meridian.test</text>
+    <text class="f-q" x="56" y="153">north-south, inbound<tspan class="f-p mono" dx="10">via edge</tspan></text>
+    <circle class="yes" cx="470" cy="140.5" r="6"/>
+    <circle class="no" cx="590" cy="140.5" r="6"/>
+  </g>
+  <g id="sc2-s-f-out">
+    <rect class="row hl" x="40.5" y="170.5" width="639" height="41" rx="6"/>
+    <text class="f-n" x="56" y="188">WS-014 → the Internet</text>
+    <text class="f-q" x="56" y="203">north-south, outbound<tspan class="f-p mono" dx="10">via access10 · core · edge</tspan></text>
+    <circle class="yes" cx="470" cy="190.5" r="6"/>
+    <circle class="yes" cx="590" cy="190.5" r="6"/>
+  </g>
+  <g id="sc2-s-f-xvlan">
+    <rect class="row hl" x="40.5" y="220.5" width="639" height="41" rx="6"/>
+    <text class="f-n" x="56" y="238">WS-014 → FS01</text>
+    <text class="f-q" x="56" y="253">east-west, between VLANs<tspan class="f-p mono" dx="10">via access10 · core · access20</tspan></text>
+    <circle class="no" cx="470" cy="240.5" r="6"/>
+    <circle class="yes" cx="590" cy="240.5" r="6"/>
+  </g>
+  <g id="sc2-s-f-same">
+    <rect class="row-b hl" x="40.5" y="270.5" width="639" height="41" rx="6"/>
+    <text class="f-n" x="56" y="288">WS-014 → WS-030</text>
+    <text class="f-q" x="56" y="303">east-west, same VLAN<tspan class="f-p mono" dx="10">via access10</tspan></text>
+    <circle class="no" cx="470" cy="290.5" r="6"/>
+    <circle class="no" cx="590" cy="290.5" r="6"/>
+    <text class="v-a" x="610" y="295">blind</text>
+  </g>
+  <text class="read" x="40" y="346"><tspan class="read-a">Coverage follows the topology, not the org chart. </tspan>A same-VLAN conversation is switched</text>
+  <text class="read" x="40" y="366">locally and never reaches either sensor — so map the blind spots before someone else does.</text>
+</svg>

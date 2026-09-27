@@ -1,0 +1,243 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 690" width="720" height="690"
+     role="group" aria-labelledby="d1x-i-title d1x-i-desc" data-c2r-asset="dot1x-port-admission">
+  <title id="d1x-i-title">802.1X port admission: the port carries only authentication until RADIUS says otherwise</title>
+  <desc id="d1x-i-desc">Three roles: the supplicant, WS-014; the authenticator, the switch; and the RADIUS server. The device connects to the reserved 802.1X group address 01:80:c2:00:00:03, not to a host. EAPOL-Start opens the exchange, the switch asks for an identity, and the supplicant presents a client certificate — EAP-TLS, method 13, with no password. The switch forwards the credentials to RADIUS, which validates them and returns Access-Accept carrying tunnel attributes that assign VLAN 10. Only then does the switch open the port and place the device in that VLAN. Until the accept, the port forwards nothing but EAP: an unauthenticated device cannot flood, spoof, scan or inject, because the port will not carry its traffic.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .node        { cursor: pointer; outline: none; transition: opacity 160ms ease; }
+    .node .hl    { transition: stroke 160ms ease, fill-opacity 160ms ease; }
+    .detail-card { opacity: 0; pointer-events: none; transition: opacity 160ms ease; }
+    .card   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-accent, #E8B04C); stroke-opacity: 0.45; stroke-width: 1; }
+    .notch  { fill: var(--c2r-surface, #1B2026); }
+    .k      { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; }
+    .v      { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; }
+    .g      { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .g-hl   { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 500; }
+    .c-t    { fill: var(--c2r-text, #E6E8EE); font-size: 14px; font-weight: 600; }
+    .c-m    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .rule-l { stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .idle   { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; }
+    @media (prefers-reduced-motion: reduce) { .node, .node .hl, .detail-card { transition: none; } }
+    .lane    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1.5; }
+    .end     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .closed  { fill: var(--c2r-cover, #161A1F); }
+    .openb   { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .eap     { stroke: var(--c2r-text-soft, #C9CED6); stroke-width: 1.5; }
+    .eap-h   { fill: var(--c2r-text-soft, #C9CED6); }
+    .acc     { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.75; }
+    .acc-h   { fill: var(--c2r-accent, #E8B04C); }
+    .e-n     { fill: var(--c2r-text, #E6E8EE); font-size: 12px; font-weight: 600; }
+    .e-a     { fill: var(--c2r-muted, #9BA3AF); font-size: 10px; }
+    .m       { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .m-a     { fill: var(--c2r-accent, #E8B04C); font-size: 11px; font-weight: 600; }
+    .gate    { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .gate-a  { fill: var(--c2r-accent, #E8B04C); font-size: 10.5px; font-weight: 600; }
+    .read    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .read-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+    .node:hover .hl,
+    svg:not(:has(.node:hover)) .node:focus .hl,
+    svg[data-active="e-s"] #d1x-i-node-e-s .hl,
+    svg[data-active="e-a"] #d1x-i-node-e-a .hl,
+    svg[data-active="e-r"] #d1x-i-node-e-r .hl,
+    svg[data-active="m-accept"] #d1x-i-node-m-accept .hl { stroke: var(--c2r-accent, #E8B04C); }
+    svg:has(.node:hover) .node:not(:hover),
+    svg:not(:has(.node:hover)):has(.node:focus) .node:not(:focus),
+    svg[data-active] .node { opacity: 0.55; }
+    svg[data-active="e-s"] #d1x-i-node-e-s, svg[data-active="e-a"] #d1x-i-node-e-a, svg[data-active="e-r"] #d1x-i-node-e-r, svg[data-active="m-accept"] #d1x-i-node-m-accept { opacity: 1; }
+    svg:has(#d1x-i-node-e-s:hover) #d1x-i-detail-e-s,
+    svg:not(:has(.node:hover)):has(#d1x-i-node-e-s:focus) #d1x-i-detail-e-s,
+    svg[data-active="e-s"] #d1x-i-detail-e-s,
+    svg:has(#d1x-i-node-e-a:hover) #d1x-i-detail-e-a,
+    svg:not(:has(.node:hover)):has(#d1x-i-node-e-a:focus) #d1x-i-detail-e-a,
+    svg[data-active="e-a"] #d1x-i-detail-e-a,
+    svg:has(#d1x-i-node-e-r:hover) #d1x-i-detail-e-r,
+    svg:not(:has(.node:hover)):has(#d1x-i-node-e-r:focus) #d1x-i-detail-e-r,
+    svg[data-active="e-r"] #d1x-i-detail-e-r,
+    svg:has(#d1x-i-node-m-accept:hover) #d1x-i-detail-m-accept,
+    svg:not(:has(.node:hover)):has(#d1x-i-node-m-accept:focus) #d1x-i-detail-m-accept,
+    svg[data-active="m-accept"] #d1x-i-detail-m-accept { opacity: 1; }
+    #d1x-i-idle { transition: opacity 160ms ease; }
+    svg:has(.node:hover) #d1x-i-idle, svg:has(.node:focus) #d1x-i-idle, svg[data-active] #d1x-i-idle { opacity: 0; }
+    
+    .hit { fill: transparent; }
+  ]]></style>
+  <rect class="bg" width="720" height="690" rx="8"/>
+  <text class="title" x="40" y="42">A port deciding whether to let you in <tspan class="sub" dx="8">only EAP crosses until the accept</tspan></text>
+  <rect class="closed" x="40" y="114" width="639" height="200" rx="6"/>
+  <rect class="openb" x="40" y="314" width="639" height="96" rx="6"/>
+  <rect class="closed" x="406.0" y="120" width="208" height="20" rx="4"/>
+  <text class="gate" x="510" y="134" text-anchor="middle">port closed — only EAP forwarded</text>
+  <g id="d1x-i-node-e-s" class="node" tabindex="0" aria-label="WS-014, the supplicant" aria-describedby="d1x-i-detail-e-s">
+    <rect class="end hl" x="57.5" y="77.5" width="145" height="36" rx="6"/>
+    <text class="e-n" x="130" y="95" text-anchor="middle">WS-014</text>
+    <text class="e-a" x="130" y="108" text-anchor="middle">supplicant</text>
+  </g>
+  <line class="lane" x1="130" y1="115" x2="130" y2="410"/>
+  <g id="d1x-i-node-e-a" class="node" tabindex="0" aria-label="switch port, the authenticator" aria-describedby="d1x-i-detail-e-a">
+    <rect class="end hl" x="311.5" y="77.5" width="145" height="36" rx="6"/>
+    <text class="e-n" x="384" y="95" text-anchor="middle">switch port</text>
+    <text class="e-a" x="384" y="108" text-anchor="middle">authenticator</text>
+  </g>
+  <line class="lane" x1="384" y1="115" x2="384" y2="410"/>
+  <g id="d1x-i-node-e-r" class="node" tabindex="0" aria-label="RADIUS, the auth server" aria-describedby="d1x-i-detail-e-r">
+    <rect class="end hl" x="563.5" y="77.5" width="145" height="36" rx="6"/>
+    <text class="e-n" x="636" y="95" text-anchor="middle">RADIUS</text>
+    <text class="e-a" x="636" y="108" text-anchor="middle">auth server</text>
+  </g>
+  <line class="lane" x1="636" y1="115" x2="636" y2="410"/>
+  <g>
+    <line class="acc" x1="40" y1="314" x2="679" y2="314" stroke-dasharray="3 3"/>
+    <rect class="closed" x="139.0" y="303" width="236" height="22" rx="4"/>
+    <text class="gate-a" x="257.0" y="318" text-anchor="middle">port opens: VLAN 10, normal traffic</text>
+  </g>
+  <g>
+    <g id="d1x-i-m-start">
+    <line class="eap" x1="133" y1="168" x2="375" y2="168"/>
+    <path class="eap-h" d="M382 168 l-9 -4.5 v9 z"/>
+    <text class="m mono" x="257.0" y="160" text-anchor="middle">EAPOL-Start</text>
+    </g>
+  </g>
+  <g>
+    <g id="d1x-i-m-id">
+    <line class="eap" x1="381" y1="208" x2="139" y2="208"/>
+    <path class="eap-h" d="M132 208 l9 -4.5 v9 z"/>
+    <text class="m mono" x="257.0" y="200" text-anchor="middle">EAP Identity request</text>
+    </g>
+  </g>
+  <g>
+    <g id="d1x-i-m-cert">
+    <line class="eap" x1="133" y1="248" x2="375" y2="248"/>
+    <path class="eap-h" d="M382 248 l-9 -4.5 v9 z"/>
+    <text class="m mono" x="257.0" y="240" text-anchor="middle">EAP-TLS: client certificate</text>
+    </g>
+  </g>
+  <g>
+    <g id="d1x-i-m-fwd">
+    <line class="eap" x1="387" y1="292" x2="627" y2="292"/>
+    <path class="eap-h" d="M634 292 l-9 -4.5 v9 z"/>
+    <text class="m mono" x="510.0" y="284" text-anchor="middle">RADIUS: forward credentials</text>
+    </g>
+  </g>
+  <g>
+    <g id="d1x-i-node-m-accept" class="node" tabindex="0" aria-label="Access-Accept, carries VLAN 10" aria-describedby="d1x-i-detail-m-accept">
+    <rect class="hit" x="374" y="314" width="272" height="34"/>
+    <line class="acc" x1="633" y1="336" x2="393" y2="336"/>
+    <path class="acc-h" d="M386 336 l9 -4.5 v9 z"/>
+    <text class="m-a mono" x="510.0" y="328" text-anchor="middle">Access-Accept + VLAN 10</text>
+    </g>
+  </g>
+  <g>
+    <g id="d1x-i-m-open">
+    <line class="acc" x1="381" y1="384" x2="139" y2="384"/>
+    <path class="acc-h" d="M132 384 l9 -4.5 v9 z"/>
+    <text class="m-a mono" x="257.0" y="376" text-anchor="middle">port opened, placed in VLAN 10</text>
+    </g>
+  </g>
+  <g>
+    <text class="read" x="40" y="440"><tspan class="read-a">Nothing but EAP crosses a closed port. </tspan>An unauthenticated device cannot flood, spoof,</text>
+    <text class="read" x="40" y="460">scan or inject — and the same accept that admits it also decides which VLAN it lands in.</text>
+  </g>
+  <text id="d1x-i-idle" class="idle" x="360" y="586" text-anchor="middle">Hover a role or the accept, or Tab to it, to see what it decides.</text>
+  <g id="d1x-i-cards">
+    <g id="d1x-i-detail-e-s" class="detail-card">
+      <rect class="card" x="40.5" y="494.5" width="639" height="175" rx="8"/>
+      <path class="notch" d="M121 495.5 L130 485.5 L139 495.5 Z"/>
+      <path class="card" d="M121 494.5 L130 485.5 L139 494.5" fill="none"/>
+      <text class="c-t" x="62" y="526">WS-014</text>
+      <text class="c-m mono" x="658" y="526" text-anchor="end">the supplicant</text>
+      <line class="rule-l" x1="62" y1="542.5" x2="658" y2="542.5"/>
+      <text class="k" x="62" y="570">presents</text>
+      <text class="v mono" x="190" y="570">a client certificate</text>
+      <text class="g-hl" x="390" y="570">EAP-TLS, no password</text>
+      <text class="k" x="62" y="595">talks to</text>
+      <text class="v mono" x="190" y="595">01:80:c2:00:00:03</text>
+      <text class="g" x="390" y="595">the port, not a host</text>
+      <text class="k" x="62" y="620">before accept</text>
+      <text class="v mono" x="190" y="620">no IP, no traffic</text>
+      <text class="g-hl" x="390" y="620">link up, network closed</text>
+    </g>
+    <g id="d1x-i-detail-e-a" class="detail-card">
+      <rect class="card" x="40.5" y="494.5" width="639" height="175" rx="8"/>
+      <path class="notch" d="M375 495.5 L384 485.5 L393 495.5 Z"/>
+      <path class="card" d="M375 494.5 L384 485.5 L393 494.5" fill="none"/>
+      <text class="c-t" x="62" y="526">switch port</text>
+      <text class="c-m mono" x="658" y="526" text-anchor="end">the authenticator</text>
+      <line class="rule-l" x1="62" y1="542.5" x2="658" y2="542.5"/>
+      <text class="k" x="62" y="570">relays</text>
+      <text class="v mono" x="190" y="570">credentials to RADIUS</text>
+      <text class="g-hl" x="390" y="570">it does not decide</text>
+      <text class="k" x="62" y="595">enforces</text>
+      <text class="v mono" x="190" y="595">the verdict at the edge</text>
+      <text class="g" x="390" y="595">opens or stays closed</text>
+      <text class="k" x="62" y="620">tells RADIUS</text>
+      <text class="v mono" x="190" y="620">which physical port</text>
+      <text class="g" x="390" y="620">the decision is enforceable</text>
+    </g>
+    <g id="d1x-i-detail-e-r" class="detail-card">
+      <rect class="card" x="40.5" y="494.5" width="639" height="175" rx="8"/>
+      <path class="notch" d="M627 495.5 L636 485.5 L645 495.5 Z"/>
+      <path class="card" d="M627 494.5 L636 485.5 L645 494.5" fill="none"/>
+      <text class="c-t" x="62" y="526">RADIUS</text>
+      <text class="c-m mono" x="658" y="526" text-anchor="end">the auth server</text>
+      <line class="rule-l" x1="62" y1="542.5" x2="658" y2="542.5"/>
+      <text class="k" x="62" y="570">validates</text>
+      <text class="v mono" x="190" y="570">against the directory</text>
+      <text class="g" x="390" y="570">the single decision point</text>
+      <text class="k" x="62" y="595">returns</text>
+      <text class="v mono" x="190" y="595">Accept + tunnel attributes</text>
+      <text class="g-hl" x="390" y="595">Tunnel-Private-Group-Id 10</text>
+      <text class="k" x="62" y="620">so</text>
+      <text class="v mono" x="190" y="620">identity sets the VLAN</text>
+      <text class="g-hl" x="390" y="620">placement decided centrally</text>
+    </g>
+    <g id="d1x-i-detail-m-accept" class="detail-card">
+      <rect class="card" x="40.5" y="494.5" width="639" height="175" rx="8"/>
+      <path class="notch" d="M501 495.5 L510 485.5 L519 495.5 Z"/>
+      <path class="card" d="M501 494.5 L510 485.5 L519 494.5" fill="none"/>
+      <text class="c-t" x="62" y="526">Access-Accept</text>
+      <text class="c-m mono" x="658" y="526" text-anchor="end">carries VLAN 10</text>
+      <line class="rule-l" x1="62" y1="542.5" x2="658" y2="542.5"/>
+      <text class="k" x="62" y="570">more than</text>
+      <text class="v mono" x="190" y="570">a yes</text>
+      <text class="g-hl" x="390" y="570">authorization attributes ride along</text>
+      <text class="k" x="62" y="595">VLAN</text>
+      <text class="v mono" x="190" y="595">10</text>
+      <text class="g" x="390" y="595">finance laptop vs a visitor's</text>
+      <text class="k" x="62" y="620">then</text>
+      <text class="v mono" x="190" y="620">the port opens</text>
+      <text class="g-hl" x="390" y="620">and not one moment sooner</text>
+    </g>
+  </g>
+</svg>

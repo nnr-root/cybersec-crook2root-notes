@@ -1,0 +1,175 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 550" width="720" height="550"
+     role="group" aria-labelledby="wgo-i-title wgo-i-desc" data-c2r-asset="wireguard-overhead">
+  <title id="wgo-i-title">WireGuard encapsulation: what the tunnel costs in bytes, and where the 1,420 MTU comes from</title>
+  <desc id="wgo-i-desc">A WireGuard data packet, field by field. The inner IP packet is encrypted and carried after a 16-byte WireGuard header — type, reserved, receiver index and counter — and followed by a 16-byte authentication tag, all inside a UDP header of 8 bytes and an outer IP header. Over IPv4 the outer header is 20 bytes, so the wrapping costs 60 bytes and a 1,500-byte link carries an inner packet of at most 1,440. Over IPv6 the outer header is 40 bytes, the wrapping costs 80, and the inner packet can be at most 1,420 — which is why WireGuard defaults its interface MTU to 1,420: one value that fits on either outer path.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .node        { cursor: pointer; outline: none; transition: opacity 160ms ease; }
+    .node .hl    { transition: stroke 160ms ease, fill-opacity 160ms ease; }
+    .detail-card { opacity: 0; pointer-events: none; transition: opacity 160ms ease; }
+    .card   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-accent, #E8B04C); stroke-opacity: 0.45; stroke-width: 1; }
+    .notch  { fill: var(--c2r-surface, #1B2026); }
+    .k      { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; }
+    .v      { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; }
+    .g      { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .g-hl   { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 500; }
+    .c-t    { fill: var(--c2r-text, #E6E8EE); font-size: 14px; font-weight: 600; }
+    .c-m    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .rule-l { stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .idle   { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; }
+    @media (prefers-reduced-motion: reduce) { .node, .node .hl, .detail-card { transition: none; } }
+    .f       { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .f-wg    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.14; stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; }
+    .f-pay   { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 4 3; }
+    .brk     { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .fn      { fill: var(--c2r-text, #E6E8EE); font-size: 10.5px; font-weight: 600; }
+    .fn-a    { fill: var(--c2r-accent, #E8B04C); font-size: 10.5px; font-weight: 600; }
+    .fb      { fill: var(--c2r-muted, #9BA3AF); font-size: 9.5px; }
+    .fam     { fill: var(--c2r-text, #E6E8EE); font-size: 12px; font-weight: 600; }
+    .sum     { fill: var(--c2r-text-soft, #C9CED6); font-size: 11px; }
+    .sum-a   { fill: var(--c2r-accent, #E8B04C); font-size: 11px; font-weight: 600; }
+    .col-h   { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .read    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .read-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+    .node:hover .hl,
+    svg:not(:has(.node:hover)) .node:focus .hl,
+    svg[data-active="ipv4"] #wgo-i-node-ipv4 .hl,
+    svg[data-active="ipv6"] #wgo-i-node-ipv6 .hl { stroke: var(--c2r-accent, #E8B04C); }
+    svg:has(.node:hover) .node:not(:hover),
+    svg:not(:has(.node:hover)):has(.node:focus) .node:not(:focus),
+    svg[data-active] .node { opacity: 0.55; }
+    svg[data-active="ipv4"] #wgo-i-node-ipv4, svg[data-active="ipv6"] #wgo-i-node-ipv6 { opacity: 1; }
+    svg:has(#wgo-i-node-ipv4:hover) #wgo-i-detail-ipv4,
+    svg:not(:has(.node:hover)):has(#wgo-i-node-ipv4:focus) #wgo-i-detail-ipv4,
+    svg[data-active="ipv4"] #wgo-i-detail-ipv4,
+    svg:has(#wgo-i-node-ipv6:hover) #wgo-i-detail-ipv6,
+    svg:not(:has(.node:hover)):has(#wgo-i-node-ipv6:focus) #wgo-i-detail-ipv6,
+    svg[data-active="ipv6"] #wgo-i-detail-ipv6 { opacity: 1; }
+    #wgo-i-idle { transition: opacity 160ms ease; }
+    svg:has(.node:hover) #wgo-i-idle, svg:has(.node:focus) #wgo-i-idle, svg[data-active] #wgo-i-idle { opacity: 0; }
+    
+  ]]></style>
+  <rect class="bg" width="720" height="550" rx="8"/>
+  <text class="title" x="40" y="42">What a tunnel costs <tspan class="sub" dx="8">a WireGuard data packet · header fields to scale, sizes in bytes</tspan></text>
+  <text class="col-h" x="120" y="86">outer headers</text>
+  <text class="col-h" x="224.8" y="86">WireGuard: 16-byte header, then the payload, then a 16-byte tag</text>
+  <g id="wgo-i-node-ipv4" class="node" tabindex="0" aria-label="Over an IPv4 path, 60 bytes of wrapping" aria-describedby="wgo-i-detail-ipv4">
+    <text class="fam" x="56" y="146.0">IPv4</text>
+    <rect class="f hl" x="120.5" y="120.5" width="71.0" height="43" rx="3"/>
+    <text class="fn" x="156.0" y="139" text-anchor="middle">outer IPv4</text>
+    <text class="fb mono" x="156.0" y="153" text-anchor="middle">20</text>
+    <rect class="f hl" x="192.5" y="120.5" width="27.8" height="43" rx="3"/>
+    <text class="fn" x="206.4" y="139" text-anchor="middle">UDP</text>
+    <text class="fb mono" x="206.4" y="153" text-anchor="middle">8</text>
+    <rect class="f-wg hl" x="221.3" y="120.5" width="56.6" height="43" rx="3"/>
+    <text class="fn-a" x="249.6" y="139" text-anchor="middle">WG</text>
+    <text class="fb mono" x="249.6" y="153" text-anchor="middle">16</text>
+    <rect class="f-pay hl" x="278.9" y="120.5" width="169.0" height="43" rx="3"/>
+    <text class="fn" x="363.4" y="139" text-anchor="middle">encrypted inner packet</text>
+    <text class="fb" x="363.4" y="153" text-anchor="middle">up to 1,440 bytes</text>
+    <path class="brk" d="M429.40000000000003 123 l6 -6 m2 6 l6 -6"/>
+    <path class="brk" d="M429.40000000000003 167 l6 -6 m2 6 l6 -6"/>
+    <rect class="f-wg hl" x="448.9" y="120.5" width="56.6" height="43" rx="3"/>
+    <text class="fn-a" x="477.2" y="139" text-anchor="middle">tag</text>
+    <text class="fb mono" x="477.2" y="153" text-anchor="middle">16</text>
+    <text class="sum" x="518.0" y="139">wrapping <tspan class="sum-a">60</tspan></text>
+    <text class="sum" x="518.0" y="154">inner ≤ 1,440</text>
+  </g>
+  <g id="wgo-i-node-ipv6" class="node" tabindex="0" aria-label="Over an IPv6 path, 80 bytes of wrapping" aria-describedby="wgo-i-detail-ipv6">
+    <text class="fam" x="56" y="220.0">IPv6</text>
+    <rect class="f hl" x="120.5" y="194.5" width="143.0" height="43" rx="3"/>
+    <text class="fn" x="192.0" y="213" text-anchor="middle">outer IPv6</text>
+    <text class="fb mono" x="192.0" y="227" text-anchor="middle">40</text>
+    <rect class="f hl" x="264.5" y="194.5" width="27.8" height="43" rx="3"/>
+    <text class="fn" x="278.4" y="213" text-anchor="middle">UDP</text>
+    <text class="fb mono" x="278.4" y="227" text-anchor="middle">8</text>
+    <rect class="f-wg hl" x="293.3" y="194.5" width="56.6" height="43" rx="3"/>
+    <text class="fn-a" x="321.6" y="213" text-anchor="middle">WG</text>
+    <text class="fb mono" x="321.6" y="227" text-anchor="middle">16</text>
+    <rect class="f-pay hl" x="350.9" y="194.5" width="169.0" height="43" rx="3"/>
+    <text class="fn" x="435.4" y="213" text-anchor="middle">encrypted inner packet</text>
+    <text class="fb" x="435.4" y="227" text-anchor="middle">up to 1,420 bytes</text>
+    <path class="brk" d="M501.40000000000003 197 l6 -6 m2 6 l6 -6"/>
+    <path class="brk" d="M501.40000000000003 241 l6 -6 m2 6 l6 -6"/>
+    <rect class="f-wg hl" x="520.9" y="194.5" width="56.6" height="43" rx="3"/>
+    <text class="fn-a" x="549.2" y="213" text-anchor="middle">tag</text>
+    <text class="fb mono" x="549.2" y="227" text-anchor="middle">16</text>
+    <text class="sum" x="590.0" y="213">wrapping <tspan class="sum-a">80</tspan></text>
+    <text class="sum" x="590.0" y="228">inner ≤ 1,420</text>
+  </g>
+  <text class="fb" x="220.8" y="260">WG header = type 1 + reserved 3 + receiver 4 + counter 8 = 16 bytes</text>
+  <text class="read" x="40" y="300"><tspan class="read-a">1,500 − 80 = 1,420. </tspan>WireGuard defaults its MTU to the IPv6 figure so one setting fits</text>
+  <text class="read" x="40" y="320">either outer path — and every tunnel shrinks the packet it carries, which is where VPN MTU trouble starts.</text>
+  <text id="wgo-i-idle" class="idle" x="360" y="446" text-anchor="middle">Hover a row, or Tab to it, to see where each byte of overhead goes.</text>
+  <g id="wgo-i-cards">
+    <g id="wgo-i-detail-ipv4" class="detail-card">
+      <rect class="card" x="40.5" y="354.5" width="639" height="175" rx="8"/>
+      <path class="notch" d="M191 355.5 L200 345.5 L209 355.5 Z"/>
+      <path class="card" d="M191 354.5 L200 345.5 L209 354.5" fill="none"/>
+      <text class="c-t" x="62" y="386">Over an IPv4 path</text>
+      <text class="c-m mono" x="658" y="386" text-anchor="end">60 bytes of wrapping</text>
+      <line class="rule-l" x1="62" y1="402.5" x2="658" y2="402.5"/>
+      <text class="k" x="62" y="430">outer IP</text>
+      <text class="v mono" x="190" y="430">20</text>
+      <text class="g" x="390" y="430">IPv4 header, no options</text>
+      <text class="k" x="62" y="455">UDP</text>
+      <text class="v mono" x="190" y="455">8</text>
+      <text class="g" x="390" y="455">WireGuard rides UDP</text>
+      <text class="k" x="62" y="480">WireGuard</text>
+      <text class="v mono" x="190" y="480">16 + 16</text>
+      <text class="g-hl" x="390" y="480">header and authentication tag</text>
+      <text class="k" x="62" y="505">inner packet</text>
+      <text class="v mono" x="190" y="505">≤ 1,440</text>
+      <text class="g" x="390" y="505">on a 1,500-byte link</text>
+    </g>
+    <g id="wgo-i-detail-ipv6" class="detail-card">
+      <rect class="card" x="40.5" y="354.5" width="639" height="175" rx="8"/>
+      <path class="notch" d="M191 355.5 L200 345.5 L209 355.5 Z"/>
+      <path class="card" d="M191 354.5 L200 345.5 L209 354.5" fill="none"/>
+      <text class="c-t" x="62" y="386">Over an IPv6 path</text>
+      <text class="c-m mono" x="658" y="386" text-anchor="end">80 bytes of wrapping</text>
+      <line class="rule-l" x1="62" y1="402.5" x2="658" y2="402.5"/>
+      <text class="k" x="62" y="430">outer IP</text>
+      <text class="v mono" x="190" y="430">40</text>
+      <text class="g" x="390" y="430">the fixed IPv6 header</text>
+      <text class="k" x="62" y="455">inner packet</text>
+      <text class="v mono" x="190" y="455">≤ 1,420</text>
+      <text class="g-hl" x="390" y="455">the smaller of the two</text>
+      <text class="k" x="62" y="480">so</text>
+      <text class="v mono" x="190" y="480">default MTU 1,420</text>
+      <text class="g-hl" x="390" y="480">fits either outer family</text>
+    </g>
+  </g>
+</svg>

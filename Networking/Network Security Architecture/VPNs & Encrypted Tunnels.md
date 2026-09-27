@@ -6,6 +6,7 @@ tags:
   - cyber/networking/secarch
   - type/concept
   - difficulty/medium
+visual-verified: 2026-09-27
 Domain:
   - "[[Network Security Architecture]]"
 Color: "#42D4F4"
@@ -36,6 +37,9 @@ After tunnelling:  [ public src | public dst | ENCRYPTED( private src | private 
 ```
 
 This is the same encapsulation principle from the foundations branch, now used deliberately for security. And it carries the same cost noted there: each layer of wrapping consumes bytes, so a tunnel reduces the usable payload size, which is why VPNs are a classic source of MTU problems and why the encapsulation and PMTU material matters here in practice.
+
+![[wireguard-overhead.svg|A WireGuard data packet, field by field. The encrypted inner packet sits between WireGuard's 16-byte header — type, reserved, receiver index and counter — and a 16-byte authentication tag, inside an 8-byte UDP header and an outer IP header. Over IPv4 the wrapping costs 60 bytes and a 1,500-byte link carries an inner packet of at most 1,440. Over IPv6 it costs 80 and the inner packet can be at most 1,420, which is WireGuard's default interface MTU.]]
+*Every tunnel shrinks the packet it carries. WireGuard picks 1,420 so one setting fits either outer family.*
 
 Two topologies cover most uses:
 

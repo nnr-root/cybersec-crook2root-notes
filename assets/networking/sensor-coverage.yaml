@@ -1,0 +1,51 @@
+# Sidecar for assets/networking/sensor-coverage.svg
+# Schema: docs/templates/Crook2Root Style Bible.md → "Asset sidecars"
+# Written by sensor-coverage.py: edit the generator, not this file.
+
+slug: sensor-coverage
+title: "Sensor coverage: four flows, two sensors, and the conversation neither one sees"
+tier: 2
+kind: diagram
+treatment: static (note) + interactive (website)
+archetype: E
+status: draft
+created: 2026-09-27
+author: Claude (Crook2Root design system)
+files:
+  - path: assets/networking/sensor-coverage.svg
+    variant: static
+    viewbox: 0 0 720 392
+  - path: assets/networking/sensor-coverage.interactive.svg
+    variant: interactive
+    viewbox: 0 0 720 570
+  - path: assets/networking/sensor-coverage.py
+    variant: source
+
+style:
+  tokens: docs/templates/c2r-tokens.css
+  shared: docs/scripts/c2rkit.py
+  territory_default: foundations
+  accent_only: true
+  glow: false
+  narrow_variant: "not needed: drawn at 720 px, the note column"
+  emphasis: the same-VLAN flow that no sensor sees
+  resting_frame: the whole coverage matrix (static asset)
+
+used_in:
+  - note: "Networking/Network Security Architecture/Intrusion Detection & Network Monitoring.md"
+
+accessibility:
+  static:
+    title_id: sc2-s-title
+    desc_id: sc2-s-desc
+  interactive:
+    title_id: sc2-i-title
+    desc_id: sc2-i-desc
+    fields: "the four flows, keyboard focusable"
+
+facts:
+  source: "the note's sensor-placement section; hosts from The Thread"
+  model: "a sensor sees a flow when the link it copies is on the flow's path"
+  verified: "The generator computes coverage from each flow's path and asserts the perimeter sees north-south only, the core mirror sees routed traffic, and the same-VLAN flow is seen by neither."
+
+regenerate: "python3 assets/networking/sensor-coverage.py && python3 docs/scripts/svg-lint.py assets/networking/sensor-coverage.svg assets/networking/sensor-coverage.interactive.svg"

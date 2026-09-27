@@ -1,0 +1,50 @@
+# Sidecar for assets/networking/beacon-interval.svg
+# Schema: docs/templates/Crook2Root Style Bible.md → "Asset sidecars"
+# Written by beacon-interval.py: edit the generator, not this file.
+
+slug: beacon-interval
+title: "One host's proxy log on a time axis: a five-minute rhythm, one large transfer, one denied attempt"
+tier: 2
+kind: diagram
+treatment: static (note) + interactive (website)
+archetype: B
+status: draft
+created: 2026-09-27
+author: Claude (Crook2Root design system)
+files:
+  - path: assets/networking/beacon-interval.svg
+    variant: static
+    viewbox: 0 0 720 346
+  - path: assets/networking/beacon-interval.interactive.svg
+    variant: interactive
+    viewbox: 0 0 720 524
+  - path: assets/networking/beacon-interval.py
+    variant: source
+
+style:
+  tokens: docs/templates/c2r-tokens.css
+  shared: docs/scripts/c2rkit.py
+  territory_default: foundations
+  accent_only: true
+  glow: false
+  narrow_variant: "not needed: drawn at 720 px, the note column"
+  emphasis: "the regular 300-second spacing, the one large transfer, and the denied attempt in the gap"
+  resting_frame: the whole forty-minute window (static asset)
+
+used_in:
+  - note: "Networking/Network Security Architecture/Egress Control & Web Proxies.md"
+
+accessibility:
+  static:
+    title_id: bcn-s-title
+    desc_id: bcn-s-desc
+  interactive:
+    title_id: bcn-i-title
+    desc_id: bcn-i-desc
+    fields: "a check-in, the large transfer and the denied attempt, keyboard focusable"
+
+facts:
+  source: "the note's eight proxy-log lines for 10.10.10.14, parsed from the note"
+  verified: "The generator parses the lines, computes the gaps (300.01, 299.98, 300.04, 299.98, 300.01, then 600) and sizes (mean 1,429; one of 84,219), and asserts the denied attempt sits in the empty 300-second slot."
+
+regenerate: "python3 assets/networking/beacon-interval.py && python3 docs/scripts/svg-lint.py assets/networking/beacon-interval.svg assets/networking/beacon-interval.interactive.svg"

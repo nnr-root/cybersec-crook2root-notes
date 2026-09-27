@@ -1,0 +1,50 @@
+# Sidecar for assets/networking/blast-radius.svg
+# Schema: docs/templates/Crook2Root Style Bible.md → "Asset sidecars"
+# Written by blast-radius.py: edit the generator, not this file.
+
+slug: blast-radius
+title: "Blast radius: what one compromised workstation reaches, before and after segmentation"
+tier: 2
+kind: diagram
+treatment: static (note) + interactive (website)
+archetype: E
+status: draft
+created: 2026-09-27
+author: Claude (Crook2Root design system)
+files:
+  - path: assets/networking/blast-radius.svg
+    variant: static
+    viewbox: 0 0 720 484
+  - path: assets/networking/blast-radius.interactive.svg
+    variant: interactive
+    viewbox: 0 0 720 662
+  - path: assets/networking/blast-radius.py
+    variant: source
+
+style:
+  tokens: docs/templates/c2r-tokens.css
+  shared: docs/scripts/c2rkit.py
+  territory_default: foundations
+  accent_only: true
+  glow: false
+  narrow_variant: "not needed: drawn at 720 px, the note column"
+  emphasis: the three hosts that vanish and the ports that remain on DC01
+  resting_frame: both scans side by side (static asset)
+
+used_in:
+  - note: "Networking/Network Security Architecture/Network Segmentation & Zero Trust.md"
+
+accessibility:
+  static:
+    title_id: br-s-title
+    desc_id: br-s-desc
+  interactive:
+    title_id: br-i-title
+    desc_id: br-i-desc
+    fields: "the three removed hosts and DC01, keyboard focusable"
+
+facts:
+  source: "the note's two nmap scans from WS-014, parsed from the note"
+  verified: "The generator parses both host lists, counts 6 hosts / 26 ports before and 3 / 6 after, and asserts WS-030, SCAN-07 and LOG01 are exactly the hosts removed."
+
+regenerate: "python3 assets/networking/blast-radius.py && python3 docs/scripts/svg-lint.py assets/networking/blast-radius.svg assets/networking/blast-radius.interactive.svg"

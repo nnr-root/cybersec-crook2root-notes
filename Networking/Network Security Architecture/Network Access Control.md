@@ -6,6 +6,7 @@ tags:
   - cyber/networking/secarch
   - type/concept
   - difficulty/medium
+visual-verified: 2026-09-27
 Domain:
   - "[[Network Security Architecture]]"
 thread-exempt:
@@ -53,23 +54,10 @@ Three roles participate:
 - The **authenticator** — the switch or wireless access point controlling the port. It relays credentials but does not decide.
 - The **authentication server** — typically a **RADIUS** server, which validates the credentials and tells the authenticator the verdict.
 
-```mermaid
-sequenceDiagram
-    participant S as Supplicant (device)
-    participant A as Authenticator (switch/AP)
-    participant R as RADIUS server
-    Note over A: Port is closed — only authentication traffic allowed
-    S->>A: I want to connect (EAPOL start)
-    A->>S: Identity request
-    S->>A: Credentials (certificate, or username/password)
-    A->>R: Forward credentials (RADIUS)
-    R->>R: Validate against directory
-    R-->>A: Accept + authorization attributes (e.g. assign VLAN 20)
-    A->>S: Port opened, placed in the assigned VLAN
-    Note over S,A: Only now can the device send normal traffic
-```
+![[dot1x-port-admission.svg|Three roles: WS-014 as supplicant, the switch port as authenticator, and the RADIUS server. EAPOL-Start opens the exchange, the switch asks for an identity, and WS-014 presents a client certificate — EAP-TLS, with no password. The switch relays the credentials to RADIUS, which validates them and returns Access-Accept carrying tunnel attributes that assign VLAN 10. Only then does the switch open the port and place the device in VLAN 10. Until the accept, the port forwards nothing but EAP.]]
+*The port stays closed to everything but authentication until the accept, and the accept decides which VLAN the device lands in.*
 
-The critical property is in the first note: **the port passes only authentication traffic until the device authenticates.** An unauthenticated device connected to an 802.1X port cannot reach anything — it cannot flood, spoof, scan, or inject, because the port will not carry its traffic. This is why 802.1X was described in the link-layer branch as the strongest link-layer control: it prevents the unauthorized device from participating at all, making most link-layer attacks impossible from that port.
+The critical property is in the closed port: **the port passes only authentication traffic until the device authenticates.** An unauthenticated device connected to an 802.1X port cannot reach anything — it cannot flood, spoof, scan, or inject, because the port will not carry its traffic. This is why 802.1X was described in the link-layer branch as the strongest link-layer control: it prevents the unauthorized device from participating at all, making most link-layer attacks impossible from that port.
 
 The RADIUS server can return **authorization attributes**, not just accept/reject — most powerfully, a **VLAN assignment**. This means the network can place a device into the correct segment *based on its identity*: a finance laptop into the finance VLAN, an unrecognized device into a quarantine VLAN, a contractor into a restricted one. Access control and segmentation combine at the moment of connection.
 
@@ -104,7 +92,7 @@ exchange is narrated line by line.
 the switch port transitions from unauthorized to forwarding:
 
 ```shell-session
-analyst@ws-4471:~$ sudo wpa_supplicant -i enp3s0 -D wired -c /etc/wpa_supplicant/8021x.conf
+analyst@ws-014:~$ sudo wpa_supplicant -i enp3s0 -D wired -c /etc/wpa_supplicant/8021x.conf
 enp3s0: CTRL-EVENT-EAP-STARTED EAP authentication started
 enp3s0: CTRL-EVENT-EAP-METHOD EAP vendor 0 method 13 (TLS) selected
 enp3s0: CTRL-EVENT-EAP-PEER-CERT depth=1 subject='/CN=Example Issuing CA'
@@ -126,7 +114,7 @@ Sending Access-Accept ID 214 from 10.20.0.5:1812 to 10.20.0.9:41003
   User-Name = "host/ws-014.meridian.test"
   Tunnel-Type = VLAN
   Tunnel-Medium-Type = IEEE-802
-  Tunnel-Private-Group-Id = "310"
+  Tunnel-Private-Group-Id = "10"
 ```
 
 Those three tunnel attributes are the mechanism behind dynamic VLAN assignment.
@@ -148,7 +136,7 @@ enp3s0: CTRL-EVENT-DISCONNECTED bssid=01:80:c2:00:00:03 reason=23
 ```shell-session
 admin@radius:~$ sudo journalctl -u freeradius -n 2 --no-pager
 Login incorrect (TLS Alert write:fatal:certificate expired):
-  [host/ws-4471] (from client sw-access-01 port 14 cli 00:00:5e:00:53:0e)
+  [host/ws-014] (from client sw-access-01 port 14 cli 00:00:5e:00:53:0e)
 ```
 
 The port never reaches the forwarding state, so the device has link but no
@@ -175,7 +163,7 @@ Real deployments are **defined by their exceptions**. Printers and cameras that 
 
 **Posture assessment is a point-in-time check that can go stale.** A device compliant at connection can become non-compliant minutes later — disable its antivirus, or be compromised. Posture at admission is necessary but not sufficient; continuous posture evaluation, re-checking during the session, is the stronger model and aligns with zero trust's continuous verification rather than a one-time gate.
 
-**Physical access still matters.** NAC raises the bar for connecting a rogue device, but an attacker who can reach a port that an authorized device uses — unplugging a authenticated printer and connecting through its MAB exception, or using a device already authenticated — can still gain access. NAC is a strong control, not an absolute one, and it pairs with physical security and constrained segmentation for weakly authenticated devices.
+**Physical access still matters.** NAC raises the bar for connecting a rogue device, but an attacker who can reach a port that an authorized device uses — unplugging an authenticated printer and connecting through its MAB exception, or using a device already authenticated — can still gain access. NAC is a strong control, not an absolute one, and it pairs with physical security and constrained segmentation for weakly authenticated devices.
 
 All NAC configuration and testing described here must target only networks within an authorized scope. Bypassing NAC, spoofing MAB identities, or connecting unauthorized devices requires explicit authorization and belongs in a controlled lab.
 

@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 346" width="720" height="346"
+     role="img" aria-labelledby="bcn-s-title bcn-s-desc" data-c2r-asset="beacon-interval">
+  <title id="bcn-s-title">One host's proxy log on a time axis: a five-minute rhythm, one large transfer, one denied attempt</title>
+  <desc id="bcn-s-desc">Every connection WS-014 made through the proxy over forty minutes, placed by timestamp, with its size on a logarithmic scale. Seven were allowed, all to cdn.meridian-freight.test. The gaps between them are 300.01, 299.98, 300.04, 299.98 and 300.01 seconds, then 600 — one check-in slot is empty. Six of the seven transfers are about 1,430 bytes; the sixth allowed connection moved 84,219 bytes, about sixty times more. In the empty slot sits the one denied connection, to known-bad.example. The rhythm, not any single line, is the finding.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .axis    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .slot    { stroke: var(--c2r-line, #2F3440); stroke-width: 1; stroke-dasharray: 2 4; }
+    .grid    { stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .stem    { stroke: var(--c2r-text-soft, #C9CED6); stroke-width: 2; }
+    .stem-a  { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2.5; }
+    .dot     { fill: var(--c2r-text-soft, #C9CED6); }
+    .dot-a   { fill: var(--c2r-accent, #E8B04C); }
+    .deny    { fill: none; stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.5; }
+    .ax      { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .gap     { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .lab     { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lab-a   { fill: var(--c2r-accent, #E8B04C); font-size: 11px; font-weight: 600; }
+    .lab-q   { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .read    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .read-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+  ]]></style>
+  <rect class="bg" width="720" height="346" rx="8"/>
+  <text class="title" x="40" y="42">What WS-014 contacted <tspan class="sub" dx="8">the proxy log, placed on a clock · sizes on a log scale</tspan></text>
+  <line class="grid" x1="70" y1="206.0" x2="660" y2="206.0"/>
+  <text class="ax" x="62" y="210" text-anchor="end">1 KB</text>
+  <line class="grid" x1="70" y1="146.0" x2="660" y2="146.0"/>
+  <text class="ax" x="62" y="150" text-anchor="end">10 KB</text>
+  <line class="grid" x1="70" y1="86.0" x2="660" y2="86.0"/>
+  <text class="ax" x="62" y="90" text-anchor="end">100 KB</text>
+  <line class="slot" x1="70.0" y1="80" x2="70.0" y2="206"/>
+  <text class="ax mono" x="70" y="222" text-anchor="middle">0</text>
+  <line class="slot" x1="143.8" y1="80" x2="143.8" y2="206"/>
+  <text class="ax mono" x="143.75" y="222" text-anchor="middle">5</text>
+  <line class="slot" x1="217.5" y1="80" x2="217.5" y2="206"/>
+  <text class="ax mono" x="217.5" y="222" text-anchor="middle">10</text>
+  <line class="slot" x1="291.2" y1="80" x2="291.2" y2="206"/>
+  <text class="ax mono" x="291.25" y="222" text-anchor="middle">15</text>
+  <line class="slot" x1="365.0" y1="80" x2="365.0" y2="206"/>
+  <text class="ax mono" x="365" y="222" text-anchor="middle">20</text>
+  <line class="slot" x1="438.8" y1="80" x2="438.8" y2="206"/>
+  <text class="ax mono" x="438.75" y="222" text-anchor="middle">25</text>
+  <line class="slot" x1="512.5" y1="80" x2="512.5" y2="206"/>
+  <text class="ax mono" x="512.5" y="222" text-anchor="middle">30</text>
+  <line class="slot" x1="586.2" y1="80" x2="586.2" y2="206"/>
+  <text class="ax mono" x="586.25" y="222" text-anchor="middle">35</text>
+  <line class="slot" x1="660.0" y1="80" x2="660.0" y2="206"/>
+  <text class="ax mono" x="660" y="222" text-anchor="middle">40</text>
+  <text class="ax" x="660" y="238" text-anchor="end">minutes after the first check-in</text>
+  <line class="axis" x1="70" y1="206" x2="660" y2="206"/>
+  <g id="bcn-s-e-a0">
+    <line class="stem" x1="70.0" y1="206" x2="70.0" y2="196.9"/>
+    <circle class="dot" cx="70.0" cy="196.9" r="4"/>
+  </g>
+  <g id="bcn-s-e-a1">
+    <line class="stem" x1="143.8" y1="206" x2="143.8" y2="196.6"/>
+    <circle class="dot" cx="143.8" cy="196.6" r="4"/>
+  </g>
+  <g id="bcn-s-e-a2">
+    <line class="stem" x1="217.5" y1="206" x2="217.5" y2="196.9"/>
+    <circle class="dot" cx="217.5" cy="196.9" r="4"/>
+  </g>
+  <g id="bcn-s-e-a3">
+    <line class="stem" x1="291.3" y1="206" x2="291.3" y2="196.5"/>
+    <circle class="dot" cx="291.3" cy="196.5" r="4"/>
+  </g>
+  <g id="bcn-s-e-a4">
+    <line class="stem" x1="365.0" y1="206" x2="365.0" y2="196.7"/>
+    <circle class="dot" cx="365.0" cy="196.7" r="4"/>
+  </g>
+  <g id="bcn-s-e-big">
+    <line class="stem-a" x1="438.8" y1="206" x2="438.8" y2="90.5"/>
+    <circle class="dot-a" cx="438.8" cy="90.5" r="4"/>
+  </g>
+  <g id="bcn-s-e-deny">
+    <circle class="deny" cx="512.6" cy="196" r="6"/>
+  <text class="lab-a" x="512.58" y="182" text-anchor="middle">denied</text>
+  </g>
+  <g id="bcn-s-e-a7">
+    <line class="stem" x1="586.3" y1="206" x2="586.3" y2="196.6"/>
+    <circle class="dot" cx="586.3" cy="196.6" r="4"/>
+  </g>
+  <text class="ax" x="62" y="258" text-anchor="end">gap, s</text>
+  <text class="gap mono" x="106.877" y="258" text-anchor="middle">300.01</text>
+  <text class="gap mono" x="180.626" y="258" text-anchor="middle">299.98</text>
+  <text class="gap mono" x="254.377" y="258" text-anchor="middle">300.04</text>
+  <text class="gap mono" x="328.129" y="258" text-anchor="middle">299.98</text>
+  <text class="gap mono" x="401.877" y="258" text-anchor="middle">300.01</text>
+  <text class="gap mono" x="512.502" y="258" text-anchor="middle">599.99</text>
+  <text class="lab-a" x="446.753" y="94.4754">84,219 bytes</text>
+  <text class="lab" x="217.498" y="184.68" text-anchor="middle">≈ 1,430 bytes, every five minutes</text>
+  <text class="read" x="40" y="300"><tspan class="read-a">Every allowed line is the incident. </tspan>A person does not return every 300 seconds to within a</text>
+  <text class="read" x="40" y="320">twentieth of a second; software does. The denied line fills the one missing slot.</text>
+</svg>

@@ -1,0 +1,51 @@
+# Sidecar for assets/networking/dot1x-port-admission.svg
+# Schema: docs/templates/Crook2Root Style Bible.md → "Asset sidecars"
+# Written by dot1x-port-admission.py: edit the generator, not this file.
+
+slug: dot1x-port-admission
+title: "802.1X port admission: the port carries only authentication until RADIUS says otherwise"
+tier: 2
+kind: diagram
+treatment: animated (note) + interactive (website)
+archetype: C
+status: draft
+created: 2026-09-27
+author: Claude (Crook2Root design system)
+replaces: "the Mermaid sequence diagram in \"802.1X: Authenticating at the Port\""
+files:
+  - path: assets/networking/dot1x-port-admission.svg
+    variant: animated
+    viewbox: 0 0 720 546
+  - path: assets/networking/dot1x-port-admission.interactive.svg
+    variant: interactive
+    viewbox: 0 0 720 690
+  - path: assets/networking/dot1x-port-admission.py
+    variant: source
+
+style:
+  tokens: docs/templates/c2r-tokens.css
+  shared: docs/scripts/c2rkit.py
+  territory_default: foundations
+  accent_only: true
+  glow: false
+  narrow_variant: "not needed: drawn at 720 px, the note column"
+  emphasis: "the closed/open boundary at the accept, and the VLAN it carries"
+  resting_frame: "the whole exchange, the port opened into VLAN 10"
+
+used_in:
+  - note: Networking/Network Security Architecture/Network Access Control.md
+
+accessibility:
+  animated:
+    title_id: d1x-a-title
+    desc_id: d1x-a-desc
+  interactive:
+    title_id: d1x-i-title
+    desc_id: d1x-i-desc
+    fields: "the three roles and the accept, keyboard focusable"
+
+facts:
+  source: "the note's 802.1X worked example; EAP-TLS method 13; VLAN 10"
+  verified: "The generator reads the EAP method and assigned VLAN from the note and asserts that only EAP crosses before the accept, and the accept both admits the device and assigns its VLAN."
+
+regenerate: "python3 assets/networking/dot1x-port-admission.py && python3 docs/scripts/svg-lint.py assets/networking/dot1x-port-admission.svg assets/networking/dot1x-port-admission.interactive.svg"

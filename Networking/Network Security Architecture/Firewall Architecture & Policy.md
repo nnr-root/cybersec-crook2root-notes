@@ -106,7 +106,7 @@ tcp dport 22 ip saddr 10.10.20.0/24 accept        # servers, 254 addresses
 tcp dport 22 ip saddr 10.10.10.30 accept          # WS-030, the IT admin workstation
 ```
 
-Two rules, 255 permitted sources instead of 65,534 — a 250-fold reduction from reading one number carefully. Do this to every range in a rule base and the exercise usually finds one rule doing something nobody would have approved if it had been written out.
+Two rules, 255 permitted sources instead of 65,534 — a 257-fold reduction from reading one number carefully. Do this to every range in a rule base and the exercise usually finds one rule doing something nobody would have approved if it had been written out.
 
 Rules are evaluated **in order**, and the first match wins. This makes ordering a correctness property: a broad `accept` placed above a specific `drop` renders the drop dead, silently permitting what you meant to block. Auditing a rule base means reading it as the firewall does — sequentially — not as a set.
 

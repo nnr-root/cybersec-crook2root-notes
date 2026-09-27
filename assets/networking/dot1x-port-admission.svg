@@ -1,0 +1,200 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 546" width="720" height="546"
+     role="img" aria-labelledby="d1x-a-title d1x-a-desc" data-c2r-asset="dot1x-port-admission">
+  <title id="d1x-a-title">802.1X port admission: the port carries only authentication until RADIUS says otherwise</title>
+  <desc id="d1x-a-desc">Three roles: the supplicant, WS-014; the authenticator, the switch; and the RADIUS server. The device connects to the reserved 802.1X group address 01:80:c2:00:00:03, not to a host. EAPOL-Start opens the exchange, the switch asks for an identity, and the supplicant presents a client certificate — EAP-TLS, method 13, with no password. The switch forwards the credentials to RADIUS, which validates them and returns Access-Accept carrying tunnel attributes that assign VLAN 10. Only then does the switch open the port and place the device in that VLAN. Until the accept, the port forwards nothing but EAP: an unauthenticated device cannot flood, spoof, scan or inject, because the port will not carry its traffic.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .bar     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .pip     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .pip-n   { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; font-weight: 600; }
+    .pip-fill{ fill: var(--c2r-accent, #E8B04C); }
+    .pip-nd  { fill: var(--c2r-ground, #13171B); font-size: 11px; font-weight: 600; }
+    .st      { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .st-b    { fill: var(--c2r-text, #E6E8EE); font-weight: 600; }
+    .tok     { fill: var(--c2r-accent, #E8B04C); }
+    .lane    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1.5; }
+    .end     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .closed  { fill: var(--c2r-cover, #161A1F); }
+    .openb   { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .eap     { stroke: var(--c2r-text-soft, #C9CED6); stroke-width: 1.5; }
+    .eap-h   { fill: var(--c2r-text-soft, #C9CED6); }
+    .acc     { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.75; }
+    .acc-h   { fill: var(--c2r-accent, #E8B04C); }
+    .e-n     { fill: var(--c2r-text, #E6E8EE); font-size: 12px; font-weight: 600; }
+    .e-a     { fill: var(--c2r-muted, #9BA3AF); font-size: 10px; }
+    .m       { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .m-a     { fill: var(--c2r-accent, #E8B04C); font-size: 11px; font-weight: 600; }
+    .gate    { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .gate-a  { fill: var(--c2r-accent, #E8B04C); font-size: 10.5px; font-weight: 600; }
+    .read    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .read-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+
+    /* Resting frame (reduced motion, print): the picture the note describes. */
+    .status, .tok { opacity: 0; }
+    .summary { opacity: 1; }
+    .s1-1x, .s2-2x, .s3-3x, .s4-4x, .s5-5x, .s6-6x { opacity: 0; }
+    @media (prefers-reduced-motion: no-preference) {
+      .summary { opacity: 0; }
+      @keyframes d1x-a-s1-1x { 0.00% { opacity: 0; } 2.67% { opacity: 0; } 4.67% { opacity: 1; } 15.33% { opacity: 1; } 17.33% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s1-1x { animation: d1x-a-s1-1x 15s ease-in-out infinite; }
+      @keyframes d1x-a-s1-6 { 0.00% { opacity: 0; } 2.67% { opacity: 0; } 4.67% { opacity: 1; } 95.67% { opacity: 1; } 97.67% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s1-6 { animation: d1x-a-s1-6 15s ease-in-out infinite; }
+      @keyframes d1x-a-s2-2x { 0.00% { opacity: 0; } 17.33% { opacity: 0; } 19.33% { opacity: 1; } 28.67% { opacity: 1; } 30.67% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s2-2x { animation: d1x-a-s2-2x 15s ease-in-out infinite; }
+      @keyframes d1x-a-s2-6 { 0.00% { opacity: 0; } 17.33% { opacity: 0; } 19.33% { opacity: 1; } 95.67% { opacity: 1; } 97.67% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s2-6 { animation: d1x-a-s2-6 15s ease-in-out infinite; }
+      @keyframes d1x-a-s3-3x { 0.00% { opacity: 0; } 30.67% { opacity: 0; } 32.67% { opacity: 1; } 42.00% { opacity: 1; } 44.00% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s3-3x { animation: d1x-a-s3-3x 15s ease-in-out infinite; }
+      @keyframes d1x-a-s3-6 { 0.00% { opacity: 0; } 30.67% { opacity: 0; } 32.67% { opacity: 1; } 95.67% { opacity: 1; } 97.67% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s3-6 { animation: d1x-a-s3-6 15s ease-in-out infinite; }
+      @keyframes d1x-a-s4-4x { 0.00% { opacity: 0; } 44.00% { opacity: 0; } 46.00% { opacity: 1; } 56.67% { opacity: 1; } 58.67% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s4-4x { animation: d1x-a-s4-4x 15s ease-in-out infinite; }
+      @keyframes d1x-a-s4-6 { 0.00% { opacity: 0; } 44.00% { opacity: 0; } 46.00% { opacity: 1; } 95.67% { opacity: 1; } 97.67% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s4-6 { animation: d1x-a-s4-6 15s ease-in-out infinite; }
+      @keyframes d1x-a-s5-5x { 0.00% { opacity: 0; } 58.67% { opacity: 0; } 60.67% { opacity: 1; } 71.33% { opacity: 1; } 73.33% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s5-5x { animation: d1x-a-s5-5x 15s ease-in-out infinite; }
+      @keyframes d1x-a-s5-6 { 0.00% { opacity: 0; } 58.67% { opacity: 0; } 60.67% { opacity: 1; } 95.67% { opacity: 1; } 97.67% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s5-6 { animation: d1x-a-s5-6 15s ease-in-out infinite; }
+      @keyframes d1x-a-s6-6 { 0.00% { opacity: 0; } 73.33% { opacity: 0; } 75.33% { opacity: 1; } 95.67% { opacity: 1; } 97.67% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s6-6 { animation: d1x-a-s6-6 15s ease-in-out infinite; }
+      @keyframes d1x-a-s6-6x { 0.00% { opacity: 0; } 73.33% { opacity: 0; } 75.33% { opacity: 1; } 95.67% { opacity: 1; } 97.67% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s6-6x { animation: d1x-a-s6-6x 15s ease-in-out infinite; }
+      @keyframes d1x-a-t1 { 0%, 3.00% { opacity: 0; transform: translate(0px, 0px); } 4.00% { opacity: 1; transform: translate(0px, 0px); } 12.00% { opacity: 1; transform: translate(254px, 0px); } 13.67% { opacity: 1; transform: translate(254px, 0px); } 14.67%, 100% { opacity: 0; transform: translate(254px, 0px); } }
+      .t1 { animation: d1x-a-t1 15s ease-in-out infinite; }
+      @keyframes d1x-a-t2 { 0%, 17.67% { opacity: 0; transform: translate(0px, 0px); } 18.67% { opacity: 1; transform: translate(0px, 0px); } 26.67% { opacity: 1; transform: translate(-254px, 0px); } 28.33% { opacity: 1; transform: translate(-254px, 0px); } 29.33%, 100% { opacity: 0; transform: translate(-254px, 0px); } }
+      .t2 { animation: d1x-a-t2 15s ease-in-out infinite; }
+      @keyframes d1x-a-t3 { 0%, 31.00% { opacity: 0; transform: translate(0px, 0px); } 32.00% { opacity: 1; transform: translate(0px, 0px); } 40.00% { opacity: 1; transform: translate(254px, 0px); } 41.67% { opacity: 1; transform: translate(254px, 0px); } 42.67%, 100% { opacity: 0; transform: translate(254px, 0px); } }
+      .t3 { animation: d1x-a-t3 15s ease-in-out infinite; }
+      @keyframes d1x-a-t4 { 0%, 44.33% { opacity: 0; transform: translate(0px, 0px); } 45.33% { opacity: 1; transform: translate(0px, 0px); } 53.33% { opacity: 1; transform: translate(252px, 0px); } 55.00% { opacity: 1; transform: translate(252px, 0px); } 56.00%, 100% { opacity: 0; transform: translate(252px, 0px); } }
+      .t4 { animation: d1x-a-t4 15s ease-in-out infinite; }
+      @keyframes d1x-a-t5 { 0%, 59.00% { opacity: 0; transform: translate(0px, 0px); } 60.00% { opacity: 1; transform: translate(0px, 0px); } 68.00% { opacity: 1; transform: translate(-252px, 0px); } 69.67% { opacity: 1; transform: translate(-252px, 0px); } 70.67%, 100% { opacity: 0; transform: translate(-252px, 0px); } }
+      .t5 { animation: d1x-a-t5 15s ease-in-out infinite; }
+      @keyframes d1x-a-t6 { 0%, 73.67% { opacity: 0; transform: translate(0px, 0px); } 74.67% { opacity: 1; transform: translate(0px, 0px); } 82.67% { opacity: 1; transform: translate(-254px, 0px); } 84.33% { opacity: 1; transform: translate(-254px, 0px); } 85.33%, 100% { opacity: 0; transform: translate(-254px, 0px); } }
+      .t6 { animation: d1x-a-t6 15s ease-in-out infinite; }
+    }
+    svg:hover .anim, svg[data-paused] .anim { animation-play-state: paused; }
+  ]]></style>
+  <rect class="bg" width="720" height="546" rx="8"/>
+  <text class="title" x="40" y="42">A port deciding whether to let you in <tspan class="sub" dx="8">only EAP crosses until the accept</tspan></text>
+  <rect class="closed" x="40" y="114" width="639" height="200" rx="6"/>
+  <rect class="openb" x="40" y="314" width="639" height="96" rx="6"/>
+  <rect class="closed" x="406.0" y="120" width="208" height="20" rx="4"/>
+  <text class="gate" x="510" y="134" text-anchor="middle">port closed — only EAP forwarded</text>
+  <g id="d1x-a-e-s">
+    <rect class="end hl" x="57.5" y="77.5" width="145" height="36" rx="6"/>
+    <text class="e-n" x="130" y="95" text-anchor="middle">WS-014</text>
+    <text class="e-a" x="130" y="108" text-anchor="middle">supplicant</text>
+  </g>
+  <line class="lane" x1="130" y1="115" x2="130" y2="410"/>
+  <g id="d1x-a-e-a">
+    <rect class="end hl" x="311.5" y="77.5" width="145" height="36" rx="6"/>
+    <text class="e-n" x="384" y="95" text-anchor="middle">switch port</text>
+    <text class="e-a" x="384" y="108" text-anchor="middle">authenticator</text>
+  </g>
+  <line class="lane" x1="384" y1="115" x2="384" y2="410"/>
+  <g id="d1x-a-e-r">
+    <rect class="end hl" x="563.5" y="77.5" width="145" height="36" rx="6"/>
+    <text class="e-n" x="636" y="95" text-anchor="middle">RADIUS</text>
+    <text class="e-a" x="636" y="108" text-anchor="middle">auth server</text>
+  </g>
+  <line class="lane" x1="636" y1="115" x2="636" y2="410"/>
+  <g class="anim s5-6">
+    <line class="acc" x1="40" y1="314" x2="679" y2="314" stroke-dasharray="3 3"/>
+    <rect class="closed" x="139.0" y="303" width="236" height="22" rx="4"/>
+    <text class="gate-a" x="257.0" y="318" text-anchor="middle">port opens: VLAN 10, normal traffic</text>
+  </g>
+  <g class="anim s1-6">
+    <line class="eap" x1="133" y1="168" x2="375" y2="168"/>
+    <path class="eap-h" d="M382 168 l-9 -4.5 v9 z"/>
+    <text class="m mono" x="257.0" y="160" text-anchor="middle">EAPOL-Start</text>
+  </g>
+  <g class="anim s2-6">
+    <line class="eap" x1="381" y1="208" x2="139" y2="208"/>
+    <path class="eap-h" d="M132 208 l9 -4.5 v9 z"/>
+    <text class="m mono" x="257.0" y="200" text-anchor="middle">EAP Identity request</text>
+  </g>
+  <g class="anim s3-6">
+    <line class="eap" x1="133" y1="248" x2="375" y2="248"/>
+    <path class="eap-h" d="M382 248 l-9 -4.5 v9 z"/>
+    <text class="m mono" x="257.0" y="240" text-anchor="middle">EAP-TLS: client certificate</text>
+  </g>
+  <g class="anim s4-6">
+    <line class="eap" x1="387" y1="292" x2="627" y2="292"/>
+    <path class="eap-h" d="M634 292 l-9 -4.5 v9 z"/>
+    <text class="m mono" x="510.0" y="284" text-anchor="middle">RADIUS: forward credentials</text>
+  </g>
+  <g class="anim s5-6">
+    <line class="acc" x1="633" y1="336" x2="393" y2="336"/>
+    <path class="acc-h" d="M386 336 l9 -4.5 v9 z"/>
+    <text class="m-a mono" x="510.0" y="328" text-anchor="middle">Access-Accept + VLAN 10</text>
+  </g>
+  <g class="anim s6-6">
+    <line class="acc" x1="381" y1="384" x2="139" y2="384"/>
+    <path class="acc-h" d="M132 384 l9 -4.5 v9 z"/>
+    <text class="m-a mono" x="257.0" y="376" text-anchor="middle">port opened, placed in VLAN 10</text>
+  </g>
+  <circle class="tok anim t1" cx="130" cy="168" r="4.5"/>
+  <circle class="tok anim t2" cx="384" cy="208" r="4.5"/>
+  <circle class="tok anim t3" cx="130" cy="248" r="4.5"/>
+  <circle class="tok anim t4" cx="384" cy="292" r="4.5"/>
+  <circle class="tok anim t5" cx="636" cy="336" r="4.5"/>
+  <circle class="tok anim t6" cx="384" cy="384" r="4.5"/>
+  <g class="anim s6-6">
+    <text class="read" x="40" y="440"><tspan class="read-a">Nothing but EAP crosses a closed port. </tspan>An unauthenticated device cannot flood, spoof,</text>
+    <text class="read" x="40" y="460">scan or inject — and the same accept that admits it also decides which VLAN it lands in.</text>
+  </g>
+  <g id="d1x-a-status">
+    <rect class="bar" x="40.5" y="490.5" width="639" height="39" rx="8"/>
+    <circle class="pip" cx="62" cy="510" r="9"/><text class="pip-n" x="62" y="514" text-anchor="middle">1</text>
+    <g class="anim s1-6"><circle class="pip-fill" cx="62" cy="510" r="9"/><text class="pip-nd" x="62" y="514" text-anchor="middle">1</text></g>
+    <circle class="pip" cx="90" cy="510" r="9"/><text class="pip-n" x="90" y="514" text-anchor="middle">2</text>
+    <g class="anim s2-6"><circle class="pip-fill" cx="90" cy="510" r="9"/><text class="pip-nd" x="90" y="514" text-anchor="middle">2</text></g>
+    <circle class="pip" cx="118" cy="510" r="9"/><text class="pip-n" x="118" y="514" text-anchor="middle">3</text>
+    <g class="anim s3-6"><circle class="pip-fill" cx="118" cy="510" r="9"/><text class="pip-nd" x="118" y="514" text-anchor="middle">3</text></g>
+    <circle class="pip" cx="146" cy="510" r="9"/><text class="pip-n" x="146" y="514" text-anchor="middle">4</text>
+    <g class="anim s4-6"><circle class="pip-fill" cx="146" cy="510" r="9"/><text class="pip-nd" x="146" y="514" text-anchor="middle">4</text></g>
+    <circle class="pip" cx="174" cy="510" r="9"/><text class="pip-n" x="174" y="514" text-anchor="middle">5</text>
+    <g class="anim s5-6"><circle class="pip-fill" cx="174" cy="510" r="9"/><text class="pip-nd" x="174" y="514" text-anchor="middle">5</text></g>
+    <circle class="pip" cx="202" cy="510" r="9"/><text class="pip-n" x="202" y="514" text-anchor="middle">6</text>
+    <g class="anim s6-6"><circle class="pip-fill" cx="202" cy="510" r="9"/><text class="pip-nd" x="202" y="514" text-anchor="middle">6</text></g>
+    <text class="summary st" x="226" y="515">closed port: <tspan class="st-b">only EAP</tspan> · the accept carries the <tspan class="st-b">VLAN</tspan></text>
+    <text class="status st anim s1-1x" x="226" y="515"><tspan class="st-b">EAPOL-Start.</tspan> The device asks the port, not a host.</text>
+    <text class="status st anim s2-2x" x="226" y="515"><tspan class="st-b">Identity request.</tspan> The switch asks who is connecting.</text>
+    <text class="status st anim s3-3x" x="226" y="515"><tspan class="st-b">EAP-TLS.</tspan> A client certificate — method 13, no password.</text>
+    <text class="status st anim s4-4x" x="226" y="515"><tspan class="st-b">To RADIUS.</tspan> The switch relays; it does not decide.</text>
+    <text class="status st anim s5-5x" x="226" y="515"><tspan class="st-b">Access-Accept.</tspan> Validated, with an attribute: VLAN 10.</text>
+    <text class="status st anim s6-6x" x="226" y="515"><tspan class="st-b">Port opens.</tspan> Only now can the device send normal traffic.</text>
+  </g>
+</svg>

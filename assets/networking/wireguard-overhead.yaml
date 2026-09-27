@@ -1,0 +1,51 @@
+# Sidecar for assets/networking/wireguard-overhead.svg
+# Schema: docs/templates/Crook2Root Style Bible.md → "Asset sidecars"
+# Written by wireguard-overhead.py: edit the generator, not this file.
+
+slug: wireguard-overhead
+title: "WireGuard encapsulation: what the tunnel costs in bytes, and where the 1,420 MTU comes from"
+tier: 2
+kind: diagram
+treatment: static (note) + interactive (website)
+archetype: A
+status: draft
+created: 2026-09-27
+author: Claude (Crook2Root design system)
+files:
+  - path: assets/networking/wireguard-overhead.svg
+    variant: static
+    viewbox: 0 0 720 346
+  - path: assets/networking/wireguard-overhead.interactive.svg
+    variant: interactive
+    viewbox: 0 0 720 550
+  - path: assets/networking/wireguard-overhead.py
+    variant: source
+
+style:
+  tokens: docs/templates/c2r-tokens.css
+  shared: docs/scripts/c2rkit.py
+  territory_default: foundations
+  accent_only: true
+  glow: false
+  narrow_variant: "not needed: drawn at 720 px, the note column"
+  emphasis: "the WireGuard header and tag, and the two overhead totals"
+  resting_frame: both outer families (static asset)
+
+used_in:
+  - note: "Networking/Network Security Architecture/VPNs & Encrypted Tunnels.md"
+
+accessibility:
+  static:
+    title_id: wgo-s-title
+    desc_id: wgo-s-desc
+  interactive:
+    title_id: wgo-i-title
+    desc_id: wgo-i-desc
+    fields: "the IPv4 and IPv6 rows, keyboard focusable"
+
+facts:
+  source: "the WireGuard data-message format; the note's encapsulation and MTU remarks"
+  sizes: "WireGuard header 16 (1+3+4+8), tag 16, UDP 8, IPv4 20, IPv6 40"
+  verified: "The generator sums the wrapping for both outer families, asserts 60 and 80 bytes, inner maxima of 1,440 and 1,420, and that 1,420 is the default MTU."
+
+regenerate: "python3 assets/networking/wireguard-overhead.py && python3 docs/scripts/svg-lint.py assets/networking/wireguard-overhead.svg assets/networking/wireguard-overhead.interactive.svg"

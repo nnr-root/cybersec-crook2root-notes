@@ -6,6 +6,7 @@ tags:
   - cyber/networking/secarch
   - type/concept
   - difficulty/medium
+visual-verified: 2026-09-27
 Domain:
   - "[[Network Security Architecture]]"
 Color: "#42D4F4"
@@ -78,6 +79,9 @@ This is why sensor placement must follow the topology and the segmentation, not 
 
 Traffic reaches a sensor by a **SPAN/mirror port** (the switch copies traffic to the sensor), a **network tap** (a passive hardware device on the link), or **flow export** (the device sends metadata rather than full packets).
 
+![[sensor-coverage.svg|Two sensors: one on the perimeter link at the edge, one on a mirror of the core router that carries traffic routed between VLANs. An inbound connection from the Internet to edge is seen by the perimeter sensor only. WS-014 reaching the Internet crosses both and is seen by both. WS-014 reaching FS01 on the server VLAN is routed through the core, so the core mirror sees it and the perimeter does not. WS-014 reaching WS-030 on the same VLAN is switched locally and crosses neither: no sensor sees it.]]
+*A sensor sees the links it is attached to and nothing else. The same-VLAN conversation is the one lateral movement uses.*
+
 ## The Encryption Problem
 
 Signature detection historically read packet contents. Pervasive TLS and QUIC broke that: **the payload is encrypted, so content-matching sensors see ciphertext.** A signature for a malicious HTTP request cannot match when the HTTP is inside TLS. This is the defining challenge for modern network detection, and there are three responses, each with a cost.
@@ -119,12 +123,12 @@ server, but no longer matches the literal bytes the rule looks for:
 
 ```shell-session
 analyst@sensor:~$ tail -n 1 /var/log/suricata/fast.log
-04/12/2026-14:19:44.902017  [**] [1:2013028:7] ET WEB_SERVER Possible SQL
-Injection Attempt SELECT FROM [**] ... {TCP} 198.51.100.24:51188 -> 192.0.2.10:80
+04/12/2026-14:22:07.118431  [**] [1:2013028:7] ET WEB_SERVER Possible SQL
+Injection Attempt SELECT FROM [**] ... {TCP} 198.51.100.24:51422 -> 192.0.2.10:80
 analyst@sensor:~$ # after re-sending the request as %53%45%4c%45%43%54 ...
 analyst@sensor:~$ tail -n 1 /var/log/suricata/fast.log
-04/12/2026-14:19:44.902017  [**] [1:2013028:7] ET WEB_SERVER Possible SQL
-Injection Attempt SELECT FROM [**] ... {TCP} 198.51.100.24:51188 -> 192.0.2.10:80
+04/12/2026-14:22:07.118431  [**] [1:2013028:7] ET WEB_SERVER Possible SQL
+Injection Attempt SELECT FROM [**] ... {TCP} 198.51.100.24:51422 -> 192.0.2.10:80
 ```
 
 **The timestamp did not change** — that is the finding. The last line is still
@@ -134,9 +138,8 @@ the same query is not the rule's concern. This is the known-only limitation made
 concrete, and it is why normalization before matching is a core IDS design
 problem rather than a detail.
 
-**Encrypted traffic, inferred.** Once the same session runs inside TLS the
-sensor cannot read the payload at all — but it can still describe the
-conversation:
+**Encrypted traffic, inferred.** Once a conversation runs inside TLS the
+sensor cannot read its payload at all — but it can still describe it:
 
 ```shell-session
 analyst@sensor:~$ jq -c 'select(.event_type=="tls")' /var/log/suricata/eve.json | tail -1
