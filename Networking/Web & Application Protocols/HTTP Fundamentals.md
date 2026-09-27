@@ -6,6 +6,7 @@ tags:
   - cyber/networking/appproto
   - type/concept
   - difficulty/easy
+visual-verified: 2026-09-27
 Domain:
   - "[[Web & Application Protocols]]"
 Color: "#42D4F4"
@@ -80,6 +81,9 @@ Cache-Control: private, max-age=0
 
 <!doctype html>...
 ```
+
+![[http-message-anatomy.svg|The same request and response drawn byte for byte, with every line ending shown. The request: the start line GET /cart HTTP/1.1, then Host, User-Agent, Accept and Cookie, each ending in carriage return and line feed, then an empty line that ends the head at byte 110; a GET carries no body. The response: the status line HTTP/1.1 200 OK, then Content-Type, Content-Length 1274, Set-Cookie and Cache-Control, then the empty line that ends the head at byte 176, after which the parser reads exactly 1,274 bytes of body.]]
+*The empty line is how a parser knows the head is over, and Content-Length is how it knows where the body stops. When two parsers disagree about either, you get request smuggling.*
 
 Read every line as doing a job. `GET /cart` states the method and resource. **`Host:` is mandatory in HTTP/1.1** because one IP address serves many sites, and the Host header is how the server knows which one you want — a detail that becomes central to virtual hosting and to certain attacks. `Content-Type` tells the client how to interpret the body. `Content-Length` states the body size so the parser knows where the message ends. `Set-Cookie` is the server asking the client to remember something — the workaround for statelessness in action.
 

@@ -1,0 +1,269 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 716" width="720" height="716"
+     role="group" aria-labelledby="tls-i-title tls-i-desc" data-c2r-asset="tls13-handshake">
+  <title id="tls-i-title">The TLS 1.3 handshake: one round trip, and what the network can still see</title>
+  <desc id="tls-i-desc">WS-014 opens an HTTPS connection to edge.meridian.test, 203.0.113.10 port 443. ClientHello: the client offers its ciphers, a key share and the server name it wants, edge.meridian.test, all in the clear. ServerHello: the server chooses the cipher — here TLS_AES_256_GCM_SHA384 over x25519 — and sends its own key share, in the clear. From that point both sides derive handshake keys, and everything after is encrypted: the server sends its certificate, a signature and a Finished message, all protected, so a network observer cannot read the certificate. The client sends its own Finished and, in the same flight, its first HTTP request. Application data flows after one round trip. A network observer learns the two Hellos and the SNI, and nothing more — not the certificate, not the request.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .node        { cursor: pointer; outline: none; transition: opacity 160ms ease; }
+    .node .hl    { transition: stroke 160ms ease, fill-opacity 160ms ease; }
+    .detail-card { opacity: 0; pointer-events: none; transition: opacity 160ms ease; }
+    .card   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-accent, #E8B04C); stroke-opacity: 0.45; stroke-width: 1; }
+    .notch  { fill: var(--c2r-surface, #1B2026); }
+    .k      { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; }
+    .v      { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; }
+    .g      { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .g-hl   { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 500; }
+    .c-t    { fill: var(--c2r-text, #E6E8EE); font-size: 14px; font-weight: 600; }
+    .c-m    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .rule-l { stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .idle   { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; }
+    @media (prefers-reduced-motion: reduce) { .node, .node .hl, .detail-card { transition: none; } }
+    .lane    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1.5; }
+    .end     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .clearband { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.07; }
+    .encband { fill: var(--c2r-cover, #161A1F); }
+    .clr     { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.5; }
+    .clr-h   { fill: var(--c2r-accent, #E8B04C); }
+    .enc     { stroke: var(--c2r-text-soft, #C9CED6); stroke-width: 1.5; }
+    .enc-h   { fill: var(--c2r-text-soft, #C9CED6); }
+    .e-n     { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 600; }
+    .e-a     { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .m-c     { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .m-e     { fill: var(--c2r-text, #E6E8EE); font-size: 12px; font-weight: 600; }
+    .m-q     { fill: var(--c2r-muted, #9BA3AF); font-size: 10px; }
+    .band-c  { fill: var(--c2r-accent, #E8B04C); font-size: 11px; font-weight: 600; }
+    .band-e  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .lock    { stroke: var(--c2r-text-soft, #C9CED6); stroke-width: 1.25; fill: none; }
+    .lock-b  { fill: var(--c2r-text-soft, #C9CED6); }
+    .rtt     { stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; stroke-dasharray: 3 3; fill: none; }
+    .rtt-t   { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .fs-t    { fill: var(--c2r-text-soft, #C9CED6); font-size: 11px; }
+    .read    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .read-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+    .node:hover .hl,
+    svg:not(:has(.node:hover)) .node:focus .hl,
+    svg[data-active="e-c"] #tls-i-node-e-c .hl,
+    svg[data-active="m-ch"] #tls-i-node-m-ch .hl,
+    svg[data-active="m-sh"] #tls-i-node-m-sh .hl,
+    svg[data-active="m-enc"] #tls-i-node-m-enc .hl,
+    svg[data-active="e-s"] #tls-i-node-e-s .hl { stroke: var(--c2r-accent, #E8B04C); }
+    svg:has(.node:hover) .node:not(:hover),
+    svg:not(:has(.node:hover)):has(.node:focus) .node:not(:focus),
+    svg[data-active] .node { opacity: 0.55; }
+    svg[data-active="e-c"] #tls-i-node-e-c, svg[data-active="m-ch"] #tls-i-node-m-ch, svg[data-active="m-sh"] #tls-i-node-m-sh, svg[data-active="m-enc"] #tls-i-node-m-enc, svg[data-active="e-s"] #tls-i-node-e-s { opacity: 1; }
+    svg:has(#tls-i-node-e-c:hover) #tls-i-detail-e-c,
+    svg:not(:has(.node:hover)):has(#tls-i-node-e-c:focus) #tls-i-detail-e-c,
+    svg[data-active="e-c"] #tls-i-detail-e-c,
+    svg:has(#tls-i-node-m-ch:hover) #tls-i-detail-m-ch,
+    svg:not(:has(.node:hover)):has(#tls-i-node-m-ch:focus) #tls-i-detail-m-ch,
+    svg[data-active="m-ch"] #tls-i-detail-m-ch,
+    svg:has(#tls-i-node-m-sh:hover) #tls-i-detail-m-sh,
+    svg:not(:has(.node:hover)):has(#tls-i-node-m-sh:focus) #tls-i-detail-m-sh,
+    svg[data-active="m-sh"] #tls-i-detail-m-sh,
+    svg:has(#tls-i-node-m-enc:hover) #tls-i-detail-m-enc,
+    svg:not(:has(.node:hover)):has(#tls-i-node-m-enc:focus) #tls-i-detail-m-enc,
+    svg[data-active="m-enc"] #tls-i-detail-m-enc,
+    svg:has(#tls-i-node-e-s:hover) #tls-i-detail-e-s,
+    svg:not(:has(.node:hover)):has(#tls-i-node-e-s:focus) #tls-i-detail-e-s,
+    svg[data-active="e-s"] #tls-i-detail-e-s { opacity: 1; }
+    #tls-i-idle { transition: opacity 160ms ease; }
+    svg:has(.node:hover) #tls-i-idle, svg:has(.node:focus) #tls-i-idle, svg[data-active] #tls-i-idle { opacity: 0; }
+    
+    .hit { fill: transparent; }
+  ]]></style>
+  <rect class="bg" width="720" height="716" rx="8"/>
+  <text class="title" x="40" y="42">One round trip to a secure channel <tspan class="sub" dx="8">and the line the network cannot cross</tspan></text>
+  <rect class="clearband" x="40" y="116" width="639" height="144" rx="6"/>
+  <text class="band-c" x="52" y="132">in the clear — the path reads this</text>
+  <line class="rtt" x1="40" y1="260" x2="679" y2="260"/>
+  <rect class="encband" x="230.0" y="249" width="252" height="20" rx="4"/>
+  <rect class="lock" x="235.0" y="257" width="14" height="11" rx="2"/>
+  <path class="lock" d="M238.0 257 v-3 a4 4 0 0 1 8 0 v3"/>
+  <circle class="lock-b" cx="242.0" cy="262.5" r="1.5"/>
+  <text class="band-e" x="256" y="264">handshake keys set — encrypted below</text>
+  <g id="tls-i-node-e-c" class="node" tabindex="0" aria-label="WS-014, the client" aria-describedby="tls-i-detail-e-c">
+    <rect class="end hl" x="85.5" y="79.5" width="165" height="36" rx="6"/>
+    <text class="e-n" x="168" y="96" text-anchor="middle">WS-014</text>
+    <text class="e-a" x="168" y="110" text-anchor="middle">the client</text>
+  </g>
+  <line class="lane" x1="168" y1="117" x2="168" y2="436"/>
+  <g id="tls-i-node-e-s" class="node" tabindex="0" aria-label="edge.meridian.test, 203.0.113.10:443" aria-describedby="tls-i-detail-e-s">
+    <rect class="end hl" x="469.5" y="79.5" width="165" height="36" rx="6"/>
+    <text class="e-n" x="552" y="96" text-anchor="middle">edge.meridian.test</text>
+    <text class="e-a" x="552" y="110" text-anchor="middle">203.0.113.10:443</text>
+  </g>
+  <line class="lane" x1="552" y1="117" x2="552" y2="436"/>
+  <g>
+    <g id="tls-i-node-m-ch" class="node" tabindex="0" aria-label="ClientHello, clear · on the wire" aria-describedby="tls-i-detail-m-ch">
+    <rect class="hit" x="220" y="136" width="280" height="44"/>
+    <line class="clr" x1="171" y1="160" x2="543" y2="160"/>
+    <path class="clr-h" d="M550 160 l-9 -4.5 v9 z"/>
+    <text class="m-c" x="360.0" y="151" text-anchor="middle">ClientHello</text>
+    <text class="m-q" x="360.0" y="175" text-anchor="middle">ciphers offered · key share · SNI</text>
+    </g>
+  </g>
+  <g>
+    <g id="tls-i-node-m-sh" class="node" tabindex="0" aria-label="ServerHello, clear · on the wire" aria-describedby="tls-i-detail-m-sh">
+    <rect class="hit" x="220" y="198" width="280" height="40"/>
+    <line class="clr" x1="549" y1="222" x2="177" y2="222"/>
+    <path class="clr-h" d="M170 222 l9 -4.5 v9 z"/>
+    <text class="m-c" x="360.0" y="213" text-anchor="middle">ServerHello</text>
+    <text class="m-q" x="360.0" y="237" text-anchor="middle">chosen cipher · ephemeral key share</text>
+    </g>
+  </g>
+  <g>
+    <g id="tls-i-node-m-enc" class="node" tabindex="0" aria-label="The server&#x27;s flight, encrypted" aria-describedby="tls-i-detail-m-enc">
+    <rect class="hit" x="210" y="288" width="300" height="44"/>
+    <line class="enc" x1="549" y1="300" x2="177" y2="300"/>
+    <path class="enc-h" d="M170 300 l9 -4.5 v9 z"/>
+    <text class="m-e" x="360.0" y="291" text-anchor="middle">{Certificate · CertVerify · Finished}</text>
+    <text class="m-q" x="360.0" y="315" text-anchor="middle">the server's identity, encrypted</text>
+    </g>
+  </g>
+  <g>
+    <g id="tls-i-m-cf">
+    <line class="enc" x1="171" y1="356" x2="543" y2="356"/>
+    <path class="enc-h" d="M550 356 l-9 -4.5 v9 z"/>
+    <text class="m-e" x="360.0" y="347" text-anchor="middle">{Finished}</text>
+    <text class="m-q" x="360.0" y="371" text-anchor="middle">the client confirms</text>
+    </g>
+  </g>
+  <g>
+    <g id="tls-i-m-req">
+    <line class="enc" x1="171" y1="408" x2="543" y2="408"/>
+    <path class="enc-h" d="M550 408 l-9 -4.5 v9 z"/>
+    <text class="m-e" x="360.0" y="399" text-anchor="middle">[GET /account]</text>
+    <text class="m-q" x="360.0" y="423" text-anchor="middle">the first HTTP request</text>
+    </g>
+  </g>
+  <g>
+    <path class="rtt" d="M138 160 h-8 v248 h8"/>
+    <text class="rtt-t" x="126" y="348" text-anchor="end">one round</text>
+    <text class="rtt-t" x="126" y="362" text-anchor="end">trip, then</text>
+    <text class="rtt-t" x="126" y="376" text-anchor="end">HTTP</text>
+  </g>
+  <g>
+    <text class="read" x="40" y="466"><tspan class="read-a">The certificate is inside the encryption, not before it. </tspan>The observer sees</text>
+    <text class="read" x="40" y="486">which host you asked for, from the SNI, and then only ciphertext — one round trip, then HTTP.</text>
+  </g>
+  <text id="tls-i-idle" class="idle" x="360" y="612" text-anchor="middle">Hover a message or an endpoint, or Tab to it, to see what crosses in clear.</text>
+  <g id="tls-i-cards">
+    <g id="tls-i-detail-e-c" class="detail-card">
+      <rect class="card" x="40.5" y="520.5" width="639" height="175" rx="8"/>
+      <path class="notch" d="M159 521.5 L168 511.5 L177 521.5 Z"/>
+      <path class="card" d="M159 520.5 L168 511.5 L177 520.5" fill="none"/>
+      <text class="c-t" x="62" y="552">WS-014</text>
+      <text class="c-m mono" x="658" y="552" text-anchor="end">the client</text>
+      <line class="rule-l" x1="62" y1="568.5" x2="658" y2="568.5"/>
+      <text class="k" x="62" y="596">offers</text>
+      <text class="v mono" x="190" y="596">ciphers and a key share</text>
+      <text class="g" x="390" y="596">in the ClientHello</text>
+      <text class="k" x="62" y="621">names</text>
+      <text class="v mono" x="190" y="621">the host: edge.meridian.test</text>
+      <text class="g-hl" x="390" y="621">the SNI, in the clear</text>
+      <text class="k" x="62" y="646">sends</text>
+      <text class="v mono" x="190" y="646">its request early</text>
+      <text class="g" x="390" y="646">in the same flight as Finished</text>
+    </g>
+    <g id="tls-i-detail-m-ch" class="detail-card">
+      <rect class="card" x="40.5" y="520.5" width="639" height="175" rx="8"/>
+      <path class="notch" d="M351 521.5 L360 511.5 L369 521.5 Z"/>
+      <path class="card" d="M351 520.5 L360 511.5 L369 520.5" fill="none"/>
+      <text class="c-t" x="62" y="552">ClientHello</text>
+      <text class="c-m mono" x="658" y="552" text-anchor="end">clear · on the wire</text>
+      <line class="rule-l" x1="62" y1="568.5" x2="658" y2="568.5"/>
+      <text class="k" x="62" y="596">carries</text>
+      <text class="v mono" x="190" y="596">the SNI</text>
+      <text class="g-hl" x="390" y="596">which host, visible to the path</text>
+      <text class="k" x="62" y="621">also</text>
+      <text class="v mono" x="190" y="621">ciphers and key share</text>
+      <text class="g" x="390" y="621">the offer the server picks from</text>
+      <text class="k" x="62" y="646">ECH</text>
+      <text class="v mono" x="190" y="646">the emerging fix</text>
+      <text class="g" x="390" y="646">encrypts the SNI too</text>
+    </g>
+    <g id="tls-i-detail-m-sh" class="detail-card">
+      <rect class="card" x="40.5" y="520.5" width="639" height="175" rx="8"/>
+      <path class="notch" d="M351 521.5 L360 511.5 L369 521.5 Z"/>
+      <path class="card" d="M351 520.5 L360 511.5 L369 520.5" fill="none"/>
+      <text class="c-t" x="62" y="552">ServerHello</text>
+      <text class="c-m mono" x="658" y="552" text-anchor="end">clear · on the wire</text>
+      <line class="rule-l" x1="62" y1="568.5" x2="658" y2="568.5"/>
+      <text class="k" x="62" y="596">chooses</text>
+      <text class="v mono" x="190" y="596">TLS_AES_256_GCM_SHA384</text>
+      <text class="g-hl" x="390" y="596">over x25519</text>
+      <text class="k" x="62" y="621">returns</text>
+      <text class="v mono" x="190" y="621">a key share</text>
+      <text class="g-hl" x="390" y="621">ephemeral: forward secrecy</text>
+      <text class="k" x="62" y="646">after this</text>
+      <text class="v mono" x="190" y="646">keys are derived</text>
+      <text class="g" x="390" y="646">the rest is encrypted</text>
+    </g>
+    <g id="tls-i-detail-m-enc" class="detail-card">
+      <rect class="card" x="40.5" y="520.5" width="639" height="175" rx="8"/>
+      <path class="notch" d="M351 521.5 L360 511.5 L369 521.5 Z"/>
+      <path class="card" d="M351 520.5 L360 511.5 L369 520.5" fill="none"/>
+      <text class="c-t" x="62" y="552">The server's flight</text>
+      <text class="c-m mono" x="658" y="552" text-anchor="end">encrypted</text>
+      <line class="rule-l" x1="62" y1="568.5" x2="658" y2="568.5"/>
+      <text class="k" x="62" y="596">Certificate</text>
+      <text class="v mono" x="190" y="596">the server's identity</text>
+      <text class="g-hl" x="390" y="596">TLS 1.3 hides it from the path</text>
+      <text class="k" x="62" y="621">CertVerify</text>
+      <text class="v mono" x="190" y="621">proof of the private key</text>
+      <text class="g" x="390" y="621">signed over the handshake</text>
+      <text class="k" x="62" y="646">so</text>
+      <text class="v mono" x="190" y="646">no observer reads it</text>
+      <text class="g-hl" x="390" y="646">unlike TLS 1.2, which sent it clear</text>
+    </g>
+    <g id="tls-i-detail-e-s" class="detail-card">
+      <rect class="card" x="40.5" y="520.5" width="639" height="175" rx="8"/>
+      <path class="notch" d="M543 521.5 L552 511.5 L561 521.5 Z"/>
+      <path class="card" d="M543 520.5 L552 511.5 L561 520.5" fill="none"/>
+      <text class="c-t" x="62" y="552">edge.meridian.test</text>
+      <text class="c-m mono" x="658" y="552" text-anchor="end">203.0.113.10:443</text>
+      <line class="rule-l" x1="62" y1="568.5" x2="658" y2="568.5"/>
+      <text class="k" x="62" y="596">presents</text>
+      <text class="v mono" x="190" y="596">a cert for this host</text>
+      <text class="g" x="390" y="596">check 1: the name must match</text>
+      <text class="k" x="62" y="621">chain</text>
+      <text class="v mono" x="190" y="621">up to a trusted root</text>
+      <text class="g" x="390" y="621">check 2: reaches a root CA</text>
+      <text class="k" x="62" y="646">proves</text>
+      <text class="v mono" x="190" y="646">it holds the private key</text>
+      <text class="g-hl" x="390" y="646">with CertVerify</text>
+    </g>
+  </g>
+</svg>

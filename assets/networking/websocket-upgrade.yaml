@@ -1,0 +1,52 @@
+# Sidecar for assets/networking/websocket-upgrade.svg
+# Schema: docs/templates/Crook2Root Style Bible.md → "Asset sidecars"
+# Written by websocket-upgrade.py: edit the generator, not this file.
+
+slug: websocket-upgrade
+title: "The WebSocket upgrade: one HTTP request, then frames a per-request control never sees"
+tier: 2
+kind: diagram
+treatment: animated (note) + interactive (website)
+archetype: C
+status: draft
+created: 2026-09-27
+author: Claude (Crook2Root design system)
+replaces: "the Mermaid sequence diagram in \"The WebSocket Upgrade\""
+files:
+  - path: assets/networking/websocket-upgrade.svg
+    variant: animated
+    viewbox: 0 0 720 578
+  - path: assets/networking/websocket-upgrade.interactive.svg
+    variant: interactive
+    viewbox: 0 0 720 722
+  - path: assets/networking/websocket-upgrade.py
+    variant: source
+
+style:
+  tokens: docs/templates/c2r-tokens.css
+  shared: docs/scripts/c2rkit.py
+  territory_default: foundations
+  accent_only: true
+  glow: false
+  narrow_variant: "not needed: drawn at 720 px, the note column"
+  emphasis: the 101 transition and the frames the per-request checks never see
+  resting_frame: "the whole conversation: one request, the 101, then frames"
+
+used_in:
+  - note: "Networking/Web & Application Protocols/WebSockets & Real-Time Protocols.md"
+
+accessibility:
+  animated:
+    title_id: ws-a-title
+    desc_id: ws-a-desc
+  interactive:
+    title_id: ws-i-title
+    desc_id: ws-i-desc
+    fields: "the endpoints and the handshake steps, keyboard focusable"
+
+facts:
+  source: "the note's WebSocket handshake and its Sec-WebSocket-Accept value"
+  accept: "SHA-1(client key + RFC 6455 GUID), base64 = s3pPLMBiTxaQ9kYGzzhZRbK+xOo="
+  verified: "The generator computes Sec-WebSocket-Accept from the client key and the fixed GUID, asserts it against the note, and that the conversation holds exactly one HTTP request followed by frames that are not requests."
+
+regenerate: "python3 assets/networking/websocket-upgrade.py && python3 docs/scripts/svg-lint.py assets/networking/websocket-upgrade.svg assets/networking/websocket-upgrade.interactive.svg"

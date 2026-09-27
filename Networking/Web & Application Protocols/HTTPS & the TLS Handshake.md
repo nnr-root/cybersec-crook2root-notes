@@ -6,6 +6,7 @@ tags:
   - cyber/networking/appproto
   - type/concept
   - difficulty/medium
+visual-verified: 2026-09-27
 Domain:
   - "[[Web & Application Protocols]]"
 Color: "#42D4F4"
@@ -53,19 +54,8 @@ TLS provides **confidentiality** (the path cannot read it), **integrity** (the p
 
 Before any HTTP flows, TLS negotiates a secure channel. The modern TLS 1.3 handshake completes in a single round trip.
 
-```mermaid
-sequenceDiagram
-    participant C as Client
-    participant S as Server
-    C->>S: ClientHello — supported ciphers, key share, SNI (which host)
-    Note over S: Selects cipher, has certificate for the requested host
-    S->>C: ServerHello — chosen cipher, key share, Certificate, Finished
-    Note over C: Validate certificate chain, verify server proof
-    Note over C,S: Both derive the same session keys
-    C->>S: Finished (encrypted)
-    Note over C,S: Channel established — HTTP now flows encrypted
-    C->>S: GET /account HTTP/2 (encrypted)
-```
+![[tls13-handshake.svg|WS-014 opens HTTPS to edge.meridian.test, 203.0.113.10 port 443. The ClientHello crosses in the clear, carrying the offered ciphers, a key share and the SNI, edge.meridian.test. The ServerHello also crosses in the clear, choosing TLS_AES_256_GCM_SHA384 over x25519 and returning an ephemeral key share. Both sides now derive handshake keys, and everything after is encrypted: the server's Certificate, CertificateVerify and Finished, then the client's Finished, sent in the same flight as the first HTTP request. One round trip, and the observer on the path has seen only the two Hellos and the hostname.]]
+*Braces mark messages protected with handshake keys, brackets application data, as in RFC 8446. In TLS 1.3 the certificate is already inside the encryption; the SNI is not.*
 
 Three elements of this exchange carry the security.
 
@@ -153,7 +143,7 @@ Set the two side by side and the intuition inverts. The site that produced **no 
 
 Neither result says anything about honesty, and neither was ever going to. Check 1 asks whether the name on the certificate is the name you asked for — and you asked for `meridian-freight.test`, so it is. Check 2 asks whether some CA vouched for the key — and one did, for a domain its owner genuinely controls. The padlock authenticates the *hostname*, which means reading the hostname stays the human's job.
 
-This is the same shape as the `Authentication-Results` header in [[Email Transport Protocols]], one layer up. There, every check read `pass` and the message was still a phish, for the same reason: the mechanism proves which domain, honestly and completely, and cannot be asked whether that domain deserves trust. Conflating "encrypted" with "trustworthy" is precisely the confusion phishing relies on, and it survives because the technology is not lying — it is answering a narrower question than the one being asked.
+This is the same shape as the `Authentication-Results` header in **Email Transport Protocols**, one layer up. There, every check read `pass` and the message was still a phish, for the same reason: the mechanism proves which domain, honestly and completely, and cannot be asked whether that domain deserves trust. Conflating "encrypted" with "trustworthy" is precisely the confusion phishing relies on, and it survives because the technology is not lying — it is answering a narrower question than the one being asked.
 
 ## Security Implications
 
@@ -176,14 +166,14 @@ nmap --script ssl-enum-ciphers -p 443 edge.meridian.test
 |   TLSv1.2:
 |     ciphers:
 |       TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256 (secp256r1) - A
-|       TLS_RSA_WITH_AES_128_CBC_SHA (rsa 2048) - C
+|       TLS_RSA_WITH_AES_128_CBC_SHA (rsa 2048) - A
 |   TLSv1.3:
 |     ciphers:
 |       TLS_AES_256_GCM_SHA384 (ecdh_x25519) - A
-|_  least strength: C
+|_  least strength: A
 ```
 
-The `C` grade is the finding, and it is not about the cipher's strength. `TLS_RSA_WITH_AES_128_CBC_SHA` uses RSA key transport rather than an ephemeral exchange, so a session negotiated with it has **no forward secrecy** — recorded traffic decrypts later if the server's private key is ever obtained. One offered suite quietly withdraws the property the previous section described, for any client that selects it.
+Every line grades `A`, and the finding is in the line that looks like all the others. `TLS_RSA_WITH_AES_128_CBC_SHA` uses RSA key transport rather than an ephemeral exchange, so a session negotiated with it has **no forward secrecy** — recorded traffic decrypts later if the server's private key is ever obtained. nmap's letter scores the size of the key exchange and the strength of the cipher, and neither changes when forward secrecy disappears, so the suite that withdraws the property earns the same grade as the ones that keep it. Read the key-exchange name, not the letter: `ECDHE` and TLS 1.3's `ecdh_` groups are ephemeral; a bare `TLS_RSA_WITH_` is not.
 
 All testing described here must target only servers within an authorized scope; certificate and cipher enumeration is reconnaissance and is logged.
 

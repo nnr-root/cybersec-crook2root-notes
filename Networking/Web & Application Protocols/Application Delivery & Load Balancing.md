@@ -6,6 +6,7 @@ tags:
   - cyber/networking/appproto
   - type/concept
   - difficulty/medium
+visual-verified: 2026-09-27
 Domain:
   - "[[Web & Application Protocols]]"
 Color: "#42D4F4"
@@ -109,6 +110,9 @@ The port answers, so the balancer keeps this backend in rotation and keeps handi
 Thirty seconds, and the whole service is out of rotation. The database was slow, not gone; a request that took four seconds would have succeeded. Instead the check turned a degradation into a total outage, and — this is the part that makes it hard to recover from — the balancer will not send *any* traffic through, so the service stays down until a human intervenes, even after the database recovers enough to serve.
 
 The rule that falls out of the pair: a health check should test what *this backend* is responsible for, and treat a shared dependency's failure as something to report rather than something to withdraw from. Correlated health checks are not health checks; they are a single point of failure with a status code.
+
+![[health-check-depth.svg|Three check designs against the two failures above, for three backends that share one database. A TCP-connect check keeps backend-2 in rotation while its application returns 500, so one request in three fails; when the database is slow it keeps all three, and the service is slow but serving. A deep check that queries the database removes backend-2 correctly, but when the database takes four seconds against a two-second check timeout, all three backends fail at once and every user gets 503. A deep check of each backend's own path, reporting the database instead of gating on it, removes backend-2 and keeps serving through the slow database.]]
+*Too shallow keeps the broken backend in rotation; too deep, and shared, removes everyone. The bottom row is the rule the two failures teach.*
 
 ## Session Affinity and TLS Termination
 

@@ -1,0 +1,185 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 722" width="720" height="722"
+     role="group" aria-labelledby="hma-i-title hma-i-desc" data-c2r-asset="http-message-anatomy">
+  <title id="hma-i-title">An HTTP/1.1 request and response, byte for byte, with every line ending shown</title>
+  <desc id="hma-i-desc">The request curl sends for GET /cart on track.meridian.test: a start line with the method, path and version, four header lines — Host, User-Agent, Accept and Cookie — each ending in carriage return and line feed, then an empty line. The empty line is how the parser knows the head is over: it ends at byte 110, and a GET carries no body. The response: a status line, HTTP/1.1 200 OK, four headers including Content-Length 1274 and Set-Cookie, then the empty line at byte 176, after which the parser reads exactly 1,274 bytes of body because Content-Length said so.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .node        { cursor: pointer; outline: none; transition: opacity 160ms ease; }
+    .node .hl    { transition: stroke 160ms ease, fill-opacity 160ms ease; }
+    .detail-card { opacity: 0; pointer-events: none; transition: opacity 160ms ease; }
+    .card   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-accent, #E8B04C); stroke-opacity: 0.45; stroke-width: 1; }
+    .notch  { fill: var(--c2r-surface, #1B2026); }
+    .k      { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; }
+    .v      { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; }
+    .g      { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .g-hl   { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 500; }
+    .c-t    { fill: var(--c2r-text, #E6E8EE); font-size: 14px; font-weight: 600; }
+    .c-m    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .rule-l { stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .idle   { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; }
+    @media (prefers-reduced-motion: reduce) { .node, .node .hl, .detail-card { transition: none; } }
+    .msg     { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ln      { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .ln-k    { fill: var(--c2r-text-soft, #C9CED6); font-size: 11px; }
+    .ln-a    { fill: var(--c2r-accent, #E8B04C); font-size: 11px; font-weight: 600; }
+    .off     { fill: var(--c2r-muted, #9BA3AF); font-size: 9.5px; }
+    .crlf    { fill: var(--c2r-muted, #9BA3AF); font-size: 9px; }
+    .crlf-a  { fill: var(--c2r-accent, #E8B04C); font-size: 9px; font-weight: 600; }
+    .blank   { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.14; stroke: var(--c2r-accent, #E8B04C); stroke-width: 1; }
+    .body    { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 4 3; }
+    .br      { stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; fill: none; }
+    .br-a    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .b-t     { fill: var(--c2r-text-soft, #C9CED6); font-size: 11px; }
+    .b-ta    { fill: var(--c2r-accent, #E8B04C); font-size: 11px; font-weight: 600; }
+    .h-n     { fill: var(--c2r-text, #E6E8EE); font-size: 12px; font-weight: 600; }
+    .h-q     { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .read    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .read-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+    .node:hover .hl,
+    svg:not(:has(.node:hover)) .node:focus .hl,
+    svg[data-active="req"] #hma-i-node-req .hl,
+    svg[data-active="rsp"] #hma-i-node-rsp .hl { stroke: var(--c2r-accent, #E8B04C); }
+    svg:has(.node:hover) .node:not(:hover),
+    svg:not(:has(.node:hover)):has(.node:focus) .node:not(:focus),
+    svg[data-active] .node { opacity: 0.55; }
+    svg[data-active="req"] #hma-i-node-req, svg[data-active="rsp"] #hma-i-node-rsp { opacity: 1; }
+    svg:has(#hma-i-node-req:hover) #hma-i-detail-req,
+    svg:not(:has(.node:hover)):has(#hma-i-node-req:focus) #hma-i-detail-req,
+    svg[data-active="req"] #hma-i-detail-req,
+    svg:has(#hma-i-node-rsp:hover) #hma-i-detail-rsp,
+    svg:not(:has(.node:hover)):has(#hma-i-node-rsp:focus) #hma-i-detail-rsp,
+    svg[data-active="rsp"] #hma-i-detail-rsp { opacity: 1; }
+    #hma-i-idle { transition: opacity 160ms ease; }
+    svg:has(.node:hover) #hma-i-idle, svg:has(.node:focus) #hma-i-idle, svg[data-active] #hma-i-idle { opacity: 0; }
+    
+  ]]></style>
+  <rect class="bg" width="720" height="722" rx="8"/>
+  <text class="title" x="40" y="42">One request, one response <tspan class="sub" dx="8">text with a strict shape · offsets in bytes</tspan></text>
+  <g id="hma-i-node-req" class="node" tabindex="0" aria-label="The request, 110 bytes, all head" aria-describedby="hma-i-detail-req">
+    <rect class="msg hl" x="40.5" y="92.5" width="639" height="135" rx="6"/>
+    <text class="h-n" x="78" y="84">Request<tspan class="h-q" dx="8">curl → track.meridian.test</tspan></text>
+    <text class="off mono" x="64" y="112" text-anchor="end">0</text>
+    <text class="ln mono" x="78" y="112">GET /cart HTTP/1.1<tspan class="crlf" dx="5">\r\n</tspan></text>
+    <text class="off mono" x="64" y="132" text-anchor="end">20</text>
+    <text class="ln-k mono" x="78" y="132">Host: <tspan class="ln-a">track.meridian.test</tspan><tspan class="crlf" dx="5">\r\n</tspan></text>
+    <text class="off mono" x="64" y="152" text-anchor="end">47</text>
+    <text class="ln-k mono" x="78" y="152">User-Agent: <tspan class="ln">curl/8.4.0</tspan><tspan class="crlf" dx="5">\r\n</tspan></text>
+    <text class="off mono" x="64" y="172" text-anchor="end">71</text>
+    <text class="ln-k mono" x="78" y="172">Accept: <tspan class="ln">*/*</tspan><tspan class="crlf" dx="5">\r\n</tspan></text>
+    <text class="off mono" x="64" y="192" text-anchor="end">84</text>
+    <text class="ln-k mono" x="78" y="192">Cookie: <tspan class="ln">session=abc123</tspan><tspan class="crlf" dx="5">\r\n</tspan></text>
+    <text class="off mono" x="64" y="212" text-anchor="end">108</text>
+    <rect class="blank" x="75" y="200" width="32" height="16" rx="3"/>
+    <text class="crlf-a mono" x="80" y="212">\r\n</text>
+    <path class="br" d="M524 101 h5 v14 h-5"/>
+  <text class="b-t" x="536" y="112">start line</text>
+    <path class="br" d="M524 121 h5 v74 h-5"/>
+  <text class="b-t" x="536" y="160">4 headers</text>
+    <path class="br-a" d="M524 201 h5 v14 h-5"/>
+  <text class="b-ta" x="536" y="212">end of head · 110 bytes</text>
+  </g>
+  <g id="hma-i-node-rsp" class="node" tabindex="0" aria-label="The response, 176 bytes of head, then 1274 of body" aria-describedby="hma-i-detail-rsp">
+    <rect class="msg hl" x="40.5" y="270.5" width="639" height="169" rx="6"/>
+    <text class="h-n" x="78" y="262">Response<tspan class="h-q" dx="8">track.meridian.test → curl</tspan></text>
+    <text class="off mono" x="64" y="290" text-anchor="end">0</text>
+    <text class="ln mono" x="78" y="290">HTTP/1.1 200 OK<tspan class="crlf" dx="5">\r\n</tspan></text>
+    <text class="off mono" x="64" y="310" text-anchor="end">17</text>
+    <text class="ln-k mono" x="78" y="310">Content-Type: <tspan class="ln">text/html; charset=utf-8</tspan><tspan class="crlf" dx="5">\r\n</tspan></text>
+    <text class="off mono" x="64" y="330" text-anchor="end">57</text>
+    <text class="ln-k mono" x="78" y="330">Content-Length: <tspan class="ln-a">1274</tspan><tspan class="crlf" dx="5">\r\n</tspan></text>
+    <text class="off mono" x="64" y="350" text-anchor="end">79</text>
+    <text class="ln-k mono" x="78" y="350">Set-Cookie: <tspan class="ln">session=abc123; HttpOnly; Secure; SameSite=Lax</tspan><tspan class="crlf" dx="5">\r\n</tspan></text>
+    <text class="off mono" x="64" y="370" text-anchor="end">139</text>
+    <text class="ln-k mono" x="78" y="370">Cache-Control: <tspan class="ln">private, max-age=0</tspan><tspan class="crlf" dx="5">\r\n</tspan></text>
+    <text class="off mono" x="64" y="390" text-anchor="end">174</text>
+    <rect class="blank" x="75" y="378" width="32" height="16" rx="3"/>
+    <text class="crlf-a mono" x="80" y="390">\r\n</text>
+    <path class="br" d="M524 279 h5 v14 h-5"/>
+  <text class="b-t" x="536" y="290">start line</text>
+    <path class="br" d="M524 299 h5 v74 h-5"/>
+  <text class="b-t" x="536" y="338">4 headers</text>
+    <path class="br-a" d="M524 379 h5 v14 h-5"/>
+  <text class="b-ta" x="536" y="390">end of head · 176 bytes</text>
+    <rect class="body" x="75" y="404.5" width="436" height="24" rx="4"/>
+  <text class="ln mono" x="86" y="421">&lt;!doctype html&gt;…</text>
+    <path class="br-a" d="M524 405 h5 v22 h-5"/>
+  <text class="b-ta" x="536" y="420">body · 1,274 bytes</text>
+  </g>
+  <text class="read" x="40" y="472"><tspan class="read-a">Two bytes, twice, end the head. </tspan>Everything after the empty line is body,</text>
+  <text class="read" x="40" y="492">and Content-Length tells the parser exactly where that body stops.</text>
+  <text id="hma-i-idle" class="idle" x="360" y="618" text-anchor="middle">Hover a message, or Tab to it, to see how a parser reads it.</text>
+  <g id="hma-i-cards">
+    <g id="hma-i-detail-req" class="detail-card">
+      <rect class="card" x="40.5" y="526.5" width="639" height="175" rx="8"/>
+      <path class="notch" d="M191 527.5 L200 517.5 L209 527.5 Z"/>
+      <path class="card" d="M191 526.5 L200 517.5 L209 526.5" fill="none"/>
+      <text class="c-t" x="62" y="558">The request</text>
+      <text class="c-m mono" x="658" y="558" text-anchor="end">110 bytes, all head</text>
+      <line class="rule-l" x1="62" y1="574.5" x2="658" y2="574.5"/>
+      <text class="k" x="62" y="602">start line</text>
+      <text class="v mono" x="190" y="602">GET /cart HTTP/1.1</text>
+      <text class="g" x="390" y="602">method, path, version</text>
+      <text class="k" x="62" y="627">Host</text>
+      <text class="v mono" x="190" y="627">track.meridian.test</text>
+      <text class="g-hl" x="390" y="627">mandatory: one IP, many sites</text>
+      <text class="k" x="62" y="652">Cookie</text>
+      <text class="v mono" x="190" y="652">session=abc123</text>
+      <text class="g-hl" x="390" y="652">the only thing that says who asks</text>
+      <text class="k" x="62" y="677">body</text>
+      <text class="v mono" x="190" y="677">none</text>
+      <text class="g" x="390" y="677">the empty line is the last byte</text>
+    </g>
+    <g id="hma-i-detail-rsp" class="detail-card">
+      <rect class="card" x="40.5" y="526.5" width="639" height="175" rx="8"/>
+      <path class="notch" d="M351 527.5 L360 517.5 L369 527.5 Z"/>
+      <path class="card" d="M351 526.5 L360 517.5 L369 526.5" fill="none"/>
+      <text class="c-t" x="62" y="558">The response</text>
+      <text class="c-m mono" x="658" y="558" text-anchor="end">176 bytes of head, then 1274 of body</text>
+      <line class="rule-l" x1="62" y1="574.5" x2="658" y2="574.5"/>
+      <text class="k" x="62" y="602">status line</text>
+      <text class="v mono" x="190" y="602">HTTP/1.1 200 OK</text>
+      <text class="g" x="390" y="602">version, code, reason</text>
+      <text class="k" x="62" y="627">Content-Length</text>
+      <text class="v mono" x="190" y="627">1274</text>
+      <text class="g-hl" x="390" y="627">where the parser stops reading</text>
+      <text class="k" x="62" y="652">Set-Cookie</text>
+      <text class="v mono" x="190" y="652">three flags</text>
+      <text class="g-hl" x="390" y="652">HttpOnly, Secure, SameSite</text>
+      <text class="k" x="62" y="677">disagree</text>
+      <text class="v mono" x="190" y="677">two lengths, two parsers</text>
+      <text class="g" x="390" y="677">the root of request smuggling</text>
+    </g>
+  </g>
+</svg>

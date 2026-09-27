@@ -1,0 +1,242 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 608" width="720" height="608"
+     role="group" aria-labelledby="rmm-i-title rmm-i-desc" data-c2r-asset="rest-method-map">
+  <title id="rmm-i-title">REST routes and method promises: what caches and retries may do with each call</title>
+  <desc id="rmm-i-desc">The note's six routes on /api/orders and /api/orders/42, each with its method's two promises from the HTTP method table. GET is safe and idempotent, so a cache may store and replay it and a client may resend it. PUT and DELETE are not safe but are idempotent: sending either twice leaves the resource in the same state, so a client or proxy may retry after a timeout. POST and PATCH are neither, so nothing between client and server may repeat them on its own — a retried POST can create a second order. The promises are relied on by machinery the API author never sees, which is why deleting on a GET breaks the model.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .node        { cursor: pointer; outline: none; transition: opacity 160ms ease; }
+    .node .hl    { transition: stroke 160ms ease, fill-opacity 160ms ease; }
+    .detail-card { opacity: 0; pointer-events: none; transition: opacity 160ms ease; }
+    .card   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-accent, #E8B04C); stroke-opacity: 0.45; stroke-width: 1; }
+    .notch  { fill: var(--c2r-surface, #1B2026); }
+    .k      { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; }
+    .v      { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; }
+    .g      { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .g-hl   { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 500; }
+    .c-t    { fill: var(--c2r-text, #E6E8EE); font-size: 14px; font-weight: 600; }
+    .c-m    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .rule-l { stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .idle   { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; }
+    @media (prefers-reduced-motion: reduce) { .node, .node .hl, .detail-card { transition: none; } }
+    .row     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .row-n   { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; }
+    .col-h   { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .m       { fill: var(--c2r-text, #E6E8EE); font-size: 12px; font-weight: 600; }
+    .m-a     { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .pth     { fill: var(--c2r-text-soft, #C9CED6); font-size: 11.5px; }
+    .dz      { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .yes     { fill: var(--c2r-text, #E6E8EE); font-size: 11.5px; font-weight: 600; }
+    .no      { fill: var(--c2r-muted, #9BA3AF); font-size: 11.5px; }
+    .may     { fill: var(--c2r-text-soft, #C9CED6); font-size: 11px; }
+    .may-a   { fill: var(--c2r-accent, #E8B04C); font-size: 11px; font-weight: 600; }
+    .dot     { fill: var(--c2r-text-soft, #C9CED6); }
+    .ring    { fill: none; stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1.25; }
+    .read    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .read-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+    .node:hover .hl,
+    svg:not(:has(.node:hover)) .node:focus .hl,
+    svg[data-active="get"] #rmm-i-node-get .hl,
+    svg[data-active="post"] #rmm-i-node-post .hl,
+    svg[data-active="put-one"] #rmm-i-node-put-one .hl,
+    svg[data-active="patch-one"] #rmm-i-node-patch-one .hl,
+    svg[data-active="delete-one"] #rmm-i-node-delete-one .hl { stroke: var(--c2r-accent, #E8B04C); }
+    svg:has(.node:hover) .node:not(:hover),
+    svg:not(:has(.node:hover)):has(.node:focus) .node:not(:focus),
+    svg[data-active] .node { opacity: 0.55; }
+    svg[data-active="get"] #rmm-i-node-get, svg[data-active="post"] #rmm-i-node-post, svg[data-active="put-one"] #rmm-i-node-put-one, svg[data-active="patch-one"] #rmm-i-node-patch-one, svg[data-active="delete-one"] #rmm-i-node-delete-one { opacity: 1; }
+    svg:has(#rmm-i-node-get:hover) #rmm-i-detail-get,
+    svg:not(:has(.node:hover)):has(#rmm-i-node-get:focus) #rmm-i-detail-get,
+    svg[data-active="get"] #rmm-i-detail-get,
+    svg:has(#rmm-i-node-post:hover) #rmm-i-detail-post,
+    svg:not(:has(.node:hover)):has(#rmm-i-node-post:focus) #rmm-i-detail-post,
+    svg[data-active="post"] #rmm-i-detail-post,
+    svg:has(#rmm-i-node-put-one:hover) #rmm-i-detail-put-one,
+    svg:not(:has(.node:hover)):has(#rmm-i-node-put-one:focus) #rmm-i-detail-put-one,
+    svg[data-active="put-one"] #rmm-i-detail-put-one,
+    svg:has(#rmm-i-node-patch-one:hover) #rmm-i-detail-patch-one,
+    svg:not(:has(.node:hover)):has(#rmm-i-node-patch-one:focus) #rmm-i-detail-patch-one,
+    svg[data-active="patch-one"] #rmm-i-detail-patch-one,
+    svg:has(#rmm-i-node-delete-one:hover) #rmm-i-detail-delete-one,
+    svg:not(:has(.node:hover)):has(#rmm-i-node-delete-one:focus) #rmm-i-detail-delete-one,
+    svg[data-active="delete-one"] #rmm-i-detail-delete-one { opacity: 1; }
+    #rmm-i-idle { transition: opacity 160ms ease; }
+    svg:has(.node:hover) #rmm-i-idle, svg:has(.node:focus) #rmm-i-idle, svg[data-active] #rmm-i-idle { opacity: 0; }
+    
+  ]]></style>
+  <rect class="bg" width="720" height="608" rx="8"/>
+  <text class="title" x="40" y="42">Six routes, two promises <tspan class="sub" dx="8">what the method allows the machinery in between to do</tspan></text>
+  <text class="col-h" x="56" y="96">method</text>
+  <text class="col-h" x="124" y="96">route</text>
+  <text class="col-h" x="250" y="96">does</text>
+  <text class="col-h" x="412" y="96" text-anchor="middle">safe</text>
+  <text class="col-h" x="486" y="96" text-anchor="middle">idempotent</text>
+  <text class="col-h" x="560" y="96">a cache or proxy may…</text>
+  <g id="rmm-i-node-get" class="node" tabindex="0" aria-label="GET /api/orders, list orders" aria-describedby="rmm-i-detail-get">
+    <rect class="row hl" x="40.5" y="110.5" width="639" height="31" rx="5"/>
+    <text class="m mono" x="56" y="129.5">GET</text>
+    <text class="pth mono" x="124" y="129.5">/api/orders</text>
+    <text class="dz" x="250" y="129.5">list orders</text>
+    <circle class="dot" cx="412" cy="125.5" r="4.5"/>
+    <circle class="dot" cx="486" cy="125.5" r="4.5"/>
+    <text class="may" x="560" y="129.5">cache it, retry it</text>
+  </g>
+  <g id="rmm-i-node-post" class="node" tabindex="0" aria-label="POST /api/orders, create an order" aria-describedby="rmm-i-detail-post">
+    <rect class="row-n hl" x="40.5" y="148.5" width="639" height="31" rx="5"/>
+    <text class="m-a mono" x="56" y="167.5">POST</text>
+    <text class="pth mono" x="124" y="167.5">/api/orders</text>
+    <text class="dz" x="250" y="167.5">create an order</text>
+    <circle class="ring" cx="412" cy="163.5" r="4.5"/>
+    <circle class="ring" cx="486" cy="163.5" r="4.5"/>
+    <text class="may-a" x="560" y="167.5">never repeat it</text>
+  </g>
+  <g id="rmm-i-r-get-one">
+    <rect class="row hl" x="40.5" y="186.5" width="639" height="31" rx="5"/>
+    <text class="m mono" x="56" y="205.5">GET</text>
+    <text class="pth mono" x="124" y="205.5">/api/orders/42</text>
+    <text class="dz" x="250" y="205.5">retrieve order 42</text>
+    <circle class="dot" cx="412" cy="201.5" r="4.5"/>
+    <circle class="dot" cx="486" cy="201.5" r="4.5"/>
+    <text class="may" x="560" y="205.5">cache it, retry it</text>
+  </g>
+  <g id="rmm-i-node-put-one" class="node" tabindex="0" aria-label="PUT /api/orders/42, replace order 42" aria-describedby="rmm-i-detail-put-one">
+    <rect class="row hl" x="40.5" y="224.5" width="639" height="31" rx="5"/>
+    <text class="m mono" x="56" y="243.5">PUT</text>
+    <text class="pth mono" x="124" y="243.5">/api/orders/42</text>
+    <text class="dz" x="250" y="243.5">replace order 42</text>
+    <circle class="ring" cx="412" cy="239.5" r="4.5"/>
+    <circle class="dot" cx="486" cy="239.5" r="4.5"/>
+    <text class="may" x="560" y="243.5">retry it after a timeout</text>
+  </g>
+  <g id="rmm-i-node-patch-one" class="node" tabindex="0" aria-label="PATCH /api/orders/42, modify order 42" aria-describedby="rmm-i-detail-patch-one">
+    <rect class="row-n hl" x="40.5" y="262.5" width="639" height="31" rx="5"/>
+    <text class="m-a mono" x="56" y="281.5">PATCH</text>
+    <text class="pth mono" x="124" y="281.5">/api/orders/42</text>
+    <text class="dz" x="250" y="281.5">modify order 42</text>
+    <circle class="ring" cx="412" cy="277.5" r="4.5"/>
+    <circle class="ring" cx="486" cy="277.5" r="4.5"/>
+    <text class="may-a" x="560" y="281.5">never repeat it</text>
+  </g>
+  <g id="rmm-i-node-delete-one" class="node" tabindex="0" aria-label="DELETE /api/orders/42, delete order 42" aria-describedby="rmm-i-detail-delete-one">
+    <rect class="row hl" x="40.5" y="300.5" width="639" height="31" rx="5"/>
+    <text class="m mono" x="56" y="319.5">DELETE</text>
+    <text class="pth mono" x="124" y="319.5">/api/orders/42</text>
+    <text class="dz" x="250" y="319.5">delete order 42</text>
+    <circle class="ring" cx="412" cy="315.5" r="4.5"/>
+    <circle class="dot" cx="486" cy="315.5" r="4.5"/>
+    <text class="may" x="560" y="319.5">retry it after a timeout</text>
+  </g>
+  <circle class="dot" cx="378" cy="346" r="4.5"/>
+  <text class="col-h" x="388" y="350">yes</text>
+  <circle class="ring" cx="426" cy="346" r="4.5"/>
+  <text class="col-h" x="436" y="350">no</text>
+  <text class="read" x="40" y="384"><tspan class="read-a">The method is a promise to machinery you never see. </tspan>A cache replays a GET; a proxy</text>
+  <text class="read" x="40" y="404">retries a DELETE — so a GET that deletes, or a POST that is retried, does real damage.</text>
+  <text id="rmm-i-idle" class="idle" x="360" y="517" text-anchor="middle">Hover a route, or Tab to it, to see what its method promises.</text>
+  <g id="rmm-i-cards">
+    <g id="rmm-i-detail-get" class="detail-card">
+      <rect class="card" x="40.5" y="438.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M155 439.5 L164 429.5 L173 439.5 Z"/>
+      <path class="card" d="M155 438.5 L164 429.5 L173 438.5" fill="none"/>
+      <text class="c-t" x="62" y="470">GET /api/orders</text>
+      <text class="c-m mono" x="658" y="470" text-anchor="end">list orders</text>
+      <line class="rule-l" x1="62" y1="486.5" x2="658" y2="486.5"/>
+      <text class="k" x="62" y="514">safe</text>
+      <text class="v mono" x="190" y="514">yes</text>
+      <text class="g" x="390" y="514">must not change anything</text>
+      <text class="k" x="62" y="539">so</text>
+      <text class="v mono" x="190" y="539">a cache may replay it</text>
+      <text class="g-hl" x="390" y="539">and a prefetcher may send it</text>
+    </g>
+    <g id="rmm-i-detail-post" class="detail-card">
+      <rect class="card" x="40.5" y="438.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M155 439.5 L164 429.5 L173 439.5 Z"/>
+      <path class="card" d="M155 438.5 L164 429.5 L173 438.5" fill="none"/>
+      <text class="c-t" x="62" y="470">POST /api/orders</text>
+      <text class="c-m mono" x="658" y="470" text-anchor="end">create an order</text>
+      <line class="rule-l" x1="62" y1="486.5" x2="658" y2="486.5"/>
+      <text class="k" x="62" y="514">safe, idempotent</text>
+      <text class="v mono" x="190" y="514">neither</text>
+      <text class="g-hl" x="390" y="514">each one may create a record</text>
+      <text class="k" x="62" y="539">so</text>
+      <text class="v mono" x="190" y="539">no automatic retry</text>
+      <text class="g-hl" x="390" y="539">a resend can make a second order</text>
+      <text class="k" x="62" y="564">fix</text>
+      <text class="v mono" x="190" y="564">an idempotency key</text>
+      <text class="g" x="390" y="564">lets the server spot the duplicate</text>
+    </g>
+    <g id="rmm-i-detail-put-one" class="detail-card">
+      <rect class="card" x="40.5" y="438.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M155 439.5 L164 429.5 L173 439.5 Z"/>
+      <path class="card" d="M155 438.5 L164 429.5 L173 438.5" fill="none"/>
+      <text class="c-t" x="62" y="470">PUT /api/orders/42</text>
+      <text class="c-m mono" x="658" y="470" text-anchor="end">replace order 42</text>
+      <line class="rule-l" x1="62" y1="486.5" x2="658" y2="486.5"/>
+      <text class="k" x="62" y="514">idempotent</text>
+      <text class="v mono" x="190" y="514">yes</text>
+      <text class="g" x="390" y="514">twice leaves the same state</text>
+      <text class="k" x="62" y="539">so</text>
+      <text class="v mono" x="190" y="539">a retry is harmless</text>
+      <text class="g-hl" x="390" y="539">after a timeout, resend</text>
+    </g>
+    <g id="rmm-i-detail-patch-one" class="detail-card">
+      <rect class="card" x="40.5" y="438.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M155 439.5 L164 429.5 L173 439.5 Z"/>
+      <path class="card" d="M155 438.5 L164 429.5 L173 438.5" fill="none"/>
+      <text class="c-t" x="62" y="470">PATCH /api/orders/42</text>
+      <text class="c-m mono" x="658" y="470" text-anchor="end">modify order 42</text>
+      <line class="rule-l" x1="62" y1="486.5" x2="658" y2="486.5"/>
+      <text class="k" x="62" y="514">idempotent</text>
+      <text class="v mono" x="190" y="514">not guaranteed</text>
+      <text class="g-hl" x="390" y="514">"add 1" twice adds 2</text>
+      <text class="k" x="62" y="539">so</text>
+      <text class="v mono" x="190" y="539">treat it like POST</text>
+      <text class="g" x="390" y="539">no automatic retry</text>
+    </g>
+    <g id="rmm-i-detail-delete-one" class="detail-card">
+      <rect class="card" x="40.5" y="438.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M155 439.5 L164 429.5 L173 439.5 Z"/>
+      <path class="card" d="M155 438.5 L164 429.5 L173 438.5" fill="none"/>
+      <text class="c-t" x="62" y="470">DELETE /api/orders/42</text>
+      <text class="c-m mono" x="658" y="470" text-anchor="end">delete order 42</text>
+      <line class="rule-l" x1="62" y1="486.5" x2="658" y2="486.5"/>
+      <text class="k" x="62" y="514">idempotent</text>
+      <text class="v mono" x="190" y="514">yes</text>
+      <text class="g" x="390" y="514">gone once is gone twice</text>
+      <text class="k" x="62" y="539">safe</text>
+      <text class="v mono" x="190" y="539">no</text>
+      <text class="g-hl" x="390" y="539">which is why it is never a GET</text>
+    </g>
+  </g>
+</svg>

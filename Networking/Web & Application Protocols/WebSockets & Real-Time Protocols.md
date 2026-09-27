@@ -6,6 +6,7 @@ tags:
   - cyber/networking/appproto
   - type/concept
   - difficulty/medium
+visual-verified: 2026-09-27
 Domain:
   - "[[Web & Application Protocols]]"
 Color: "#42D4F4"
@@ -41,20 +42,8 @@ The real solution is to stop using request/response and open a **persistent, bid
 
 **WebSocket** establishes a full-duplex connection that begins as an ordinary HTTP request and then *upgrades* into something else entirely.
 
-```mermaid
-sequenceDiagram
-    participant C as Client
-    participant S as Server
-    C->>S: GET /chat HTTP/1.1 + Upgrade: websocket + Sec-WebSocket-Key
-    Note over S: Agrees to switch protocols
-    S-->>C: 101 Switching Protocols + Sec-WebSocket-Accept
-    Note over C,S: The connection is no longer HTTP — it is a WebSocket
-    C->>S: frame: "hello"
-    S->>C: frame: "welcome"
-    S->>C: frame: "notification" (server pushes, unprompted)
-    C->>S: frame: "ack"
-    Note over C,S: Either side sends any time until close
-```
+![[websocket-upgrade.svg|WS-014 opens a WebSocket to track.meridian.test/chat through the edge. It sends one HTTP request, a GET with Upgrade: websocket, which the edge WAF inspects like any request. The server answers 101 Switching Protocols with Sec-WebSocket-Accept s3pPLMBiTxaQ9kYGzzhZRbK+xOo=. From then on the connection carries WebSocket frames in either direction — welcome, hello, notification, ack — and none of them is an HTTP request, so the WAF, which saw the GET, sees none of them.]]
+*One HTTP request, then a channel. The WAF lane ends at the 101: every frame after it passes a point that per-request controls never reach.*
 
 The handshake is the clever part. The client sends a normal HTTP GET with `Upgrade: websocket` and a random `Sec-WebSocket-Key`. The server responds with **101 Switching Protocols** — the one status code that means "we are abandoning HTTP on this connection." From that point the same TCP (or TLS) connection carries WebSocket **frames**, not HTTP messages, and either side may send at any time.
 

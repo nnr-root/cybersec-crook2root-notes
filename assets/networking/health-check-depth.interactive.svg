@@ -1,0 +1,249 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 658" width="720" height="658"
+     role="group" aria-labelledby="hcd-i-title hcd-i-desc" data-c2r-asset="health-check-depth">
+  <title id="hcd-i-title">Health-check depth: three check designs against two failures</title>
+  <desc id="hcd-i-desc">Three backends share one database. Two failures: backend-2's application returns 500 while its port still answers, and the shared database slows to four seconds per query. A TCP-connect check keeps all three backends in rotation when backend-2 is broken, so one request in three fails, and keeps all three when the database is slow, so the service is slow but serving. A deep check that queries the database removes backend-2 correctly, but when the database slows past its two-second timeout every backend fails at once and the balancer returns 503 to everyone: a slow dependency becomes a total outage. A deep check of each backend's own path, reporting the database instead of gating on it, removes backend-2 and keeps serving through the slow database.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .node        { cursor: pointer; outline: none; transition: opacity 160ms ease; }
+    .node .hl    { transition: stroke 160ms ease, fill-opacity 160ms ease; }
+    .detail-card { opacity: 0; pointer-events: none; transition: opacity 160ms ease; }
+    .card   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-accent, #E8B04C); stroke-opacity: 0.45; stroke-width: 1; }
+    .notch  { fill: var(--c2r-surface, #1B2026); }
+    .k      { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; }
+    .v      { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; }
+    .g      { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .g-hl   { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 500; }
+    .c-t    { fill: var(--c2r-text, #E6E8EE); font-size: 14px; font-weight: 600; }
+    .c-m    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .rule-l { stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .idle   { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; }
+    @media (prefers-reduced-motion: reduce) { .node, .node .hl, .detail-card { transition: none; } }
+    .hd      { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ok      { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .bad     { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.14; stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.5; }
+    .in      { fill: var(--c2r-text-soft, #C9CED6); }
+    .out     { fill: none; stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1.25; stroke-dasharray: 2 2; }
+    .brk     { fill: var(--c2r-accent, #E8B04C); }
+    .col-h   { fill: var(--c2r-text, #E6E8EE); font-size: 12px; font-weight: 600; }
+    .col-q   { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .r-n     { fill: var(--c2r-text, #E6E8EE); font-size: 12px; font-weight: 600; }
+    .r-q     { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .o-t     { fill: var(--c2r-text, #E6E8EE); font-size: 12px; font-weight: 600; }
+    .o-ta    { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .o-q     { fill: var(--c2r-text-soft, #C9CED6); font-size: 10.5px; }
+    .pip-l   { fill: var(--c2r-muted, #9BA3AF); font-size: 9.5px; }
+    .read    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .read-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+    .node:hover .hl,
+    svg:not(:has(.node:hover)) .node:focus .hl,
+    svg[data-active="tcp-app"] #hcd-i-node-tcp-app .hl,
+    svg[data-active="deep-db"] #hcd-i-node-deep-db .hl,
+    svg[data-active="local-app"] #hcd-i-node-local-app .hl,
+    svg[data-active="local-db"] #hcd-i-node-local-db .hl { stroke: var(--c2r-accent, #E8B04C); }
+    svg:has(.node:hover) .node:not(:hover),
+    svg:not(:has(.node:hover)):has(.node:focus) .node:not(:focus),
+    svg[data-active] .node { opacity: 0.55; }
+    svg[data-active="tcp-app"] #hcd-i-node-tcp-app, svg[data-active="deep-db"] #hcd-i-node-deep-db, svg[data-active="local-app"] #hcd-i-node-local-app, svg[data-active="local-db"] #hcd-i-node-local-db { opacity: 1; }
+    svg:has(#hcd-i-node-tcp-app:hover) #hcd-i-detail-tcp-app,
+    svg:not(:has(.node:hover)):has(#hcd-i-node-tcp-app:focus) #hcd-i-detail-tcp-app,
+    svg[data-active="tcp-app"] #hcd-i-detail-tcp-app,
+    svg:has(#hcd-i-node-deep-db:hover) #hcd-i-detail-deep-db,
+    svg:not(:has(.node:hover)):has(#hcd-i-node-deep-db:focus) #hcd-i-detail-deep-db,
+    svg[data-active="deep-db"] #hcd-i-detail-deep-db,
+    svg:has(#hcd-i-node-local-app:hover) #hcd-i-detail-local-app,
+    svg:not(:has(.node:hover)):has(#hcd-i-node-local-app:focus) #hcd-i-detail-local-app,
+    svg[data-active="local-app"] #hcd-i-detail-local-app,
+    svg:has(#hcd-i-node-local-db:hover) #hcd-i-detail-local-db,
+    svg:not(:has(.node:hover)):has(#hcd-i-node-local-db:focus) #hcd-i-detail-local-db,
+    svg[data-active="local-db"] #hcd-i-detail-local-db { opacity: 1; }
+    #hcd-i-idle { transition: opacity 160ms ease; }
+    svg:has(.node:hover) #hcd-i-idle, svg:has(.node:focus) #hcd-i-idle, svg[data-active] #hcd-i-idle { opacity: 0; }
+    
+  ]]></style>
+  <rect class="bg" width="720" height="658" rx="8"/>
+  <text class="title" x="40" y="42">How deep should a health check go? <tspan class="sub" dx="8">three designs, two failures</tspan></text>
+  <text class="col-h" x="360" y="96" text-anchor="middle">backend-2's app is broken</text>
+  <text class="col-q" x="360" y="111" text-anchor="middle">port open · requests return 500</text>
+  <text class="col-h" x="576" y="96" text-anchor="middle">the shared database is slow</text>
+  <text class="col-q" x="576" y="111" text-anchor="middle">4 s per query · slow, not down</text>
+  <rect class="hd" x="40.5" y="126.5" width="203" height="75" rx="6"/>
+  <text class="r-n" x="54" y="156">TCP connect</text>
+  <text class="r-q" x="54" y="173">does the port answer?</text>
+  <g id="hcd-i-node-tcp-app" class="node" tabindex="0" aria-label="TCP connect · broken app, the note&#x27;s &quot;too shallow&quot;" aria-describedby="hcd-i-detail-tcp-app">
+    <rect class="bad hl" x="258.5" y="126.5" width="203" height="75" rx="6"/>
+    <circle class="in" cx="320" cy="144" r="6"/>
+    <text class="pip-l mono" x="320" y="162" text-anchor="middle">1</text>
+    <circle class="brk" cx="360" cy="144" r="6"/>
+    <text class="pip-l mono" x="360" y="162" text-anchor="middle">2</text>
+    <circle class="in" cx="400" cy="144" r="6"/>
+    <text class="pip-l mono" x="400" y="162" text-anchor="middle">3</text>
+    <text class="o-ta" x="360" y="178" text-anchor="middle">1 in 3 requests fail</text>
+    <text class="o-q" x="360" y="192" text-anchor="middle">backend-2 kept: its 500s reach users</text>
+  </g>
+  <g id="hcd-i-c-tcp-db">
+    <rect class="ok hl" x="474.5" y="126.5" width="203" height="75" rx="6"/>
+    <circle class="in" cx="536" cy="144" r="6"/>
+    <text class="pip-l mono" x="536" y="162" text-anchor="middle">1</text>
+    <circle class="in" cx="576" cy="144" r="6"/>
+    <text class="pip-l mono" x="576" y="162" text-anchor="middle">2</text>
+    <circle class="in" cx="616" cy="144" r="6"/>
+    <text class="pip-l mono" x="616" y="162" text-anchor="middle">3</text>
+    <text class="o-t" x="576" y="178" text-anchor="middle">slow, but serving</text>
+    <text class="o-q" x="576" y="192" text-anchor="middle">every request waits on the database</text>
+  </g>
+  <rect class="hd" x="40.5" y="212.5" width="203" height="75" rx="6"/>
+  <text class="r-n" x="54" y="242">deep, through the database</text>
+  <text class="r-q" x="54" y="259">a real query on every probe</text>
+  <g id="hcd-i-c-deep-app">
+    <rect class="ok hl" x="258.5" y="212.5" width="203" height="75" rx="6"/>
+    <circle class="in" cx="320" cy="230" r="6"/>
+    <text class="pip-l mono" x="320" y="248" text-anchor="middle">1</text>
+    <circle class="out" cx="360" cy="230" r="6"/>
+    <text class="pip-l mono" x="360" y="248" text-anchor="middle">2</text>
+    <circle class="in" cx="400" cy="230" r="6"/>
+    <text class="pip-l mono" x="400" y="248" text-anchor="middle">3</text>
+    <text class="o-t" x="360" y="264" text-anchor="middle">serving</text>
+    <text class="o-q" x="360" y="278" text-anchor="middle">1 removed, the rest carry the load</text>
+  </g>
+  <g id="hcd-i-node-deep-db" class="node" tabindex="0" aria-label="Deep via database · slow database, the note&#x27;s &quot;too deep, and shared&quot;" aria-describedby="hcd-i-detail-deep-db">
+    <rect class="bad hl" x="474.5" y="212.5" width="203" height="75" rx="6"/>
+    <circle class="out" cx="536" cy="230" r="6"/>
+    <text class="pip-l mono" x="536" y="248" text-anchor="middle">1</text>
+    <circle class="out" cx="576" cy="230" r="6"/>
+    <text class="pip-l mono" x="576" y="248" text-anchor="middle">2</text>
+    <circle class="out" cx="616" cy="230" r="6"/>
+    <text class="pip-l mono" x="616" y="248" text-anchor="middle">3</text>
+    <text class="o-ta" x="576" y="264" text-anchor="middle">total outage</text>
+    <text class="o-q" x="576" y="278" text-anchor="middle">503 to every user</text>
+  </g>
+  <rect class="hd" x="40.5" y="298.5" width="203" height="75" rx="6"/>
+  <text class="r-n" x="54" y="328">deep, the backend's own path</text>
+  <text class="r-q" x="54" y="345">reports the database only</text>
+  <g id="hcd-i-node-local-app" class="node" tabindex="0" aria-label="Own-path check · broken app, the note&#x27;s rule" aria-describedby="hcd-i-detail-local-app">
+    <rect class="ok hl" x="258.5" y="298.5" width="203" height="75" rx="6"/>
+    <circle class="in" cx="320" cy="316" r="6"/>
+    <text class="pip-l mono" x="320" y="334" text-anchor="middle">1</text>
+    <circle class="out" cx="360" cy="316" r="6"/>
+    <text class="pip-l mono" x="360" y="334" text-anchor="middle">2</text>
+    <circle class="in" cx="400" cy="316" r="6"/>
+    <text class="pip-l mono" x="400" y="334" text-anchor="middle">3</text>
+    <text class="o-t" x="360" y="350" text-anchor="middle">serving</text>
+    <text class="o-q" x="360" y="364" text-anchor="middle">1 removed, the rest carry the load</text>
+  </g>
+  <g id="hcd-i-node-local-db" class="node" tabindex="0" aria-label="Own-path check · slow database, the note&#x27;s rule" aria-describedby="hcd-i-detail-local-db">
+    <rect class="ok hl" x="474.5" y="298.5" width="203" height="75" rx="6"/>
+    <circle class="in" cx="536" cy="316" r="6"/>
+    <text class="pip-l mono" x="536" y="334" text-anchor="middle">1</text>
+    <circle class="in" cx="576" cy="316" r="6"/>
+    <text class="pip-l mono" x="576" y="334" text-anchor="middle">2</text>
+    <circle class="in" cx="616" cy="316" r="6"/>
+    <text class="pip-l mono" x="616" y="334" text-anchor="middle">3</text>
+    <text class="o-t" x="576" y="350" text-anchor="middle">slow, but serving</text>
+    <text class="o-q" x="576" y="364" text-anchor="middle">every request waits on the database</text>
+  </g>
+  <circle class="in" cx="48" cy="394" r="5"/>
+  <text class="col-q" x="58" y="398">in rotation</text>
+  <circle class="brk" cx="140" cy="394" r="5"/>
+  <text class="col-q" x="150" y="398">in rotation, but broken</text>
+  <circle class="out" cx="296" cy="394" r="5"/>
+  <text class="col-q" x="306" y="398">removed</text>
+  <text class="read" x="40" y="434"><tspan class="read-a">Too shallow keeps the broken; too deep, and shared, removes everyone. </tspan></text>
+  <text class="read" x="40" y="454">Test what this backend is responsible for, and report a shared dependency instead of withdrawing over it.</text>
+  <text id="hcd-i-idle" class="idle" x="360" y="567" text-anchor="middle">Hover a cell, or Tab to it, to see why that design behaves as it does.</text>
+  <g id="hcd-i-cards">
+    <g id="hcd-i-detail-tcp-app" class="detail-card">
+      <rect class="card" x="40.5" y="488.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M351 489.5 L360 479.5 L369 489.5 Z"/>
+      <path class="card" d="M351 488.5 L360 479.5 L369 488.5" fill="none"/>
+      <text class="c-t" x="62" y="520">TCP connect · broken app</text>
+      <text class="c-m mono" x="658" y="520" text-anchor="end">the note's "too shallow"</text>
+      <line class="rule-l" x1="62" y1="536.5" x2="658" y2="536.5"/>
+      <text class="k" x="62" y="564">probe</text>
+      <text class="v mono" x="190" y="564">the port answers</text>
+      <text class="g" x="390" y="564">so backend-2 passes</text>
+      <text class="k" x="62" y="589">result</text>
+      <text class="v mono" x="190" y="589">1 in 3 requests fail</text>
+      <text class="g-hl" x="390" y="589">users get backend-2's 500s</text>
+      <text class="k" x="62" y="614">dashboards</text>
+      <text class="v mono" x="190" y="614">all green</text>
+      <text class="g-hl" x="390" y="614">only the error rate tells</text>
+    </g>
+    <g id="hcd-i-detail-deep-db" class="detail-card">
+      <rect class="card" x="40.5" y="488.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M567 489.5 L576 479.5 L585 489.5 Z"/>
+      <path class="card" d="M567 488.5 L576 479.5 L585 488.5" fill="none"/>
+      <text class="c-t" x="62" y="520">Deep via database · slow database</text>
+      <text class="c-m mono" x="658" y="520" text-anchor="end">the note's "too deep, and shared"</text>
+      <line class="rule-l" x1="62" y1="536.5" x2="658" y2="536.5"/>
+      <text class="k" x="62" y="564">probe</text>
+      <text class="v mono" x="190" y="564">4 s query, 2 s timeout</text>
+      <text class="g-hl" x="390" y="564">every backend fails together</text>
+      <text class="k" x="62" y="589">result</text>
+      <text class="v mono" x="190" y="589">no healthy backends</text>
+      <text class="g-hl" x="390" y="589">503 to everyone</text>
+      <text class="k" x="62" y="614">recovery</text>
+      <text class="v mono" x="190" y="614">needs a human</text>
+      <text class="g" x="390" y="614">no traffic flows to prove health</text>
+    </g>
+    <g id="hcd-i-detail-local-app" class="detail-card">
+      <rect class="card" x="40.5" y="488.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M351 489.5 L360 479.5 L369 489.5 Z"/>
+      <path class="card" d="M351 488.5 L360 479.5 L369 488.5" fill="none"/>
+      <text class="c-t" x="62" y="520">Own-path check · broken app</text>
+      <text class="c-m mono" x="658" y="520" text-anchor="end">the note's rule</text>
+      <line class="rule-l" x1="62" y1="536.5" x2="658" y2="536.5"/>
+      <text class="k" x="62" y="564">probe</text>
+      <text class="v mono" x="190" y="564">backend-2's own path fails</text>
+      <text class="g" x="390" y="564">so it is removed</text>
+      <text class="k" x="62" y="589">result</text>
+      <text class="v mono" x="190" y="589">serving</text>
+      <text class="g" x="390" y="589">the other two carry the load</text>
+    </g>
+    <g id="hcd-i-detail-local-db" class="detail-card">
+      <rect class="card" x="40.5" y="488.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M567 489.5 L576 479.5 L585 489.5 Z"/>
+      <path class="card" d="M567 488.5 L576 479.5 L585 488.5" fill="none"/>
+      <text class="c-t" x="62" y="520">Own-path check · slow database</text>
+      <text class="c-m mono" x="658" y="520" text-anchor="end">the note's rule</text>
+      <line class="rule-l" x1="62" y1="536.5" x2="658" y2="536.5"/>
+      <text class="k" x="62" y="564">probe</text>
+      <text class="v mono" x="190" y="564">each backend's path passes</text>
+      <text class="g-hl" x="390" y="564">the database is reported, not gated</text>
+      <text class="k" x="62" y="589">result</text>
+      <text class="v mono" x="190" y="589">slow, but serving</text>
+      <text class="g" x="390" y="589">a degradation, not an outage</text>
+    </g>
+  </g>
+</svg>

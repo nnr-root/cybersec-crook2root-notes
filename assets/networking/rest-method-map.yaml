@@ -1,0 +1,51 @@
+# Sidecar for assets/networking/rest-method-map.svg
+# Schema: docs/templates/Crook2Root Style Bible.md → "Asset sidecars"
+# Written by rest-method-map.py: edit the generator, not this file.
+
+slug: rest-method-map
+title: "REST routes and method promises: what caches and retries may do with each call"
+tier: 2
+kind: diagram
+treatment: static (note) + interactive (website)
+archetype: E
+status: draft
+created: 2026-09-27
+author: Claude (Crook2Root design system)
+files:
+  - path: assets/networking/rest-method-map.svg
+    variant: static
+    viewbox: 0 0 720 430
+  - path: assets/networking/rest-method-map.interactive.svg
+    variant: interactive
+    viewbox: 0 0 720 608
+  - path: assets/networking/rest-method-map.py
+    variant: source
+
+style:
+  tokens: docs/templates/c2r-tokens.css
+  shared: docs/scripts/c2rkit.py
+  territory_default: foundations
+  accent_only: true
+  glow: false
+  narrow_variant: "not needed: drawn at 720 px, the note column"
+  emphasis: "POST and PATCH, the two routes nothing may repeat on its own"
+  resting_frame: all six routes with both properties (static asset)
+
+used_in:
+  - note: "Networking/Web & Application Protocols/REST & Modern API Transport.md"
+
+accessibility:
+  static:
+    title_id: rmm-s-title
+    desc_id: rmm-s-desc
+  interactive:
+    title_id: rmm-i-title
+    desc_id: rmm-i-desc
+    fields: "five of the six routes, keyboard focusable"
+
+facts:
+  source: "the note's six routes; the method table in HTTP Fundamentals"
+  rule: "safe: a cache may store and replay; idempotent: a client or proxy may retry"
+  verified: "The generator reads the routes from this note and the properties from HTTP Fundamentals, asserts GET safe and idempotent and DELETE idempotent, and that only POST and PATCH may never be repeated automatically."
+
+regenerate: "python3 assets/networking/rest-method-map.py && python3 docs/scripts/svg-lint.py assets/networking/rest-method-map.svg assets/networking/rest-method-map.interactive.svg"

@@ -1,0 +1,266 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 722" width="720" height="722"
+     role="group" aria-labelledby="ws-i-title ws-i-desc" data-c2r-asset="websocket-upgrade">
+  <title id="ws-i-title">The WebSocket upgrade: one HTTP request, then frames a per-request control never sees</title>
+  <desc id="ws-i-desc">WS-014 opens a WebSocket to track.meridian.test/chat through the edge. It sends one HTTP request — GET with Upgrade: websocket and a Sec-WebSocket-Key — which the edge WAF inspects like any request. The server replies 101 Switching Protocols with Sec-WebSocket-Accept s3pPLMBiTxaQ9kYGzzhZRbK+xOo=, computed by appending RFC 6455's fixed GUID to the client key, taking SHA-1 and base64-encoding it. From the 101 onward the connection carries WebSocket frames, not HTTP requests: welcome, hello, notification, ack, and thousands more, in either direction, for as long as the connection lives. None of them is a new HTTP request, so a control that inspects requests saw the one handshake and nothing since. Validation has to move into the message handler.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .node        { cursor: pointer; outline: none; transition: opacity 160ms ease; }
+    .node .hl    { transition: stroke 160ms ease, fill-opacity 160ms ease; }
+    .detail-card { opacity: 0; pointer-events: none; transition: opacity 160ms ease; }
+    .card   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-accent, #E8B04C); stroke-opacity: 0.45; stroke-width: 1; }
+    .notch  { fill: var(--c2r-surface, #1B2026); }
+    .k      { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; }
+    .v      { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; }
+    .g      { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .g-hl   { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 500; }
+    .c-t    { fill: var(--c2r-text, #E6E8EE); font-size: 14px; font-weight: 600; }
+    .c-m    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .rule-l { stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .idle   { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; }
+    @media (prefers-reduced-motion: reduce) { .node, .node .hl, .detail-card { transition: none; } }
+    .lane    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1.5; }
+    .lane-w  { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .end     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .waf     { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; stroke: var(--c2r-accent, #E8B04C); stroke-width: 1; }
+    .http    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.5; }
+    .http-h  { fill: var(--c2r-accent, #E8B04C); }
+    .frame   { stroke: var(--c2r-text-soft, #C9CED6); stroke-width: 1.5; }
+    .frame-h { fill: var(--c2r-text-soft, #C9CED6); }
+    .e-n     { fill: var(--c2r-text, #E6E8EE); font-size: 12px; font-weight: 600; }
+    .e-a     { fill: var(--c2r-muted, #9BA3AF); font-size: 10px; }
+    .s-h     { fill: var(--c2r-accent, #E8B04C); font-size: 11px; font-weight: 600; }
+    .s-f     { fill: var(--c2r-text-soft, #C9CED6); font-size: 11px; }
+    .s-t     { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .band101 { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.10; }
+    .b-t     { fill: var(--c2r-accent, #E8B04C); font-size: 11px; font-weight: 600; }
+    .insp    { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .insp-t  { fill: var(--c2r-text, #E6E8EE); font-size: 10.5px; font-weight: 600; }
+    .insp-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 10px; }
+    .acc-t   { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .read    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .read-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+    .node:hover .hl,
+    svg:not(:has(.node:hover)) .node:focus .hl,
+    svg[data-active="e-c"] #ws-i-node-e-c .hl,
+    svg[data-active="s-get"] #ws-i-node-s-get .hl,
+    svg[data-active="s-switch"] #ws-i-node-s-switch .hl,
+    svg[data-active="s-f1"] #ws-i-node-s-f1 .hl,
+    svg[data-active="e-w"] #ws-i-node-e-w .hl { stroke: var(--c2r-accent, #E8B04C); }
+    svg:has(.node:hover) .node:not(:hover),
+    svg:not(:has(.node:hover)):has(.node:focus) .node:not(:focus),
+    svg[data-active] .node { opacity: 0.55; }
+    svg[data-active="e-c"] #ws-i-node-e-c, svg[data-active="s-get"] #ws-i-node-s-get, svg[data-active="s-switch"] #ws-i-node-s-switch, svg[data-active="s-f1"] #ws-i-node-s-f1, svg[data-active="e-w"] #ws-i-node-e-w { opacity: 1; }
+    svg:has(#ws-i-node-e-c:hover) #ws-i-detail-e-c,
+    svg:not(:has(.node:hover)):has(#ws-i-node-e-c:focus) #ws-i-detail-e-c,
+    svg[data-active="e-c"] #ws-i-detail-e-c,
+    svg:has(#ws-i-node-s-get:hover) #ws-i-detail-s-get,
+    svg:not(:has(.node:hover)):has(#ws-i-node-s-get:focus) #ws-i-detail-s-get,
+    svg[data-active="s-get"] #ws-i-detail-s-get,
+    svg:has(#ws-i-node-s-switch:hover) #ws-i-detail-s-switch,
+    svg:not(:has(.node:hover)):has(#ws-i-node-s-switch:focus) #ws-i-detail-s-switch,
+    svg[data-active="s-switch"] #ws-i-detail-s-switch,
+    svg:has(#ws-i-node-s-f1:hover) #ws-i-detail-s-f1,
+    svg:not(:has(.node:hover)):has(#ws-i-node-s-f1:focus) #ws-i-detail-s-f1,
+    svg[data-active="s-f1"] #ws-i-detail-s-f1,
+    svg:has(#ws-i-node-e-w:hover) #ws-i-detail-e-w,
+    svg:not(:has(.node:hover)):has(#ws-i-node-e-w:focus) #ws-i-detail-e-w,
+    svg[data-active="e-w"] #ws-i-detail-e-w { opacity: 1; }
+    #ws-i-idle { transition: opacity 160ms ease; }
+    svg:has(.node:hover) #ws-i-idle, svg:has(.node:focus) #ws-i-idle, svg[data-active] #ws-i-idle { opacity: 0; }
+    
+    .hit { fill: transparent; }
+  ]]></style>
+  <rect class="bg" width="720" height="722" rx="8"/>
+  <text class="title" x="40" y="42">One request, then a channel <tspan class="sub" dx="8">the 101 is where HTTP ends</tspan></text>
+  <rect class="band101" x="40" y="252" width="639" height="190" rx="6"/>
+  <text class="b-t" x="468.0" y="270" text-anchor="middle">after the 101: WebSocket frames — not HTTP requests</text>
+  <g id="ws-i-node-e-c" class="node" tabindex="0" aria-label="WS-014, the client" aria-describedby="ws-i-detail-e-c">
+    <rect class="end hl" x="72.5" y="77.5" width="95" height="34" rx="6"/>
+    <text class="e-n" x="120" y="94" text-anchor="middle">WS-014</text>
+    <text class="e-a" x="120" y="107" text-anchor="middle">client</text>
+  </g>
+  <g id="ws-i-node-e-w" class="node" tabindex="0" aria-label="edge WAF, per-request checks" aria-describedby="ws-i-detail-e-w">
+    <rect class="waf hl" x="240.5" y="77.5" width="119" height="34" rx="6"/>
+    <text class="e-n" x="300" y="94" text-anchor="middle">edge WAF</text>
+    <text class="e-a" x="300" y="107" text-anchor="middle">per-request checks</text>
+  </g>
+  <g id="ws-i-e-s">
+    <rect class="end hl" x="588.5" y="77.5" width="95" height="34" rx="6"/>
+    <text class="e-n" x="636" y="94" text-anchor="middle">APP01</text>
+    <text class="e-a" x="636" y="107" text-anchor="middle">the app</text>
+  </g>
+  <line class="lane" x1="120" y1="113" x2="120" y2="252"/>
+  <line class="lane-w" x1="120" y1="252" x2="120" y2="442"/>
+  <line class="lane" x1="636" y1="113" x2="636" y2="252"/>
+  <line class="lane-w" x1="636" y1="252" x2="636" y2="442"/>
+  <line class="lane" x1="300" y1="113" x2="300" y2="228"/>
+  <g>
+    <g id="ws-i-node-s-get" class="node" tabindex="0" aria-label="The handshake, GET /chat · Upgrade: websocket" aria-describedby="ws-i-detail-s-get">
+    <rect class="hit" x="318" y="148" width="300" height="34"/>
+    <line class="http" x1="123" y1="170" x2="627" y2="170"/>
+    <path class="http-h" d="M634 170 l-9 -4.5 v9 z"/>
+    <text class="s-h mono" x="468.0" y="162" text-anchor="middle">GET /chat  Upgrade: websocket</text>
+    <circle class="http-h" cx="300" cy="170" r="4"/>
+    <text class="insp-q" x="292" y="186" text-anchor="end">inspected here</text>
+    </g>
+  </g>
+  <g>
+    <g id="ws-i-node-s-switch" class="node" tabindex="0" aria-label="101 Switching Protocols, Accept: s3pPLMBiTxaQ9kYGzzhZRbK+xOo=" aria-describedby="ws-i-detail-s-switch">
+    <rect class="hit" x="308" y="198" width="320" height="44"/>
+    <line class="http" x1="633" y1="220" x2="129" y2="220"/>
+    <path class="http-h" d="M122 220 l9 -4.5 v9 z"/>
+    <text class="s-h" x="468.0" y="212" text-anchor="middle">101 Switching Protocols</text>
+    <text class="insp-q mono" x="468.0" y="236" text-anchor="middle">Sec-WebSocket-Accept: s3pPLMBiTxaQ9kYGzzhZRbK+xOo=</text>
+    </g>
+  </g>
+  <g>
+    <g id="ws-i-node-s-f1" class="node" tabindex="0" aria-label="A frame, after the 101" aria-describedby="ws-i-detail-s-f1">
+    <rect class="hit" x="318" y="278" width="300" height="34"/>
+    <line class="frame" x1="633" y1="300" x2="129" y2="300"/>
+    <path class="frame-h" d="M122 300 l9 -4.5 v9 z"/>
+    <text class="s-f mono" x="468.0" y="292" text-anchor="middle">frame · welcome</text>
+    </g>
+  </g>
+  <g>
+    <g id="ws-i-s-f2">
+    <line class="frame" x1="123" y1="342" x2="627" y2="342"/>
+    <path class="frame-h" d="M634 342 l-9 -4.5 v9 z"/>
+    <text class="s-f mono" x="468.0" y="334" text-anchor="middle">frame · hello</text>
+    </g>
+  </g>
+  <g>
+    <g id="ws-i-s-f3">
+    <line class="frame" x1="633" y1="384" x2="129" y2="384"/>
+    <path class="frame-h" d="M122 384 l9 -4.5 v9 z"/>
+    <text class="s-f mono" x="468.0" y="376" text-anchor="middle">frame · notification</text>
+    </g>
+  </g>
+  <g>
+    <g id="ws-i-s-f4">
+    <line class="frame" x1="123" y1="426" x2="627" y2="426"/>
+    <path class="frame-h" d="M634 426 l-9 -4.5 v9 z"/>
+    <text class="s-f mono" x="468.0" y="418" text-anchor="middle">frame · ack</text>
+    </g>
+  </g>
+  <g>
+    <text class="read" x="40" y="472"><tspan class="read-a">The doorway was checked; nothing that came through it is. </tspan></text>
+    <text class="read" x="40" y="492">Every frame is fresh untrusted input, so each must be validated where it arrives — in the handler.</text>
+  </g>
+  <text id="ws-i-idle" class="idle" x="360" y="618" text-anchor="middle">Hover a step or an endpoint, or Tab to it, to see what each control can inspect.</text>
+  <g id="ws-i-cards">
+    <g id="ws-i-detail-e-c" class="detail-card">
+      <rect class="card" x="40.5" y="526.5" width="639" height="175" rx="8"/>
+      <path class="notch" d="M111 527.5 L120 517.5 L129 527.5 Z"/>
+      <path class="card" d="M111 526.5 L120 517.5 L129 526.5" fill="none"/>
+      <text class="c-t" x="62" y="558">WS-014</text>
+      <text class="c-m mono" x="658" y="558" text-anchor="end">the client</text>
+      <line class="rule-l" x1="62" y1="574.5" x2="658" y2="574.5"/>
+      <text class="k" x="62" y="602">sends</text>
+      <text class="v mono" x="190" y="602">one GET with Upgrade</text>
+      <text class="g" x="390" y="602">and a random Sec-WebSocket-Key</text>
+      <text class="k" x="62" y="627">then</text>
+      <text class="v mono" x="190" y="627">frames</text>
+      <text class="g-hl" x="390" y="627">hello, ack — not requests</text>
+    </g>
+    <g id="ws-i-detail-s-get" class="detail-card">
+      <rect class="card" x="40.5" y="526.5" width="639" height="175" rx="8"/>
+      <path class="notch" d="M459 527.5 L468 517.5 L477 527.5 Z"/>
+      <path class="card" d="M459 526.5 L468 517.5 L477 526.5" fill="none"/>
+      <text class="c-t" x="62" y="558">The handshake</text>
+      <text class="c-m mono" x="658" y="558" text-anchor="end">GET /chat · Upgrade: websocket</text>
+      <line class="rule-l" x1="62" y1="574.5" x2="658" y2="574.5"/>
+      <text class="k" x="62" y="602">is</text>
+      <text class="v mono" x="190" y="602">an ordinary HTTP request</text>
+      <text class="g-hl" x="390" y="602">cookies attach automatically</text>
+      <text class="k" x="62" y="627">so</text>
+      <text class="v mono" x="190" y="627">the WAF inspects it</text>
+      <text class="g" x="390" y="627">origin should be checked here</text>
+      <text class="k" x="62" y="652">carries</text>
+      <text class="v mono" x="190" y="652">Sec-WebSocket-Key</text>
+      <text class="g" x="390" y="652">a random client nonce</text>
+    </g>
+    <g id="ws-i-detail-s-switch" class="detail-card">
+      <rect class="card" x="40.5" y="526.5" width="639" height="175" rx="8"/>
+      <path class="notch" d="M459 527.5 L468 517.5 L477 527.5 Z"/>
+      <path class="card" d="M459 526.5 L468 517.5 L477 526.5" fill="none"/>
+      <text class="c-t" x="62" y="558">101 Switching Protocols</text>
+      <text class="c-m mono" x="658" y="558" text-anchor="end">Accept: s3pPLMBiTxaQ9kYGzzhZRbK+xOo=</text>
+      <line class="rule-l" x1="62" y1="574.5" x2="658" y2="574.5"/>
+      <text class="k" x="62" y="602">means</text>
+      <text class="v mono" x="190" y="602">HTTP ends here</text>
+      <text class="g-hl" x="390" y="602">the one status code that says so</text>
+      <text class="k" x="62" y="627">Accept</text>
+      <text class="v mono" x="190" y="627">SHA-1(key + GUID)</text>
+      <text class="g" x="390" y="627">base64; proves the server understood</text>
+      <text class="k" x="62" y="652">not</text>
+      <text class="v mono" x="190" y="652">a security check</text>
+      <text class="g" x="390" y="652">the GUID is public, the key is not</text>
+    </g>
+    <g id="ws-i-detail-s-f1" class="detail-card">
+      <rect class="card" x="40.5" y="526.5" width="639" height="175" rx="8"/>
+      <path class="notch" d="M459 527.5 L468 517.5 L477 527.5 Z"/>
+      <path class="card" d="M459 526.5 L468 517.5 L477 526.5" fill="none"/>
+      <text class="c-t" x="62" y="558">A frame</text>
+      <text class="c-m mono" x="658" y="558" text-anchor="end">after the 101</text>
+      <line class="rule-l" x1="62" y1="574.5" x2="658" y2="574.5"/>
+      <text class="k" x="62" y="602">is not</text>
+      <text class="v mono" x="190" y="602">an HTTP request</text>
+      <text class="g-hl" x="390" y="602">no method, no path, no headers</text>
+      <text class="k" x="62" y="627">so</text>
+      <text class="v mono" x="190" y="627">the WAF is blind to it</text>
+      <text class="g-hl" x="390" y="627">per-request rules do not fire</text>
+      <text class="k" x="62" y="652">fix</text>
+      <text class="v mono" x="190" y="652">validate in the handler</text>
+      <text class="g" x="390" y="652">every frame, as it arrives</text>
+    </g>
+    <g id="ws-i-detail-e-w" class="detail-card">
+      <rect class="card" x="40.5" y="526.5" width="639" height="175" rx="8"/>
+      <path class="notch" d="M291 527.5 L300 517.5 L309 527.5 Z"/>
+      <path class="card" d="M291 526.5 L300 517.5 L309 526.5" fill="none"/>
+      <text class="c-t" x="62" y="558">edge WAF</text>
+      <text class="c-m mono" x="658" y="558" text-anchor="end">per-request checks</text>
+      <line class="rule-l" x1="62" y1="574.5" x2="658" y2="574.5"/>
+      <text class="k" x="62" y="602">sees</text>
+      <text class="v mono" x="190" y="602">the GET only</text>
+      <text class="g-hl" x="390" y="602">its one and only look</text>
+      <text class="k" x="62" y="627">cannot see</text>
+      <text class="v mono" x="190" y="627">the frames</text>
+      <text class="g" x="390" y="627">they are not requests</text>
+      <text class="k" x="62" y="652">also stale</text>
+      <text class="v mono" x="190" y="652">authorization</text>
+      <text class="g-hl" x="390" y="652">a long channel outlives a revoked grant</text>
+    </g>
+  </g>
+</svg>

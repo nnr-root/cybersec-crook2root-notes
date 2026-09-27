@@ -1,0 +1,51 @@
+# Sidecar for assets/networking/xff-chain.svg
+# Schema: docs/templates/Crook2Root Style Bible.md → "Asset sidecars"
+# Written by xff-chain.py: edit the generator, not this file.
+
+slug: xff-chain
+title: "X-Forwarded-For: how the header grows across a proxy, and which entry to believe"
+tier: 2
+kind: diagram
+treatment: static (note) + interactive (website)
+archetype: E
+status: draft
+created: 2026-09-27
+author: Claude (Crook2Root design system)
+files:
+  - path: assets/networking/xff-chain.svg
+    variant: static
+    viewbox: 0 0 720 510
+  - path: assets/networking/xff-chain.interactive.svg
+    variant: interactive
+    viewbox: 0 0 720 688
+  - path: assets/networking/xff-chain.py
+    variant: source
+
+style:
+  tokens: docs/templates/c2r-tokens.css
+  shared: docs/scripts/c2rkit.py
+  territory_default: foundations
+  accent_only: true
+  glow: false
+  narrow_variant: "not needed: drawn at 720 px, the note column"
+  emphasis: "the entry edge appended, where the right-to-left walk stops"
+  resting_frame: "the whole chain, the header at each hop, and the walk (static asset)"
+
+used_in:
+  - note: "Networking/Web & Application Protocols/Web Architecture & Proxies.md"
+
+accessibility:
+  static:
+    title_id: xff-s-title
+    desc_id: xff-s-desc
+  interactive:
+    title_id: xff-i-title
+    desc_id: xff-i-desc
+    fields: "the three addresses APP01 reads, keyboard focusable"
+
+facts:
+  source: "the note's X-Forwarded-For example and edge / APP01 from The Thread"
+  rule: each proxy appends the address it received the request from; walk from the right
+  verified: "The generator builds the header hop by hop, reads it leftmost and by the right-to-left walk, asserts 10.10.10.1 and 192.0.2.10, and that overwriting makes the two readings agree."
+
+regenerate: "python3 assets/networking/xff-chain.py && python3 docs/scripts/svg-lint.py assets/networking/xff-chain.svg assets/networking/xff-chain.interactive.svg"

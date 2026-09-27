@@ -1,0 +1,52 @@
+# Sidecar for assets/networking/tls13-handshake.svg
+# Schema: docs/templates/Crook2Root Style Bible.md → "Asset sidecars"
+# Written by tls13-handshake.py: edit the generator, not this file.
+
+slug: tls13-handshake
+title: "The TLS 1.3 handshake: one round trip, and what the network can still see"
+tier: 2
+kind: diagram
+treatment: animated (note) + interactive (website)
+archetype: C
+status: draft
+created: 2026-09-27
+author: Claude (Crook2Root design system)
+replaces: "the Mermaid sequence diagram in \"The Handshake\""
+files:
+  - path: assets/networking/tls13-handshake.svg
+    variant: animated
+    viewbox: 0 0 720 572
+  - path: assets/networking/tls13-handshake.interactive.svg
+    variant: interactive
+    viewbox: 0 0 720 716
+  - path: assets/networking/tls13-handshake.py
+    variant: source
+
+style:
+  tokens: docs/templates/c2r-tokens.css
+  shared: docs/scripts/c2rkit.py
+  territory_default: foundations
+  accent_only: true
+  glow: false
+  narrow_variant: "not needed: drawn at 720 px, the note column"
+  emphasis: "the clear/encrypted boundary: the two Hellos and the SNI cross in clear, the certificate does not"
+  resting_frame: "the full handshake, both bands, and the one-round-trip bracket"
+
+used_in:
+  - note: "Networking/Web & Application Protocols/HTTPS & the TLS Handshake.md"
+
+accessibility:
+  animated:
+    title_id: tls-a-title
+    desc_id: tls-a-desc
+  interactive:
+    title_id: tls-i-title
+    desc_id: tls-i-desc
+    fields: "the two endpoints and the three visible messages, keyboard focusable"
+
+facts:
+  source: "the note's TLS 1.3 handshake and its nmap cipher output for edge.meridian.test"
+  suite: "TLS_AES_256_GCM_SHA384 over x25519, read from the note"
+  verified: "The generator reads the suite and SNI from the note and asserts that only the two Hellos are clear, the SNI is among them, TLS 1.3 encrypts the certificate, and the first request ships in the client's second flight — one round trip."
+
+regenerate: "python3 assets/networking/tls13-handshake.py && python3 docs/scripts/svg-lint.py assets/networking/tls13-handshake.svg assets/networking/tls13-handshake.interactive.svg"

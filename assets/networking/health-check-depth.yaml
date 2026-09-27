@@ -1,0 +1,52 @@
+# Sidecar for assets/networking/health-check-depth.svg
+# Schema: docs/templates/Crook2Root Style Bible.md → "Asset sidecars"
+# Written by health-check-depth.py: edit the generator, not this file.
+
+slug: health-check-depth
+title: "Health-check depth: three check designs against two failures"
+tier: 2
+kind: diagram
+treatment: static (note) + interactive (website)
+archetype: E
+status: draft
+created: 2026-09-27
+author: Claude (Crook2Root design system)
+files:
+  - path: assets/networking/health-check-depth.svg
+    variant: static
+    viewbox: 0 0 720 480
+  - path: assets/networking/health-check-depth.interactive.svg
+    variant: interactive
+    viewbox: 0 0 720 658
+  - path: assets/networking/health-check-depth.py
+    variant: source
+
+style:
+  tokens: docs/templates/c2r-tokens.css
+  shared: docs/scripts/c2rkit.py
+  territory_default: foundations
+  accent_only: true
+  glow: false
+  narrow_variant: "not needed: drawn at 720 px, the note column"
+  emphasis: "the two failure cells: shallow keeps the broken backend, deep-and-shared removes all three"
+  resting_frame: the whole matrix (static asset)
+
+used_in:
+  - note: "Networking/Web & Application Protocols/Application Delivery & Load Balancing.md"
+
+accessibility:
+  static:
+    title_id: hcd-s-title
+    desc_id: hcd-s-desc
+  interactive:
+    title_id: hcd-i-title
+    desc_id: hcd-i-desc
+    fields: "the four instructive cells, keyboard focusable"
+
+facts:
+  source: "the note's shallow and shared-deep health-check examples and its rule"
+  model: "three backends, one shared database; check timeout 2 s; slow database 4 s per query"
+  illustrative: the 2-second check timeout is illustrative; the note gives only the 4-second query
+  verified: "The generator runs each check design against each failure, derives rotation and the user outcome, and asserts the note's two failure stories and that the own-path design serves through both."
+
+regenerate: "python3 assets/networking/health-check-depth.py && python3 docs/scripts/svg-lint.py assets/networking/health-check-depth.svg assets/networking/health-check-depth.interactive.svg"

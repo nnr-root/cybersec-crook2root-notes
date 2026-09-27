@@ -6,6 +6,7 @@ tags:
   - cyber/networking/appproto
   - type/concept
   - difficulty/medium
+visual-verified: 2026-09-27
 Domain:
   - "[[Web & Application Protocols]]"
 Color: "#42D4F4"
@@ -68,7 +69,7 @@ X-Forwarded-For: 192.0.2.10, 203.0.113.10
 Forwarded: for=192.0.2.10; proto=https; host=track.meridian.test
 ```
 
-`X-Forwarded-For` accumulates addresses left to right as the request passes through proxies: `192.0.2.10` is the original client, and `203.0.113.10` is `edge`, which added itself when it forwarded onward. The standardized `Forwarded` header does the same more robustly.
+`X-Forwarded-For` accumulates addresses left to right as the request passes through proxies, and each proxy appends the address it *received the request from*, never its own: `192.0.2.10` is the original client, appended by `edge` when the client connected to it, and `203.0.113.10` is `edge` itself, appended by the next proxy in the chain when `edge` connected to that. The standardized `Forwarded` header does the same more robustly.
 
 Here is the critical security subtlety: **these headers are trivially forged.** A client can send `X-Forwarded-For: 127.0.0.1` in its very first request, and if any component trusts that header uncritically, the client has just spoofed its own source address at the application layer. Applications that make security decisions on `X-Forwarded-For` — allowlisting "internal" addresses, rate-limiting by client IP, logging for attribution — can be bypassed by forging it.
 
@@ -84,7 +85,10 @@ Expected excerpt from a misconfigured app:
 {"client_ip":"10.10.10.1"}
 ```
 
-That output is the vulnerability: the app believed a header the client wrote. Read the list the app should have seen instead — `192.0.2.10, 203.0.113.10, 10.10.10.1` if the proxy appended rather than overwrote — and the rule becomes mechanical. Walk it from the **right**, discarding entries while they are proxies you operate; the first entry that is not yours is the furthest point you can vouch for. Walking from the left gets you whatever the client typed, every time, because the client wrote the left.
+That output is the vulnerability: the app believed a header the client wrote. Read the list the app actually received — `10.10.10.1, 192.0.2.10` when `edge` appends rather than overwrites, the client's value first and then the address `edge` really saw — and the rule becomes mechanical. Walk it from the **right**, discarding entries while they are proxies you operate; the first entry that is not yours is the furthest point you can vouch for. Walking from the left gets you whatever the client typed, every time, because the client wrote the left.
+
+![[xff-chain.svg|A client at 192.0.2.10 reaches track.meridian.test through edge, 203.0.113.10, which forwards to APP01. The request arrives already carrying X-Forwarded-For: 10.10.10.1, a value the client wrote. edge appends the address it received the request from, so APP01 reads X-Forwarded-For: 10.10.10.1, 192.0.2.10 over a connection whose peer is edge. Walking from the right, starting at that peer: 203.0.113.10 is a proxy we run, so step left; 192.0.2.10 is not ours, so stop. That is the client. Reading from the left gives 10.10.10.1, whatever the client typed. If edge overwrites the header instead of appending, both readings agree.]]
+*The client writes the left end of the header and your proxies write the right. Trust only what a proxy you operate added, counting in from the connection you can actually see.*
 
 ## HTTP Versions Change the Wire, Not the Semantics
 

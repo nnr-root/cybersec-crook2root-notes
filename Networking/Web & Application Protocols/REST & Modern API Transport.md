@@ -6,6 +6,7 @@ tags:
   - cyber/networking/appproto
   - type/concept
   - difficulty/medium
+visual-verified: 2026-09-27
 Domain:
   - "[[Web & Application Protocols]]"
 Color: "#42D4F4"
@@ -40,6 +41,9 @@ DELETE /api/orders/42       -> delete order 42
 ```
 
 This is why the HTTP method semantics from earlier matter concretely: in REST, GET must be safe and idempotent, DELETE must be idempotent, and the whole design relies on those promises so that caches and clients can reason about requests. A REST API that deletes on GET breaks the model at a fundamental level.
+
+![[rest-method-map.svg|The six routes above with each method's two promises, from the method table in HTTP Fundamentals. GET, on the collection and on order 42, is safe and idempotent, so a cache may store and replay it and a client may resend it. PUT and DELETE on order 42 are not safe but are idempotent, so a client or proxy may retry them after a timeout. POST on the collection and PATCH on order 42 are neither, so nothing between client and server may repeat them on its own; a retried POST can create a second order.]]
+*The method is a promise to machinery the API author never sees. POST and PATCH are the two routes nothing may repeat on its own.*
 
 REST leans on HTTP's own machinery rather than reinventing it:
 

@@ -1,0 +1,203 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 578" width="720" height="578"
+     role="img" aria-labelledby="ws-a-title ws-a-desc" data-c2r-asset="websocket-upgrade">
+  <title id="ws-a-title">The WebSocket upgrade: one HTTP request, then frames a per-request control never sees</title>
+  <desc id="ws-a-desc">WS-014 opens a WebSocket to track.meridian.test/chat through the edge. It sends one HTTP request — GET with Upgrade: websocket and a Sec-WebSocket-Key — which the edge WAF inspects like any request. The server replies 101 Switching Protocols with Sec-WebSocket-Accept s3pPLMBiTxaQ9kYGzzhZRbK+xOo=, computed by appending RFC 6455's fixed GUID to the client key, taking SHA-1 and base64-encoding it. From the 101 onward the connection carries WebSocket frames, not HTTP requests: welcome, hello, notification, ack, and thousands more, in either direction, for as long as the connection lives. None of them is a new HTTP request, so a control that inspects requests saw the one handshake and nothing since. Validation has to move into the message handler.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .bar     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .pip     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .pip-n   { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; font-weight: 600; }
+    .pip-fill{ fill: var(--c2r-accent, #E8B04C); }
+    .pip-nd  { fill: var(--c2r-ground, #13171B); font-size: 11px; font-weight: 600; }
+    .st      { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .st-b    { fill: var(--c2r-text, #E6E8EE); font-weight: 600; }
+    .tok     { fill: var(--c2r-accent, #E8B04C); }
+    .lane    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1.5; }
+    .lane-w  { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .end     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .waf     { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; stroke: var(--c2r-accent, #E8B04C); stroke-width: 1; }
+    .http    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.5; }
+    .http-h  { fill: var(--c2r-accent, #E8B04C); }
+    .frame   { stroke: var(--c2r-text-soft, #C9CED6); stroke-width: 1.5; }
+    .frame-h { fill: var(--c2r-text-soft, #C9CED6); }
+    .e-n     { fill: var(--c2r-text, #E6E8EE); font-size: 12px; font-weight: 600; }
+    .e-a     { fill: var(--c2r-muted, #9BA3AF); font-size: 10px; }
+    .s-h     { fill: var(--c2r-accent, #E8B04C); font-size: 11px; font-weight: 600; }
+    .s-f     { fill: var(--c2r-text-soft, #C9CED6); font-size: 11px; }
+    .s-t     { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .band101 { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.10; }
+    .b-t     { fill: var(--c2r-accent, #E8B04C); font-size: 11px; font-weight: 600; }
+    .insp    { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .insp-t  { fill: var(--c2r-text, #E6E8EE); font-size: 10.5px; font-weight: 600; }
+    .insp-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 10px; }
+    .acc-t   { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .read    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .read-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+
+    /* Resting frame (reduced motion, print): the picture the note describes. */
+    .status, .tok { opacity: 0; }
+    .summary { opacity: 1; }
+    .s1-1x, .s2-2x, .s3-3x, .s4-4x, .s5-5x, .s6-6x { opacity: 0; }
+    @media (prefers-reduced-motion: no-preference) {
+      .summary { opacity: 0; }
+      @keyframes ws-a-s1-1x { 0.00% { opacity: 0; } 2.67% { opacity: 0; } 4.67% { opacity: 1; } 15.33% { opacity: 1; } 17.33% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s1-1x { animation: ws-a-s1-1x 15s ease-in-out infinite; }
+      @keyframes ws-a-s1-6 { 0.00% { opacity: 0; } 2.67% { opacity: 0; } 4.67% { opacity: 1; } 95.67% { opacity: 1; } 97.67% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s1-6 { animation: ws-a-s1-6 15s ease-in-out infinite; }
+      @keyframes ws-a-s2-2x { 0.00% { opacity: 0; } 17.33% { opacity: 0; } 19.33% { opacity: 1; } 28.67% { opacity: 1; } 30.67% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s2-2x { animation: ws-a-s2-2x 15s ease-in-out infinite; }
+      @keyframes ws-a-s2-6 { 0.00% { opacity: 0; } 17.33% { opacity: 0; } 19.33% { opacity: 1; } 95.67% { opacity: 1; } 97.67% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s2-6 { animation: ws-a-s2-6 15s ease-in-out infinite; }
+      @keyframes ws-a-s3-3x { 0.00% { opacity: 0; } 30.67% { opacity: 0; } 32.67% { opacity: 1; } 42.00% { opacity: 1; } 44.00% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s3-3x { animation: ws-a-s3-3x 15s ease-in-out infinite; }
+      @keyframes ws-a-s3-6 { 0.00% { opacity: 0; } 30.67% { opacity: 0; } 32.67% { opacity: 1; } 95.67% { opacity: 1; } 97.67% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s3-6 { animation: ws-a-s3-6 15s ease-in-out infinite; }
+      @keyframes ws-a-s4-4x { 0.00% { opacity: 0; } 44.00% { opacity: 0; } 46.00% { opacity: 1; } 55.33% { opacity: 1; } 57.33% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s4-4x { animation: ws-a-s4-4x 15s ease-in-out infinite; }
+      @keyframes ws-a-s4-6 { 0.00% { opacity: 0; } 44.00% { opacity: 0; } 46.00% { opacity: 1; } 95.67% { opacity: 1; } 97.67% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s4-6 { animation: ws-a-s4-6 15s ease-in-out infinite; }
+      @keyframes ws-a-s5-5x { 0.00% { opacity: 0; } 57.33% { opacity: 0; } 59.33% { opacity: 1; } 68.67% { opacity: 1; } 70.67% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s5-5x { animation: ws-a-s5-5x 15s ease-in-out infinite; }
+      @keyframes ws-a-s5-6 { 0.00% { opacity: 0; } 57.33% { opacity: 0; } 59.33% { opacity: 1; } 95.67% { opacity: 1; } 97.67% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s5-6 { animation: ws-a-s5-6 15s ease-in-out infinite; }
+      @keyframes ws-a-s6-6 { 0.00% { opacity: 0; } 70.67% { opacity: 0; } 72.67% { opacity: 1; } 95.67% { opacity: 1; } 97.67% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s6-6 { animation: ws-a-s6-6 15s ease-in-out infinite; }
+      @keyframes ws-a-s6-6x { 0.00% { opacity: 0; } 70.67% { opacity: 0; } 72.67% { opacity: 1; } 95.67% { opacity: 1; } 97.67% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s6-6x { animation: ws-a-s6-6x 15s ease-in-out infinite; }
+      @keyframes ws-a-t1 { 0%, 3.00% { opacity: 0; transform: translate(0px, 0px); } 4.00% { opacity: 1; transform: translate(0px, 0px); } 12.00% { opacity: 1; transform: translate(516px, 0px); } 13.67% { opacity: 1; transform: translate(516px, 0px); } 14.67%, 100% { opacity: 0; transform: translate(516px, 0px); } }
+      .t1 { animation: ws-a-t1 15s ease-in-out infinite; }
+      @keyframes ws-a-t2 { 0%, 17.67% { opacity: 0; transform: translate(0px, 0px); } 18.67% { opacity: 1; transform: translate(0px, 0px); } 26.67% { opacity: 1; transform: translate(-516px, 0px); } 28.33% { opacity: 1; transform: translate(-516px, 0px); } 29.33%, 100% { opacity: 0; transform: translate(-516px, 0px); } }
+      .t2 { animation: ws-a-t2 15s ease-in-out infinite; }
+      @keyframes ws-a-t3 { 0%, 31.00% { opacity: 0; transform: translate(0px, 0px); } 32.00% { opacity: 1; transform: translate(0px, 0px); } 40.00% { opacity: 1; transform: translate(-516px, 0px); } 41.67% { opacity: 1; transform: translate(-516px, 0px); } 42.67%, 100% { opacity: 0; transform: translate(-516px, 0px); } }
+      .t3 { animation: ws-a-t3 15s ease-in-out infinite; }
+      @keyframes ws-a-t4 { 0%, 44.33% { opacity: 0; transform: translate(0px, 0px); } 45.33% { opacity: 1; transform: translate(0px, 0px); } 53.33% { opacity: 1; transform: translate(516px, 0px); } 55.00% { opacity: 1; transform: translate(516px, 0px); } 56.00%, 100% { opacity: 0; transform: translate(516px, 0px); } }
+      .t4 { animation: ws-a-t4 15s ease-in-out infinite; }
+      @keyframes ws-a-t5 { 0%, 57.67% { opacity: 0; transform: translate(0px, 0px); } 58.67% { opacity: 1; transform: translate(0px, 0px); } 66.67% { opacity: 1; transform: translate(-516px, 0px); } 68.33% { opacity: 1; transform: translate(-516px, 0px); } 69.33%, 100% { opacity: 0; transform: translate(-516px, 0px); } }
+      .t5 { animation: ws-a-t5 15s ease-in-out infinite; }
+      @keyframes ws-a-t6 { 0%, 71.00% { opacity: 0; transform: translate(0px, 0px); } 72.00% { opacity: 1; transform: translate(0px, 0px); } 80.00% { opacity: 1; transform: translate(516px, 0px); } 81.67% { opacity: 1; transform: translate(516px, 0px); } 82.67%, 100% { opacity: 0; transform: translate(516px, 0px); } }
+      .t6 { animation: ws-a-t6 15s ease-in-out infinite; }
+    }
+    svg:hover .anim, svg[data-paused] .anim { animation-play-state: paused; }
+  ]]></style>
+  <rect class="bg" width="720" height="578" rx="8"/>
+  <text class="title" x="40" y="42">One request, then a channel <tspan class="sub" dx="8">the 101 is where HTTP ends</tspan></text>
+  <rect class="band101" x="40" y="252" width="639" height="190" rx="6"/>
+  <text class="b-t" x="468.0" y="270" text-anchor="middle">after the 101: WebSocket frames — not HTTP requests</text>
+  <g id="ws-a-e-c">
+    <rect class="end hl" x="72.5" y="77.5" width="95" height="34" rx="6"/>
+    <text class="e-n" x="120" y="94" text-anchor="middle">WS-014</text>
+    <text class="e-a" x="120" y="107" text-anchor="middle">client</text>
+  </g>
+  <g id="ws-a-e-w">
+    <rect class="waf hl" x="240.5" y="77.5" width="119" height="34" rx="6"/>
+    <text class="e-n" x="300" y="94" text-anchor="middle">edge WAF</text>
+    <text class="e-a" x="300" y="107" text-anchor="middle">per-request checks</text>
+  </g>
+  <g id="ws-a-e-s">
+    <rect class="end hl" x="588.5" y="77.5" width="95" height="34" rx="6"/>
+    <text class="e-n" x="636" y="94" text-anchor="middle">APP01</text>
+    <text class="e-a" x="636" y="107" text-anchor="middle">the app</text>
+  </g>
+  <line class="lane" x1="120" y1="113" x2="120" y2="252"/>
+  <line class="lane-w" x1="120" y1="252" x2="120" y2="442"/>
+  <line class="lane" x1="636" y1="113" x2="636" y2="252"/>
+  <line class="lane-w" x1="636" y1="252" x2="636" y2="442"/>
+  <line class="lane" x1="300" y1="113" x2="300" y2="228"/>
+  <g class="anim s1-6">
+    <line class="http" x1="123" y1="170" x2="627" y2="170"/>
+    <path class="http-h" d="M634 170 l-9 -4.5 v9 z"/>
+    <text class="s-h mono" x="468.0" y="162" text-anchor="middle">GET /chat  Upgrade: websocket</text>
+    <circle class="http-h" cx="300" cy="170" r="4"/>
+    <text class="insp-q" x="292" y="186" text-anchor="end">inspected here</text>
+  </g>
+  <g class="anim s2-6">
+    <line class="http" x1="633" y1="220" x2="129" y2="220"/>
+    <path class="http-h" d="M122 220 l9 -4.5 v9 z"/>
+    <text class="s-h" x="468.0" y="212" text-anchor="middle">101 Switching Protocols</text>
+    <text class="insp-q mono" x="468.0" y="236" text-anchor="middle">Sec-WebSocket-Accept: s3pPLMBiTxaQ9kYGzzhZRbK+xOo=</text>
+  </g>
+  <g class="anim s3-6">
+    <line class="frame" x1="633" y1="300" x2="129" y2="300"/>
+    <path class="frame-h" d="M122 300 l9 -4.5 v9 z"/>
+    <text class="s-f mono" x="468.0" y="292" text-anchor="middle">frame · welcome</text>
+  </g>
+  <g class="anim s4-6">
+    <line class="frame" x1="123" y1="342" x2="627" y2="342"/>
+    <path class="frame-h" d="M634 342 l-9 -4.5 v9 z"/>
+    <text class="s-f mono" x="468.0" y="334" text-anchor="middle">frame · hello</text>
+  </g>
+  <g class="anim s5-6">
+    <line class="frame" x1="633" y1="384" x2="129" y2="384"/>
+    <path class="frame-h" d="M122 384 l9 -4.5 v9 z"/>
+    <text class="s-f mono" x="468.0" y="376" text-anchor="middle">frame · notification</text>
+  </g>
+  <g class="anim s6-6">
+    <line class="frame" x1="123" y1="426" x2="627" y2="426"/>
+    <path class="frame-h" d="M634 426 l-9 -4.5 v9 z"/>
+    <text class="s-f mono" x="468.0" y="418" text-anchor="middle">frame · ack</text>
+  </g>
+  <circle class="tok anim t1" cx="120" cy="170" r="4.5"/>
+  <circle class="tok anim t2" cx="636" cy="220" r="4.5"/>
+  <circle class="tok anim t3" cx="636" cy="300" r="4.5"/>
+  <circle class="tok anim t4" cx="120" cy="342" r="4.5"/>
+  <circle class="tok anim t5" cx="636" cy="384" r="4.5"/>
+  <circle class="tok anim t6" cx="120" cy="426" r="4.5"/>
+  <g class="anim s6-6">
+    <text class="read" x="40" y="472"><tspan class="read-a">The doorway was checked; nothing that came through it is. </tspan></text>
+    <text class="read" x="40" y="492">Every frame is fresh untrusted input, so each must be validated where it arrives — in the handler.</text>
+  </g>
+  <g id="ws-a-status">
+    <rect class="bar" x="40.5" y="522.5" width="639" height="39" rx="8"/>
+    <circle class="pip" cx="62" cy="542" r="9"/><text class="pip-n" x="62" y="546" text-anchor="middle">1</text>
+    <g class="anim s1-6"><circle class="pip-fill" cx="62" cy="542" r="9"/><text class="pip-nd" x="62" y="546" text-anchor="middle">1</text></g>
+    <circle class="pip" cx="90" cy="542" r="9"/><text class="pip-n" x="90" y="546" text-anchor="middle">2</text>
+    <g class="anim s2-6"><circle class="pip-fill" cx="90" cy="542" r="9"/><text class="pip-nd" x="90" y="546" text-anchor="middle">2</text></g>
+    <circle class="pip" cx="118" cy="542" r="9"/><text class="pip-n" x="118" y="546" text-anchor="middle">3</text>
+    <g class="anim s3-6"><circle class="pip-fill" cx="118" cy="542" r="9"/><text class="pip-nd" x="118" y="546" text-anchor="middle">3</text></g>
+    <circle class="pip" cx="146" cy="542" r="9"/><text class="pip-n" x="146" y="546" text-anchor="middle">4</text>
+    <g class="anim s4-6"><circle class="pip-fill" cx="146" cy="542" r="9"/><text class="pip-nd" x="146" y="546" text-anchor="middle">4</text></g>
+    <circle class="pip" cx="174" cy="542" r="9"/><text class="pip-n" x="174" y="546" text-anchor="middle">5</text>
+    <g class="anim s5-6"><circle class="pip-fill" cx="174" cy="542" r="9"/><text class="pip-nd" x="174" y="546" text-anchor="middle">5</text></g>
+    <circle class="pip" cx="202" cy="542" r="9"/><text class="pip-n" x="202" y="546" text-anchor="middle">6</text>
+    <g class="anim s6-6"><circle class="pip-fill" cx="202" cy="542" r="9"/><text class="pip-nd" x="202" y="546" text-anchor="middle">6</text></g>
+    <text class="summary st" x="226" y="547">one <tspan class="st-b">HTTP request</tspan> inspected · then <tspan class="st-b">frames</tspan> the per-request checks never see</text>
+    <text class="status st anim s1-1x" x="226" y="547"><tspan class="st-b">GET /chat.</tspan> One HTTP request, with Upgrade. The WAF inspects it.</text>
+    <text class="status st anim s2-2x" x="226" y="547"><tspan class="st-b">101.</tspan> Switching Protocols: the connection stops being HTTP.</text>
+    <text class="status st anim s3-3x" x="226" y="547"><tspan class="st-b">frame.</tspan> The server pushes, unprompted.</text>
+    <text class="status st anim s4-4x" x="226" y="547"><tspan class="st-b">frame.</tspan> The client replies on the same channel.</text>
+    <text class="status st anim s5-5x" x="226" y="547"><tspan class="st-b">frame.</tspan> Either side, any time.</text>
+    <text class="status st anim s6-6x" x="226" y="547"><tspan class="st-b">…and on.</tspan> Thousands of frames, none a new request the WAF can see.</text>
+  </g>
+</svg>

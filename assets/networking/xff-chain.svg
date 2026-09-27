@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 510" width="720" height="510"
+     role="img" aria-labelledby="xff-s-title xff-s-desc" data-c2r-asset="xff-chain">
+  <title id="xff-s-title">X-Forwarded-For: how the header grows across a proxy, and which entry to believe</title>
+  <desc id="xff-s-desc">A client at 192.0.2.10 reaches track.meridian.test through edge, 203.0.113.10, which forwards to APP01. The request arrives already carrying X-Forwarded-For: 10.10.10.1, a value the client wrote itself. edge appends the address it received the request from, so APP01 sees X-Forwarded-For: 10.10.10.1, 192.0.2.10, over a connection whose peer is edge. Read from the left, the header names 10.10.10.1 — whatever the client typed. Read correctly, starting at the connecting peer and walking right to left past every proxy the application operates, the first address that is not ours is 192.0.2.10: the one edge actually saw. A proxy that overwrites the header instead of appending to it makes both readings agree.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .dev     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .dev-t   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; }
+    .link    { stroke: var(--c2r-text-soft, #C9CED6); stroke-width: 1.5; }
+    .link-h  { fill: var(--c2r-text-soft, #C9CED6); }
+    .n-n     { fill: var(--c2r-text, #E6E8EE); font-size: 12px; font-weight: 600; }
+    .n-q     { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .h-l     { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .h-v     { fill: var(--c2r-text, #E6E8EE); font-size: 11.5px; }
+    .h-k     { fill: var(--c2r-text-soft, #C9CED6); font-size: 11.5px; }
+    .cell    { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .cell-c  { fill: none; stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 4 3; }
+    .cell-t  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .cell-a  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.16; stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.5; }
+    .c-v     { fill: var(--c2r-text, #E6E8EE); font-size: 12px; font-weight: 600; }
+    .c-va    { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .c-vq    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .c-q     { fill: var(--c2r-muted, #9BA3AF); font-size: 10px; }
+    .walk    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.5; fill: none; }
+    .walk-h  { fill: var(--c2r-accent, #E8B04C); }
+    .vd      { fill: var(--c2r-text-soft, #C9CED6); font-size: 11.5px; }
+    .vd-a    { fill: var(--c2r-accent, #E8B04C); font-size: 11.5px; font-weight: 600; }
+    .read    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .read-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+  ]]></style>
+  <rect class="bg" width="720" height="510" rx="8"/>
+  <text class="title" x="40" y="42">Whose address is it? <tspan class="sub" dx="8">the header grows at each proxy; the client writes the left end</tspan></text>
+  <g id="xff-s-n-client">
+    <rect class="dev hl" x="55.5" y="84.5" width="149" height="47" rx="6"/>
+    <text class="n-n" x="130" y="105" text-anchor="middle">client</text>
+    <text class="n-q mono" x="130" y="121" text-anchor="middle">192.0.2.10</text>
+  </g>
+  <g id="xff-s-n-edge">
+    <rect class="dev-t hl" x="285.5" y="84.5" width="149" height="47" rx="6"/>
+    <text class="n-n" x="360" y="105" text-anchor="middle">edge · a proxy we run</text>
+    <text class="n-q mono" x="360" y="121" text-anchor="middle">203.0.113.10</text>
+  </g>
+  <g id="xff-s-n-app">
+    <rect class="dev hl" x="515.5" y="84.5" width="149" height="47" rx="6"/>
+    <text class="n-n" x="590" y="105" text-anchor="middle">APP01</text>
+    <text class="n-q mono" x="590" y="121" text-anchor="middle">10.10.20.30</text>
+  </g>
+  <line class="link" x1="207.0" y1="108.0" x2="277.0" y2="108.0"/>
+  <path class="link-h" d="M284.0 108.0 l-8 -4.5 v9 z"/>
+  <line class="link" x1="437.0" y1="108.0" x2="507.0" y2="108.0"/>
+  <path class="link-h" d="M514.0 108.0 l-8 -4.5 v9 z"/>
+  <text class="h-l" x="56" y="170">leaves the client</text>
+  <text class="h-k mono" x="176" y="170">X-Forwarded-For: <tspan class="h-v">10.10.10.1</tspan></text>
+  <text class="h-l" x="56" y="196">leaves edge</text>
+  <text class="h-k mono" x="176" y="196">X-Forwarded-For: <tspan class="h-v">10.10.10.1, 192.0.2.10</tspan></text>
+  <text class="h-l" x="176" y="218">edge appended 192.0.2.10: the address it received the request from</text>
+  <text class="h-l" x="40" y="246">what APP01 has to read</text>
+  <g id="xff-s-c-forged">
+    <rect class="cell-c hl" x="72.5" y="267.5" width="119" height="34" rx="5"/>
+    <text class="c-vq mono" x="132" y="289" text-anchor="middle">10.10.10.1</text>
+    <text class="c-q" x="132" y="318" text-anchor="middle">written by the client</text>
+  </g>
+  <g id="xff-s-c-real">
+    <rect class="cell-a hl" x="236.5" y="267.5" width="119" height="34" rx="5"/>
+    <text class="c-va mono" x="296" y="289" text-anchor="middle">192.0.2.10</text>
+    <text class="c-q" x="296" y="318" text-anchor="middle">appended by edge</text>
+  </g>
+  <g id="xff-s-c-peer">
+    <rect class="cell-t hl" x="400.5" y="267.5" width="119" height="34" rx="5"/>
+    <text class="c-v mono" x="460" y="289" text-anchor="middle">203.0.113.10</text>
+    <text class="c-q" x="460" y="318" text-anchor="middle">the TCP peer · ours</text>
+  </g>
+  <text class="vd-a" x="532" y="289">← start here</text>
+  <path class="walk" d="M460 336 H304"/>
+  <path class="walk-h" d="M297 336 l8 -4.5 v9 z"/>
+  <text class="c-q" x="378" y="352" text-anchor="middle">ours: step left</text>
+  <text class="vd-a" x="296" y="352" text-anchor="middle">not ours: stop</text>
+  <text class="vd" x="40" y="390"><tspan class="vd-a">Walk from the right: 192.0.2.10.</tspan> The furthest address a proxy you run can vouch for.</text>
+  <text class="vd" x="40" y="410">Read from the left: 10.10.10.1, whatever the client typed.</text>
+  <text class="vd" x="40" y="430">Or have edge overwrite the header instead of appending, and both readings agree.</text>
+  <text class="read" x="40" y="464"><tspan class="read-a">The client writes the left; your proxies write the right. </tspan>Trust only what</text>
+  <text class="read" x="40" y="484">a proxy you operate added, counting in from the connection you can actually see.</text>
+</svg>
