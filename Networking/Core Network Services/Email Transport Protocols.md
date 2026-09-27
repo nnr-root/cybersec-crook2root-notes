@@ -130,7 +130,7 @@ All three mechanisms are evaluated by the *receiving* server, which records what
 
 ```text
 Received: from mx.meridian-freight.test (198.51.100.9)
-        by mail.meridian.test with ESMTPS id 4C71B9; Tue, 2 Sep 2026 09:14:22 +0000
+        by mail.meridian.test with ESMTPS id 4C71B9; Wed, 2 Sep 2026 09:14:22 +0000
 Authentication-Results: mail.meridian.test;
         spf=pass (sender IP is 198.51.100.9) smtp.mailfrom=meridian-freight.test;
         dkim=pass header.d=meridian-freight.test header.s=sel1;
