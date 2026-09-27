@@ -6,6 +6,7 @@ tags:
   - cyber/networking/transport
   - type/concept
   - difficulty/hard
+visual-verified: 2026-09-27
 Domain:
   - "[[Transport Layer & Sockets]]"
 Color: "#42D4F4"
@@ -52,20 +53,8 @@ TCP works. It has carried the Internet for decades. But three specific problems 
 | Evolvability | Ossified by middleboxes | Encrypted internals; middleboxes cannot ossify what they cannot read |
 | Implementation | In the kernel | Usually in **user space**, so it updates with the application |
 
-```mermaid
-flowchart TB
-    subgraph "TCP + TLS + HTTP/2"
-        A1["HTTP/2 streams (multiplexed)"] --> A2["TLS record layer"]
-        A2 --> A3["TCP: ONE ordered byte stream"]
-        A3 --> A4["Loss here stalls EVERY stream"]
-    end
-    subgraph "QUIC + HTTP/3"
-        B1["HTTP/3 requests"] --> B2["QUIC streams — independently ordered"]
-        B2 --> B3["QUIC: reliability + TLS 1.3 integrated"]
-        B3 --> B4["UDP"]
-        B4 --> B5["Loss stalls only the affected stream"]
-    end
-```
+![[quic-hol-blocking.svg|Three request streams, A, B and C, interleaved over nine packets — A1, B1, C1, A2, B2, C2, A3, B3, C3 — and the fourth, A2, is lost. Over TCP with HTTP/2, the receiver has one ordered byte stream: it releases A1, B1 and C1 and must hold the five packets after the gap, so all three streams stall until A2 is retransmitted. Over QUIC each stream is ordered on its own: B and C are delivered in full and only A3 waits, so only stream A stalls.]]
+*The answer to the opening question: over TCP, every stream; over QUIC, one.*
 
 The diagram's contrast is the core insight: in the TCP stack, multiplexing sits *above* the ordering constraint and cannot escape it. In QUIC, ordering is per-stream *inside* the transport, so independence is real.
 

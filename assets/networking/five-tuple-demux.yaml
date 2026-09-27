@@ -1,0 +1,52 @@
+# Sidecar for assets/networking/five-tuple-demux.svg
+# Schema: docs/templates/Crook2Root Style Bible.md → "Asset sidecars"
+# Written by five-tuple-demux.py: edit the generator, not this file.
+
+slug: five-tuple-demux
+title: "The five-tuple: one listening port, three connections the kernel keeps apart"
+tier: 2
+kind: diagram
+treatment: static (note) + interactive (website)
+archetype: E
+status: draft
+created: 2026-09-27
+author: Claude (Crook2Root design system)
+replaces: "the Mermaid flowchart in \"The Socket and the Five-Tuple\""
+files:
+  - path: assets/networking/five-tuple-demux.svg
+    variant: static
+    viewbox: 0 0 720 392
+  - path: assets/networking/five-tuple-demux.interactive.svg
+    variant: interactive
+    viewbox: 0 0 720 570
+  - path: assets/networking/five-tuple-demux.py
+    variant: source
+
+style:
+  tokens: docs/templates/c2r-tokens.css
+  shared: docs/scripts/c2rkit.py
+  territory_default: foundations
+  accent_only: true
+  glow: false
+  narrow_variant: "not needed: drawn at 720 px, the note column"
+  emphasis: the cells in which each client differs from client A
+  resting_frame: the whole table (static asset)
+
+used_in:
+  - note: "Networking/Transport Layer & Sockets/Ports & Sockets.md"
+
+accessibility:
+  static:
+    title_id: ftd-s-title
+    desc_id: ftd-s-desc
+  interactive:
+    title_id: ftd-i-title
+    desc_id: ftd-i-desc
+    fields: "the listener and the three client rows, keyboard focusable"
+
+facts:
+  source: "the note's three clients and edge.meridian.test 203.0.113.10:443 (The Thread)"
+  rule: "a connection is identified by (protocol, source IP, source port, destination IP, destination port)"
+  verified: "The generator keys the connections on their five-tuples, asserts three distinct keys with an identical destination half, and computes that B differs from A only in the source port and C in source IP and port."
+
+regenerate: "python3 assets/networking/five-tuple-demux.py && python3 docs/scripts/svg-lint.py assets/networking/five-tuple-demux.svg assets/networking/five-tuple-demux.interactive.svg"

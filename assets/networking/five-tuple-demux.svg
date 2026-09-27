@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 392" width="720" height="392"
+     role="img" aria-labelledby="ftd-s-title ftd-s-desc" data-c2r-asset="five-tuple-demux">
+  <title id="ftd-s-title">The five-tuple: one listening port, three connections the kernel keeps apart</title>
+  <desc id="ftd-s-desc">edge.meridian.test listens on 203.0.113.10 port 443. Three clients connect to it, and the kernel keys each connection on five values: protocol, source IP, source port, destination IP and destination port. The destination half is identical in every row: tcp to 203.0.113.10 port 443. Client A is 192.0.2.10 port 52418; client B is the same machine, 192.0.2.10, on port 52419 — it differs from A only in the source port; client C is 192.0.2.40 port 41003, differing in source IP and source port. Three distinct five-tuples, so three independent established sockets behind one listening socket.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .row     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .row-l   { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 4 3; }
+    .dcell   { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.14; stroke: var(--c2r-accent, #E8B04C); stroke-width: 1; }
+    .sock    { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; }
+    .sock-l  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .arr     { stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1.25; }
+    .arr-h   { fill: var(--c2r-muted, #9BA3AF); }
+    .col-h   { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .col-ha  { fill: var(--c2r-accent, #E8B04C); font-size: 11px; font-weight: 600; }
+    .n       { fill: var(--c2r-text, #E6E8EE); font-size: 11.5px; font-weight: 600; }
+    .v       { fill: var(--c2r-text-soft, #C9CED6); font-size: 12px; }
+    .v-d     { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .v-q     { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .s-t     { fill: var(--c2r-text, #E6E8EE); font-size: 11.5px; font-weight: 600; }
+    .s-q     { fill: var(--c2r-muted, #9BA3AF); font-size: 11.5px; }
+    .brace   { stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; fill: none; }
+    .read    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .read-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+  ]]></style>
+  <rect class="bg" width="720" height="392" rx="8"/>
+  <text class="title" x="40" y="42">Three conversations, one port <tspan class="sub" dx="8">the kernel keys each connection on all five values</tspan></text>
+  <path class="brace" d="M364 96 V102 H532 V96"/>
+  <text class="col-h" x="448" y="90" text-anchor="middle">identical in every row</text>
+  <text class="col-h" x="142" y="118" text-anchor="middle">proto</text>
+  <text class="col-h" x="226" y="118" text-anchor="middle">src IP</text>
+  <text class="col-h" x="318" y="118" text-anchor="middle">src port</text>
+  <text class="col-h" x="420" y="118" text-anchor="middle">dst IP</text>
+  <text class="col-h" x="506" y="118" text-anchor="middle">dst port</text>
+  <text class="col-ha" x="626" y="118" text-anchor="middle">socket</text>
+  <g id="ftd-s-row-listen">
+    <rect class="row-l hl" x="40.5" y="128.5" width="500" height="37" rx="6"/>
+    <text class="n" x="54" y="151">Listener</text>
+    <text class="v mono" x="142" y="151" text-anchor="middle">tcp</text>
+    <text class="v-q mono" x="226" y="151" text-anchor="middle">*</text>
+    <text class="v-q mono" x="318" y="151" text-anchor="middle">*</text>
+    <text class="v mono" x="420" y="151" text-anchor="middle">203.0.113.10</text>
+    <text class="v mono" x="506" y="151" text-anchor="middle">443</text>
+    <line class="arr" x1="544" y1="147" x2="562" y2="147"/>
+    <path class="arr-h" d="M568 147 l-7 -4 v8 z"/>
+    <rect class="sock-l" x="569.5" y="132.5" width="113" height="31" rx="5"/>
+    <text class="s-q mono" x="626" y="152" text-anchor="middle">LISTEN</text>
+  </g>
+  <g id="ftd-s-row-a">
+    <rect class="row hl" x="40.5" y="174.5" width="500" height="37" rx="6"/>
+    <text class="n" x="54" y="197">Client A</text>
+    <text class="v mono" x="142" y="197" text-anchor="middle">tcp</text>
+    <text class="v mono" x="226" y="197" text-anchor="middle">192.0.2.10</text>
+    <text class="v mono" x="318" y="197" text-anchor="middle">52418</text>
+    <text class="v mono" x="420" y="197" text-anchor="middle">203.0.113.10</text>
+    <text class="v mono" x="506" y="197" text-anchor="middle">443</text>
+    <line class="arr" x1="544" y1="193" x2="562" y2="193"/>
+    <path class="arr-h" d="M568 193 l-7 -4 v8 z"/>
+    <rect class="sock" x="569.5" y="178.5" width="113" height="31" rx="5"/>
+    <text class="s-t mono" x="626" y="198" text-anchor="middle">ESTAB #1</text>
+  </g>
+  <g id="ftd-s-row-b">
+    <rect class="row hl" x="40.5" y="220.5" width="500" height="37" rx="6"/>
+    <text class="n" x="54" y="243">Client B</text>
+    <text class="v mono" x="142" y="243" text-anchor="middle">tcp</text>
+    <text class="v mono" x="226" y="243" text-anchor="middle">192.0.2.10</text>
+    <rect class="dcell" x="289.0" y="227.5" width="58" height="22" rx="3"/>
+    <text class="v-d mono" x="318" y="243" text-anchor="middle">52419</text>
+    <text class="v mono" x="420" y="243" text-anchor="middle">203.0.113.10</text>
+    <text class="v mono" x="506" y="243" text-anchor="middle">443</text>
+    <line class="arr" x1="544" y1="239" x2="562" y2="239"/>
+    <path class="arr-h" d="M568 239 l-7 -4 v8 z"/>
+    <rect class="sock" x="569.5" y="224.5" width="113" height="31" rx="5"/>
+    <text class="s-t mono" x="626" y="244" text-anchor="middle">ESTAB #2</text>
+  </g>
+  <g id="ftd-s-row-c">
+    <rect class="row hl" x="40.5" y="266.5" width="500" height="37" rx="6"/>
+    <text class="n" x="54" y="289">Client C</text>
+    <text class="v mono" x="142" y="289" text-anchor="middle">tcp</text>
+    <rect class="dcell" x="180.0" y="273.5" width="92" height="22" rx="3"/>
+    <text class="v-d mono" x="226" y="289" text-anchor="middle">192.0.2.40</text>
+    <rect class="dcell" x="289.0" y="273.5" width="58" height="22" rx="3"/>
+    <text class="v-d mono" x="318" y="289" text-anchor="middle">41003</text>
+    <text class="v mono" x="420" y="289" text-anchor="middle">203.0.113.10</text>
+    <text class="v mono" x="506" y="289" text-anchor="middle">443</text>
+    <line class="arr" x1="544" y1="285" x2="562" y2="285"/>
+    <path class="arr-h" d="M568 285 l-7 -4 v8 z"/>
+    <rect class="sock" x="569.5" y="270.5" width="113" height="31" rx="5"/>
+    <text class="s-t mono" x="626" y="290" text-anchor="middle">ESTAB #3</text>
+  </g>
+  <text class="read" x="40" y="346"><tspan class="read-a">A and B differ in one number: the source port. </tspan>Same machine, same server, same</text>
+  <text class="read" x="40" y="366">port — and still two separate connections, because the key is the whole tuple.</text>
+</svg>

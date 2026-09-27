@@ -1,0 +1,52 @@
+# Sidecar for assets/networking/syn-cookies.svg
+# Schema: docs/templates/Crook2Root Style Bible.md → "Asset sidecars"
+# Written by syn-cookies.py: edit the generator, not this file.
+
+slug: syn-cookies
+title: "SYN cookies: the server keeps nothing until the handshake completes"
+tier: 2
+kind: diagram
+treatment: animated (note) + interactive (website)
+archetype: C
+status: draft
+created: 2026-09-27
+author: Claude (Crook2Root design system)
+files:
+  - path: assets/networking/syn-cookies.svg
+    variant: animated
+    viewbox: 0 0 720 598
+  - path: assets/networking/syn-cookies.interactive.svg
+    variant: interactive
+    viewbox: 0 0 720 742
+  - path: assets/networking/syn-cookies.py
+    variant: source
+
+style:
+  tokens: docs/templates/c2r-tokens.css
+  shared: docs/scripts/c2rkit.py
+  territory_default: foundations
+  accent_only: true
+  glow: false
+  narrow_variant: "not needed: drawn at 720 px, the note column"
+  emphasis: "the middle column: an entry held versus nothing held"
+  resting_frame: "both handshakes complete, and the cookie's anatomy"
+
+used_in:
+  - note: "Networking/Transport Layer & Sockets/Transport Layer Threats & Controls.md"
+
+accessibility:
+  animated:
+    title_id: sc-a-title
+    desc_id: sc-a-desc
+  interactive:
+    title_id: sc-i-title
+    desc_id: sc-i-desc
+    fields: "the key steps and the cookie layout, keyboard focusable"
+
+facts:
+  source: "the note's SYN-cookie explanation; WS-014 and APP01 from The Thread"
+  layout: "classic: 5-bit counter, 3-bit MSS index, 24-bit keyed hash (Linux differs in detail)"
+  illustrative: "the secret, the counter value and the MSS table are illustrative"
+  verified: "The generator computes the cookie, recovers it from ack - 1, verifies the hash, recovers MSS 1460, and models the server's table: an entry from the SYN without cookies, none until the ACK with them."
+
+regenerate: "python3 assets/networking/syn-cookies.py && python3 docs/scripts/svg-lint.py assets/networking/syn-cookies.svg assets/networking/syn-cookies.interactive.svg"

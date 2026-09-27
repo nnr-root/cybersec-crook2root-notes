@@ -6,6 +6,7 @@ tags:
   - cyber/networking/transport
   - type/concept
   - difficulty/medium
+visual-verified: 2026-09-27
 Domain:
   - "[[Transport Layer & Sockets]]"
 Color: "#42D4F4"
@@ -34,6 +35,9 @@ Ports & Sockets -> TCP Connections & State -> TCP Reliability & Congestion Contr
 | Destination port | 2 bytes | Which program receives this datagram |
 | Length | 2 bytes | Header plus payload |
 | Checksum | 2 bytes | Error detection; optional in IPv4, mandatory in IPv6 |
+
+![[udp-header.svg|A real UDP datagram — WS-014, 10.10.10.14, sending a DNS query for app01.meridian.test to DC01, 10.10.20.10 — drawn in 32-bit words. Word 0: source port 51284 (c8 54) and destination port 53 (00 35). Word 1: length 45 (00 2d), which is the 8-byte header plus the 37-byte DNS query, and checksum 0x9adb (9a db), computed over an IPv4 pseudo-header, the header and the payload. Below, the 8-byte UDP header drawn to scale against TCP's 20-byte minimum.]]
+*Every value is computed from the datagram itself. There is no field in which a handshake or a sequence number could live.*
 
 Compare with TCP's twenty-byte minimum header and its sequence numbers, acknowledgments, flags, and windows. Everything TCP uses to build reliability is absent, and its absence *is* the design:
 

@@ -1,0 +1,291 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 690" width="720" height="690"
+     role="group" aria-labelledby="hol-i-title hol-i-desc" data-c2r-asset="quic-hol-blocking">
+  <title id="hol-i-title">Head-of-line blocking: one lost packet stalls every HTTP/2 stream, but only one QUIC stream</title>
+  <desc id="hol-i-desc">Three request streams, A, B and C, share one connection; their data is interleaved over nine packets: A1, B1, C1, A2, B2, C2, A3, B3, C3. The fourth packet, A2, is lost. Over TCP, with HTTP/2 on top, the receiver has one ordered byte stream: it can release A1, B1 and C1, but must hold the five packets after the gap — including all of stream B and C's later data — until A2 is retransmitted, so all three streams stall. Over QUIC each stream is ordered independently: B and C are delivered in full, and only A3 waits for A2, so only stream A stalls. When the retransmitted A2 arrives, the waiting data is released in both cases.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .node        { cursor: pointer; outline: none; transition: opacity 160ms ease; }
+    .node .hl    { transition: stroke 160ms ease, fill-opacity 160ms ease; }
+    .detail-card { opacity: 0; pointer-events: none; transition: opacity 160ms ease; }
+    .card   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-accent, #E8B04C); stroke-opacity: 0.45; stroke-width: 1; }
+    .notch  { fill: var(--c2r-surface, #1B2026); }
+    .k      { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; }
+    .v      { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; }
+    .g      { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .g-hl   { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 500; }
+    .c-t    { fill: var(--c2r-text, #E6E8EE); font-size: 14px; font-weight: 600; }
+    .c-m    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .rule-l { stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .idle   { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; }
+    @media (prefers-reduced-motion: reduce) { .node, .node .hl, .detail-card { transition: none; } }
+    .panel   { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .pk      { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .pk-lost { fill: none; stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; stroke-dasharray: 3 3; }
+    .pk-rt   { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.16; stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; }
+    .ok      { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-text-soft, #C9CED6); stroke-width: 1; }
+    .wait    { fill: none; stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; stroke-dasharray: 3 3; }
+    .gap     { fill: none; stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 2 3; }
+    .arr     { stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1.25; }
+    .arr-h   { fill: var(--c2r-muted, #9BA3AF); }
+    .x-mark  { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; stroke-linecap: round; fill: none; }
+    .p-t     { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .p-q     { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .p-a     { fill: var(--c2r-accent, #E8B04C); font-size: 11px; font-weight: 600; }
+    .h-n     { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 600; }
+    .h-q     { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .lane    { fill: var(--c2r-text-soft, #C9CED6); font-size: 11px; }
+    .ax      { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .vd      { fill: var(--c2r-text-soft, #C9CED6); font-size: 11.5px; }
+    .vd-a    { fill: var(--c2r-accent, #E8B04C); font-size: 11.5px; font-weight: 600; }
+    .read    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .read-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+    .node:hover .hl,
+    svg:not(:has(.node:hover)) .node:focus .hl,
+    svg[data-active="tcp"] #hol-i-node-tcp .hl,
+    svg[data-active="quic"] #hol-i-node-quic .hl { stroke: var(--c2r-accent, #E8B04C); }
+    svg:has(.node:hover) .node:not(:hover),
+    svg:not(:has(.node:hover)):has(.node:focus) .node:not(:focus),
+    svg[data-active] .node { opacity: 0.55; }
+    svg[data-active="tcp"] #hol-i-node-tcp, svg[data-active="quic"] #hol-i-node-quic { opacity: 1; }
+    svg:has(#hol-i-node-tcp:hover) #hol-i-detail-tcp,
+    svg:not(:has(.node:hover)):has(#hol-i-node-tcp:focus) #hol-i-detail-tcp,
+    svg[data-active="tcp"] #hol-i-detail-tcp,
+    svg:has(#hol-i-node-quic:hover) #hol-i-detail-quic,
+    svg:not(:has(.node:hover)):has(#hol-i-node-quic:focus) #hol-i-detail-quic,
+    svg[data-active="quic"] #hol-i-detail-quic { opacity: 1; }
+    #hol-i-idle { transition: opacity 160ms ease; }
+    svg:has(.node:hover) #hol-i-idle, svg:has(.node:focus) #hol-i-idle, svg[data-active] #hol-i-idle { opacity: 0; }
+    
+  ]]></style>
+  <rect class="bg" width="720" height="690" rx="8"/>
+  <text class="title" x="40" y="42">One lost packet, three streams <tspan class="sub" dx="8">what each receiver may hand over before the retransmission</tspan></text>
+  <rect class="panel" x="40.5" y="88.5" width="639" height="163" rx="8"/>
+  <text class="h-n" x="56" y="112">TCP + TLS + HTTP/2<tspan class="h-q" dx="8">the streams share one ordered byte stream</tspan></text>
+  <text class="ax" x="60" y="138">on the wire, in order sent</text>
+  <g>
+    <rect class="pk" x="60.5" y="146.5" width="31" height="25" rx="3"/>
+    <text class="p-t mono" x="76.0" y="163" text-anchor="middle">A1</text>
+    <rect class="pk" x="98.5" y="146.5" width="31" height="25" rx="3"/>
+    <text class="p-t mono" x="114.0" y="163" text-anchor="middle">B1</text>
+    <rect class="pk" x="136.5" y="146.5" width="31" height="25" rx="3"/>
+    <text class="p-t mono" x="152.0" y="163" text-anchor="middle">C1</text>
+    <rect class="pk-lost" x="174.5" y="146.5" width="31" height="25" rx="3"/>
+    <text class="p-a mono" x="190.0" y="163" text-anchor="middle">A2</text>
+    <g>
+      <path class="x-mark" d="M185 177 l10 10 m0 -10 l-10 10"/>
+      <text class="p-a" x="190.0" y="202" text-anchor="middle">lost</text>
+    </g>
+    <rect class="pk" x="212.5" y="146.5" width="31" height="25" rx="3"/>
+    <text class="p-t mono" x="228.0" y="163" text-anchor="middle">B2</text>
+    <rect class="pk" x="250.5" y="146.5" width="31" height="25" rx="3"/>
+    <text class="p-t mono" x="266.0" y="163" text-anchor="middle">C2</text>
+    <rect class="pk" x="288.5" y="146.5" width="31" height="25" rx="3"/>
+    <text class="p-t mono" x="304.0" y="163" text-anchor="middle">A3</text>
+    <rect class="pk" x="326.5" y="146.5" width="31" height="25" rx="3"/>
+    <text class="p-t mono" x="342.0" y="163" text-anchor="middle">B3</text>
+    <rect class="pk" x="364.5" y="146.5" width="31" height="25" rx="3"/>
+    <text class="p-t mono" x="380.0" y="163" text-anchor="middle">C3</text>
+  </g>
+  <line class="arr" x1="456" y1="159.0" x2="480" y2="159.0"/>
+  <path class="arr-h" d="M486 159.0 l-7 -4 v8 z"/>
+  <g id="hol-i-node-tcp" class="node" tabindex="0" aria-label="TCP + TLS + HTTP/2, one ordered byte stream" aria-describedby="hol-i-detail-tcp">
+  <text class="ax" x="506" y="112" text-anchor="start">handed to the application</text>
+    <text class="lane" x="506" y="145">A</text>
+    <rect class="gap" x="526.5" y="128.5" width="33" height="25" rx="3"/>
+    <g>
+      <rect class="ok" x="526.5" y="128.5" width="33" height="25" rx="3"/>
+      <text class="p-t mono" x="543.0" y="145" text-anchor="middle">A1</text>
+    </g>
+    <rect class="gap" x="566.5" y="128.5" width="33" height="25" rx="3"/>
+    <rect class="gap" x="606.5" y="128.5" width="33" height="25" rx="3"/>
+    <g>
+      <rect class="wait" x="606.5" y="128.5" width="33" height="25" rx="3"/>
+      <text class="p-a mono" x="623.0" y="145" text-anchor="middle">A3</text>
+    </g>
+    <text class="lane" x="506" y="177">B</text>
+    <rect class="gap" x="526.5" y="160.5" width="33" height="25" rx="3"/>
+    <g>
+      <rect class="ok" x="526.5" y="160.5" width="33" height="25" rx="3"/>
+      <text class="p-t mono" x="543.0" y="177" text-anchor="middle">B1</text>
+    </g>
+    <rect class="gap" x="566.5" y="160.5" width="33" height="25" rx="3"/>
+    <g>
+      <rect class="wait" x="566.5" y="160.5" width="33" height="25" rx="3"/>
+      <text class="p-a mono" x="583.0" y="177" text-anchor="middle">B2</text>
+    </g>
+    <rect class="gap" x="606.5" y="160.5" width="33" height="25" rx="3"/>
+    <g>
+      <rect class="wait" x="606.5" y="160.5" width="33" height="25" rx="3"/>
+      <text class="p-a mono" x="623.0" y="177" text-anchor="middle">B3</text>
+    </g>
+    <text class="lane" x="506" y="209">C</text>
+    <rect class="gap" x="526.5" y="192.5" width="33" height="25" rx="3"/>
+    <g>
+      <rect class="ok" x="526.5" y="192.5" width="33" height="25" rx="3"/>
+      <text class="p-t mono" x="543.0" y="209" text-anchor="middle">C1</text>
+    </g>
+    <rect class="gap" x="566.5" y="192.5" width="33" height="25" rx="3"/>
+    <g>
+      <rect class="wait" x="566.5" y="192.5" width="33" height="25" rx="3"/>
+      <text class="p-a mono" x="583.0" y="209" text-anchor="middle">C2</text>
+    </g>
+    <rect class="gap" x="606.5" y="192.5" width="33" height="25" rx="3"/>
+    <g>
+      <rect class="wait" x="606.5" y="192.5" width="33" height="25" rx="3"/>
+      <text class="p-a mono" x="623.0" y="209" text-anchor="middle">C3</text>
+    </g>
+  </g>
+  <g>
+    <text class="vd" x="56" y="238"><tspan class="vd-a">All three streams stall. </tspan>5 packets that arrived safely wait behind A2.</text>
+  </g>
+  <rect class="panel" x="40.5" y="268.5" width="639" height="163" rx="8"/>
+  <text class="h-n" x="56" y="292">QUIC + HTTP/3<tspan class="h-q" dx="8">each stream is ordered on its own</tspan></text>
+  <text class="ax" x="60" y="318">on the wire, in order sent</text>
+  <g>
+    <rect class="pk" x="60.5" y="326.5" width="31" height="25" rx="3"/>
+    <text class="p-t mono" x="76.0" y="343" text-anchor="middle">A1</text>
+    <rect class="pk" x="98.5" y="326.5" width="31" height="25" rx="3"/>
+    <text class="p-t mono" x="114.0" y="343" text-anchor="middle">B1</text>
+    <rect class="pk" x="136.5" y="326.5" width="31" height="25" rx="3"/>
+    <text class="p-t mono" x="152.0" y="343" text-anchor="middle">C1</text>
+    <rect class="pk-lost" x="174.5" y="326.5" width="31" height="25" rx="3"/>
+    <text class="p-a mono" x="190.0" y="343" text-anchor="middle">A2</text>
+    <g>
+      <path class="x-mark" d="M185 357 l10 10 m0 -10 l-10 10"/>
+      <text class="p-a" x="190.0" y="382" text-anchor="middle">lost</text>
+    </g>
+    <rect class="pk" x="212.5" y="326.5" width="31" height="25" rx="3"/>
+    <text class="p-t mono" x="228.0" y="343" text-anchor="middle">B2</text>
+    <rect class="pk" x="250.5" y="326.5" width="31" height="25" rx="3"/>
+    <text class="p-t mono" x="266.0" y="343" text-anchor="middle">C2</text>
+    <rect class="pk" x="288.5" y="326.5" width="31" height="25" rx="3"/>
+    <text class="p-t mono" x="304.0" y="343" text-anchor="middle">A3</text>
+    <rect class="pk" x="326.5" y="326.5" width="31" height="25" rx="3"/>
+    <text class="p-t mono" x="342.0" y="343" text-anchor="middle">B3</text>
+    <rect class="pk" x="364.5" y="326.5" width="31" height="25" rx="3"/>
+    <text class="p-t mono" x="380.0" y="343" text-anchor="middle">C3</text>
+  </g>
+  <line class="arr" x1="456" y1="339.0" x2="480" y2="339.0"/>
+  <path class="arr-h" d="M486 339.0 l-7 -4 v8 z"/>
+  <g id="hol-i-node-quic" class="node" tabindex="0" aria-label="QUIC + HTTP/3, independent streams" aria-describedby="hol-i-detail-quic">
+  <text class="ax" x="506" y="292" text-anchor="start">handed to the application</text>
+    <text class="lane" x="506" y="325">A</text>
+    <rect class="gap" x="526.5" y="308.5" width="33" height="25" rx="3"/>
+    <g>
+      <rect class="ok" x="526.5" y="308.5" width="33" height="25" rx="3"/>
+      <text class="p-t mono" x="543.0" y="325" text-anchor="middle">A1</text>
+    </g>
+    <rect class="gap" x="566.5" y="308.5" width="33" height="25" rx="3"/>
+    <rect class="gap" x="606.5" y="308.5" width="33" height="25" rx="3"/>
+    <g>
+      <rect class="wait" x="606.5" y="308.5" width="33" height="25" rx="3"/>
+      <text class="p-a mono" x="623.0" y="325" text-anchor="middle">A3</text>
+    </g>
+    <text class="lane" x="506" y="357">B</text>
+    <rect class="gap" x="526.5" y="340.5" width="33" height="25" rx="3"/>
+    <g>
+      <rect class="ok" x="526.5" y="340.5" width="33" height="25" rx="3"/>
+      <text class="p-t mono" x="543.0" y="357" text-anchor="middle">B1</text>
+    </g>
+    <rect class="gap" x="566.5" y="340.5" width="33" height="25" rx="3"/>
+    <g>
+      <rect class="ok" x="566.5" y="340.5" width="33" height="25" rx="3"/>
+      <text class="p-t mono" x="583.0" y="357" text-anchor="middle">B2</text>
+    </g>
+    <rect class="gap" x="606.5" y="340.5" width="33" height="25" rx="3"/>
+    <g>
+      <rect class="ok" x="606.5" y="340.5" width="33" height="25" rx="3"/>
+      <text class="p-t mono" x="623.0" y="357" text-anchor="middle">B3</text>
+    </g>
+    <text class="lane" x="506" y="389">C</text>
+    <rect class="gap" x="526.5" y="372.5" width="33" height="25" rx="3"/>
+    <g>
+      <rect class="ok" x="526.5" y="372.5" width="33" height="25" rx="3"/>
+      <text class="p-t mono" x="543.0" y="389" text-anchor="middle">C1</text>
+    </g>
+    <rect class="gap" x="566.5" y="372.5" width="33" height="25" rx="3"/>
+    <g>
+      <rect class="ok" x="566.5" y="372.5" width="33" height="25" rx="3"/>
+      <text class="p-t mono" x="583.0" y="389" text-anchor="middle">C2</text>
+    </g>
+    <rect class="gap" x="606.5" y="372.5" width="33" height="25" rx="3"/>
+    <g>
+      <rect class="ok" x="606.5" y="372.5" width="33" height="25" rx="3"/>
+      <text class="p-t mono" x="623.0" y="389" text-anchor="middle">C3</text>
+    </g>
+  </g>
+  <g>
+    <text class="vd" x="56" y="418"><tspan class="vd-a">Only stream A stalls. </tspan>B and C are delivered in full; A3 alone waits for A2.</text>
+  </g>
+  <text class="read" x="40" y="466"><tspan class="read-a">Multiplexing above an ordered stream cannot escape it. </tspan>QUIC moves the ordering</text>
+  <text class="read" x="40" y="486">inside the transport, per stream — so independence is real.</text>
+  <text id="hol-i-idle" class="idle" x="360" y="599" text-anchor="middle">Hover a receiver, or Tab to it, to see what it released and what waits.</text>
+  <g id="hol-i-cards">
+    <g id="hol-i-detail-tcp" class="detail-card">
+      <rect class="card" x="40.5" y="520.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M574 521.5 L583 511.5 L592 521.5 Z"/>
+      <path class="card" d="M574 520.5 L583 511.5 L592 520.5" fill="none"/>
+      <text class="c-t" x="62" y="552">TCP + TLS + HTTP/2</text>
+      <text class="c-m mono" x="658" y="552" text-anchor="end">one ordered byte stream</text>
+      <line class="rule-l" x1="62" y1="568.5" x2="658" y2="568.5"/>
+      <text class="k" x="62" y="596">released</text>
+      <text class="v mono" x="190" y="596">A1, B1, C1</text>
+      <text class="g" x="390" y="596">everything before the gap</text>
+      <text class="k" x="62" y="621">held</text>
+      <text class="v mono" x="190" y="621">B2, C2, A3, B3, C3</text>
+      <text class="g-hl" x="390" y="621">arrived intact, still waiting</text>
+      <text class="k" x="62" y="646">stalled</text>
+      <text class="v mono" x="190" y="646">streams A, B and C</text>
+      <text class="g-hl" x="390" y="646">loss in one stalls all</text>
+    </g>
+    <g id="hol-i-detail-quic" class="detail-card">
+      <rect class="card" x="40.5" y="520.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M574 521.5 L583 511.5 L592 521.5 Z"/>
+      <path class="card" d="M574 520.5 L583 511.5 L592 520.5" fill="none"/>
+      <text class="c-t" x="62" y="552">QUIC + HTTP/3</text>
+      <text class="c-m mono" x="658" y="552" text-anchor="end">independent streams</text>
+      <line class="rule-l" x1="62" y1="568.5" x2="658" y2="568.5"/>
+      <text class="k" x="62" y="596">released</text>
+      <text class="v mono" x="190" y="596">all of B and C, and A1</text>
+      <text class="g" x="390" y="596">each stream stops at its own gap</text>
+      <text class="k" x="62" y="621">held</text>
+      <text class="v mono" x="190" y="621">A3</text>
+      <text class="g-hl" x="390" y="621">only stream A's own data</text>
+      <text class="k" x="62" y="646">stalled</text>
+      <text class="v mono" x="190" y="646">stream A</text>
+      <text class="g-hl" x="390" y="646">B and C never notice</text>
+    </g>
+  </g>
+</svg>

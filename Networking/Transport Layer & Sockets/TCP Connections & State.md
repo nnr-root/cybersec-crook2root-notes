@@ -6,6 +6,7 @@ tags:
   - cyber/networking/transport
   - type/concept
   - difficulty/medium
+visual-verified: 2026-09-27
 Domain:
   - "[[Transport Layer & Sockets]]"
 Color: "#42D4F4"
@@ -58,19 +59,8 @@ Nothing is created anywhere. A "connection" is **matching state held independent
 
 Opening a connection takes three segments, and each has a specific job beyond "saying hello."
 
-```mermaid
-sequenceDiagram
-    participant C as WS-014
-    participant S as APP01:443
-    Note over C: State CLOSED -> SYN-SENT
-    C->>S: SYN, seq=x
-    Note over S: LISTEN -> SYN-RECEIVED (half-open state allocated)
-    S-->>C: SYN+ACK, seq=y, ack=x+1
-    Note over C: SYN-SENT -> ESTABLISHED
-    C->>S: ACK, ack=y+1
-    Note over S: SYN-RECEIVED -> ESTABLISHED
-    Note over C,S: Both sides now have matching state; data may flow
-```
+![[tcp-handshake-isn.svg|WS-014, 10.10.10.14 port 52630, opens a connection to APP01, 10.10.20.30 port 443, with the real numbers from the tcpdump -S capture below. SYN: WS-014 proposes seq 2419087713 and enters SYN-SENT. SYN, ACK: APP01 moves from LISTEN to SYN-RECEIVED and holds half-open state, acknowledges 2419087714 — x plus 1 — and proposes its own seq 3872140556. ACK: WS-014 acknowledges 3872140557 — y plus 1 — and enters ESTABLISHED; APP01 follows when it arrives. Afterwards each side will send next exactly what the other expects next; tcpdump's default output shows the same exchange as seq 0 and ack 1.]]
+*Two numbers, chosen independently and each confirmed once with + 1. Those numbers, held at both ends, are the connection.*
 
 Read it as an exchange of **initial sequence numbers**. The client proposes `x`; the server acknowledges `x+1` and proposes its own `y`; the client acknowledges `y+1`. Each direction of the stream is numbered independently, and both sides must confirm the other's starting point before data can be tracked reliably.
 

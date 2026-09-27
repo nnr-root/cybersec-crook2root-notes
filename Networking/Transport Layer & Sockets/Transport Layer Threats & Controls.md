@@ -6,6 +6,7 @@ tags:
   - cyber/networking/transport
   - type/technique
   - difficulty/hard
+visual-verified: 2026-09-27
 Domain:
   - "[[Transport Layer & Sockets]]"
 Color: "#42D4F4"
@@ -60,6 +61,9 @@ Expected excerpt during an attack:
 A large `SYN-RECV` count alongside a rising drop counter is the signature. Note that these are half-open, not established — a genuine traffic spike would show growth in `ESTAB` too.
 
 **SYN cookies** are the control, and their design is worth understanding because it is a model for defeating state exhaustion generally. Rather than allocating state on receiving SYN, the server encodes the connection parameters cryptographically into the initial sequence number it returns in the SYN+ACK. It then discards all state. When the client's final ACK arrives, the acknowledgment number contains that encoded value, and the server reconstructs the connection from it. **State is allocated only when the handshake completes**, so an attacker who never sends the final ACK consumes nothing.
+
+![[syn-cookies.svg|The same handshake from WS-014 to APP01 port 443, drawn twice. Without cookies the server allocates a SYN-RECV entry when the SYN arrives and holds it through the SYN, ACK until the final ACK promotes it to ESTABLISHED. With SYN cookies it stores nothing: its sequence number, 4288810119, is the cookie — a 5-bit counter, a 3-bit MSS index and a 24-bit keyed hash of the addresses, ports and counter. The final ACK acknowledges 4288810120; the server subtracts one, recomputes the hash, finds a match, recovers MSS 1460, and only then creates the connection.]]
+*The middle column is the whole defence: an entry held for a client that may never answer, or nothing at all.*
 
 ```bash
 sudo sysctl -w net.ipv4.tcp_syncookies=1

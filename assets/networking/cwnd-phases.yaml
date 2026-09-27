@@ -1,0 +1,52 @@
+# Sidecar for assets/networking/cwnd-phases.svg
+# Schema: docs/templates/Crook2Root Style Bible.md → "Asset sidecars"
+# Written by cwnd-phases.py: edit the generator, not this file.
+
+slug: cwnd-phases
+title: "The congestion window: slow start, avoidance, and the two ways loss is detected"
+tier: 2
+kind: diagram
+treatment: animated (note) + interactive (website)
+archetype: B
+status: draft
+created: 2026-09-27
+author: Claude (Crook2Root design system)
+files:
+  - path: assets/networking/cwnd-phases.svg
+    variant: animated
+    viewbox: 0 0 720 520
+  - path: assets/networking/cwnd-phases.interactive.svg
+    variant: interactive
+    viewbox: 0 0 720 638
+  - path: assets/networking/cwnd-phases.py
+    variant: source
+
+style:
+  tokens: docs/templates/c2r-tokens.css
+  shared: docs/scripts/c2rkit.py
+  territory_default: foundations
+  accent_only: true
+  glow: false
+  narrow_variant: "not needed: drawn at 720 px, the note column"
+  emphasis: "the two drops: halved at the duplicate ACKs, collapsed at the timeout"
+  resting_frame: the whole 34-round-trip trace with both events labelled
+
+used_in:
+  - note: "Networking/Transport Layer & Sockets/TCP Reliability & Congestion Control.md"
+
+accessibility:
+  animated:
+    title_id: cw-a-title
+    desc_id: cw-a-desc
+  interactive:
+    title_id: cw-i-title
+    desc_id: cw-i-desc
+    fields: "the two growth phases and the two loss events, keyboard focusable"
+
+facts:
+  source: "the note's four congestion-control phases"
+  model: "simplified Reno, in segments, one step per round trip: initial window 1, initial ssthresh 32; fast recovery's temporary inflation is omitted"
+  events: three duplicate ACKs at round trip 13; a timeout at round trip 21 (illustrative)
+  verified: "The generator runs the rules and asserts the doubling, 40 -> 20 at the duplicate ACKs, 28 -> 1 with ssthresh 14 at the timeout, and the restart capped at 14."
+
+regenerate: "python3 assets/networking/cwnd-phases.py && python3 docs/scripts/svg-lint.py assets/networking/cwnd-phases.svg assets/networking/cwnd-phases.interactive.svg"

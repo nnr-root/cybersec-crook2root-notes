@@ -1,0 +1,52 @@
+# Sidecar for assets/networking/tcp-handshake-isn.svg
+# Schema: docs/templates/Crook2Root Style Bible.md → "Asset sidecars"
+# Written by tcp-handshake-isn.py: edit the generator, not this file.
+
+slug: tcp-handshake-isn
+title: "The TCP three-way handshake: two initial sequence numbers, each confirmed once"
+tier: 2
+kind: diagram
+treatment: animated (note) + interactive (website)
+archetype: C
+status: draft
+created: 2026-09-27
+author: Claude (Crook2Root design system)
+replaces: "the Mermaid sequence diagram in \"The Three-Way Handshake\""
+files:
+  - path: assets/networking/tcp-handshake-isn.svg
+    variant: animated
+    viewbox: 0 0 720 634
+  - path: assets/networking/tcp-handshake-isn.interactive.svg
+    variant: interactive
+    viewbox: 0 0 720 752
+  - path: assets/networking/tcp-handshake-isn.py
+    variant: source
+
+style:
+  tokens: docs/templates/c2r-tokens.css
+  shared: docs/scripts/c2rkit.py
+  territory_default: foundations
+  accent_only: true
+  glow: false
+  narrow_variant: "not needed: drawn at 720 px, the note column"
+  emphasis: the two initial sequence numbers and their + 1 confirmations
+  resting_frame: "all three segments, both ends ESTABLISHED, the matching-state table"
+
+used_in:
+  - note: "Networking/Transport Layer & Sockets/TCP Connections & State.md"
+
+accessibility:
+  animated:
+    title_id: hs-a-title
+    desc_id: hs-a-desc
+  interactive:
+    title_id: hs-i-title
+    desc_id: hs-i-desc
+    fields: "the two endpoints and the three segments, keyboard focusable"
+
+facts:
+  source: "the note's tcpdump -S capture, WS-014 10.10.10.14:52630 to APP01 10.10.20.30:443"
+  rule: "each side acknowledges the peer's initial sequence number + 1 (a SYN consumes one number)"
+  verified: "The generator derives both acknowledgments from the initial numbers, asserts them against the capture, derives tcpdump's relative ack 1, and asserts that each side's next sequence number is what the other expects."
+
+regenerate: "python3 assets/networking/tcp-handshake-isn.py && python3 docs/scripts/svg-lint.py assets/networking/tcp-handshake-isn.svg assets/networking/tcp-handshake-isn.interactive.svg"

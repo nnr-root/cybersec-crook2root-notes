@@ -1,0 +1,182 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 634" width="720" height="634"
+     role="img" aria-labelledby="hs-a-title hs-a-desc" data-c2r-asset="tcp-handshake-isn">
+  <title id="hs-a-title">The TCP three-way handshake: two initial sequence numbers, each confirmed once</title>
+  <desc id="hs-a-desc">WS-014, 10.10.10.14 port 52630, opens a TCP connection to APP01, 10.10.20.30 port 443. Segment 1, SYN: WS-014 proposes its initial sequence number x = 2419087713 and enters SYN-SENT. Segment 2, SYN+ACK: APP01, which was in LISTEN, allocates half-open state and enters SYN-RECEIVED; it acknowledges 2419087714, which is x plus 1, and proposes its own unrelated y = 3872140556. Segment 3, ACK: WS-014 acknowledges 3872140557, y plus 1, and enters ESTABLISHED; APP01 enters ESTABLISHED when it arrives. tcpdump by default prints these as seq 0 and ack 1, subtracting each side's initial number. At the end each side will next send exactly what the other next expects: 2419087714 from WS-014 and 3872140557 from APP01.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .bar     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .pip     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .pip-n   { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; font-weight: 600; }
+    .pip-fill{ fill: var(--c2r-accent, #E8B04C); }
+    .pip-nd  { fill: var(--c2r-ground, #13171B); font-size: 11px; font-weight: 600; }
+    .st      { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .st-b    { fill: var(--c2r-text, #E6E8EE); font-weight: 600; }
+    .tok     { fill: var(--c2r-accent, #E8B04C); }
+    .lane    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1.5; }
+    .end     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .seg     { stroke: var(--c2r-text-soft, #C9CED6); stroke-width: 1.5; }
+    .seg-h   { fill: var(--c2r-text-soft, #C9CED6); }
+    .e-n     { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 600; }
+    .e-a     { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .flg     { fill: var(--c2r-text, #E6E8EE); font-size: 12px; font-weight: 600; }
+    .num     { fill: var(--c2r-text-soft, #C9CED6); font-size: 11px; }
+    .num-a   { fill: var(--c2r-accent, #E8B04C); font-size: 11px; font-weight: 600; }
+    .rule    { fill: var(--c2r-accent, #E8B04C); font-size: 10.5px; }
+    .stt     { fill: var(--c2r-text, #E6E8EE); font-size: 10.5px; font-weight: 600; }
+    .stt-a   { fill: var(--c2r-accent, #E8B04C); font-size: 10.5px; font-weight: 600; }
+    .stt-q   { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .dot     { fill: var(--c2r-text-soft, #C9CED6); }
+    .dot-a   { fill: var(--c2r-accent, #E8B04C); }
+    .tbl     { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .t-h     { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .t-v     { fill: var(--c2r-text, #E6E8EE); font-size: 11.5px; }
+    .t-va    { fill: var(--c2r-accent, #E8B04C); font-size: 11.5px; font-weight: 600; }
+    .read    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .read-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+
+    /* Resting frame (reduced motion, print): the picture the note describes. */
+    .status, .tok { opacity: 0; }
+    .summary { opacity: 1; }
+    .s1-1x, .s2-2x, .s3-3x, .s4-4x { opacity: 0; }
+    @media (prefers-reduced-motion: no-preference) {
+      .summary { opacity: 0; }
+      @keyframes hs-a-s1-1x { 0.00% { opacity: 0; } 2.50% { opacity: 0; } 4.38% { opacity: 1; } 23.12% { opacity: 1; } 25.00% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s1-1x { animation: hs-a-s1-1x 16s ease-in-out infinite; }
+      @keyframes hs-a-s1-4 { 0.00% { opacity: 0; } 2.50% { opacity: 0; } 4.38% { opacity: 1; } 95.94% { opacity: 1; } 97.81% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s1-4 { animation: hs-a-s1-4 16s ease-in-out infinite; }
+      @keyframes hs-a-s2-2x { 0.00% { opacity: 0; } 25.00% { opacity: 0; } 26.88% { opacity: 1; } 45.62% { opacity: 1; } 47.50% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s2-2x { animation: hs-a-s2-2x 16s ease-in-out infinite; }
+      @keyframes hs-a-s2-4 { 0.00% { opacity: 0; } 25.00% { opacity: 0; } 26.88% { opacity: 1; } 95.94% { opacity: 1; } 97.81% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s2-4 { animation: hs-a-s2-4 16s ease-in-out infinite; }
+      @keyframes hs-a-s3-3x { 0.00% { opacity: 0; } 47.50% { opacity: 0; } 49.38% { opacity: 1; } 68.12% { opacity: 1; } 70.00% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s3-3x { animation: hs-a-s3-3x 16s ease-in-out infinite; }
+      @keyframes hs-a-s3-4 { 0.00% { opacity: 0; } 47.50% { opacity: 0; } 49.38% { opacity: 1; } 95.94% { opacity: 1; } 97.81% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s3-4 { animation: hs-a-s3-4 16s ease-in-out infinite; }
+      @keyframes hs-a-s4-4 { 0.00% { opacity: 0; } 70.00% { opacity: 0; } 71.88% { opacity: 1; } 95.94% { opacity: 1; } 97.81% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s4-4 { animation: hs-a-s4-4 16s ease-in-out infinite; }
+      @keyframes hs-a-s4-4x { 0.00% { opacity: 0; } 70.00% { opacity: 0; } 71.88% { opacity: 1; } 95.94% { opacity: 1; } 97.81% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s4-4x { animation: hs-a-s4-4x 16s ease-in-out infinite; }
+      @keyframes hs-a-t1 { 0%, 3.44% { opacity: 0; transform: translate(0px, 0px); } 4.38% { opacity: 1; transform: translate(0px, 0px); } 15.62% { opacity: 1; transform: translate(380px, 46px); } 17.19% { opacity: 1; transform: translate(380px, 46px); } 18.12%, 100% { opacity: 0; transform: translate(380px, 46px); } }
+      .t1 { animation: hs-a-t1 16s ease-in-out infinite; }
+      @keyframes hs-a-t2 { 0%, 25.94% { opacity: 0; transform: translate(0px, 0px); } 26.88% { opacity: 1; transform: translate(0px, 0px); } 38.12% { opacity: 1; transform: translate(-380px, 46px); } 39.69% { opacity: 1; transform: translate(-380px, 46px); } 40.62%, 100% { opacity: 0; transform: translate(-380px, 46px); } }
+      .t2 { animation: hs-a-t2 16s ease-in-out infinite; }
+      @keyframes hs-a-t3 { 0%, 48.44% { opacity: 0; transform: translate(0px, 0px); } 49.38% { opacity: 1; transform: translate(0px, 0px); } 60.62% { opacity: 1; transform: translate(380px, 46px); } 62.19% { opacity: 1; transform: translate(380px, 46px); } 63.12%, 100% { opacity: 0; transform: translate(380px, 46px); } }
+      .t3 { animation: hs-a-t3 16s ease-in-out infinite; }
+    }
+    svg:hover .anim, svg[data-paused] .anim { animation-play-state: paused; }
+  ]]></style>
+  <rect class="bg" width="720" height="634" rx="8"/>
+  <text class="title" x="40" y="42">The three-way handshake <tspan class="sub" dx="8">real numbers from tcpdump -S</tspan></text>
+  <g id="hs-a-e-c">
+    <rect class="end hl" x="97.5" y="63.5" width="145" height="40" rx="6"/>
+    <text class="e-n" x="170" y="81" text-anchor="middle">WS-014</text>
+    <text class="e-a mono" x="170" y="96" text-anchor="middle">10.10.10.14:52630</text>
+  </g>
+  <line class="lane" x1="170" y1="104" x2="170" y2="392"/>
+  <g id="hs-a-e-s">
+    <rect class="end hl" x="477.5" y="63.5" width="145" height="40" rx="6"/>
+    <text class="e-n" x="550" y="81" text-anchor="middle">APP01</text>
+    <text class="e-a mono" x="550" y="96" text-anchor="middle">10.10.20.30:443</text>
+  </g>
+  <line class="lane" x1="550" y1="104" x2="550" y2="392"/>
+  <text class="stt-q mono" x="158" y="120" text-anchor="end">CLOSED</text>
+  <text class="stt-q mono" x="562" y="120" text-anchor="start">LISTEN</text>
+  <g class="anim s1-4">
+    <line class="seg" x1="170" y1="150" x2="542" y2="195"/>
+    <path class="seg-h" d="M550 196 l-10 -7 l1 9 z"/>
+    <text class="flg" x="360.0" y="140" text-anchor="middle">SYN <tspan class="num mono" dx="6">seq</tspan><tspan class="num-a mono" dx="4">2419087713</tspan></text>
+    <text class="rule" x="360.0" y="193.0" text-anchor="middle">x: WS-014 picks it</text>
+    <circle class="dot" cx="170" cy="150" r="3.5"/>
+  <text class="stt mono" x="158" y="154" text-anchor="end">SYN-SENT</text>
+  </g>
+  <g class="anim s2-4">
+    <line class="seg" x1="550" y1="236" x2="178" y2="281"/>
+    <path class="seg-h" d="M170 282 l10 -7 l-1 9 z"/>
+    <text class="flg" x="360.0" y="226" text-anchor="middle">SYN, ACK <tspan class="num mono" dx="6">seq</tspan><tspan class="num-a mono" dx="4">3872140556</tspan><tspan class="num mono" dx="8">ack</tspan><tspan class="num-a mono" dx="4">2419087714</tspan></text>
+    <text class="rule" x="360.0" y="279.0" text-anchor="middle">y: APP01 picks its own · ack = x + 1</text>
+    <circle class="dot-a" cx="550" cy="196" r="3.5"/>
+  <text class="stt-a mono" x="562" y="200" text-anchor="start">SYN-RECEIVED</text>
+  <text class="stt-q" x="562" y="214" text-anchor="start">half-open: state held</text>
+  </g>
+  <g class="anim s3-4">
+    <line class="seg" x1="170" y1="322" x2="542" y2="367"/>
+    <path class="seg-h" d="M550 368 l-10 -7 l1 9 z"/>
+    <text class="flg" x="360.0" y="312" text-anchor="middle">ACK <tspan class="num mono" dx="6">ack</tspan><tspan class="num-a mono" dx="4">3872140557</tspan></text>
+    <text class="rule" x="360.0" y="365.0" text-anchor="middle">ack = y + 1</text>
+    <circle class="dot" cx="170" cy="282" r="3.5"/>
+  <text class="stt mono" x="158" y="286" text-anchor="end">ESTABLISHED</text>
+  </g>
+  <g class="anim s4-4">
+    <circle class="dot" cx="550" cy="368" r="3.5"/>
+  <text class="stt mono" x="562" y="372" text-anchor="start">ESTABLISHED</text>
+  </g>
+  <circle class="tok anim t1" cx="170" cy="150" r="5"/>
+  <circle class="tok anim t2" cx="550" cy="236" r="5"/>
+  <circle class="tok anim t3" cx="170" cy="322" r="5"/>
+  <g class="anim s4-4">
+    <rect class="tbl" x="40.5" y="418.5" width="639" height="78" rx="6"/>
+    <text class="t-h" x="200" y="438" text-anchor="middle">will send next</text>
+    <text class="t-h" x="360" y="438" text-anchor="middle">expects next</text>
+    <text class="t-h" x="548" y="438" text-anchor="middle">tcpdump default</text>
+    <text class="t-h" x="56" y="460">WS-014</text>
+    <text class="t-v mono" x="200" y="460" text-anchor="middle">2419087714</text>
+    <text class="t-va mono" x="360" y="460" text-anchor="middle">3872140557</text>
+    <text class="t-h mono" x="548" y="460" text-anchor="middle">seq 0 · ack 1</text>
+    <text class="t-h" x="56" y="482">APP01</text>
+    <text class="t-v mono" x="200" y="482" text-anchor="middle">3872140557</text>
+    <text class="t-va mono" x="360" y="482" text-anchor="middle">2419087714</text>
+    <text class="t-h mono" x="548" y="482" text-anchor="middle">seq 0 · ack 1</text>
+  </g>
+  <g class="anim s4-4">
+    <text class="read" x="40" y="528"><tspan class="read-a">The connection is these numbers, held at both ends. </tspan>Each side will send</text>
+    <text class="read" x="40" y="548">exactly what the other expects — and tcpdump hides them unless you pass -S.</text>
+  </g>
+  <g id="hs-a-status">
+    <rect class="bar" x="40.5" y="578.5" width="639" height="39" rx="8"/>
+    <circle class="pip" cx="62" cy="598" r="9"/><text class="pip-n" x="62" y="602" text-anchor="middle">1</text>
+    <g class="anim s1-4"><circle class="pip-fill" cx="62" cy="598" r="9"/><text class="pip-nd" x="62" y="602" text-anchor="middle">1</text></g>
+    <circle class="pip" cx="90" cy="598" r="9"/><text class="pip-n" x="90" y="602" text-anchor="middle">2</text>
+    <g class="anim s2-4"><circle class="pip-fill" cx="90" cy="598" r="9"/><text class="pip-nd" x="90" y="602" text-anchor="middle">2</text></g>
+    <circle class="pip" cx="118" cy="598" r="9"/><text class="pip-n" x="118" y="602" text-anchor="middle">3</text>
+    <g class="anim s3-4"><circle class="pip-fill" cx="118" cy="598" r="9"/><text class="pip-nd" x="118" y="602" text-anchor="middle">3</text></g>
+    <circle class="pip" cx="146" cy="598" r="9"/><text class="pip-n" x="146" y="602" text-anchor="middle">4</text>
+    <g class="anim s4-4"><circle class="pip-fill" cx="146" cy="598" r="9"/><text class="pip-nd" x="146" y="602" text-anchor="middle">4</text></g>
+    <text class="summary st" x="170" y="603"><tspan class="st-b">x</tspan> and <tspan class="st-b">y</tspan>, chosen independently · each confirmed with <tspan class="st-b">+ 1</tspan></text>
+    <text class="status st anim s1-1x" x="170" y="603"><tspan class="st-b">SYN.</tspan> WS-014 proposes x = 2419087713.</text>
+    <text class="status st anim s2-2x" x="170" y="603"><tspan class="st-b">SYN, ACK.</tspan> APP01 confirms x + 1, proposes its own y, holds half-open state.</text>
+    <text class="status st anim s3-3x" x="170" y="603"><tspan class="st-b">ACK.</tspan> WS-014 confirms y + 1 and is ESTABLISHED.</text>
+    <text class="status st anim s4-4x" x="170" y="603"><tspan class="st-b">Both ESTABLISHED.</tspan> Matching numbers at both ends: that is the connection.</text>
+  </g>
+</svg>

@@ -1,0 +1,233 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 638" width="720" height="638"
+     role="group" aria-labelledby="cw-i-title cw-i-desc" data-c2r-asset="cwnd-phases">
+  <title id="cw-i-title">The congestion window: slow start, avoidance, and the two ways loss is detected</title>
+  <desc id="cw-i-desc">The congestion window of a simplified Reno sender, in segments, over 34 round trips, drawn to scale. Slow start doubles it each round trip — 1, 2, 4, 8, 16, 32 — until it reaches the slow-start threshold of 32. Congestion avoidance then adds one segment per round trip, to 40. Three duplicate acknowledgments signal a single lost segment: the threshold and the window are halved to 20, and growth continues linearly. At 28 a timeout occurs: no acknowledgment at all. The threshold becomes 14 and the window collapses to 1, so slow start begins again — 2, 4, 8, then 14, capped at the new threshold — before linear growth resumes. Loss found by duplicate ACKs cost half the window; loss found by timeout cost 96 percent of it.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .node        { cursor: pointer; outline: none; transition: opacity 160ms ease; }
+    .node .hl    { transition: stroke 160ms ease, fill-opacity 160ms ease; }
+    .detail-card { opacity: 0; pointer-events: none; transition: opacity 160ms ease; }
+    .card   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-accent, #E8B04C); stroke-opacity: 0.45; stroke-width: 1; }
+    .notch  { fill: var(--c2r-surface, #1B2026); }
+    .k      { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; }
+    .v      { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; }
+    .g      { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .g-hl   { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 500; }
+    .c-t    { fill: var(--c2r-text, #E6E8EE); font-size: 14px; font-weight: 600; }
+    .c-m    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .rule-l { stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .idle   { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; }
+    @media (prefers-reduced-motion: reduce) { .node, .node .hl, .detail-card { transition: none; } }
+    .grid    { stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .axl     { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ax      { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .thr     { stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1.25; stroke-dasharray: 4 3; fill: none; }
+    .cw      { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2.25; fill: none; stroke-linejoin: round; }
+    .drop    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2.25; }
+    .ev      { fill: var(--c2r-ground, #13171B); stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.75; }
+    .band    { fill: var(--c2r-surface, #1B2026); }
+    .ph      { fill: var(--c2r-text, #E6E8EE); font-size: 11.5px; font-weight: 600; }
+    .ph-q    { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .ev-t    { fill: var(--c2r-accent, #E8B04C); font-size: 11px; font-weight: 600;
+               paint-order: stroke; stroke: var(--c2r-ground, #13171B); stroke-width: 4px; stroke-linejoin: round; }
+    .ev-q    { fill: var(--c2r-text-soft, #C9CED6); font-size: 10.5px;
+               paint-order: stroke; stroke: var(--c2r-ground, #13171B); stroke-width: 4px; stroke-linejoin: round; }
+    .thr-t   { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .read    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .read-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+    .node:hover .hl,
+    svg:not(:has(.node:hover)) .node:focus .hl,
+    svg[data-active="ss"] #cw-i-node-ss .hl,
+    svg[data-active="ca"] #cw-i-node-ca .hl,
+    svg[data-active="dup"] #cw-i-node-dup .hl,
+    svg[data-active="to"] #cw-i-node-to .hl { stroke: var(--c2r-accent, #E8B04C); }
+    svg:has(.node:hover) .node:not(:hover),
+    svg:not(:has(.node:hover)):has(.node:focus) .node:not(:focus),
+    svg[data-active] .node { opacity: 0.55; }
+    svg[data-active="ss"] #cw-i-node-ss, svg[data-active="ca"] #cw-i-node-ca, svg[data-active="dup"] #cw-i-node-dup, svg[data-active="to"] #cw-i-node-to { opacity: 1; }
+    svg:has(#cw-i-node-ss:hover) #cw-i-detail-ss,
+    svg:not(:has(.node:hover)):has(#cw-i-node-ss:focus) #cw-i-detail-ss,
+    svg[data-active="ss"] #cw-i-detail-ss,
+    svg:has(#cw-i-node-ca:hover) #cw-i-detail-ca,
+    svg:not(:has(.node:hover)):has(#cw-i-node-ca:focus) #cw-i-detail-ca,
+    svg[data-active="ca"] #cw-i-detail-ca,
+    svg:has(#cw-i-node-dup:hover) #cw-i-detail-dup,
+    svg:not(:has(.node:hover)):has(#cw-i-node-dup:focus) #cw-i-detail-dup,
+    svg[data-active="dup"] #cw-i-detail-dup,
+    svg:has(#cw-i-node-to:hover) #cw-i-detail-to,
+    svg:not(:has(.node:hover)):has(#cw-i-node-to:focus) #cw-i-detail-to,
+    svg[data-active="to"] #cw-i-detail-to { opacity: 1; }
+    #cw-i-idle { transition: opacity 160ms ease; }
+    svg:has(.node:hover) #cw-i-idle, svg:has(.node:focus) #cw-i-idle, svg[data-active] #cw-i-idle { opacity: 0; }
+    
+    .hit { fill: transparent; }
+  ]]></style>
+  <rect class="bg" width="720" height="638" rx="8"/>
+  <text class="title" x="40" y="42">The congestion window <tspan class="sub" dx="8">a simplified Reno sender, one step per round trip</tspan></text>
+  <rect class="band" x="179.3" y="104" width="139.6" height="240"/>
+  <rect class="band" x="458.5" y="104" width="209.5" height="240"/>
+  <line class="grid" x1="92" y1="344.0" x2="668" y2="344.0"/>
+  <text class="ax mono" x="84" y="348" text-anchor="end">0</text>
+  <line class="grid" x1="92" y1="289.5" x2="668" y2="289.5"/>
+  <text class="ax mono" x="84" y="293.455" text-anchor="end">10</text>
+  <line class="grid" x1="92" y1="234.9" x2="668" y2="234.9"/>
+  <text class="ax mono" x="84" y="238.909" text-anchor="end">20</text>
+  <line class="grid" x1="92" y1="180.4" x2="668" y2="180.4"/>
+  <text class="ax mono" x="84" y="184.364" text-anchor="end">30</text>
+  <line class="grid" x1="92" y1="125.8" x2="668" y2="125.8"/>
+  <text class="ax mono" x="84" y="129.818" text-anchor="end">40</text>
+  <line class="axl" x1="92" y1="344" x2="668" y2="344"/>
+  <text class="ax mono" x="92" y="360" text-anchor="middle">0</text>
+  <text class="ax mono" x="179.273" y="360" text-anchor="middle">5</text>
+  <text class="ax mono" x="266.545" y="360" text-anchor="middle">10</text>
+  <text class="ax mono" x="353.818" y="360" text-anchor="middle">15</text>
+  <text class="ax mono" x="441.091" y="360" text-anchor="middle">20</text>
+  <text class="ax mono" x="528.364" y="360" text-anchor="middle">25</text>
+  <text class="ax mono" x="615.636" y="360" text-anchor="middle">30</text>
+  <text class="ax" x="92" y="378">round trips</text>
+  <text class="ax" x="84" y="94">cwnd, segments</text>
+  <g>
+    <path class="thr" d="M92.0 169.5 H318.9"/>
+    <text class="thr-t" x="112.9" y="163.5">ssthresh 32</text>
+  </g>
+  <g>
+    <path class="thr" d="M318.9 234.9 H458.5"/>
+    <text class="thr-t" x="339.9" y="250.9">ssthresh 20</text>
+  </g>
+  <g>
+    <path class="thr" d="M458.5 267.6 H668.0"/>
+    <text class="thr-t" x="552.8" y="283.6">ssthresh 14</text>
+  </g>
+  <path class="cw" d="M92.0 338.5 L109.5 333.1 L126.9 322.2 L144.4 300.4 L161.8 256.7 L179.3 169.5 L196.7 164.0 L214.2 158.5 L231.6 153.1 L249.1 147.6 L266.5 142.2 L284.0 136.7 L301.5 131.3 L318.9 125.8 L318.9 234.9 L336.4 229.5 L353.8 224.0 L371.3 218.5 L388.7 213.1 L406.2 207.6 L423.6 202.2 L441.1 196.7 L458.5 191.3 L458.5 338.5 L476.0 333.1 L493.5 322.2 L510.9 300.4 L528.4 267.6 L545.8 262.2 L563.3 256.7 L580.7 251.3 L598.2 245.8 L615.6 240.4 L633.1 234.9 L650.5 229.5 L668.0 224.0"/>
+  <g>
+    <circle class="ev" cx="318.9" cy="125.8" r="4"/>
+  </g>
+  <g>
+    <circle class="ev" cx="458.5" cy="191.3" r="4"/>
+  </g>
+  <g>
+    <text class="ph" x="97.2" y="120.4">slow start</text>
+    <text class="ph-q" x="97.2" y="134.4">×2 per round trip</text>
+  </g>
+  <g>
+    <text class="ph" x="196.7" y="196.7">congestion avoidance</text>
+    <text class="ph-q" x="196.7" y="210.7">+1 segment per round trip</text>
+  </g>
+  <g>
+    <g id="cw-i-node-dup" class="node" tabindex="0" aria-label="Three duplicate ACKs, round trip 13" aria-describedby="cw-i-detail-dup">
+    <text class="ev-t" x="326.9" y="123.8">3 duplicate ACKs</text>
+    <text class="ev-q" x="326.9" y="137.8">40 → 20: half the window</text>
+    </g>
+  </g>
+  <g>
+    <g id="cw-i-node-to" class="node" tabindex="0" aria-label="Timeout, round trip 21" aria-describedby="cw-i-detail-to">
+    <text class="ev-t" x="466.5" y="175.3">timeout</text>
+    <text class="ev-q" x="466.5" y="189.3">28 → 1: 96% of the window</text>
+    <text class="ev-q" x="466.5" y="203.3">slow start begins again</text>
+    </g>
+  </g>
+  <g id="cw-i-node-ss" class="node" tabindex="0" aria-label="Slow start, round trips 0–5" aria-describedby="cw-i-detail-ss"><rect class="hit" x="92.0" y="104" width="87.3" height="240"/></g>
+  <g id="cw-i-node-ca" class="node" tabindex="0" aria-label="Congestion avoidance, round trips 5–13" aria-describedby="cw-i-detail-ca"><rect class="hit" x="179.3" y="104" width="135.6" height="240"/></g>
+  <text class="read" x="40" y="414"><tspan class="read-a">The same lost segment, priced twice. </tspan>Duplicate ACKs cost half the window;</text>
+  <text class="read" x="40" y="434">a timeout costs almost all of it, and the climb starts again from one segment.</text>
+  <text id="cw-i-idle" class="idle" x="360" y="547" text-anchor="middle">Hover a phase or an event, or Tab to it, to see the rule behind it.</text>
+  <g id="cw-i-cards">
+    <g id="cw-i-detail-ss" class="detail-card">
+      <rect class="card" x="40.5" y="468.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M127 469.5 L136 459.5 L145 469.5 Z"/>
+      <path class="card" d="M127 468.5 L136 459.5 L145 468.5" fill="none"/>
+      <text class="c-t" x="62" y="500">Slow start</text>
+      <text class="c-m mono" x="658" y="500" text-anchor="end">round trips 0–5</text>
+      <line class="rule-l" x1="62" y1="516.5" x2="658" y2="516.5"/>
+      <text class="k" x="62" y="544">grows</text>
+      <text class="v mono" x="190" y="544">×2 per round trip</text>
+      <text class="g" x="390" y="544">one more segment per ACK</text>
+      <text class="k" x="62" y="569">until</text>
+      <text class="v mono" x="190" y="569">ssthresh 32</text>
+      <text class="g" x="390" y="569">or a loss</text>
+      <text class="k" x="62" y="594">despite the name</text>
+      <text class="v mono" x="190" y="594">the fastest phase</text>
+      <text class="g-hl" x="390" y="594">slow only next to full rate at once</text>
+    </g>
+    <g id="cw-i-detail-ca" class="detail-card">
+      <rect class="card" x="40.5" y="468.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M240 469.5 L249 459.5 L258 469.5 Z"/>
+      <path class="card" d="M240 468.5 L249 459.5 L258 468.5" fill="none"/>
+      <text class="c-t" x="62" y="500">Congestion avoidance</text>
+      <text class="c-m mono" x="658" y="500" text-anchor="end">round trips 5–13</text>
+      <line class="rule-l" x1="62" y1="516.5" x2="658" y2="516.5"/>
+      <text class="k" x="62" y="544">grows</text>
+      <text class="v mono" x="190" y="544">+1 per round trip</text>
+      <text class="g" x="390" y="544">probing cautiously for capacity</text>
+      <text class="k" x="62" y="569">reaches</text>
+      <text class="v mono" x="190" y="569">40 segments</text>
+      <text class="g" x="390" y="569">when a segment is lost</text>
+    </g>
+    <g id="cw-i-detail-dup" class="detail-card">
+      <rect class="card" x="40.5" y="468.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M310 469.5 L319 459.5 L328 469.5 Z"/>
+      <path class="card" d="M310 468.5 L319 459.5 L328 468.5" fill="none"/>
+      <text class="c-t" x="62" y="500">Three duplicate ACKs</text>
+      <text class="c-m mono" x="658" y="500" text-anchor="end">round trip 13</text>
+      <line class="rule-l" x1="62" y1="516.5" x2="658" y2="516.5"/>
+      <text class="k" x="62" y="544">means</text>
+      <text class="v mono" x="190" y="544">one segment lost</text>
+      <text class="g" x="390" y="544">later ones still arriving</text>
+      <text class="k" x="62" y="569">response</text>
+      <text class="v mono" x="190" y="569">40 → 20</text>
+      <text class="g-hl" x="390" y="569">halved; retransmit at once</text>
+      <text class="k" x="62" y="594">CUBIC</text>
+      <text class="v mono" x="190" y="594">cuts to 70%</text>
+      <text class="g" x="390" y="594">the Linux default is gentler</text>
+    </g>
+    <g id="cw-i-detail-to" class="detail-card">
+      <rect class="card" x="40.5" y="468.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M450 469.5 L459 459.5 L468 469.5 Z"/>
+      <path class="card" d="M450 468.5 L459 459.5 L468 468.5" fill="none"/>
+      <text class="c-t" x="62" y="500">Timeout</text>
+      <text class="c-m mono" x="658" y="500" text-anchor="end">round trip 21</text>
+      <line class="rule-l" x1="62" y1="516.5" x2="658" y2="516.5"/>
+      <text class="k" x="62" y="544">means</text>
+      <text class="v mono" x="190" y="544">no ACK at all</text>
+      <text class="g" x="390" y="544">treated as severe</text>
+      <text class="k" x="62" y="569">response</text>
+      <text class="v mono" x="190" y="569">28 → 1</text>
+      <text class="g-hl" x="390" y="569">ssthresh 14, slow start again</text>
+      <text class="k" x="62" y="594">so</text>
+      <text class="v mono" x="190" y="594">bursty loss hurts most</text>
+      <text class="g-hl" x="390" y="594">it defeats fast retransmit</text>
+    </g>
+  </g>
+</svg>

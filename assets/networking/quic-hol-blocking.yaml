@@ -1,0 +1,52 @@
+# Sidecar for assets/networking/quic-hol-blocking.svg
+# Schema: docs/templates/Crook2Root Style Bible.md → "Asset sidecars"
+# Written by quic-hol-blocking.py: edit the generator, not this file.
+
+slug: quic-hol-blocking
+title: "Head-of-line blocking: one lost packet stalls every HTTP/2 stream, but only one QUIC stream"
+tier: 2
+kind: diagram
+treatment: animated (note) + interactive (website)
+archetype: C
+status: draft
+created: 2026-09-27
+author: Claude (Crook2Root design system)
+replaces: "the Mermaid flowchart in \"What QUIC Changes\""
+files:
+  - path: assets/networking/quic-hol-blocking.svg
+    variant: animated
+    viewbox: 0 0 720 572
+  - path: assets/networking/quic-hol-blocking.interactive.svg
+    variant: interactive
+    viewbox: 0 0 720 690
+  - path: assets/networking/quic-hol-blocking.py
+    variant: source
+
+style:
+  tokens: docs/templates/c2r-tokens.css
+  shared: docs/scripts/c2rkit.py
+  territory_default: foundations
+  accent_only: true
+  glow: false
+  narrow_variant: "not needed: drawn at 720 px, the note column"
+  emphasis: "the held data: five packets on TCP, one frame on QUIC"
+  resting_frame: "the stall, before the retransmission arrives"
+
+used_in:
+  - note: "Networking/Transport Layer & Sockets/QUIC & Modern Transport.md"
+
+accessibility:
+  animated:
+    title_id: hol-a-title
+    desc_id: hol-a-desc
+  interactive:
+    title_id: hol-i-title
+    desc_id: hol-i-desc
+    fields: "the two receivers, keyboard focusable"
+
+facts:
+  source: "the note's opening question and its TCP/QUIC comparison"
+  model: three streams interleaved over nine packets; the fourth packet (A2) is lost
+  verified: "The generator computes what each receiver releases before the retransmission: TCP stops at the first gap (all three streams stall, five packets held); QUIC stops each stream at its own gap (only A stalls, A3 held)."
+
+regenerate: "python3 assets/networking/quic-hol-blocking.py && python3 docs/scripts/svg-lint.py assets/networking/quic-hol-blocking.svg assets/networking/quic-hol-blocking.interactive.svg"

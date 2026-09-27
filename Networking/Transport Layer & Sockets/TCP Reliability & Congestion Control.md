@@ -6,6 +6,7 @@ tags:
   - cyber/networking/transport
   - type/concept
   - difficulty/medium
+visual-verified: 2026-09-27
 Domain:
   - "[[Transport Layer & Sockets]]"
 Color: "#42D4F4"
@@ -66,7 +67,7 @@ The classic algorithm has distinct phases:
 
 1. **Slow start.** Begin with a small window and grow it exponentially — roughly doubling each round trip — until reaching a threshold or encountering loss. Despite the name, this is the fastest growth phase; it is "slow" only relative to immediately blasting at full rate.
 2. **Congestion avoidance.** Past the threshold, grow linearly (about one segment per round trip), probing cautiously for more capacity.
-3. **Loss detected by triple duplicate ACK.** Three acknowledgments repeating the same expected byte suggest one segment was lost while later ones arrived. The sender halves its window and retransmits immediately — **fast retransmit and fast recovery**. This is the graceful case.
+3. **Loss detected by triple duplicate ACK.** Three acknowledgments repeating the same expected byte suggest one segment was lost while later ones arrived. The sender cuts its window — Reno halves it; CUBIC, the Linux default, keeps 70 percent — and retransmits immediately: **fast retransmit and fast recovery**. This is the graceful case.
 4. **Loss detected by timeout.** No acknowledgment arrives at all. This is treated as severe: the window collapses to its minimum and slow start begins again. Recovery is far more expensive than the duplicate-ACK path.
 
 ```mermaid
@@ -80,7 +81,10 @@ stateDiagram-v2
     Timeout --> SlowStart: window collapses to minimum
 ```
 
-The asymmetry in the diagram is the practical lesson: loss detected by duplicate ACKs costs half the window, while loss detected by timeout costs nearly everything. A path with occasional isolated loss performs acceptably; a path with loss patterns that defeat fast retransmit — bursty loss, or loss of the final segments in a flow — performs terribly for the same overall loss percentage.
+![[cwnd-phases.svg|The congestion window of a simplified Reno sender over 34 round trips, in segments, drawn to scale. Slow start doubles it — 1, 2, 4, 8, 16, 32 — up to the threshold of 32. Congestion avoidance then adds one segment per round trip, up to 40. Three duplicate ACKs halve the threshold and the window to 20, and linear growth continues. At 28 a timeout collapses the window to 1 and sets the threshold to 14; slow start runs again — 2, 4, 8, then 14, capped at the new threshold — before linear growth resumes.]]
+*The same kind of loss, priced twice: duplicate ACKs cost half the window, a timeout 96 percent of it.*
+
+The asymmetry in both pictures is the practical lesson: loss detected by duplicate ACKs costs half the window, while loss detected by timeout costs nearly everything. A path with occasional isolated loss performs acceptably; a path with loss patterns that defeat fast retransmit — bursty loss, or loss of the final segments in a flow — performs terribly for the same overall loss percentage.
 
 **The historical assumption** underlying all of this is that loss means congestion. That held on wired networks where corruption was rare. On wireless links, where loss frequently comes from interference rather than a full queue, TCP misreads corruption as congestion and needlessly reduces its rate. Modern congestion control algorithms — notably BBR, which models the path's bandwidth and round-trip time rather than reacting purely to loss — were designed partly to address this mismatch.
 

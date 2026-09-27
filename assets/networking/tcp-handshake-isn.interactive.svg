@@ -1,0 +1,262 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 752" width="720" height="752"
+     role="group" aria-labelledby="hs-i-title hs-i-desc" data-c2r-asset="tcp-handshake-isn">
+  <title id="hs-i-title">The TCP three-way handshake: two initial sequence numbers, each confirmed once</title>
+  <desc id="hs-i-desc">WS-014, 10.10.10.14 port 52630, opens a TCP connection to APP01, 10.10.20.30 port 443. Segment 1, SYN: WS-014 proposes its initial sequence number x = 2419087713 and enters SYN-SENT. Segment 2, SYN+ACK: APP01, which was in LISTEN, allocates half-open state and enters SYN-RECEIVED; it acknowledges 2419087714, which is x plus 1, and proposes its own unrelated y = 3872140556. Segment 3, ACK: WS-014 acknowledges 3872140557, y plus 1, and enters ESTABLISHED; APP01 enters ESTABLISHED when it arrives. tcpdump by default prints these as seq 0 and ack 1, subtracting each side's initial number. At the end each side will next send exactly what the other next expects: 2419087714 from WS-014 and 3872140557 from APP01.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .node        { cursor: pointer; outline: none; transition: opacity 160ms ease; }
+    .node .hl    { transition: stroke 160ms ease, fill-opacity 160ms ease; }
+    .detail-card { opacity: 0; pointer-events: none; transition: opacity 160ms ease; }
+    .card   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-accent, #E8B04C); stroke-opacity: 0.45; stroke-width: 1; }
+    .notch  { fill: var(--c2r-surface, #1B2026); }
+    .k      { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; }
+    .v      { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; }
+    .g      { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .g-hl   { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 500; }
+    .c-t    { fill: var(--c2r-text, #E6E8EE); font-size: 14px; font-weight: 600; }
+    .c-m    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .rule-l { stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .idle   { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; }
+    @media (prefers-reduced-motion: reduce) { .node, .node .hl, .detail-card { transition: none; } }
+    .lane    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1.5; }
+    .end     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .seg     { stroke: var(--c2r-text-soft, #C9CED6); stroke-width: 1.5; }
+    .seg-h   { fill: var(--c2r-text-soft, #C9CED6); }
+    .e-n     { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 600; }
+    .e-a     { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .flg     { fill: var(--c2r-text, #E6E8EE); font-size: 12px; font-weight: 600; }
+    .num     { fill: var(--c2r-text-soft, #C9CED6); font-size: 11px; }
+    .num-a   { fill: var(--c2r-accent, #E8B04C); font-size: 11px; font-weight: 600; }
+    .rule    { fill: var(--c2r-accent, #E8B04C); font-size: 10.5px; }
+    .stt     { fill: var(--c2r-text, #E6E8EE); font-size: 10.5px; font-weight: 600; }
+    .stt-a   { fill: var(--c2r-accent, #E8B04C); font-size: 10.5px; font-weight: 600; }
+    .stt-q   { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .dot     { fill: var(--c2r-text-soft, #C9CED6); }
+    .dot-a   { fill: var(--c2r-accent, #E8B04C); }
+    .tbl     { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .t-h     { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .t-v     { fill: var(--c2r-text, #E6E8EE); font-size: 11.5px; }
+    .t-va    { fill: var(--c2r-accent, #E8B04C); font-size: 11.5px; font-weight: 600; }
+    .read    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .read-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+    .node:hover .hl,
+    svg:not(:has(.node:hover)) .node:focus .hl,
+    svg[data-active="c"] #hs-i-node-c .hl,
+    svg[data-active="syn"] #hs-i-node-syn .hl,
+    svg[data-active="synack"] #hs-i-node-synack .hl,
+    svg[data-active="ack"] #hs-i-node-ack .hl,
+    svg[data-active="s"] #hs-i-node-s .hl { stroke: var(--c2r-accent, #E8B04C); }
+    svg:has(.node:hover) .node:not(:hover),
+    svg:not(:has(.node:hover)):has(.node:focus) .node:not(:focus),
+    svg[data-active] .node { opacity: 0.55; }
+    svg[data-active="c"] #hs-i-node-c, svg[data-active="syn"] #hs-i-node-syn, svg[data-active="synack"] #hs-i-node-synack, svg[data-active="ack"] #hs-i-node-ack, svg[data-active="s"] #hs-i-node-s { opacity: 1; }
+    svg:has(#hs-i-node-c:hover) #hs-i-detail-c,
+    svg:not(:has(.node:hover)):has(#hs-i-node-c:focus) #hs-i-detail-c,
+    svg[data-active="c"] #hs-i-detail-c,
+    svg:has(#hs-i-node-syn:hover) #hs-i-detail-syn,
+    svg:not(:has(.node:hover)):has(#hs-i-node-syn:focus) #hs-i-detail-syn,
+    svg[data-active="syn"] #hs-i-detail-syn,
+    svg:has(#hs-i-node-synack:hover) #hs-i-detail-synack,
+    svg:not(:has(.node:hover)):has(#hs-i-node-synack:focus) #hs-i-detail-synack,
+    svg[data-active="synack"] #hs-i-detail-synack,
+    svg:has(#hs-i-node-ack:hover) #hs-i-detail-ack,
+    svg:not(:has(.node:hover)):has(#hs-i-node-ack:focus) #hs-i-detail-ack,
+    svg[data-active="ack"] #hs-i-detail-ack,
+    svg:has(#hs-i-node-s:hover) #hs-i-detail-s,
+    svg:not(:has(.node:hover)):has(#hs-i-node-s:focus) #hs-i-detail-s,
+    svg[data-active="s"] #hs-i-detail-s { opacity: 1; }
+    #hs-i-idle { transition: opacity 160ms ease; }
+    svg:has(.node:hover) #hs-i-idle, svg:has(.node:focus) #hs-i-idle, svg[data-active] #hs-i-idle { opacity: 0; }
+    
+    .hit { fill: transparent; }
+  ]]></style>
+  <rect class="bg" width="720" height="752" rx="8"/>
+  <text class="title" x="40" y="42">The three-way handshake <tspan class="sub" dx="8">real numbers from tcpdump -S</tspan></text>
+  <g id="hs-i-node-c" class="node" tabindex="0" aria-label="WS-014, 10.10.10.14:52630 · the client" aria-describedby="hs-i-detail-c">
+    <rect class="end hl" x="97.5" y="63.5" width="145" height="40" rx="6"/>
+    <text class="e-n" x="170" y="81" text-anchor="middle">WS-014</text>
+    <text class="e-a mono" x="170" y="96" text-anchor="middle">10.10.10.14:52630</text>
+  </g>
+  <line class="lane" x1="170" y1="104" x2="170" y2="392"/>
+  <g id="hs-i-node-s" class="node" tabindex="0" aria-label="APP01, 10.10.20.30:443 · the server" aria-describedby="hs-i-detail-s">
+    <rect class="end hl" x="477.5" y="63.5" width="145" height="40" rx="6"/>
+    <text class="e-n" x="550" y="81" text-anchor="middle">APP01</text>
+    <text class="e-a mono" x="550" y="96" text-anchor="middle">10.10.20.30:443</text>
+  </g>
+  <line class="lane" x1="550" y1="104" x2="550" y2="392"/>
+  <text class="stt-q mono" x="158" y="120" text-anchor="end">CLOSED</text>
+  <text class="stt-q mono" x="562" y="120" text-anchor="start">LISTEN</text>
+  <g>
+    <g id="hs-i-node-syn" class="node" tabindex="0" aria-label="Segment 1 · SYN, WS-014 → APP01" aria-describedby="hs-i-detail-syn">
+    <rect class="hit" x="185" y="132" width="350" height="70"/>
+    <line class="seg" x1="170" y1="150" x2="542" y2="195"/>
+    <path class="seg-h" d="M550 196 l-10 -7 l1 9 z"/>
+    <text class="flg" x="360.0" y="140" text-anchor="middle">SYN <tspan class="num mono" dx="6">seq</tspan><tspan class="num-a mono" dx="4">2419087713</tspan></text>
+    <text class="rule" x="360.0" y="193.0" text-anchor="middle">x: WS-014 picks it</text>
+    <circle class="dot" cx="170" cy="150" r="3.5"/>
+  <text class="stt mono" x="158" y="154" text-anchor="end">SYN-SENT</text>
+    </g>
+  </g>
+  <g>
+    <g id="hs-i-node-synack" class="node" tabindex="0" aria-label="Segment 2 · SYN, ACK, APP01 → WS-014" aria-describedby="hs-i-detail-synack">
+    <rect class="hit" x="185" y="218" width="350" height="70"/>
+    <line class="seg" x1="550" y1="236" x2="178" y2="281"/>
+    <path class="seg-h" d="M170 282 l10 -7 l-1 9 z"/>
+    <text class="flg" x="360.0" y="226" text-anchor="middle">SYN, ACK <tspan class="num mono" dx="6">seq</tspan><tspan class="num-a mono" dx="4">3872140556</tspan><tspan class="num mono" dx="8">ack</tspan><tspan class="num-a mono" dx="4">2419087714</tspan></text>
+    <text class="rule" x="360.0" y="279.0" text-anchor="middle">y: APP01 picks its own · ack = x + 1</text>
+    <circle class="dot-a" cx="550" cy="196" r="3.5"/>
+  <text class="stt-a mono" x="562" y="200" text-anchor="start">SYN-RECEIVED</text>
+  <text class="stt-q" x="562" y="214" text-anchor="start">half-open: state held</text>
+    </g>
+  </g>
+  <g>
+    <g id="hs-i-node-ack" class="node" tabindex="0" aria-label="Segment 3 · ACK, WS-014 → APP01" aria-describedby="hs-i-detail-ack">
+    <rect class="hit" x="185" y="304" width="350" height="70"/>
+    <line class="seg" x1="170" y1="322" x2="542" y2="367"/>
+    <path class="seg-h" d="M550 368 l-10 -7 l1 9 z"/>
+    <text class="flg" x="360.0" y="312" text-anchor="middle">ACK <tspan class="num mono" dx="6">ack</tspan><tspan class="num-a mono" dx="4">3872140557</tspan></text>
+    <text class="rule" x="360.0" y="365.0" text-anchor="middle">ack = y + 1</text>
+    <circle class="dot" cx="170" cy="282" r="3.5"/>
+  <text class="stt mono" x="158" y="286" text-anchor="end">ESTABLISHED</text>
+    </g>
+  </g>
+  <g>
+    <circle class="dot" cx="550" cy="368" r="3.5"/>
+  <text class="stt mono" x="562" y="372" text-anchor="start">ESTABLISHED</text>
+  </g>
+  <g>
+    <rect class="tbl" x="40.5" y="418.5" width="639" height="78" rx="6"/>
+    <text class="t-h" x="200" y="438" text-anchor="middle">will send next</text>
+    <text class="t-h" x="360" y="438" text-anchor="middle">expects next</text>
+    <text class="t-h" x="548" y="438" text-anchor="middle">tcpdump default</text>
+    <text class="t-h" x="56" y="460">WS-014</text>
+    <text class="t-v mono" x="200" y="460" text-anchor="middle">2419087714</text>
+    <text class="t-va mono" x="360" y="460" text-anchor="middle">3872140557</text>
+    <text class="t-h mono" x="548" y="460" text-anchor="middle">seq 0 · ack 1</text>
+    <text class="t-h" x="56" y="482">APP01</text>
+    <text class="t-v mono" x="200" y="482" text-anchor="middle">3872140557</text>
+    <text class="t-va mono" x="360" y="482" text-anchor="middle">2419087714</text>
+    <text class="t-h mono" x="548" y="482" text-anchor="middle">seq 0 · ack 1</text>
+  </g>
+  <g>
+    <text class="read" x="40" y="528"><tspan class="read-a">The connection is these numbers, held at both ends. </tspan>Each side will send</text>
+    <text class="read" x="40" y="548">exactly what the other expects — and tcpdump hides them unless you pass -S.</text>
+  </g>
+  <text id="hs-i-idle" class="idle" x="360" y="661" text-anchor="middle">Hover a segment or an endpoint, or Tab to it, to read its numbers.</text>
+  <g id="hs-i-cards">
+    <g id="hs-i-detail-c" class="detail-card">
+      <rect class="card" x="40.5" y="582.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M161 583.5 L170 573.5 L179 583.5 Z"/>
+      <path class="card" d="M161 582.5 L170 573.5 L179 582.5" fill="none"/>
+      <text class="c-t" x="62" y="614">WS-014</text>
+      <text class="c-m mono" x="658" y="614" text-anchor="end">10.10.10.14:52630 · the client</text>
+      <line class="rule-l" x1="62" y1="630.5" x2="658" y2="630.5"/>
+      <text class="k" x="62" y="658">picks</text>
+      <text class="v mono" x="190" y="658">x = 2419087713</text>
+      <text class="g-hl" x="390" y="658">unpredictable, by design</text>
+      <text class="k" x="62" y="683">states</text>
+      <text class="v mono" x="190" y="683">CLOSED → SYN-SENT → ESTABLISHED</text>
+      <text class="g" x="390" y="683">an active open</text>
+      <text class="k" x="62" y="708">expects next</text>
+      <text class="v mono" x="190" y="708">3872140557</text>
+      <text class="g" x="390" y="708">y + 1</text>
+    </g>
+    <g id="hs-i-detail-syn" class="detail-card">
+      <rect class="card" x="40.5" y="582.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M351 583.5 L360 573.5 L369 583.5 Z"/>
+      <path class="card" d="M351 582.5 L360 573.5 L369 582.5" fill="none"/>
+      <text class="c-t" x="62" y="614">Segment 1 · SYN</text>
+      <text class="c-m mono" x="658" y="614" text-anchor="end">WS-014 → APP01</text>
+      <line class="rule-l" x1="62" y1="630.5" x2="658" y2="630.5"/>
+      <text class="k" x="62" y="658">seq</text>
+      <text class="v mono" x="190" y="658">2419087713</text>
+      <text class="g-hl" x="390" y="658">the client's initial number</text>
+      <text class="k" x="62" y="683">ack</text>
+      <text class="v mono" x="190" y="683">none</text>
+      <text class="g" x="390" y="683">there is nothing to acknowledge yet</text>
+      <text class="k" x="62" y="708">costs</text>
+      <text class="v mono" x="190" y="708">one sequence number</text>
+      <text class="g" x="390" y="708">which is why the reply says x + 1</text>
+    </g>
+    <g id="hs-i-detail-synack" class="detail-card">
+      <rect class="card" x="40.5" y="582.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M351 583.5 L360 573.5 L369 583.5 Z"/>
+      <path class="card" d="M351 582.5 L360 573.5 L369 582.5" fill="none"/>
+      <text class="c-t" x="62" y="614">Segment 2 · SYN, ACK</text>
+      <text class="c-m mono" x="658" y="614" text-anchor="end">APP01 → WS-014</text>
+      <line class="rule-l" x1="62" y1="630.5" x2="658" y2="630.5"/>
+      <text class="k" x="62" y="658">ack</text>
+      <text class="v mono" x="190" y="658">2419087714</text>
+      <text class="g-hl" x="390" y="658">x + 1: confirms the client's start</text>
+      <text class="k" x="62" y="683">seq</text>
+      <text class="v mono" x="190" y="683">3872140556</text>
+      <text class="g" x="390" y="683">the server's own, unrelated</text>
+      <text class="k" x="62" y="708">server</text>
+      <text class="v mono" x="190" y="708">holds half-open state</text>
+      <text class="g-hl" x="390" y="708">a finite table: see SYN cookies</text>
+    </g>
+    <g id="hs-i-detail-ack" class="detail-card">
+      <rect class="card" x="40.5" y="582.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M351 583.5 L360 573.5 L369 583.5 Z"/>
+      <path class="card" d="M351 582.5 L360 573.5 L369 582.5" fill="none"/>
+      <text class="c-t" x="62" y="614">Segment 3 · ACK</text>
+      <text class="c-m mono" x="658" y="614" text-anchor="end">WS-014 → APP01</text>
+      <line class="rule-l" x1="62" y1="630.5" x2="658" y2="630.5"/>
+      <text class="k" x="62" y="658">ack</text>
+      <text class="v mono" x="190" y="658">3872140557</text>
+      <text class="g-hl" x="390" y="658">y + 1: confirms the server's start</text>
+      <text class="k" x="62" y="683">then</text>
+      <text class="v mono" x="190" y="683">both ESTABLISHED</text>
+      <text class="g" x="390" y="683">data may flow</text>
+    </g>
+    <g id="hs-i-detail-s" class="detail-card">
+      <rect class="card" x="40.5" y="582.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M541 583.5 L550 573.5 L559 583.5 Z"/>
+      <path class="card" d="M541 582.5 L550 573.5 L559 582.5" fill="none"/>
+      <text class="c-t" x="62" y="614">APP01</text>
+      <text class="c-m mono" x="658" y="614" text-anchor="end">10.10.20.30:443 · the server</text>
+      <line class="rule-l" x1="62" y1="630.5" x2="658" y2="630.5"/>
+      <text class="k" x="62" y="658">picks</text>
+      <text class="v mono" x="190" y="658">y = 3872140556</text>
+      <text class="g-hl" x="390" y="658">independently of x</text>
+      <text class="k" x="62" y="683">states</text>
+      <text class="v mono" x="190" y="683">LISTEN → SYN-RECEIVED → ESTABLISHED</text>
+      <text class="g" x="390" y="683">a passive open</text>
+      <text class="k" x="62" y="708">expects next</text>
+      <text class="v mono" x="190" y="708">2419087714</text>
+      <text class="g" x="390" y="708">x + 1</text>
+    </g>
+  </g>
+</svg>

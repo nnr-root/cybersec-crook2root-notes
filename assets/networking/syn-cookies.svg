@@ -1,0 +1,197 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 598" width="720" height="598"
+     role="img" aria-labelledby="sc-a-title sc-a-desc" data-c2r-asset="syn-cookies">
+  <title id="sc-a-title">SYN cookies: the server keeps nothing until the handshake completes</title>
+  <desc id="sc-a-desc">The same handshake from WS-014, 10.10.10.14 port 52630, to APP01, 10.10.20.30 port 443, drawn twice. Without cookies, the SYN makes the server allocate a half-open SYN-RECV entry, which it holds while it sends SYN+ACK and waits for the final ACK; only then does the entry become ESTABLISHED. With SYN cookies, the server stores nothing on SYN: it encodes what it needs into its initial sequence number, 4288810119, and sends that in the SYN+ACK. The cookie's 32 bits are a 5-bit counter, a 3-bit index for the MSS of 1460, and a 24-bit keyed hash of the addresses, ports and counter. When the ACK arrives acknowledging 4288810120, the server subtracts one, recomputes the hash, finds it matches, recovers the MSS, and only then creates the connection. A handshake that is never completed costs it nothing.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .bar     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .pip     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .pip-n   { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; font-weight: 600; }
+    .pip-fill{ fill: var(--c2r-accent, #E8B04C); }
+    .pip-nd  { fill: var(--c2r-ground, #13171B); font-size: 11px; font-weight: 600; }
+    .st      { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .st-b    { fill: var(--c2r-text, #E6E8EE); font-weight: 600; }
+    .tok     { fill: var(--c2r-accent, #E8B04C); }
+    .panel   { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .cell    { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .held    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.14; stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; }
+    .none    { fill: none; stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .est     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-text-soft, #C9CED6); stroke-width: 1.25; }
+    .arr     { stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1.25; }
+    .arr-h   { fill: var(--c2r-muted, #9BA3AF); }
+    .h-n     { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 600; }
+    .h-q     { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .row-l   { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .sg      { fill: var(--c2r-text, #E6E8EE); font-size: 11.5px; font-weight: 600; }
+    .sg-n    { fill: var(--c2r-text-soft, #C9CED6); font-size: 10.5px; }
+    .sg-a    { fill: var(--c2r-accent, #E8B04C); font-size: 10.5px; font-weight: 600; }
+    .st      { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .st-a    { fill: var(--c2r-accent, #E8B04C); font-size: 11px; font-weight: 600; }
+    .st-q    { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .fld     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .fld-a   { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.14; stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; }
+    .f-n     { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .f-v     { fill: var(--c2r-text-soft, #C9CED6); font-size: 10.5px; }
+    .ax      { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .read    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .read-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+
+    /* Resting frame (reduced motion, print): the picture the note describes. */
+    .status, .tok { opacity: 0; }
+    .summary { opacity: 1; }
+    .s1-1x, .s2-2x, .s3-3x, .s4-4x { opacity: 0; }
+    @media (prefers-reduced-motion: no-preference) {
+      .summary { opacity: 0; }
+      @keyframes sc-a-s1-1x { 0.00% { opacity: 0; } 2.50% { opacity: 0; } 4.38% { opacity: 1; } 23.12% { opacity: 1; } 25.00% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s1-1x { animation: sc-a-s1-1x 16s ease-in-out infinite; }
+      @keyframes sc-a-s1-4 { 0.00% { opacity: 0; } 2.50% { opacity: 0; } 4.38% { opacity: 1; } 95.94% { opacity: 1; } 97.81% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s1-4 { animation: sc-a-s1-4 16s ease-in-out infinite; }
+      @keyframes sc-a-s2-2x { 0.00% { opacity: 0; } 25.00% { opacity: 0; } 26.88% { opacity: 1; } 48.12% { opacity: 1; } 50.00% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s2-2x { animation: sc-a-s2-2x 16s ease-in-out infinite; }
+      @keyframes sc-a-s2-4 { 0.00% { opacity: 0; } 25.00% { opacity: 0; } 26.88% { opacity: 1; } 95.94% { opacity: 1; } 97.81% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s2-4 { animation: sc-a-s2-4 16s ease-in-out infinite; }
+      @keyframes sc-a-s3-3x { 0.00% { opacity: 0; } 50.00% { opacity: 0; } 51.88% { opacity: 1; } 73.12% { opacity: 1; } 75.00% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s3-3x { animation: sc-a-s3-3x 16s ease-in-out infinite; }
+      @keyframes sc-a-s3-4 { 0.00% { opacity: 0; } 50.00% { opacity: 0; } 51.88% { opacity: 1; } 95.94% { opacity: 1; } 97.81% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s3-4 { animation: sc-a-s3-4 16s ease-in-out infinite; }
+      @keyframes sc-a-s4-4 { 0.00% { opacity: 0; } 75.00% { opacity: 0; } 76.88% { opacity: 1; } 95.94% { opacity: 1; } 97.81% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s4-4 { animation: sc-a-s4-4 16s ease-in-out infinite; }
+      @keyframes sc-a-s4-4x { 0.00% { opacity: 0; } 75.00% { opacity: 0; } 76.88% { opacity: 1; } 95.94% { opacity: 1; } 97.81% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s4-4x { animation: sc-a-s4-4x 16s ease-in-out infinite; }
+    }
+    svg:hover .anim, svg[data-paused] .anim { animation-play-state: paused; }
+  ]]></style>
+  <rect class="bg" width="720" height="598" rx="8"/>
+  <text class="title" x="40" y="42">SYN cookies <tspan class="sub" dx="8">one honest handshake, with and without them</tspan></text>
+  <rect class="panel" x="40.5" y="82.5" width="639" height="127" rx="8"/>
+  <text class="h-n" x="56" y="104">Without cookies<tspan class="h-q" dx="8">state allocated on the first segment</tspan></text>
+  <text class="row-l" x="56" y="140">segment</text>
+  <text class="row-l" x="56" y="182">server holds</text>
+  <g class="anim s1-4">
+    <text class="sg" x="206" y="126" text-anchor="middle">SYN<tspan class="sg-a mono" dx="6">seq 2419087713</tspan></text>
+    <line class="arr" x1="150" y1="136" x2="256" y2="136"/>
+    <path class="arr-h" d="M262 136 l-7 -4 v8 z"/>
+    <text class="sg-n" x="206" y="152" text-anchor="middle">WS-014 → APP01</text>
+    <rect class="held" x="122.5" y="160.5" width="167" height="38" rx="5"/>
+    <text class="st-a mono" x="206" y="176" text-anchor="middle">SYN-RECV entry</text>
+    <text class="st-q" x="206" y="191" text-anchor="middle">allocated now</text>
+  </g>
+  <g class="anim s2-4">
+    <text class="sg" x="384" y="126" text-anchor="middle">SYN, ACK<tspan class="sg-a mono" dx="6">seq 3872140556</tspan></text>
+    <line class="arr" x1="334" y1="136" x2="440" y2="136"/>
+    <path class="arr-h" d="M328 136 l7 -4 v8 z"/>
+    <text class="sg-n" x="384" y="152" text-anchor="middle">APP01's own ISN</text>
+    <rect class="held" x="300.5" y="160.5" width="167" height="38" rx="5"/>
+    <text class="st-a mono" x="384" y="176" text-anchor="middle">SYN-RECV entry</text>
+    <text class="st-q" x="384" y="191" text-anchor="middle">held, waiting</text>
+  </g>
+  <g class="anim s3-4">
+    <text class="sg" x="562" y="126" text-anchor="middle">ACK<tspan class="sg-a mono" dx="6">ack 3872140557</tspan></text>
+    <line class="arr" x1="506" y1="136" x2="612" y2="136"/>
+    <path class="arr-h" d="M618 136 l-7 -4 v8 z"/>
+    <text class="sg-n" x="562" y="152" text-anchor="middle">WS-014 → APP01</text>
+    <rect class="est" x="478.5" y="160.5" width="167" height="38" rx="5"/>
+    <text class="st mono" x="562" y="176" text-anchor="middle">ESTABLISHED</text>
+    <text class="st-q" x="562" y="191" text-anchor="middle">the entry is promoted</text>
+  </g>
+  <rect class="panel" x="40.5" y="226.5" width="639" height="127" rx="8"/>
+  <text class="h-n" x="56" y="248">With SYN cookies<tspan class="h-q" dx="8">state carried in the server's sequence number</tspan></text>
+  <text class="row-l" x="56" y="284">segment</text>
+  <text class="row-l" x="56" y="326">server holds</text>
+  <g class="anim s1-4">
+    <text class="sg" x="206" y="270" text-anchor="middle">SYN<tspan class="sg-a mono" dx="6">seq 2419087713</tspan></text>
+    <line class="arr" x1="150" y1="280" x2="256" y2="280"/>
+    <path class="arr-h" d="M262 280 l-7 -4 v8 z"/>
+    <text class="sg-n" x="206" y="296" text-anchor="middle">WS-014 → APP01</text>
+    <rect class="none" x="122.5" y="304.5" width="167" height="38" rx="5"/>
+    <text class="st-q mono" x="206" y="320" text-anchor="middle">nothing</text>
+    <text class="st-q" x="206" y="335" text-anchor="middle">no entry, no timer</text>
+  </g>
+  <g class="anim s2-4">
+    <text class="sg" x="384" y="270" text-anchor="middle">SYN, ACK<tspan class="sg-a mono" dx="6">seq 4288810119</tspan></text>
+    <line class="arr" x1="334" y1="280" x2="440" y2="280"/>
+    <path class="arr-h" d="M328 280 l7 -4 v8 z"/>
+    <text class="sg-n" x="384" y="296" text-anchor="middle">the cookie</text>
+    <rect class="none" x="300.5" y="304.5" width="167" height="38" rx="5"/>
+    <text class="st-q mono" x="384" y="320" text-anchor="middle">nothing</text>
+    <text class="st-q" x="384" y="335" text-anchor="middle">no entry, no timer</text>
+  </g>
+  <g class="anim s3-4">
+    <text class="sg" x="562" y="270" text-anchor="middle">ACK<tspan class="sg-a mono" dx="6">ack 4288810120</tspan></text>
+    <line class="arr" x1="506" y1="280" x2="612" y2="280"/>
+    <path class="arr-h" d="M618 280 l-7 -4 v8 z"/>
+    <text class="sg-n" x="562" y="296" text-anchor="middle">WS-014 → APP01</text>
+    <rect class="est" x="478.5" y="304.5" width="167" height="38" rx="5"/>
+    <text class="st mono" x="562" y="320" text-anchor="middle">ESTABLISHED</text>
+    <text class="st-q" x="562" y="335" text-anchor="middle">rebuilt from ack − 1, verified</text>
+  </g>
+  <g class="anim s2-4">
+    <text class="h-n" x="56" y="370">The cookie, bit by bit<tspan class="h-q" dx="8">4288810119 = 0xffa20c87</tspan></text>
+    <rect class="fld" x="56.5" y="400.5" width="94.0" height="40" rx="4"/>
+    <text class="f-n" x="103.5" y="417" text-anchor="middle">counter</text>
+    <text class="f-v mono" x="103.5" y="432" text-anchor="middle">t = 31</text>
+    <text class="ax mono" x="58.0" y="394">0</text>
+    <rect class="fld" x="151.5" y="400.5" width="56.0" height="40" rx="4"/>
+    <text class="f-n" x="179.5" y="417" text-anchor="middle">MSS</text>
+    <text class="f-v mono" x="179.5" y="432" text-anchor="middle">idx 7</text>
+    <text class="ax mono" x="153.0" y="394">5</text>
+    <rect class="fld-a" x="208.5" y="400.5" width="455.0" height="40" rx="4"/>
+    <text class="f-n" x="436.0" y="417" text-anchor="middle">keyed hash of addresses, ports and counter</text>
+    <text class="f-v mono" x="436.0" y="432" text-anchor="middle">0xa20c87</text>
+    <text class="ax mono" x="210.0" y="394">8</text>
+    <text class="ax mono" x="662" y="394" text-anchor="end">31</text>
+    <text class="ax" x="56" y="458">5 + 3 + 24 = 32 bits, the classic layout · MSS index 7 decodes to 1460 · the hash needs the server's secret</text>
+  </g>
+  <g class="anim s4-4">
+    <text class="read" x="40" y="492"><tspan class="read-a">The middle column is the whole defence. </tspan>Without cookies the server holds</text>
+    <text class="read" x="40" y="512">an entry for a client that may never answer; with them it holds nothing until the ACK proves one did.</text>
+  </g>
+  <g id="sc-a-status">
+    <rect class="bar" x="40.5" y="542.5" width="639" height="39" rx="8"/>
+    <circle class="pip" cx="62" cy="562" r="9"/><text class="pip-n" x="62" y="566" text-anchor="middle">1</text>
+    <g class="anim s1-4"><circle class="pip-fill" cx="62" cy="562" r="9"/><text class="pip-nd" x="62" y="566" text-anchor="middle">1</text></g>
+    <circle class="pip" cx="90" cy="562" r="9"/><text class="pip-n" x="90" y="566" text-anchor="middle">2</text>
+    <g class="anim s2-4"><circle class="pip-fill" cx="90" cy="562" r="9"/><text class="pip-nd" x="90" y="566" text-anchor="middle">2</text></g>
+    <circle class="pip" cx="118" cy="562" r="9"/><text class="pip-n" x="118" y="566" text-anchor="middle">3</text>
+    <g class="anim s3-4"><circle class="pip-fill" cx="118" cy="562" r="9"/><text class="pip-nd" x="118" y="566" text-anchor="middle">3</text></g>
+    <circle class="pip" cx="146" cy="562" r="9"/><text class="pip-n" x="146" y="566" text-anchor="middle">4</text>
+    <g class="anim s4-4"><circle class="pip-fill" cx="146" cy="562" r="9"/><text class="pip-nd" x="146" y="566" text-anchor="middle">4</text></g>
+    <text class="summary st" x="170" y="567">state held <tspan class="st-b">from the SYN</tspan> · or <tspan class="st-b">only after the ACK</tspan></text>
+    <text class="status st anim s1-1x" x="170" y="567"><tspan class="st-b">SYN.</tspan> Without cookies an entry is allocated; with them, nothing is stored.</text>
+    <text class="status st anim s2-2x" x="170" y="567"><tspan class="st-b">SYN, ACK.</tspan> The cookie server's sequence number carries the state instead.</text>
+    <text class="status st anim s3-3x" x="170" y="567"><tspan class="st-b">ACK.</tspan> ack − 1 is the cookie: the server recomputes it, it matches.</text>
+    <text class="status st anim s4-4x" x="170" y="567"><tspan class="st-b">Same result.</tspan> Both ESTABLISHED; only one held state for an unfinished handshake.</text>
+  </g>
+</svg>

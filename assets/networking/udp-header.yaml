@@ -1,0 +1,52 @@
+# Sidecar for assets/networking/udp-header.svg
+# Schema: docs/templates/Crook2Root Style Bible.md → "Asset sidecars"
+# Written by udp-header.py: edit the generator, not this file.
+
+slug: udp-header
+title: "The UDP header: eight bytes, four fields, and no connection"
+tier: 2
+kind: diagram
+treatment: static (note) + interactive (website)
+archetype: A
+status: draft
+created: 2026-09-27
+author: Claude (Crook2Root design system)
+files:
+  - path: assets/networking/udp-header.svg
+    variant: static
+    viewbox: 0 0 720 466
+  - path: assets/networking/udp-header.interactive.svg
+    variant: interactive
+    viewbox: 0 0 720 670
+  - path: assets/networking/udp-header.py
+    variant: source
+
+style:
+  tokens: docs/templates/c2r-tokens.css
+  shared: docs/scripts/c2rkit.py
+  territory_default: foundations
+  accent_only: true
+  glow: false
+  narrow_variant: "not needed: drawn at 720 px, the note column"
+  emphasis: "the four 2-byte fields, and the 8-byte bar against TCP's 20"
+  resting_frame: the whole header (static asset)
+
+used_in:
+  - note: "Networking/Transport Layer & Sockets/UDP & Connectionless Transport.md"
+
+accessibility:
+  static:
+    title_id: udp-s-title
+    desc_id: udp-s-desc
+  interactive:
+    title_id: udp-i-title
+    desc_id: udp-i-desc
+    fields: "the four header fields and the payload, keyboard focusable"
+
+facts:
+  source: "the note's UDP header table; addresses from The Thread (WS-014, DC01)"
+  datagram: "DNS A query for app01.meridian.test, 10.10.10.14:51284 -> 10.10.20.10:53"
+  header_hex: c8 54 00 35 00 2d 9a db
+  verified: "The generator builds the DNS query, computes the length and the checksum over the IPv4 pseudo-header, asserts the header is 8 bytes and that the receiver's checksum test folds to zero."
+
+regenerate: "python3 assets/networking/udp-header.py && python3 docs/scripts/svg-lint.py assets/networking/udp-header.svg assets/networking/udp-header.interactive.svg"

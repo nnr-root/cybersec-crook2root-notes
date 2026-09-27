@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 466" width="720" height="466"
+     role="img" aria-labelledby="udp-s-title udp-s-desc" data-c2r-asset="udp-header">
+  <title id="udp-s-title">The UDP header: eight bytes, four fields, and no connection</title>
+  <desc id="udp-s-desc">A real UDP datagram: WS-014, 10.10.10.14, sending a DNS query for app01.meridian.test to DC01, 10.10.20.10, drawn in 32-bit words. The first word holds the source port, 51284, and the destination port, 53, two bytes each. The second word holds the length, 45 — the 8-byte header plus the 37-byte DNS query — and the checksum, 0x9adb, computed over an IPv4 pseudo-header, the UDP header and the payload. That is the whole header: 8 bytes, with no sequence number, acknowledgment, flags or window. Beneath it, the same 8 bytes set against TCP's 20-byte minimum header.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .fld     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .pay     { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 4 3; }
+    .bitt    { stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .f-n     { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 600; }
+    .f-v     { fill: var(--c2r-accent, #E8B04C); font-size: 15px; font-weight: 600; }
+    .f-h     { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .f-w     { fill: var(--c2r-text-soft, #C9CED6); font-size: 10.5px; }
+    .ax      { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .p-t     { fill: var(--c2r-text-soft, #C9CED6); font-size: 11.5px; }
+    .udpbar  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.16; stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; }
+    .tcpbar  { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .b-l     { fill: var(--c2r-text, #E6E8EE); font-size: 11.5px; font-weight: 600; }
+    .b-la    { fill: var(--c2r-accent, #E8B04C); font-size: 11.5px; font-weight: 600; }
+    .b-m     { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .read    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .read-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+  ]]></style>
+  <rect class="bg" width="720" height="466" rx="8"/>
+  <text class="title" x="40" y="42">The whole of UDP <tspan class="sub" dx="8">one DNS query from WS-014 to DC01, in 32-bit words</tspan></text>
+  <text class="ax mono" x="81" y="88" text-anchor="middle">0</text>
+  <text class="ax mono" x="225" y="88" text-anchor="middle">8</text>
+  <text class="ax mono" x="369" y="88" text-anchor="middle">16</text>
+  <text class="ax mono" x="513" y="88" text-anchor="middle">24</text>
+  <text class="ax mono" x="639" y="88" text-anchor="middle">31</text>
+  <text class="ax" x="60" y="88" text-anchor="end">bit</text>
+  <line class="bitt" x1="72.0" y1="94" x2="72.0" y2="99"/>
+  <line class="bitt" x1="90.0" y1="94" x2="90.0" y2="99"/>
+  <line class="bitt" x1="108.0" y1="94" x2="108.0" y2="99"/>
+  <line class="bitt" x1="126.0" y1="94" x2="126.0" y2="99"/>
+  <line class="bitt" x1="144.0" y1="94" x2="144.0" y2="99"/>
+  <line class="bitt" x1="162.0" y1="94" x2="162.0" y2="99"/>
+  <line class="bitt" x1="180.0" y1="94" x2="180.0" y2="99"/>
+  <line class="bitt" x1="198.0" y1="94" x2="198.0" y2="99"/>
+  <line class="bitt" x1="216.0" y1="94" x2="216.0" y2="99"/>
+  <line class="bitt" x1="234.0" y1="94" x2="234.0" y2="99"/>
+  <line class="bitt" x1="252.0" y1="94" x2="252.0" y2="99"/>
+  <line class="bitt" x1="270.0" y1="94" x2="270.0" y2="99"/>
+  <line class="bitt" x1="288.0" y1="94" x2="288.0" y2="99"/>
+  <line class="bitt" x1="306.0" y1="94" x2="306.0" y2="99"/>
+  <line class="bitt" x1="324.0" y1="94" x2="324.0" y2="99"/>
+  <line class="bitt" x1="342.0" y1="94" x2="342.0" y2="99"/>
+  <line class="bitt" x1="360.0" y1="94" x2="360.0" y2="99"/>
+  <line class="bitt" x1="378.0" y1="94" x2="378.0" y2="99"/>
+  <line class="bitt" x1="396.0" y1="94" x2="396.0" y2="99"/>
+  <line class="bitt" x1="414.0" y1="94" x2="414.0" y2="99"/>
+  <line class="bitt" x1="432.0" y1="94" x2="432.0" y2="99"/>
+  <line class="bitt" x1="450.0" y1="94" x2="450.0" y2="99"/>
+  <line class="bitt" x1="468.0" y1="94" x2="468.0" y2="99"/>
+  <line class="bitt" x1="486.0" y1="94" x2="486.0" y2="99"/>
+  <line class="bitt" x1="504.0" y1="94" x2="504.0" y2="99"/>
+  <line class="bitt" x1="522.0" y1="94" x2="522.0" y2="99"/>
+  <line class="bitt" x1="540.0" y1="94" x2="540.0" y2="99"/>
+  <line class="bitt" x1="558.0" y1="94" x2="558.0" y2="99"/>
+  <line class="bitt" x1="576.0" y1="94" x2="576.0" y2="99"/>
+  <line class="bitt" x1="594.0" y1="94" x2="594.0" y2="99"/>
+  <line class="bitt" x1="612.0" y1="94" x2="612.0" y2="99"/>
+  <line class="bitt" x1="630.0" y1="94" x2="630.0" y2="99"/>
+  <line class="bitt" x1="648.0" y1="94" x2="648.0" y2="99"/>
+  <g id="udp-s-f-sport">
+    <rect class="fld hl" x="72.5" y="100.5" width="287.0" height="61" rx="4"/>
+    <text class="f-n" x="216.0" y="119" text-anchor="middle">source port</text>
+    <text class="f-v mono" x="216.0" y="139" text-anchor="middle">51284</text>
+    <text class="f-h mono" x="216.0" y="154" text-anchor="middle">c8 54 · 2 bytes</text>
+  </g>
+  <g id="udp-s-f-dport">
+    <rect class="fld hl" x="360.5" y="100.5" width="287.0" height="61" rx="4"/>
+    <text class="f-n" x="504.0" y="119" text-anchor="middle">destination port</text>
+    <text class="f-v mono" x="504.0" y="139" text-anchor="middle">53</text>
+    <text class="f-h mono" x="504.0" y="154" text-anchor="middle">00 35 · 2 bytes</text>
+  </g>
+  <g id="udp-s-f-len">
+    <rect class="fld hl" x="72.5" y="162.5" width="287.0" height="61" rx="4"/>
+    <text class="f-n" x="216.0" y="181" text-anchor="middle">length</text>
+    <text class="f-v mono" x="216.0" y="201" text-anchor="middle">45</text>
+    <text class="f-h mono" x="216.0" y="216" text-anchor="middle">00 2d · 2 bytes</text>
+  </g>
+  <g id="udp-s-f-sum">
+    <rect class="fld hl" x="360.5" y="162.5" width="287.0" height="61" rx="4"/>
+    <text class="f-n" x="504.0" y="181" text-anchor="middle">checksum</text>
+    <text class="f-v mono" x="504.0" y="201" text-anchor="middle">0x9adb</text>
+    <text class="f-h mono" x="504.0" y="216" text-anchor="middle">9a db · 2 bytes</text>
+  </g>
+  <text class="f-w" x="660" y="135">word 0</text>
+  <text class="f-w" x="60" y="135" text-anchor="end">bytes 0–3</text>
+  <text class="f-w" x="660" y="197">word 1</text>
+  <text class="f-w" x="60" y="197" text-anchor="end">bytes 4–7</text>
+  <g id="udp-s-f-pay">
+    <rect class="pay hl" x="72.5" y="238.5" width="575" height="39" rx="4"/>
+    <text class="p-t" x="360.0" y="263" text-anchor="middle">payload · the DNS query for app01.meridian.test · 37 bytes</text>
+  </g>
+  <text class="b-m" x="72" y="324">header size, to scale</text>
+  <rect class="udpbar" x="72.5" y="336.5" width="229.4" height="21" rx="3"/>
+  <text class="b-la" x="82" y="351">UDP · 8 bytes</text>
+  <rect class="tcpbar" x="72.5" y="366.5" width="575" height="21" rx="3"/>
+  <text class="b-l" x="82" y="381">TCP · 20 bytes minimum</text>
+  <text class="b-m" x="638" y="381" text-anchor="end">sequence · acknowledgment · flags · window</text>
+  <text class="read" x="40" y="420"><tspan class="read-a">Ports, a length, a checksum — and nothing else. </tspan>No field here could hold a sequence</text>
+  <text class="read" x="40" y="440">number or a handshake, so the receiver cannot check who really sent it.</text>
+</svg>

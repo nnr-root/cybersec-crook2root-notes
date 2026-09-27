@@ -6,6 +6,7 @@ tags:
   - cyber/networking/transport
   - type/concept
   - difficulty/easy
+visual-verified: 2026-09-27
 Domain:
   - "[[Transport Layer & Sockets]]"
 Color: "#42D4F4"
@@ -44,13 +45,13 @@ Ports worth recognizing on sight:
 
 | Port | Service | | Port | Service |
 | --- | --- | --- | --- | --- |
+| 21 | FTP | | 389 | LDAP |
 | 22 | SSH | | 443 | HTTPS |
 | 25 | SMTP | | 445 | SMB |
 | 53 | DNS | | 3306 | MySQL |
 | 80 | HTTP | | 3389 | RDP |
 | 123 | NTP | | 5432 | PostgreSQL |
 | 161 | SNMP | | 5985 | WinRM |
-| 21 | FTP | | 389 | LDAP |
 
 A port number is a **convention, not a guarantee**. Nothing forces a web server onto 80 or prevents SSH from listening on 4443. Service identification must ultimately come from interacting with the service, not from assuming the port's usual meaning — which is exactly why version detection exists as a separate step from port discovery.
 
@@ -154,16 +155,10 @@ A **socket** is the programming abstraction for a communication endpoint: the ob
 
 This is the mechanism that lets one server handle thousands of simultaneous clients on a single port. Every connection to a web server has the same destination IP and destination port (443), but each client contributes a different source IP and source port, so every five-tuple is unique and the kernel can keep the conversations separate.
 
-```mermaid
-flowchart TB
-    S["edge.meridian.test listening on 203.0.113.10:443"]
-    C1["Client A 192.0.2.10:52418"] --> S
-    C2["Client B 192.0.2.10:52419"] --> S
-    C3["Client C 192.0.2.40:41003"] --> S
-    S --> T["Three distinct five-tuples -> three independent connections on ONE port"]
-```
+![[five-tuple-demux.svg|edge.meridian.test listens on 203.0.113.10 port 443. Three clients connect: A from 192.0.2.10 port 52418, B from the same 192.0.2.10 on port 52419, and C from 192.0.2.40 port 41003. The destination half of every five-tuple is identical — tcp to 203.0.113.10 port 443 — so the kernel tells the connections apart by the source half. B differs from A only in its source port; C differs in source IP and source port. Three distinct five-tuples, three established sockets behind one listening socket.]]
+*The highlighted cells are the only values that differ from client A. One number is enough to make a separate connection.*
 
-Note clients A and B: the *same* machine, the *same* server, the *same* port — distinguished only by the ephemeral source port. That single differing value is what allows a browser to open many parallel connections to one site. It also bounds concurrency: a client has roughly 64,000 ephemeral ports per destination tuple, and exhausting them causes connection failures that look like server problems but are local.
+Note clients A and B: the *same* machine, the *same* server, the *same* port — distinguished only by the ephemeral source port. That single differing value is what allows a browser to open many parallel connections to one site. It also bounds concurrency: toward one destination IP and port, a client can hold at most one connection per ephemeral port — 16,384 in the IANA range above, 28,232 in Linux's default `32768–60999` — and exhausting them causes connection failures that look like server problems but are local.
 
 Two socket roles exist:
 
