@@ -6,6 +6,7 @@ tags:
   - cyber/networking/wireless
   - type/concept
   - difficulty/easy
+visual-verified: 2026-09-27
 Domain:
   - "[[Wireless Networking]]"
 Color: "#42D4F4"
@@ -42,6 +43,9 @@ Wi-Fi operates in unlicensed radio **bands**:
 
 Each band is divided into **channels**. The classic gotcha is in 2.4 GHz: its channels overlap, and only channels 1, 6, and 11 do not interfere with each other. Neighbouring access points on overlapping channels degrade each other, which is why a congested apartment building has terrible Wi-Fi regardless of equipment quality — a physical-layer interference problem, not a configuration one.
 
+![[wifi-24ghz-channels.svg|Channels 1 to 11 of the 2.4 GHz band on a frequency axis: each channel is centred 5 MHz from the next but spreads over about 22 MHz, so neighbours overlap and only channels 1, 6 and 11 stay clear of each other. The scan below puts MERIDIAN-GUEST on channel 1 and MERIDIAN-CORP on channel 6.]]
+*Channel numbers step 5 MHz, a transmission spans about 22: 25 MHz between 1, 6 and 11 is the first gap wide enough.*
+
 **Prerequisites:** Ethernet framing, MAC addresses, and broadcast domains.
 
 > [!tip] The analogy, and where it breaks
@@ -76,7 +80,7 @@ BSS 00:00:5e:00:53:c1
 
 `freq: 2437` is channel 6; `signal: -42 dBm` is strong (closer to zero is stronger, so -42 beats -71). Reading signal strength in dBm is basic wireless literacy: roughly, -30 is excellent, -67 is usable for most things, -80 is marginal, -90 is unusable.
 
-Read the first column too, because it is the one that means something. `MERIDIAN-CORP` appears twice with the same **BSSID** — the AP's own hardware address — on two different frequencies: the same radio serving 2.4 and 5 GHz. The SSID is a name anyone may type into any access point, and later notes in this branch turn entirely on that; the BSSID is what a specific box actually transmits from. Two entries sharing an SSID and *differing* in BSSID would be a completely different observation.
+Read the first column too, because it is the one that means something. `MERIDIAN-CORP` appears twice with the same **BSSID** — the AP's own hardware address — on two different frequencies: the same access point serving 2.4 and 5 GHz. The SSID is a name anyone may type into any access point, and later notes in this branch turn entirely on that; the BSSID is what a specific box actually transmits from. Two entries sharing an SSID and *differing* in BSSID would be a completely different observation.
 
 **The deliberate break:** Wi-Fi is presented as wireless Ethernet, so it is natural to expect it to behave like a switch — each client gets its own path, and adding clients adds capacity.
 

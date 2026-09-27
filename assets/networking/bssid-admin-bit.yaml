@@ -1,0 +1,51 @@
+# Sidecar for assets/networking/bssid-admin-bit.svg
+# Schema: docs/templates/Crook2Root Style Bible.md → "Asset sidecars"
+# Written by bssid-admin-bit.py: edit the generator, not this file.
+
+slug: bssid-admin-bit
+title: "Two access points both named MERIDIAN-CORP, and what each field of the scan is worth to a defender"
+tier: 2
+kind: diagram
+treatment: static (note) + interactive (website)
+archetype: E
+status: draft
+created: 2026-09-27
+author: Claude (Crook2Root design system)
+files:
+  - path: assets/networking/bssid-admin-bit.svg
+    variant: static
+    viewbox: 0 0 720 382
+  - path: assets/networking/bssid-admin-bit.interactive.svg
+    variant: interactive
+    viewbox: 0 0 720 560
+  - path: assets/networking/bssid-admin-bit.py
+    variant: source
+
+style:
+  tokens: docs/templates/c2r-tokens.css
+  shared: docs/scripts/c2rkit.py
+  territory_default: foundations
+  accent_only: true
+  glow: false
+  narrow_variant: "not needed: drawn at 720 px, the note column"
+  emphasis: "the inventory row, and bit 1 of the unknown AP's first octet"
+  resting_frame: both access points and all four rows (static asset)
+
+used_in:
+  - note: "Networking/Wireless Networking/Wireless Reconnaissance & Defense.md"
+
+accessibility:
+  static:
+    title_id: bsa-s-title
+    desc_id: bsa-s-desc
+  interactive:
+    title_id: bsa-i-title
+    desc_id: bsa-i-desc
+    fields: "the four evidence rows, keyboard focusable"
+
+facts:
+  source: "the note's iw scan and inventory sentence, parsed from the note"
+  rule: "bit 1 of a MAC's first octet: 0 universally administered, 1 locally administered"
+  verified: "The generator parses both scan entries, asserts identical SSIDs, the note's inventory verdict, and the octet bits the note states (0x6a: bit 1 = 1, bit 0 = 0; 0x00: both 0)."
+
+regenerate: "python3 assets/networking/bssid-admin-bit.py && python3 docs/scripts/svg-lint.py assets/networking/bssid-admin-bit.svg assets/networking/bssid-admin-bit.interactive.svg"

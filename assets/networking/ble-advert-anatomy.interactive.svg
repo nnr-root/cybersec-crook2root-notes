@@ -1,0 +1,292 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 584" width="720" height="584"
+     role="group" aria-labelledby="bla-i-title bla-i-desc" data-c2r-asset="ble-advert-anatomy">
+  <title id="bla-i-title">A BLE advertisement, byte by byte: a fixed address, a name and a battery level, sent to anyone in range</title>
+  <desc id="bla-i-desc">The advertising report from the note, laid out as it travels. The device's address, F6:2C:19:D4:8A:33, begins with the byte F6, whose top two bits are 1 1: by the Bluetooth rules that marks a static random address, one that never rotates, which is why btmon labels it Static. A resolvable private address would begin 0 1, a non-resolvable one 0 0. The 24-byte payload is three structures, each a length byte, a type byte and a value: Flags, 3 bytes, value 06; the Complete Local Name, 16 bytes, spelling Fitness Band 4; and Service Data for the Battery Service 0x180F, 5 bytes, ending in 4b, which is 75 percent. All of it is broadcast before any pairing.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .node        { cursor: pointer; outline: none; transition: opacity 160ms ease; }
+    .node .hl    { transition: stroke 160ms ease, fill-opacity 160ms ease; }
+    .detail-card { opacity: 0; pointer-events: none; transition: opacity 160ms ease; }
+    .card   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-accent, #E8B04C); stroke-opacity: 0.45; stroke-width: 1; }
+    .notch  { fill: var(--c2r-surface, #1B2026); }
+    .k      { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; }
+    .v      { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; }
+    .g      { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .g-hl   { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 500; }
+    .c-t    { fill: var(--c2r-text, #E6E8EE); font-size: 14px; font-weight: 600; }
+    .c-m    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .rule-l { stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .idle   { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; }
+    @media (prefers-reduced-motion: reduce) { .node, .node .hl, .detail-card { transition: none; } }
+    .byte    { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .byte-a  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.14; stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; }
+    .meta    { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .bit     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .bit-a   { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.14; stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; }
+    .brk     { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .lead    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 2 3; fill: none; }
+    .hx      { fill: var(--c2r-text, #E6E8EE); font-size: 12px; }
+    .hx-s    { fill: var(--c2r-text-soft, #C9CED6); font-size: 10.5px; }
+    .hx-m    { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .hx-a    { fill: var(--c2r-accent, #E8B04C); font-size: 10.5px; font-weight: 600; }
+    .ch      { fill: var(--c2r-muted, #9BA3AF); font-size: 10px; }
+    .b       { fill: var(--c2r-text, #E6E8EE); font-size: 12px; }
+    .b-a     { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .lab     { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lab-a   { fill: var(--c2r-accent, #E8B04C); font-size: 11px; font-weight: 600; }
+    .lab-q   { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .key     { fill: var(--c2r-text-soft, #C9CED6); font-size: 10.5px; }
+    .hit     { fill: transparent; }
+    .read    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .read-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+    .node:hover .hl,
+    svg:not(:has(.node:hover)) .node:focus .hl,
+    svg[data-active="addr"] #bla-i-node-addr .hl,
+    svg[data-active="flags"] #bla-i-node-flags .hl,
+    svg[data-active="name"] #bla-i-node-name .hl,
+    svg[data-active="svc"] #bla-i-node-svc .hl { stroke: var(--c2r-accent, #E8B04C); }
+    svg:has(.node:hover) .node:not(:hover),
+    svg:not(:has(.node:hover)):has(.node:focus) .node:not(:focus),
+    svg[data-active] .node { opacity: 0.55; }
+    svg[data-active="addr"] #bla-i-node-addr, svg[data-active="flags"] #bla-i-node-flags, svg[data-active="name"] #bla-i-node-name, svg[data-active="svc"] #bla-i-node-svc { opacity: 1; }
+    svg:has(#bla-i-node-addr:hover) #bla-i-detail-addr,
+    svg:not(:has(.node:hover)):has(#bla-i-node-addr:focus) #bla-i-detail-addr,
+    svg[data-active="addr"] #bla-i-detail-addr,
+    svg:has(#bla-i-node-flags:hover) #bla-i-detail-flags,
+    svg:not(:has(.node:hover)):has(#bla-i-node-flags:focus) #bla-i-detail-flags,
+    svg[data-active="flags"] #bla-i-detail-flags,
+    svg:has(#bla-i-node-name:hover) #bla-i-detail-name,
+    svg:not(:has(.node:hover)):has(#bla-i-node-name:focus) #bla-i-detail-name,
+    svg[data-active="name"] #bla-i-detail-name,
+    svg:has(#bla-i-node-svc:hover) #bla-i-detail-svc,
+    svg:not(:has(.node:hover)):has(#bla-i-node-svc:focus) #bla-i-detail-svc,
+    svg[data-active="svc"] #bla-i-detail-svc { opacity: 1; }
+    #bla-i-idle { transition: opacity 160ms ease; }
+    svg:has(.node:hover) #bla-i-idle, svg:has(.node:focus) #bla-i-idle, svg[data-active] #bla-i-idle { opacity: 0; }
+    
+  ]]></style>
+  <rect class="bg" width="720" height="584" rx="8"/>
+  <text class="title" x="40" y="42">What a wearable broadcasts <tspan class="sub" dx="8">one BLE advertising report · before any pairing</tspan></text>
+  <g id="bla-i-node-addr" class="node" tabindex="0" aria-label="The address, F6:2C:19:D4:8A:33" aria-describedby="bla-i-detail-addr">
+    <rect class="hit" x="40" y="78" width="640" height="92"/>
+    <text class="lab" x="40" y="104">address</text>
+    <text class="lab-q" x="40" y="119">random, 6 bytes</text>
+    <rect class="byte-a hl" x="150.5" y="86.5" width="39" height="27" rx="3"/>
+    <text class="hx mono" x="170" y="104" text-anchor="middle">F6</text>
+    <rect class="byte hl" x="194.5" y="86.5" width="39" height="27" rx="3"/>
+    <text class="hx mono" x="214" y="104" text-anchor="middle">2C</text>
+    <rect class="byte hl" x="238.5" y="86.5" width="39" height="27" rx="3"/>
+    <text class="hx mono" x="258" y="104" text-anchor="middle">19</text>
+    <rect class="byte hl" x="282.5" y="86.5" width="39" height="27" rx="3"/>
+    <text class="hx mono" x="302" y="104" text-anchor="middle">D4</text>
+    <rect class="byte hl" x="326.5" y="86.5" width="39" height="27" rx="3"/>
+    <text class="hx mono" x="346" y="104" text-anchor="middle">8A</text>
+    <rect class="byte hl" x="370.5" y="86.5" width="39" height="27" rx="3"/>
+    <text class="hx mono" x="390" y="104" text-anchor="middle">33</text>
+    <path class="lead" d="M151 114 L151 136 M189 114 L323 136"/>
+    <rect class="bit-a" x="150.5" y="136.5" width="19" height="23" rx="3"/>
+    <text class="b-a mono" x="160" y="152" text-anchor="middle">1</text>
+    <rect class="bit-a" x="172.5" y="136.5" width="19" height="23" rx="3"/>
+    <text class="b-a mono" x="182" y="152" text-anchor="middle">1</text>
+    <rect class="bit" x="194.5" y="136.5" width="19" height="23" rx="3"/>
+    <text class="b mono" x="204" y="152" text-anchor="middle">1</text>
+    <rect class="bit" x="216.5" y="136.5" width="19" height="23" rx="3"/>
+    <text class="b mono" x="226" y="152" text-anchor="middle">1</text>
+    <rect class="bit" x="238.5" y="136.5" width="19" height="23" rx="3"/>
+    <text class="b mono" x="248" y="152" text-anchor="middle">0</text>
+    <rect class="bit" x="260.5" y="136.5" width="19" height="23" rx="3"/>
+    <text class="b mono" x="270" y="152" text-anchor="middle">1</text>
+    <rect class="bit" x="282.5" y="136.5" width="19" height="23" rx="3"/>
+    <text class="b mono" x="292" y="152" text-anchor="middle">1</text>
+    <rect class="bit" x="304.5" y="136.5" width="19" height="23" rx="3"/>
+    <text class="b mono" x="314" y="152" text-anchor="middle">0</text>
+    <text class="lab-a" x="342" y="138">top bits 11 → static random, never rotates</text>
+    <text class="key mono" x="342" y="154">01 resolvable private (rotates)</text>
+    <text class="key mono" x="342" y="168">00 non-resolvable private</text>
+  </g>
+  <text class="lab" x="72" y="196">advertising data · 24 bytes</text>
+  <text class="lab-q" x="72" y="212">each structure: length · type · value</text>
+  <g id="bla-i-node-flags" class="node" tabindex="0" aria-label="Flags, 3 bytes: 02 01 06" aria-describedby="bla-i-detail-flags">
+    <rect class="hit" x="72" y="230" width="72" height="92"/>
+    <rect class="meta hl" x="72.5" y="234.5" width="23" height="27" rx="2"/>
+    <text class="hx-m mono" x="84.0" y="252" text-anchor="middle">02</text>
+    <rect class="meta hl" x="96.5" y="234.5" width="23" height="27" rx="2"/>
+    <text class="hx-m mono" x="108.0" y="252" text-anchor="middle">01</text>
+    <rect class="byte hl" x="120.5" y="234.5" width="23" height="27" rx="2"/>
+    <text class="hx-s mono" x="132.0" y="252" text-anchor="middle">06</text>
+    <path class="brk" d="M74 286 v5 H142 v-5"/>
+  <text class="lab" x="108" y="306" text-anchor="middle">Flags</text>
+  <text class="lab-q" x="108" y="320" text-anchor="middle">06</text>
+  </g>
+  <g id="bla-i-node-name" class="node" tabindex="0" aria-label="Complete Local Name, 16 bytes" aria-describedby="bla-i-detail-name">
+    <rect class="hit" x="144" y="230" width="384" height="92"/>
+    <rect class="meta hl" x="144.5" y="234.5" width="23" height="27" rx="2"/>
+    <text class="hx-m mono" x="156.0" y="252" text-anchor="middle">0f</text>
+    <rect class="meta hl" x="168.5" y="234.5" width="23" height="27" rx="2"/>
+    <text class="hx-m mono" x="180.0" y="252" text-anchor="middle">09</text>
+    <rect class="byte hl" x="192.5" y="234.5" width="23" height="27" rx="2"/>
+    <text class="hx-s mono" x="204.0" y="252" text-anchor="middle">46</text>
+    <text class="ch mono" x="204.0" y="276" text-anchor="middle">F</text>
+    <rect class="byte hl" x="216.5" y="234.5" width="23" height="27" rx="2"/>
+    <text class="hx-s mono" x="228.0" y="252" text-anchor="middle">69</text>
+    <text class="ch mono" x="228.0" y="276" text-anchor="middle">i</text>
+    <rect class="byte hl" x="240.5" y="234.5" width="23" height="27" rx="2"/>
+    <text class="hx-s mono" x="252.0" y="252" text-anchor="middle">74</text>
+    <text class="ch mono" x="252.0" y="276" text-anchor="middle">t</text>
+    <rect class="byte hl" x="264.5" y="234.5" width="23" height="27" rx="2"/>
+    <text class="hx-s mono" x="276.0" y="252" text-anchor="middle">6e</text>
+    <text class="ch mono" x="276.0" y="276" text-anchor="middle">n</text>
+    <rect class="byte hl" x="288.5" y="234.5" width="23" height="27" rx="2"/>
+    <text class="hx-s mono" x="300.0" y="252" text-anchor="middle">65</text>
+    <text class="ch mono" x="300.0" y="276" text-anchor="middle">e</text>
+    <rect class="byte hl" x="312.5" y="234.5" width="23" height="27" rx="2"/>
+    <text class="hx-s mono" x="324.0" y="252" text-anchor="middle">73</text>
+    <text class="ch mono" x="324.0" y="276" text-anchor="middle">s</text>
+    <rect class="byte hl" x="336.5" y="234.5" width="23" height="27" rx="2"/>
+    <text class="hx-s mono" x="348.0" y="252" text-anchor="middle">73</text>
+    <text class="ch mono" x="348.0" y="276" text-anchor="middle">s</text>
+    <rect class="byte hl" x="360.5" y="234.5" width="23" height="27" rx="2"/>
+    <text class="hx-s mono" x="372.0" y="252" text-anchor="middle">20</text>
+    <text class="ch mono" x="372.0" y="276" text-anchor="middle">␣</text>
+    <rect class="byte hl" x="384.5" y="234.5" width="23" height="27" rx="2"/>
+    <text class="hx-s mono" x="396.0" y="252" text-anchor="middle">42</text>
+    <text class="ch mono" x="396.0" y="276" text-anchor="middle">B</text>
+    <rect class="byte hl" x="408.5" y="234.5" width="23" height="27" rx="2"/>
+    <text class="hx-s mono" x="420.0" y="252" text-anchor="middle">61</text>
+    <text class="ch mono" x="420.0" y="276" text-anchor="middle">a</text>
+    <rect class="byte hl" x="432.5" y="234.5" width="23" height="27" rx="2"/>
+    <text class="hx-s mono" x="444.0" y="252" text-anchor="middle">6e</text>
+    <text class="ch mono" x="444.0" y="276" text-anchor="middle">n</text>
+    <rect class="byte hl" x="456.5" y="234.5" width="23" height="27" rx="2"/>
+    <text class="hx-s mono" x="468.0" y="252" text-anchor="middle">64</text>
+    <text class="ch mono" x="468.0" y="276" text-anchor="middle">d</text>
+    <rect class="byte hl" x="480.5" y="234.5" width="23" height="27" rx="2"/>
+    <text class="hx-s mono" x="492.0" y="252" text-anchor="middle">20</text>
+    <text class="ch mono" x="492.0" y="276" text-anchor="middle">␣</text>
+    <rect class="byte hl" x="504.5" y="234.5" width="23" height="27" rx="2"/>
+    <text class="hx-s mono" x="516.0" y="252" text-anchor="middle">34</text>
+    <text class="ch mono" x="516.0" y="276" text-anchor="middle">4</text>
+    <path class="brk" d="M146 286 v5 H526 v-5"/>
+  <text class="lab" x="336" y="306" text-anchor="middle">Name: “Fitness Band 4”</text>
+  <text class="lab-q" x="336" y="320" text-anchor="middle">16 bytes</text>
+  </g>
+  <g id="bla-i-node-svc" class="node" tabindex="0" aria-label="Service Data, 5 bytes: 04 16 0f 18 4b" aria-describedby="bla-i-detail-svc">
+    <rect class="hit" x="528" y="230" width="120" height="92"/>
+    <rect class="meta hl" x="528.5" y="234.5" width="23" height="27" rx="2"/>
+    <text class="hx-m mono" x="540.0" y="252" text-anchor="middle">04</text>
+    <rect class="meta hl" x="552.5" y="234.5" width="23" height="27" rx="2"/>
+    <text class="hx-m mono" x="564.0" y="252" text-anchor="middle">16</text>
+    <rect class="byte hl" x="576.5" y="234.5" width="23" height="27" rx="2"/>
+    <text class="hx-s mono" x="588.0" y="252" text-anchor="middle">0f</text>
+    <rect class="byte hl" x="600.5" y="234.5" width="23" height="27" rx="2"/>
+    <text class="hx-s mono" x="612.0" y="252" text-anchor="middle">18</text>
+    <rect class="byte-a hl" x="624.5" y="234.5" width="23" height="27" rx="2"/>
+    <text class="hx-a mono" x="636.0" y="252" text-anchor="middle">4b</text>
+    <path class="brk" d="M530 286 v5 H646 v-5"/>
+  <text class="lab-a" x="588" y="306" text-anchor="middle">Battery 0x180F</text>
+  <text class="lab-q" x="588" y="320" text-anchor="middle">4b = 75 %</text>
+  </g>
+  <text class="read" x="40" y="360"><tspan class="read-a">Nothing here is secret, and that is the point. </tspan>A name, a battery level and an</text>
+  <text class="read" x="40" y="380">address that never changes are enough to recognise one wearable wherever it goes.</text>
+  <text id="bla-i-idle" class="idle" x="360" y="493" text-anchor="middle">Hover the address or a structure, or Tab to it, to decode it.</text>
+  <g id="bla-i-cards">
+    <g id="bla-i-detail-addr" class="detail-card">
+      <rect class="card" x="40.5" y="414.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M163 415.5 L172 405.5 L181 415.5 Z"/>
+      <path class="card" d="M163 414.5 L172 405.5 L181 414.5" fill="none"/>
+      <text class="c-t" x="62" y="446">The address</text>
+      <text class="c-m mono" x="658" y="446" text-anchor="end">F6:2C:19:D4:8A:33</text>
+      <line class="rule-l" x1="62" y1="462.5" x2="658" y2="462.5"/>
+      <text class="k" x="62" y="490">first byte</text>
+      <text class="v mono" x="190" y="490">F6 = 1111 0110</text>
+      <text class="g" x="390" y="490">the top two bits pick the type</text>
+      <text class="k" x="62" y="515">11</text>
+      <text class="v mono" x="190" y="515">static random</text>
+      <text class="g-hl" x="390" y="515">never rotates: a durable identifier</text>
+      <text class="k" x="62" y="540">the fix</text>
+      <text class="v mono" x="190" y="540">resolvable private (01)</text>
+      <text class="g" x="390" y="540">rotates, about every 15 minutes</text>
+    </g>
+    <g id="bla-i-detail-flags" class="detail-card">
+      <rect class="card" x="40.5" y="414.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M99 415.5 L108 405.5 L117 415.5 Z"/>
+      <path class="card" d="M99 414.5 L108 405.5 L117 414.5" fill="none"/>
+      <text class="c-t" x="62" y="446">Flags</text>
+      <text class="c-m mono" x="658" y="446" text-anchor="end">3 bytes: 02 01 06</text>
+      <line class="rule-l" x1="62" y1="462.5" x2="658" y2="462.5"/>
+      <text class="k" x="62" y="490">02</text>
+      <text class="v mono" x="190" y="490">length</text>
+      <text class="g" x="390" y="490">type byte + one value byte</text>
+      <text class="k" x="62" y="515">01</text>
+      <text class="v mono" x="190" y="515">type: Flags</text>
+      <text class="k" x="62" y="540">06</text>
+      <text class="v mono" x="190" y="540">discoverable, LE only</text>
+      <text class="g" x="390" y="540">BR/EDR not supported</text>
+    </g>
+    <g id="bla-i-detail-name" class="detail-card">
+      <rect class="card" x="40.5" y="414.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M327 415.5 L336 405.5 L345 415.5 Z"/>
+      <path class="card" d="M327 414.5 L336 405.5 L345 414.5" fill="none"/>
+      <text class="c-t" x="62" y="446">Complete Local Name</text>
+      <text class="c-m mono" x="658" y="446" text-anchor="end">16 bytes</text>
+      <line class="rule-l" x1="62" y1="462.5" x2="658" y2="462.5"/>
+      <text class="k" x="62" y="490">0f</text>
+      <text class="v mono" x="190" y="490">length</text>
+      <text class="g" x="390" y="490">type byte + 14 characters</text>
+      <text class="k" x="62" y="515">09</text>
+      <text class="v mono" x="190" y="515">type: complete name</text>
+      <text class="k" x="62" y="540">value</text>
+      <text class="v mono" x="190" y="540">Fitness Band 4</text>
+      <text class="g-hl" x="390" y="540">often names the product or its owner</text>
+    </g>
+    <g id="bla-i-detail-svc" class="detail-card">
+      <rect class="card" x="40.5" y="414.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M579 415.5 L588 405.5 L597 415.5 Z"/>
+      <path class="card" d="M579 414.5 L588 405.5 L597 414.5" fill="none"/>
+      <text class="c-t" x="62" y="446">Service Data</text>
+      <text class="c-m mono" x="658" y="446" text-anchor="end">5 bytes: 04 16 0f 18 4b</text>
+      <line class="rule-l" x1="62" y1="462.5" x2="658" y2="462.5"/>
+      <text class="k" x="62" y="490">16</text>
+      <text class="v mono" x="190" y="490">type: service data</text>
+      <text class="g" x="390" y="490">16-bit service UUID follows</text>
+      <text class="k" x="62" y="515">0f 18</text>
+      <text class="v mono" x="190" y="515">UUID 0x180F</text>
+      <text class="g" x="390" y="515">Battery Service, little-endian</text>
+      <text class="k" x="62" y="540">4b</text>
+      <text class="v mono" x="190" y="540">75 %</text>
+      <text class="g-hl" x="390" y="540">told to the whole room</text>
+    </g>
+  </g>
+</svg>

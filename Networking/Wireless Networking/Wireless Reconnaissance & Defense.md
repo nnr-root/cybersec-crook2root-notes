@@ -6,6 +6,7 @@ tags:
   - cyber/networking/wireless
   - type/technique
   - difficulty/medium
+visual-verified: 2026-09-27
 Domain:
   - "[[Wireless Networking]]"
 thread-exempt:
@@ -70,6 +71,9 @@ One detail in the rogue's address is worth reading, though, because it is free. 
 ```
 
 Bit 1 of the first octet says whether the address was allocated to a manufacturer or made up locally. The real AP's is globally unique; the rogue's is locally administered, which is what a software access point on a randomised address looks like. It is a hint rather than a verdict — privacy-preserving clients set the same bit for entirely good reasons, and an attacker who cares will set a plausible vendor prefix instead — but it costs one glance and it narrows the candidate list.
+
+![[bssid-admin-bit.svg|The two scan entries side by side, weighed as evidence. Both advertise MERIDIAN-CORP, which proves nothing. The inventory decides: 00:00:5e:00:53:c0 is on the authorized list and 6a:11:04:c3:9e:22 is not. The first octet is a free hint: 0x00 has bit 1 clear, vendor-assigned, while 0x6a has bit 1 set, locally administered. Open security and a weaker signal only corroborate.]]
+*Rank the fields by what an impostor cannot copy: the inventory decides, the address bit narrows, the rest only agrees.*
 
 > [!tip] The analogy, and where it breaks
 > Surveying your own building's radio footprint the way you would survey where its lights are visible from — you cannot secure a boundary you have never measured. The analogy breaks in the defender's favour: an intruder's radio equipment must *transmit* to work, so unlike a silent trespasser it announces its own presence, and enough listening posts can even triangulate where it is standing.

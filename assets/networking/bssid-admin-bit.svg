@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 382" width="720" height="382"
+     role="img" aria-labelledby="bsa-s-title bsa-s-desc" data-c2r-asset="bssid-admin-bit">
+  <title id="bsa-s-title">Two access points both named MERIDIAN-CORP, and what each field of the scan is worth to a defender</title>
+  <desc id="bsa-s-desc">The two scan entries from the note side by side. Both advertise the SSID MERIDIAN-CORP, which proves nothing, because anyone can type any name into an access point. The deciding row is the inventory: 00:00:5e:00:53:c0 is on Meridian's authorized-AP list and 6a:11:04:c3:9e:22 is not. The first octet of each BSSID is a free hint: 0x00 has bit 1 clear, a globally unique vendor-assigned address, while 0x6a, 0110 1010, has bit 1 set, a locally administered address such as a software access point uses. Bit 0 is clear in both, so both are unicast. Security and signal, CCMP at -45 dBm against open at -78 dBm, only corroborate: a careful impostor would copy both.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .col     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .col-a   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; }
+    .rule    { stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .row     { fill: transparent; stroke: none; }
+    .hit     { fill: transparent; }
+    .bit     { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .bit-a   { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.14; stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; }
+    .h       { fill: var(--c2r-text, #E6E8EE); font-size: 12px; font-weight: 600; }
+    .h-q     { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .mac     { fill: var(--c2r-text, #E6E8EE); font-size: 11.5px; }
+    .rl      { fill: var(--c2r-text-soft, #C9CED6); font-size: 11px; }
+    .v       { fill: var(--c2r-text-soft, #C9CED6); font-size: 11px; }
+    .v-a     { fill: var(--c2r-accent, #E8B04C); font-size: 11px; font-weight: 600; }
+    .b       { fill: var(--c2r-text-soft, #C9CED6); font-size: 11px; }
+    .b-a     { fill: var(--c2r-accent, #E8B04C); font-size: 11px; font-weight: 600; }
+    .w       { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .w-a     { fill: var(--c2r-accent, #E8B04C); font-size: 11px; font-weight: 600; }
+    .read    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .read-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+  ]]></style>
+  <rect class="bg" width="720" height="382" rx="8"/>
+  <text class="title" x="40" y="42">Which MERIDIAN-CORP is ours? <tspan class="sub" dx="8">one scan, two access points, four kinds of evidence</tspan></text>
+  <rect class="col" x="160.5" y="76.5" width="189" height="223" rx="6"/>
+  <text class="h" x="172" y="98">the AP we own</text>
+  <text class="mac mono" x="172" y="115">00:00:5e:00:53:c0</text>
+  <rect class="col-a" x="366.5" y="76.5" width="189" height="223" rx="6"/>
+  <text class="h" x="378" y="98">an unknown AP</text>
+  <text class="mac mono" x="378" y="115">6a:11:04:c3:9e:22</text>
+  <text class="h" x="574" y="98">its weight</text>
+  <line class="rule" x1="40" y1="128" x2="680" y2="128"/>
+  <g id="bsa-s-r-ssid">
+    <rect class="hit" x="40" y="128" width="640" height="36"/>
+    <text class="rl" x="40" y="150.0">SSID</text>
+    <text class="v mono" x="172" y="150.0">MERIDIAN-CORP</text>
+    <text class="v mono" x="378" y="150.0">MERIDIAN-CORP</text>
+    <text class="w" x="574" y="150.0">proves nothing</text>
+  </g>
+  <line class="rule" x1="40" y1="164" x2="680" y2="164"/>
+  <g id="bsa-s-r-inv">
+    <rect class="hit" x="40" y="164" width="640" height="36"/>
+    <text class="rl" x="40" y="186.0">inventory</text>
+    <text class="v" x="172" y="186.0">✓ on the authorized list</text>
+    <text class="v-a" x="378" y="186.0">✗ not on the list</text>
+    <text class="w-a" x="574" y="186.0">decides it</text>
+  </g>
+  <line class="rule" x1="40" y1="200" x2="680" y2="200"/>
+  <g id="bsa-s-r-ul">
+    <rect class="hit" x="40" y="200" width="640" height="64"/>
+    <text class="rl" x="40" y="219">first octet</text>
+    <text class="h-q" x="40" y="234">of the BSSID</text>
+    <text class="mac mono" x="172" y="219">0x00</text>
+    <rect class="bit" x="208.5" y="206.5" width="12" height="18" rx="2"/>
+    <text class="b mono" x="214.5" y="219" text-anchor="middle">0</text>
+    <rect class="bit" x="222.5" y="206.5" width="12" height="18" rx="2"/>
+    <text class="b mono" x="228.5" y="219" text-anchor="middle">0</text>
+    <rect class="bit" x="236.5" y="206.5" width="12" height="18" rx="2"/>
+    <text class="b mono" x="242.5" y="219" text-anchor="middle">0</text>
+    <rect class="bit" x="250.5" y="206.5" width="12" height="18" rx="2"/>
+    <text class="b mono" x="256.5" y="219" text-anchor="middle">0</text>
+    <rect class="bit" x="270.5" y="206.5" width="12" height="18" rx="2"/>
+    <text class="b mono" x="276.5" y="219" text-anchor="middle">0</text>
+    <rect class="bit" x="284.5" y="206.5" width="12" height="18" rx="2"/>
+    <text class="b mono" x="290.5" y="219" text-anchor="middle">0</text>
+    <rect class="bit" x="298.5" y="206.5" width="12" height="18" rx="2"/>
+    <text class="b mono" x="304.5" y="219" text-anchor="middle">0</text>
+    <rect class="bit" x="312.5" y="206.5" width="12" height="18" rx="2"/>
+    <text class="b mono" x="318.5" y="219" text-anchor="middle">0</text>
+    <text class="v" x="172" y="242">vendor-assigned (OUI)</text>
+    <text class="h-q" x="172" y="256">bit 1 = 0 · bit 0 = 0: unicast</text>
+    <text class="mac mono" x="378" y="219">0x6a</text>
+    <rect class="bit" x="414.5" y="206.5" width="12" height="18" rx="2"/>
+    <text class="b mono" x="420.5" y="219" text-anchor="middle">0</text>
+    <rect class="bit" x="428.5" y="206.5" width="12" height="18" rx="2"/>
+    <text class="b mono" x="434.5" y="219" text-anchor="middle">1</text>
+    <rect class="bit" x="442.5" y="206.5" width="12" height="18" rx="2"/>
+    <text class="b mono" x="448.5" y="219" text-anchor="middle">1</text>
+    <rect class="bit" x="456.5" y="206.5" width="12" height="18" rx="2"/>
+    <text class="b mono" x="462.5" y="219" text-anchor="middle">0</text>
+    <rect class="bit" x="476.5" y="206.5" width="12" height="18" rx="2"/>
+    <text class="b mono" x="482.5" y="219" text-anchor="middle">1</text>
+    <rect class="bit" x="490.5" y="206.5" width="12" height="18" rx="2"/>
+    <text class="b mono" x="496.5" y="219" text-anchor="middle">0</text>
+    <rect class="bit-a" x="504.5" y="206.5" width="12" height="18" rx="2"/>
+    <text class="b-a mono" x="510.5" y="219" text-anchor="middle">1</text>
+    <rect class="bit" x="518.5" y="206.5" width="12" height="18" rx="2"/>
+    <text class="b mono" x="524.5" y="219" text-anchor="middle">0</text>
+    <text class="v-a" x="378" y="242">locally administered</text>
+    <text class="h-q" x="378" y="256">bit 1 = 1 · bit 0 = 0: unicast</text>
+    <text class="w" x="574" y="219">a free hint</text>
+  </g>
+  <line class="rule" x1="40" y1="264" x2="680" y2="264"/>
+  <g id="bsa-s-r-sec">
+    <rect class="hit" x="40" y="264" width="640" height="36"/>
+    <text class="rl" x="40" y="286.0">security, signal</text>
+    <text class="v" x="172" y="286.0">CCMP · -45 dBm</text>
+    <text class="v" x="378" y="286.0">open · -78 dBm</text>
+    <text class="w" x="574" y="286.0">corroboration</text>
+  </g>
+  <text class="read" x="40" y="336"><tspan class="read-a">Every field can be copied except a list you keep. </tspan>The inventory decides; the address bit</text>
+  <text class="read" x="40" y="356">narrows the search for free; open and weak only agree with a verdict already reached.</text>
+</svg>

@@ -6,12 +6,13 @@ tags:
   - cyber/networking/wireless
   - type/concept
   - difficulty/medium
+visual-verified: 2026-09-27
 Domain:
   - "[[Wireless Networking]]"
 thread-exempt:
   - "3B:1F:04: a BLE device address, not an Ethernet MAC — the note discusses address randomisation, which 00:00:5E would misrepresent"
   - "4C:87:5D: same, a second BLE device address"
-  - "6F:2C:19: same, a third BLE device address"
+  - "F6:2C:19: same, a third BLE device address"
 Color: "#42D4F4"
 verified: 2026-09-05
 ---
@@ -106,11 +107,11 @@ that BLE devices broadcast on a fixed interval:
 
 ```shell-session
 analyst@lab:~$ sudo btmon
-> HCI Event: LE Meta Event (0x3e) plen 42
+> HCI Event: LE Meta Event (0x3e) plen 36
       LE Advertising Report (0x02)
         Address type: Random (0x01)
-        Address: 6F:2C:19:D4:8A:33 (Static)
-        Data length: 26
+        Address: F6:2C:19:D4:8A:33 (Static)
+        Data length: 24
         Flags: 0x06
           LE General Discoverable Mode
           BR/EDR Not Supported
@@ -130,6 +131,15 @@ rotates, so this beacon is a durable identifier — anyone with a receiver can
 recognise the same wearable in a shop today and an office tomorrow. The failure
 here is not broken cryptography; it is a device that never enabled the privacy
 feature, which is exactly the cheap-endpoint constraint this note opened with.
+
+You do not have to trust the tool's label for this, because the kind of random
+address is written into the address itself: the top two bits of its first byte
+are `11` for static, `01` for resolvable private and `00` for non-resolvable
+private. `F6` is `1111 0110`, so this address is static by construction, and a
+rotating address would start with a byte between `40` and `7F`.
+
+![[ble-advert-anatomy.svg|The advertising report laid out byte by byte. The address F6:2C:19:D4:8A:33 begins with a byte whose top two bits are 1 1, marking a static random address that never rotates. The 24-byte payload holds three structures, each a length, a type and a value: Flags (02 01 06), the Complete Local Name spelling Fitness Band 4 (16 bytes), and Battery Service data ending in 4b, which is 75 percent.]]
+*Everything here is sent before pairing: three length-type-value structures, and an address whose own top bits say it will never change.*
 
 **The deliberate break:** short range reads as a security boundary. An attacker has to be physically close, closeness is a small and mostly trustworthy set of people, and so the exposure feels naturally bounded.
 

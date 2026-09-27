@@ -1,0 +1,223 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 572" width="720" height="572"
+     role="group" aria-labelledby="w24-i-title w24-i-desc" data-c2r-asset="wifi-24ghz-channels">
+  <title id="w24-i-title">The 2.4 GHz band: channels 5 MHz apart, each about 22 MHz wide, so only 1, 6 and 11 stay clear</title>
+  <desc id="w24-i-desc">Channels 1 to 11 of the 2.4 GHz band drawn on a frequency axis. Channel n is centred on 2407 plus 5n megahertz, so channel 1 sits at 2412, channel 6 at 2437 and channel 11 at 2462, but each transmission spreads over roughly 22 megahertz. Neighbouring channels therefore overlap heavily: channel 3, for example, collides with channels 1, 2, 4, 5, 6 and 7. Channels 1, 6 and 11 are 25 megahertz apart and are the only three that stay clear of each other. The scan in the note puts MERIDIAN-GUEST on channel 1 at -71 dBm and MERIDIAN-CORP on channel 6 at -42 dBm; channel 11 is free.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .node        { cursor: pointer; outline: none; transition: opacity 160ms ease; }
+    .node .hl    { transition: stroke 160ms ease, fill-opacity 160ms ease; }
+    .detail-card { opacity: 0; pointer-events: none; transition: opacity 160ms ease; }
+    .card   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-accent, #E8B04C); stroke-opacity: 0.45; stroke-width: 1; }
+    .notch  { fill: var(--c2r-surface, #1B2026); }
+    .k      { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; }
+    .v      { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; }
+    .g      { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .g-hl   { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 500; }
+    .c-t    { fill: var(--c2r-text, #E6E8EE); font-size: 14px; font-weight: 600; }
+    .c-m    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .rule-l { stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .idle   { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; }
+    @media (prefers-reduced-motion: reduce) { .node, .node .hl, .detail-card { transition: none; } }
+    .axis    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tk      { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ch      { fill: none; stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1.25; stroke-dasharray: 3 3; }
+    .ch-c    { fill: var(--c2r-text-soft, #C9CED6); fill-opacity: 0.08; stroke: var(--c2r-text-soft, #C9CED6); stroke-width: 1.75; }
+    .ch-a    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; }
+    .span    { stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .hit     { fill: transparent; }
+    .n       { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .n-c     { fill: var(--c2r-text, #E6E8EE); font-size: 12px; font-weight: 600; }
+    .fq      { fill: var(--c2r-muted, #9BA3AF); font-size: 10px; }
+    .ap      { fill: var(--c2r-accent, #E8B04C); font-size: 11px; font-weight: 600; }
+    .ap-q    { fill: var(--c2r-text-soft, #C9CED6); font-size: 10.5px; }
+    .free    { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .ax      { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .read    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .read-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+    .node:hover .hl,
+    svg:not(:has(.node:hover)) .node:focus .hl,
+    svg[data-active="1"] #w24-i-node-1 .hl,
+    svg[data-active="3"] #w24-i-node-3 .hl,
+    svg[data-active="6"] #w24-i-node-6 .hl,
+    svg[data-active="11"] #w24-i-node-11 .hl { stroke: var(--c2r-accent, #E8B04C); }
+    svg:has(.node:hover) .node:not(:hover),
+    svg:not(:has(.node:hover)):has(.node:focus) .node:not(:focus),
+    svg[data-active] .node { opacity: 0.55; }
+    svg[data-active="1"] #w24-i-node-1, svg[data-active="3"] #w24-i-node-3, svg[data-active="6"] #w24-i-node-6, svg[data-active="11"] #w24-i-node-11 { opacity: 1; }
+    svg:has(#w24-i-node-1:hover) #w24-i-detail-1,
+    svg:not(:has(.node:hover)):has(#w24-i-node-1:focus) #w24-i-detail-1,
+    svg[data-active="1"] #w24-i-detail-1,
+    svg:has(#w24-i-node-3:hover) #w24-i-detail-3,
+    svg:not(:has(.node:hover)):has(#w24-i-node-3:focus) #w24-i-detail-3,
+    svg[data-active="3"] #w24-i-detail-3,
+    svg:has(#w24-i-node-6:hover) #w24-i-detail-6,
+    svg:not(:has(.node:hover)):has(#w24-i-node-6:focus) #w24-i-detail-6,
+    svg[data-active="6"] #w24-i-detail-6,
+    svg:has(#w24-i-node-11:hover) #w24-i-detail-11,
+    svg:not(:has(.node:hover)):has(#w24-i-node-11:focus) #w24-i-detail-11,
+    svg[data-active="11"] #w24-i-detail-11 { opacity: 1; }
+    #w24-i-idle { transition: opacity 160ms ease; }
+    svg:has(.node:hover) #w24-i-idle, svg:has(.node:focus) #w24-i-idle, svg[data-active] #w24-i-idle { opacity: 0; }
+    
+  ]]></style>
+  <rect class="bg" width="720" height="572" rx="8"/>
+  <text class="title" x="40" y="42">Why only 1, 6 and 11 <tspan class="sub" dx="8">2.4 GHz channels are 5 MHz apart but about 22 MHz wide</tspan></text>
+  <path class="ch" d="M130.5 250 Q213.7 26 296.9 250"/>
+  <text class="n" x="213.718" y="267" text-anchor="middle">2</text>
+  <g id="w24-i-node-3" class="node" tabindex="0" aria-label="Channel 3, 2422 MHz" aria-describedby="w24-i-detail-3">
+    <rect class="hit" x="237.538" y="254" width="28" height="30"/>
+    <path class="ch hl" d="M168.3 250 Q251.5 26 334.7 250"/>
+  <text class="n" x="251.538" y="267" text-anchor="middle">3</text>
+  </g>
+  <path class="ch" d="M206.2 250 Q289.4 26 372.6 250"/>
+  <text class="n" x="289.359" y="267" text-anchor="middle">4</text>
+  <path class="ch" d="M244.0 250 Q327.2 26 410.4 250"/>
+  <text class="n" x="327.179" y="267" text-anchor="middle">5</text>
+  <path class="ch" d="M319.6 250 Q402.8 26 486.0 250"/>
+  <text class="n" x="402.821" y="267" text-anchor="middle">7</text>
+  <path class="ch" d="M357.4 250 Q440.6 26 523.8 250"/>
+  <text class="n" x="440.641" y="267" text-anchor="middle">8</text>
+  <path class="ch" d="M395.3 250 Q478.5 26 561.7 250"/>
+  <text class="n" x="478.462" y="267" text-anchor="middle">9</text>
+  <path class="ch" d="M433.1 250 Q516.3 26 599.5 250"/>
+  <text class="n" x="516.282" y="267" text-anchor="middle">10</text>
+  <g id="w24-i-node-1" class="node" tabindex="0" aria-label="Channel 1, 2412 MHz" aria-describedby="w24-i-detail-1">
+    <rect class="hit" x="161.897" y="254" width="28" height="30"/>
+    <path class="ch-a hl" d="M92.7 250 Q175.9 26 259.1 250"/>
+    <text class="n-c" x="175.9" y="267" text-anchor="middle">1</text>
+    <text class="fq mono" x="175.9" y="281" text-anchor="middle">2412</text>
+    <text class="ap mono" x="175.9" y="112" text-anchor="middle">MERIDIAN-GUEST</text>
+    <text class="ap-q mono" x="175.9" y="126" text-anchor="middle">-71 dBm</text>
+  </g>
+  <g id="w24-i-node-6" class="node" tabindex="0" aria-label="Channel 6, 2437 MHz" aria-describedby="w24-i-detail-6">
+    <rect class="hit" x="351" y="254" width="28" height="30"/>
+    <path class="ch-a hl" d="M281.8 250 Q365.0 26 448.2 250"/>
+    <text class="n-c" x="365.0" y="267" text-anchor="middle">6</text>
+    <text class="fq mono" x="365.0" y="281" text-anchor="middle">2437</text>
+    <text class="ap mono" x="365.0" y="112" text-anchor="middle">MERIDIAN-CORP</text>
+    <text class="ap-q mono" x="365.0" y="126" text-anchor="middle">-42 dBm</text>
+  </g>
+  <g id="w24-i-node-11" class="node" tabindex="0" aria-label="Channel 11, 2462 MHz" aria-describedby="w24-i-detail-11">
+    <rect class="hit" x="540.103" y="254" width="28" height="30"/>
+    <path class="ch-c hl" d="M470.9 250 Q554.1 26 637.3 250"/>
+    <text class="n-c" x="554.1" y="267" text-anchor="middle">11</text>
+    <text class="fq mono" x="554.1" y="281" text-anchor="middle">2462</text>
+    <text class="free" x="554.1" y="126" text-anchor="middle">free</text>
+  </g>
+  <line class="span" x1="470.9" y1="300" x2="637.3" y2="300"/>
+  <line class="span" x1="470.9" y1="296" x2="470.9" y2="304"/>
+  <line class="span" x1="637.3" y1="296" x2="637.3" y2="304"/>
+  <text class="ax" x="554.103" y="315" text-anchor="middle">≈ 22 MHz</text>
+  <line class="span" x1="175.9" y1="300" x2="213.7" y2="300"/>
+  <line class="span" x1="175.9" y1="296" x2="175.9" y2="304"/>
+  <line class="span" x1="213.7" y1="296" x2="213.7" y2="304"/>
+  <text class="ax" x="221.718" y="304">5 MHz step</text>
+  <line class="axis" x1="70" y1="250" x2="660" y2="250"/>
+  <text class="ax" x="660" y="281" text-anchor="end">MHz</text>
+  <text class="ax" x="62" y="267" text-anchor="end">ch</text>
+  <text class="read" x="40" y="348"><tspan class="read-a">25 MHz apart is the first gap wider than 22. </tspan>Channels 1, 6 and 11 are the only three that</text>
+  <text class="read" x="40" y="368">never share spectrum; an AP on channel 3 would collide with both Meridian networks at once.</text>
+  <text id="w24-i-idle" class="idle" x="360" y="481" text-anchor="middle">Hover a channel, or Tab to it, to see what it overlaps.</text>
+  <g id="w24-i-cards">
+    <g id="w24-i-detail-1" class="detail-card">
+      <rect class="card" x="40.5" y="402.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M167 403.5 L176 393.5 L185 403.5 Z"/>
+      <path class="card" d="M167 402.5 L176 393.5 L185 402.5" fill="none"/>
+      <text class="c-t" x="62" y="434">Channel 1</text>
+      <text class="c-m mono" x="658" y="434" text-anchor="end">2412 MHz</text>
+      <line class="rule-l" x1="62" y1="450.5" x2="658" y2="450.5"/>
+      <text class="k" x="62" y="478">heard</text>
+      <text class="v mono" x="190" y="478">MERIDIAN-GUEST</text>
+      <text class="g" x="390" y="478">-71 dBm: usable, not strong</text>
+      <text class="k" x="62" y="503">occupies</text>
+      <text class="v mono" x="190" y="503">2401–2423 MHz</text>
+      <text class="g" x="390" y="503">22 MHz around the centre</text>
+      <text class="k" x="62" y="528">clear of</text>
+      <text class="v mono" x="190" y="528">6 and 11</text>
+      <text class="g-hl" x="390" y="528">25 and 50 MHz away</text>
+    </g>
+    <g id="w24-i-detail-3" class="detail-card">
+      <rect class="card" x="40.5" y="402.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M243 403.5 L252 393.5 L261 403.5 Z"/>
+      <path class="card" d="M243 402.5 L252 393.5 L261 402.5" fill="none"/>
+      <text class="c-t" x="62" y="434">Channel 3</text>
+      <text class="c-m mono" x="658" y="434" text-anchor="end">2422 MHz</text>
+      <line class="rule-l" x1="62" y1="450.5" x2="658" y2="450.5"/>
+      <text class="k" x="62" y="478">occupies</text>
+      <text class="v mono" x="190" y="478">2411–2433 MHz</text>
+      <text class="g" x="390" y="478">straddles two clean channels</text>
+      <text class="k" x="62" y="503">collides with</text>
+      <text class="v mono" x="190" y="503">1, 2, 4, 5, 6, 7</text>
+      <text class="g-hl" x="390" y="503">six of the other ten</text>
+      <text class="k" x="62" y="528">so</text>
+      <text class="v mono" x="190" y="528">both Meridian networks</text>
+      <text class="g-hl" x="390" y="528">slowed by one badly placed AP</text>
+    </g>
+    <g id="w24-i-detail-6" class="detail-card">
+      <rect class="card" x="40.5" y="402.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M356 403.5 L365 393.5 L374 403.5 Z"/>
+      <path class="card" d="M356 402.5 L365 393.5 L374 402.5" fill="none"/>
+      <text class="c-t" x="62" y="434">Channel 6</text>
+      <text class="c-m mono" x="658" y="434" text-anchor="end">2437 MHz</text>
+      <line class="rule-l" x1="62" y1="450.5" x2="658" y2="450.5"/>
+      <text class="k" x="62" y="478">heard</text>
+      <text class="v mono" x="190" y="478">MERIDIAN-CORP</text>
+      <text class="g" x="390" y="478">-42 dBm: strong</text>
+      <text class="k" x="62" y="503">occupies</text>
+      <text class="v mono" x="190" y="503">2426–2448 MHz</text>
+      <text class="g" x="390" y="503">22 MHz around the centre</text>
+      <text class="k" x="62" y="528">clear of</text>
+      <text class="v mono" x="190" y="528">1 and 11</text>
+      <text class="g-hl" x="390" y="528">25 MHz either side</text>
+    </g>
+    <g id="w24-i-detail-11" class="detail-card">
+      <rect class="card" x="40.5" y="402.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M545 403.5 L554 393.5 L563 403.5 Z"/>
+      <path class="card" d="M545 402.5 L554 393.5 L563 402.5" fill="none"/>
+      <text class="c-t" x="62" y="434">Channel 11</text>
+      <text class="c-m mono" x="658" y="434" text-anchor="end">2462 MHz</text>
+      <line class="rule-l" x1="62" y1="450.5" x2="658" y2="450.5"/>
+      <text class="k" x="62" y="478">heard</text>
+      <text class="v mono" x="190" y="478">nothing</text>
+      <text class="g" x="390" y="478">in this scan</text>
+      <text class="k" x="62" y="503">clear of</text>
+      <text class="v mono" x="190" y="503">1 and 6</text>
+      <text class="g-hl" x="390" y="503">the third clean channel</text>
+      <text class="k" x="62" y="528">so</text>
+      <text class="v mono" x="190" y="528">the place for a third AP</text>
+      <text class="g" x="390" y="528">not 3, 4, 8 or 9</text>
+    </g>
+  </g>
+</svg>

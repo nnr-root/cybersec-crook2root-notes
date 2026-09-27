@@ -1,0 +1,51 @@
+# Sidecar for assets/networking/wifi-24ghz-channels.svg
+# Schema: docs/templates/Crook2Root Style Bible.md → "Asset sidecars"
+# Written by wifi-24ghz-channels.py: edit the generator, not this file.
+
+slug: wifi-24ghz-channels
+title: "The 2.4 GHz band: channels 5 MHz apart, each about 22 MHz wide, so only 1, 6 and 11 stay clear"
+tier: 2
+kind: diagram
+treatment: static (note) + interactive (website)
+archetype: B
+status: draft
+created: 2026-09-27
+author: Claude (Crook2Root design system)
+files:
+  - path: assets/networking/wifi-24ghz-channels.svg
+    variant: static
+    viewbox: 0 0 720 394
+  - path: assets/networking/wifi-24ghz-channels.interactive.svg
+    variant: interactive
+    viewbox: 0 0 720 572
+  - path: assets/networking/wifi-24ghz-channels.py
+    variant: source
+
+style:
+  tokens: docs/templates/c2r-tokens.css
+  shared: docs/scripts/c2rkit.py
+  territory_default: foundations
+  accent_only: true
+  glow: false
+  narrow_variant: "not needed: drawn at 720 px, the note column"
+  emphasis: "the three clean channels, and the two Meridian networks on 1 and 6"
+  resting_frame: "channels 1–11 with the scan's access points (static asset)"
+
+used_in:
+  - note: "Networking/Wireless Networking/Wireless Fundamentals & 802.11.md"
+
+accessibility:
+  static:
+    title_id: w24-s-title
+    desc_id: w24-s-desc
+  interactive:
+    title_id: w24-i-title
+    desc_id: w24-i-desc
+    fields: "channels 1, 3, 6 and 11, keyboard focusable"
+
+facts:
+  source: "the note's channel sentence and its iw scan, parsed from the note"
+  model: centre 2407 + 5n MHz; about 22 MHz occupied (802.11b/g spectral mask)
+  verified: "The generator computes every pairwise overlap among channels 1–11 and asserts {1, 6, 11} is the only pairwise-clear triple and no clear quadruple exists; it parses the scan and asserts MERIDIAN-CORP on 6 and MERIDIAN-GUEST on 1."
+
+regenerate: "python3 assets/networking/wifi-24ghz-channels.py && python3 docs/scripts/svg-lint.py assets/networking/wifi-24ghz-channels.svg assets/networking/wifi-24ghz-channels.interactive.svg"

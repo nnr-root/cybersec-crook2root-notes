@@ -1,0 +1,51 @@
+# Sidecar for assets/networking/ble-advert-anatomy.svg
+# Schema: docs/templates/Crook2Root Style Bible.md → "Asset sidecars"
+# Written by ble-advert-anatomy.py: edit the generator, not this file.
+
+slug: ble-advert-anatomy
+title: "A BLE advertisement, byte by byte: a fixed address, a name and a battery level, sent to anyone in range"
+tier: 2
+kind: diagram
+treatment: static (note) + interactive (website)
+archetype: A
+status: draft
+created: 2026-09-27
+author: Claude (Crook2Root design system)
+files:
+  - path: assets/networking/ble-advert-anatomy.svg
+    variant: static
+    viewbox: 0 0 720 406
+  - path: assets/networking/ble-advert-anatomy.interactive.svg
+    variant: interactive
+    viewbox: 0 0 720 584
+  - path: assets/networking/ble-advert-anatomy.py
+    variant: source
+
+style:
+  tokens: docs/templates/c2r-tokens.css
+  shared: docs/scripts/c2rkit.py
+  territory_default: foundations
+  accent_only: true
+  glow: false
+  narrow_variant: "not needed: drawn at 720 px, the note column"
+  emphasis: the static-address bits and the battery byte
+  resting_frame: the address and all three AD structures (static asset)
+
+used_in:
+  - note: "Networking/Wireless Networking/Bluetooth & Personal-Area Networks.md"
+
+accessibility:
+  static:
+    title_id: bla-s-title
+    desc_id: bla-s-desc
+  interactive:
+    title_id: bla-i-title
+    desc_id: bla-i-desc
+    fields: "the address and the three AD structures, keyboard focusable"
+
+facts:
+  source: "the note's btmon advertising report, parsed from the note"
+  layout: "AD structure = length, type, value (Core Specification, Vol 3 Part C §11)"
+  verified: "The generator rebuilds the payload and asserts it is the note's 24 bytes, that plen 36 = 12 report bytes + 24, that 0x4b is 75 %, that 0xbd is -67 as a signed byte, and that the address's top bits 11 mean static, matching btmon."
+
+regenerate: "python3 assets/networking/ble-advert-anatomy.py && python3 docs/scripts/svg-lint.py assets/networking/ble-advert-anatomy.svg assets/networking/ble-advert-anatomy.interactive.svg"

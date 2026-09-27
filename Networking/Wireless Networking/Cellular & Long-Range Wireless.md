@@ -105,7 +105,7 @@ analyst@lab:~$ mmcli -m 0 --location-get
                 |                     cell id: 01A2B3C4
 ```
 
-`access tech: lte` matters more than the signal quality. From 4G onward the
+`access tech: lte` matters more than the signal quality. Since 3G the
 network must prove itself to the device as well as the reverse, so a device that
 stays on LTE or 5G cannot be attached to a tower that does not hold the operator's
 keys.
@@ -161,7 +161,7 @@ Backward compatibility keeps every older generation **available on demand**. An 
 
 **Metadata exposure is inherent.** Even with strong encryption, cellular networks know device location (by tower), and IMSI catchers exploit identity exposure for tracking. Location and identity metadata are a privacy concern that encryption of content does not address, which is why identity encryption was a headline 5G improvement.
 
-This note is conceptual. Operating a rogue tower or intercepting cellular traffic is unlawful and requires licensed spectrum; the lab below stays within legal, observational bounds and does not transmit on cellular frequencies.
+This note is conceptual. Operating a rogue tower or intercepting cellular traffic is unlawful and requires licensed spectrum; the worked example above stays within legal, observational bounds: it reads what the modem reports and transmits nothing on cellular frequencies.
 
 ## Summary
 
