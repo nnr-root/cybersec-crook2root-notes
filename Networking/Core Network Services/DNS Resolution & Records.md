@@ -6,6 +6,7 @@ tags:
   - cyber/networking/dns
   - type/concept
   - difficulty/easy
+visual-verified: 2026-09-27
 Domain:
   - "[[Core Network Services]]"
 thread-exempt:
@@ -63,23 +64,8 @@ The resolver you ask almost never knows the answer. It **walks a hierarchy** on 
 
 ## Walking the Hierarchy
 
-```mermaid
-sequenceDiagram
-    participant S as Stub resolver (your OS)
-    participant R as Recursive resolver
-    participant Root as Root servers
-    participant TLD as .test servers
-    participant A as ns1.meridian.test
-    S->>R: A? track.meridian.test
-    Note over R: Cache miss — must walk the tree
-    R->>Root: A? track.meridian.test
-    Root-->>R: Referral: ask the .test servers
-    R->>TLD: A? track.meridian.test
-    TLD-->>R: Referral: ask ns1.meridian.test
-    R->>A: A? track.meridian.test
-    A-->>R: Answer: 203.0.113.20, TTL 300
-    R-->>S: 203.0.113.20 (and cache it for 300s)
-```
+![[dns-resolution-walk.svg|WS-014 asks its recursive resolver, DC01 at 10.10.20.10, for track.meridian.test. With nothing cached, DC01 walks the tree. The root refers it to the test. servers; in the lab those are served by ns1.meridian.test. The test. zone refers it to meridian.test.'s server, ns1.meridian.test, which owns the zone and answers authoritatively: A 203.0.113.20, TTL 300, with the aa flag. DC01 passes the answer to WS-014 and keeps a copy. Thirteen seconds later WS-014 asks again, and DC01 answers from memory without asking anyone; the TTL now reads 287.]]
+*Two referrals and one real answer, then a remembered copy counting down. Only the last server in the walk owns the record.*
 
 Two properties of this walk matter enormously.
 
@@ -154,7 +140,7 @@ Expected excerpt:
 track.meridian.test.    300    IN    A    203.0.113.20
 ```
 
-The four columns are name, **TTL in seconds**, class, type, and value. Trace the full delegation path:
+The five columns are name, **TTL in seconds**, class, type, and value. Trace the full delegation path:
 
 ```bash
 dig +trace track.meridian.test

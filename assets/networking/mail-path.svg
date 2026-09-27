@@ -1,0 +1,181 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 480" width="720" height="480"
+     role="img" aria-labelledby="mp-a-title mp-a-desc" data-c2r-asset="mail-path">
+  <title id="mp-a-title">One message's path: three connections, two protocols, and what each hop can check</title>
+  <desc id="mp-a-desc">R. Okonkwo, on WS-014, sends a message from r.okonkwo@meridian.test to j.lind@example.net, who reads it on a phone. Connection 1: the mail client submits it to mail.meridian.test over SMTP on port 587, with STARTTLS and then AUTH, so this hop knows which user is sending. Connection 2: mail.meridian.test looks up the MX record for example.net, finds mx.example.net, and relays the message to it over SMTP on port 25; this hop can check only which domain sent it, with SPF, DKIM and DMARC, and records the result in an Authentication-Results header. Connection 3: the phone connects to the recipient's server over IMAP on port 993 and pulls the message, authenticating the reader. Three connections, two protocols: SMTP pushes the message twice, IMAP pulls it once.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .bar     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .pip     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .pip-n   { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; font-weight: 600; }
+    .pip-fill{ fill: var(--c2r-accent, #E8B04C); }
+    .pip-nd  { fill: var(--c2r-ground, #13171B); font-size: 11px; font-weight: 600; }
+    .st      { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .st-b    { fill: var(--c2r-text, #E6E8EE); font-weight: 600; }
+    .tok     { fill: var(--c2r-accent, #E8B04C); }
+    .dev     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .dns     { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 4 3; }
+    .link    { stroke: var(--c2r-text-soft, #C9CED6); stroke-width: 1.5; }
+    .link-h  { fill: var(--c2r-text-soft, #C9CED6); }
+    .q       { stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1.25; stroke-dasharray: 3 3; fill: none; }
+    .q-h     { fill: var(--c2r-muted, #9BA3AF); }
+    .chk     { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .chk-a   { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.14; stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; }
+    .n-n     { fill: var(--c2r-text, #E6E8EE); font-size: 12px; font-weight: 600; }
+    .n-q     { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .p-n     { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+    .p-q     { fill: var(--c2r-text-soft, #C9CED6); font-size: 10.5px; }
+    .p-m     { fill: var(--c2r-muted, #9BA3AF); font-size: 10px; }
+    .d-t     { fill: var(--c2r-text-soft, #C9CED6); font-size: 10.5px; }
+    .c-h     { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .c-n     { fill: var(--c2r-text, #E6E8EE); font-size: 11.5px; font-weight: 600; }
+    .c-na    { fill: var(--c2r-accent, #E8B04C); font-size: 11.5px; font-weight: 600; }
+    .c-q     { fill: var(--c2r-text-soft, #C9CED6); font-size: 10.5px; }
+    .read    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .read-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+
+    /* Resting frame (reduced motion, print): the picture the note describes. */
+    .status, .tok { opacity: 0; }
+    .summary { opacity: 1; }
+    .s1-1x, .s2-2x, .s3-3x, .s4-4x { opacity: 0; }
+    @media (prefers-reduced-motion: no-preference) {
+      .summary { opacity: 0; }
+      @keyframes mp-a-s1-1x { 0.00% { opacity: 0; } 2.50% { opacity: 0; } 4.38% { opacity: 1; } 23.12% { opacity: 1; } 25.00% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s1-1x { animation: mp-a-s1-1x 16s ease-in-out infinite; }
+      @keyframes mp-a-s1-4 { 0.00% { opacity: 0; } 2.50% { opacity: 0; } 4.38% { opacity: 1; } 95.94% { opacity: 1; } 97.81% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s1-4 { animation: mp-a-s1-4 16s ease-in-out infinite; }
+      @keyframes mp-a-s2-2x { 0.00% { opacity: 0; } 25.00% { opacity: 0; } 26.88% { opacity: 1; } 43.12% { opacity: 1; } 45.00% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s2-2x { animation: mp-a-s2-2x 16s ease-in-out infinite; }
+      @keyframes mp-a-s2-4 { 0.00% { opacity: 0; } 25.00% { opacity: 0; } 26.88% { opacity: 1; } 95.94% { opacity: 1; } 97.81% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s2-4 { animation: mp-a-s2-4 16s ease-in-out infinite; }
+      @keyframes mp-a-s3-3x { 0.00% { opacity: 0; } 45.00% { opacity: 0; } 46.88% { opacity: 1; } 68.12% { opacity: 1; } 70.00% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s3-3x { animation: mp-a-s3-3x 16s ease-in-out infinite; }
+      @keyframes mp-a-s3-4 { 0.00% { opacity: 0; } 45.00% { opacity: 0; } 46.88% { opacity: 1; } 95.94% { opacity: 1; } 97.81% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s3-4 { animation: mp-a-s3-4 16s ease-in-out infinite; }
+      @keyframes mp-a-s4-4 { 0.00% { opacity: 0; } 70.00% { opacity: 0; } 71.88% { opacity: 1; } 95.94% { opacity: 1; } 97.81% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s4-4 { animation: mp-a-s4-4 16s ease-in-out infinite; }
+      @keyframes mp-a-s4-4x { 0.00% { opacity: 0; } 70.00% { opacity: 0; } 71.88% { opacity: 1; } 95.94% { opacity: 1; } 97.81% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s4-4x { animation: mp-a-s4-4x 16s ease-in-out infinite; }
+      @keyframes mp-a-t1 { 0%, 4.06% { opacity: 0; transform: translate(0px, 0px); } 5.00% { opacity: 1; transform: translate(0px, 0px); } 16.25% { opacity: 1; transform: translate(28px, 0px); } 17.81% { opacity: 1; transform: translate(28px, 0px); } 18.75%, 100% { opacity: 0; transform: translate(28px, 0px); } }
+      .t1 { animation: mp-a-t1 16s ease-in-out infinite; }
+      @keyframes mp-a-t3 { 0%, 46.56% { opacity: 0; transform: translate(0px, 0px); } 47.50% { opacity: 1; transform: translate(0px, 0px); } 58.75% { opacity: 1; transform: translate(28px, 0px); } 60.31% { opacity: 1; transform: translate(28px, 0px); } 61.25%, 100% { opacity: 0; transform: translate(28px, 0px); } }
+      .t3 { animation: mp-a-t3 16s ease-in-out infinite; }
+      @keyframes mp-a-t4 { 0%, 71.56% { opacity: 0; transform: translate(0px, 0px); } 72.50% { opacity: 1; transform: translate(0px, 0px); } 83.75% { opacity: 1; transform: translate(28px, 0px); } 85.31% { opacity: 1; transform: translate(28px, 0px); } 86.25%, 100% { opacity: 0; transform: translate(28px, 0px); } }
+      .t4 { animation: mp-a-t4 16s ease-in-out infinite; }
+    }
+    svg:hover .anim, svg[data-paused] .anim { animation-play-state: paused; }
+  ]]></style>
+  <rect class="bg" width="720" height="480" rx="8"/>
+  <text class="title" x="40" y="42">One message, end to end <tspan class="sub" dx="8">how many protocols carried it?</tspan></text>
+  <g id="mp-a-n-ws">
+    <rect class="dev hl" x="28.5" y="128.5" width="135" height="51" rx="6"/>
+    <text class="n-n" x="96" y="149" text-anchor="middle">WS-014</text>
+    <text class="n-q" x="96" y="166" text-anchor="middle">R. Okonkwo's laptop</text>
+  </g>
+  <g id="mp-a-n-out">
+    <rect class="dev hl" x="204.5" y="128.5" width="135" height="51" rx="6"/>
+    <text class="n-n" x="272" y="149" text-anchor="middle">mail.meridian.test</text>
+    <text class="n-q" x="272" y="166" text-anchor="middle">sending server</text>
+  </g>
+  <g id="mp-a-n-mx">
+    <rect class="dev hl" x="380.5" y="128.5" width="135" height="51" rx="6"/>
+    <text class="n-n" x="448" y="149" text-anchor="middle">mx.example.net</text>
+    <text class="n-q" x="448" y="166" text-anchor="middle">receiving server</text>
+  </g>
+  <g id="mp-a-n-ph">
+    <rect class="dev hl" x="556.5" y="128.5" width="135" height="51" rx="6"/>
+    <text class="n-n" x="624" y="149" text-anchor="middle">phone</text>
+    <text class="n-q" x="624" y="166" text-anchor="middle">J. Lind reads it</text>
+  </g>
+  <g class="anim s1-4">
+    <line class="link" x1="166.0" y1="154.0" x2="196.0" y2="154.0"/>
+    <path class="link-h" d="M203.0 154.0 l-8 -4.5 v9 z"/>
+    <text class="p-n" x="184.0" y="206" text-anchor="middle">SMTP · 587</text>
+    <text class="p-q" x="184.0" y="222" text-anchor="middle">submission</text>
+    <text class="p-m" x="184.0" y="237" text-anchor="middle">configured in the mail client</text>
+    <rect class="chk" x="103.5" y="290.5" width="161" height="44" rx="5"/>
+    <text class="c-n" x="184.0" y="308" text-anchor="middle">the user</text>
+    <text class="c-q" x="184.0" y="324" text-anchor="middle">AUTH: r.okonkwo's login</text>
+  </g>
+  <g class="anim s3-4">
+    <line class="link" x1="342.0" y1="154.0" x2="372.0" y2="154.0"/>
+    <path class="link-h" d="M379.0 154.0 l-8 -4.5 v9 z"/>
+    <text class="p-n" x="360.0" y="206" text-anchor="middle">SMTP · 25</text>
+    <text class="p-q" x="360.0" y="222" text-anchor="middle">relay</text>
+    <text class="p-m" x="360.0" y="237" text-anchor="middle">MX lookup: mx.example.net</text>
+    <rect class="chk-a" x="279.5" y="290.5" width="161" height="44" rx="5"/>
+    <text class="c-na" x="360.0" y="308" text-anchor="middle">the domain</text>
+    <text class="c-q" x="360.0" y="324" text-anchor="middle">SPF · DKIM · DMARC</text>
+  </g>
+  <g class="anim s4-4">
+    <line class="link" x1="518.0" y1="154.0" x2="548.0" y2="154.0"/>
+    <path class="link-h" d="M555.0 154.0 l-8 -4.5 v9 z"/>
+    <text class="p-n" x="536.0" y="206" text-anchor="middle">IMAP · 993</text>
+    <text class="p-q" x="536.0" y="222" text-anchor="middle">retrieval</text>
+    <text class="p-m" x="536.0" y="237" text-anchor="middle">the phone connects and pulls</text>
+    <rect class="chk" x="455.5" y="290.5" width="161" height="44" rx="5"/>
+    <text class="c-n" x="536.0" y="308" text-anchor="middle">the reader</text>
+    <text class="c-q" x="536.0" y="324" text-anchor="middle">j.lind's login</text>
+  </g>
+  <text class="c-h" x="40" y="280">what this connection can check</text>
+  <g class="anim s2-4">
+    <rect class="dns" x="209.5" y="70.5" width="301" height="30" rx="5"/>
+    <text class="d-t mono" x="360.0" y="89" text-anchor="middle">example.net. MX 10 mx.example.net.</text>
+    <text class="c-h" x="202.0" y="89" text-anchor="end">DNS</text>
+    <path class="q" d="M302 127 V101"/>
+  </g>
+  <circle class="tok anim t1" cx="166.0" cy="154.0" r="5"/>
+  <circle class="tok anim t3" cx="342.0" cy="154.0" r="5"/>
+  <circle class="tok anim t4" cx="518.0" cy="154.0" r="5"/>
+  <g class="anim s4-4">
+    <text class="read" x="40" y="374"><tspan class="read-a">Three connections, two protocols. </tspan>SMTP pushes it twice and IMAP pulls it once.</text>
+    <text class="read" x="40" y="394">Only the first hop knows who the sender is; the relay can learn only which domain sent it.</text>
+  </g>
+  <g id="mp-a-status">
+    <rect class="bar" x="40.5" y="424.5" width="639" height="39" rx="8"/>
+    <circle class="pip" cx="62" cy="444" r="9"/><text class="pip-n" x="62" y="448" text-anchor="middle">1</text>
+    <g class="anim s1-4"><circle class="pip-fill" cx="62" cy="444" r="9"/><text class="pip-nd" x="62" y="448" text-anchor="middle">1</text></g>
+    <circle class="pip" cx="90" cy="444" r="9"/><text class="pip-n" x="90" y="448" text-anchor="middle">2</text>
+    <g class="anim s2-4"><circle class="pip-fill" cx="90" cy="444" r="9"/><text class="pip-nd" x="90" y="448" text-anchor="middle">2</text></g>
+    <circle class="pip" cx="118" cy="444" r="9"/><text class="pip-n" x="118" y="448" text-anchor="middle">3</text>
+    <g class="anim s3-4"><circle class="pip-fill" cx="118" cy="444" r="9"/><text class="pip-nd" x="118" y="448" text-anchor="middle">3</text></g>
+    <circle class="pip" cx="146" cy="444" r="9"/><text class="pip-n" x="146" y="448" text-anchor="middle">4</text>
+    <g class="anim s4-4"><circle class="pip-fill" cx="146" cy="444" r="9"/><text class="pip-nd" x="146" y="448" text-anchor="middle">4</text></g>
+    <text class="summary st" x="170" y="449"><tspan class="st-b">SMTP</tspan> twice, <tspan class="st-b">IMAP</tspan> once · three connections, two protocols</text>
+    <text class="status st anim s1-1x" x="170" y="449"><tspan class="st-b">Submission.</tspan> SMTP on 587: STARTTLS, then AUTH. The user is known.</text>
+    <text class="status st anim s2-2x" x="170" y="449"><tspan class="st-b">MX lookup.</tspan> Where does example.net take its mail? mx.example.net.</text>
+    <text class="status st anim s3-3x" x="170" y="449"><tspan class="st-b">Relay.</tspan> SMTP on 25. The receiver can check the domain, not the user.</text>
+    <text class="status st anim s4-4x" x="170" y="449"><tspan class="st-b">Retrieval.</tspan> The phone pulls it over IMAP on 993.</text>
+  </g>
+</svg>

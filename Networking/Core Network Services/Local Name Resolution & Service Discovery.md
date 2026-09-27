@@ -6,6 +6,7 @@ tags:
   - cyber/networking/services
   - type/concept
   - difficulty/medium
+visual-verified: 2026-09-27
 Domain:
   - "[[Core Network Services]]"
 Color: "#42D4F4"
@@ -50,6 +51,9 @@ The first source is always the **hosts file** — `/etc/hosts` on Unix-like syst
 ```
 
 Because it wins over DNS, the hosts file is both a useful override (pin a name during testing) and a malware persistence technique (redirect a security-update domain to a dead address, or a bank to a phishing host). Checking the hosts file for unexpected entries is a basic compromise check precisely because it silently overrides everything below it.
+
+![[name-resolution-order.svg|The Windows resolution chain described above: the hosts file, then DNS at 10.10.20.10, then two fallbacks that ask the whole segment — LLMNR, multicast to 224.0.0.252 port 5355, and NetBIOS name service, broadcast to 10.10.10.255 port 137. track.meridian.test is pinned in the hosts file, which answers 203.0.113.20, and DNS is never asked. app01.meridian.test is not in the hosts file, and DNS answers 10.10.20.30. fileserv is in neither: the hosts file misses, DNS returns no such name, and the host asks the segment "who is fileserv?" over LLMNR and NetBIOS, where any host may answer.]]
+*The first source that has the name wins. Only a name DNS cannot answer is put to the segment. On the Linux chain above there is no such step: a name DNS cannot answer simply fails.*
 
 **Prerequisites:** DNS resolution, and what a broadcast reaches.
 

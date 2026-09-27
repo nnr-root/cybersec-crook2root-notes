@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 456" width="720" height="456"
+     role="img" aria-labelledby="slg-s-title slg-s-desc" data-c2r-asset="syslog-priority">
+  <title id="slg-s-title">The syslog priority value: facility times eight, plus severity</title>
+  <desc id="slg-s-desc">The number in angle brackets at the start of a syslog message is two fields packed together as facility times eight plus severity. 36 decodes as facility 4, auth, and severity 4, warning, since 4 times 8 plus 4 is 36. 134 decodes as facility 16, local0, and severity 6, informational, since 16 times 8 plus 6 is 134. Below, the severity scale runs from 0, emergency, to 7, debug — backwards from intuition, so a filter for severity greater than 4 selects notice, informational and debug: the least urgent messages, not the most.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .pri     { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.14; stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.5; }
+    .fld     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .op      { fill: var(--c2r-muted, #9BA3AF); font-size: 16px; }
+    .p-v     { fill: var(--c2r-accent, #E8B04C); font-size: 18px; font-weight: 600; }
+    .f-n     { fill: var(--c2r-muted, #9BA3AF); font-size: 10px; }
+    .f-v     { fill: var(--c2r-text, #E6E8EE); font-size: 14px; font-weight: 600; }
+    .f-w     { fill: var(--c2r-text-soft, #C9CED6); font-size: 10.5px; }
+    .cell    { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .cell-a  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.16; stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; }
+    .s-n     { fill: var(--c2r-text, #E6E8EE); font-size: 12px; font-weight: 600; }
+    .s-q     { fill: var(--c2r-muted, #9BA3AF); font-size: 9px; }
+    .s-a     { fill: var(--c2r-accent, #E8B04C); font-size: 9px; font-weight: 600; }
+    .ax      { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .ax-a    { fill: var(--c2r-accent, #E8B04C); font-size: 10.5px; font-weight: 600; }
+    .brace   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .read    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .read-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+  ]]></style>
+  <rect class="bg" width="720" height="456" rx="8"/>
+  <text class="title" x="40" y="42">Decoding the priority value <tspan class="sub" dx="8">PRI = facility × 8 + severity</tspan></text>
+  <text class="ax" x="40" y="94">the note's two values</text>
+  <g id="slg-s-r-36">
+    <rect class="pri hl" x="40.5" y="112.5" width="86" height="52" rx="6"/>
+    <text class="p-v mono" x="83" y="145" text-anchor="middle">&lt;36&gt;</text>
+  <text class="op" x="146" y="145">=</text>
+    <rect class="fld" x="170.5" y="112.5" width="190" height="52" rx="6"/>
+    <text class="f-n" x="184" y="130">facility</text>
+    <text class="f-v mono" x="184" y="152">4</text>
+    <text class="f-w" x="346" y="152" text-anchor="end">auth</text>
+    <rect class="fld" x="412.5" y="112.5" width="190" height="52" rx="6"/>
+    <text class="f-n" x="426" y="130">severity</text>
+    <text class="f-v mono" x="426" y="152">4</text>
+    <text class="f-w" x="588" y="152" text-anchor="end">warning</text>
+  <text class="op" x="386" y="145" text-anchor="middle">× 8 +</text>
+  </g>
+  <g id="slg-s-r-134">
+    <rect class="pri hl" x="40.5" y="196.5" width="86" height="52" rx="6"/>
+    <text class="p-v mono" x="83" y="229" text-anchor="middle">&lt;134&gt;</text>
+  <text class="op" x="146" y="229">=</text>
+    <rect class="fld" x="170.5" y="196.5" width="190" height="52" rx="6"/>
+    <text class="f-n" x="184" y="214">facility</text>
+    <text class="f-v mono" x="184" y="236">16</text>
+    <text class="f-w" x="346" y="236" text-anchor="end">local0</text>
+    <rect class="fld" x="412.5" y="196.5" width="190" height="52" rx="6"/>
+    <text class="f-n" x="426" y="214">severity</text>
+    <text class="f-v mono" x="426" y="236">6</text>
+    <text class="f-w" x="588" y="236" text-anchor="end">informational</text>
+  <text class="op" x="386" y="229" text-anchor="middle">× 8 +</text>
+  </g>
+  <text class="ax-a" x="40" y="282">severity runs backwards: 0 is the most urgent</text>
+  <g id="slg-s-r-scale">
+    <rect class="cell" x="60.5" y="300.5" width="71" height="46" rx="4"/>
+    <text class="s-n mono" x="95.5" y="320" text-anchor="middle">0</text>
+    <text class="s-q" x="95.5" y="336" text-anchor="middle">emergency</text>
+    <rect class="cell" x="135.5" y="300.5" width="71" height="46" rx="4"/>
+    <text class="s-n mono" x="170.5" y="320" text-anchor="middle">1</text>
+    <text class="s-q" x="170.5" y="336" text-anchor="middle">alert</text>
+    <rect class="cell" x="210.5" y="300.5" width="71" height="46" rx="4"/>
+    <text class="s-n mono" x="245.5" y="320" text-anchor="middle">2</text>
+    <text class="s-q" x="245.5" y="336" text-anchor="middle">critical</text>
+    <rect class="cell" x="285.5" y="300.5" width="71" height="46" rx="4"/>
+    <text class="s-n mono" x="320.5" y="320" text-anchor="middle">3</text>
+    <text class="s-q" x="320.5" y="336" text-anchor="middle">error</text>
+    <rect class="cell" x="360.5" y="300.5" width="71" height="46" rx="4"/>
+    <text class="s-n mono" x="395.5" y="320" text-anchor="middle">4</text>
+    <text class="s-q" x="395.5" y="336" text-anchor="middle">warning</text>
+    <rect class="cell-a" x="435.5" y="300.5" width="71" height="46" rx="4"/>
+    <text class="s-n mono" x="470.5" y="320" text-anchor="middle">5</text>
+    <text class="s-a" x="470.5" y="336" text-anchor="middle">notice</text>
+    <rect class="cell-a" x="510.5" y="300.5" width="71" height="46" rx="4"/>
+    <text class="s-n mono" x="545.5" y="320" text-anchor="middle">6</text>
+    <text class="s-a" x="545.5" y="336" text-anchor="middle">informational</text>
+    <rect class="cell-a" x="585.5" y="300.5" width="71" height="46" rx="4"/>
+    <text class="s-n mono" x="620.5" y="320" text-anchor="middle">7</text>
+    <text class="s-a" x="620.5" y="336" text-anchor="middle">debug</text>
+    <path class="brace" d="M437 354 V360 H654 V354"/>
+  <text class="ax-a" x="545.5" y="376" text-anchor="middle">"severity &gt; 4" = notice, info, debug</text>
+  </g>
+  <text class="read" x="40" y="410"><tspan class="read-a">Read the number, not the text. </tspan>&lt;36&gt; routes to a security queue as auth/warning,</text>
+  <text class="read" x="40" y="430">and a filter for "severity greater than 4" keeps the debug noise and drops the emergencies.</text>
+</svg>

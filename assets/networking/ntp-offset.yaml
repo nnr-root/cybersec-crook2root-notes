@@ -1,0 +1,52 @@
+# Sidecar for assets/networking/ntp-offset.svg
+# Schema: docs/templates/Crook2Root Style Bible.md → "Asset sidecars"
+# Written by ntp-offset.py: edit the generator, not this file.
+
+slug: ntp-offset
+title: "NTP's four timestamps: measuring the offset while removing the network delay"
+tier: 2
+kind: diagram
+treatment: animated (note) + interactive (website)
+archetype: C
+status: draft
+created: 2026-09-27
+author: Claude (Crook2Root design system)
+replaces: "the Mermaid sequence diagram in \"How Synchronization Actually Works\""
+files:
+  - path: assets/networking/ntp-offset.svg
+    variant: animated
+    viewbox: 0 0 720 538
+  - path: assets/networking/ntp-offset.interactive.svg
+    variant: interactive
+    viewbox: 0 0 720 656
+  - path: assets/networking/ntp-offset.py
+    variant: source
+
+style:
+  tokens: docs/templates/c2r-tokens.css
+  shared: docs/scripts/c2rkit.py
+  territory_default: foundations
+  accent_only: true
+  glow: false
+  narrow_variant: "not needed: drawn at 720 px, the note column"
+  emphasis: the two formulas and the small error left by path asymmetry
+  resting_frame: the full exchange with both formulas evaluated
+
+used_in:
+  - note: Networking/Core Network Services/Network Time Synchronization.md
+
+accessibility:
+  animated:
+    title_id: ntp-a-title
+    desc_id: ntp-a-desc
+  interactive:
+    title_id: ntp-i-title
+    desc_id: ntp-i-desc
+    fields: "the client and server, keyboard focusable"
+
+facts:
+  source: "the note's four-timestamp offset and delay formulas; The Thread (WS-014, DC01)"
+  model: "true offset 8 ms, one-way delays 3.4/2.6 ms (illustrative); times in ms past a shared second"
+  verified: "The generator builds T1..T4 from a known offset and asymmetric path, runs NTP's offset and delay formulas, and asserts delay = both legs and the offset error = half the asymmetry."
+
+regenerate: "python3 assets/networking/ntp-offset.py && python3 docs/scripts/svg-lint.py assets/networking/ntp-offset.svg assets/networking/ntp-offset.interactive.svg"

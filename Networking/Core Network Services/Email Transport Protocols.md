@@ -6,6 +6,7 @@ tags:
   - cyber/networking/services
   - type/concept
   - difficulty/medium
+visual-verified: 2026-09-27
 Domain:
   - "[[Core Network Services]]"
 Color: "#42D4F4"
@@ -41,6 +42,9 @@ Email uses different protocols for sending and retrieving, and confusing them is
 - **Port 465** is submission over implicit TLS.
 
 **IMAP** and **POP3** only retrieve; they never send. IMAP keeps mail on the server and syncs state across devices (read/unread, folders), which is why it dominates today. POP3's download-and-delete model suited a single device with intermittent connectivity and is now uncommon.
+
+![[mail-path.svg|One message from r.okonkwo@meridian.test, sent from WS-014, to j.lind@example.net, read on a phone. Connection 1: the mail client submits it to mail.meridian.test over SMTP on port 587, with STARTTLS and then AUTH, so this hop knows which user is sending. mail.meridian.test then looks up the MX record for example.net and finds mx.example.net. Connection 2: it relays the message there over SMTP on port 25; the receiving server can check only which domain sent it, with SPF, DKIM and DMARC. Connection 3: the phone connects over IMAP on port 993 and pulls the message, authenticating the reader.]]
+*Three connections, two protocols: SMTP pushes the message twice and IMAP pulls it once. Only the first hop knows who the sender is.*
 
 **Prerequisites:** DNS records, TCP ports, and TLS.
 
@@ -140,7 +144,7 @@ Every verdict on that message is `pass`. Not a partial pass, not a soft fail —
 
 It is also a phish, and the reason is one character wide. Read the domain in all four places it appears: `meridian-freight.test`, not `meridian.test`. The attacker did not spoof anything — they registered a domain, published proper SPF and DKIM for it, and sent authentic mail from it. Every check the stack performs was answered honestly.
 
-This is the case [[Phishing & Spear-Phishing Methodology]] contrasts with the misaligned one, and the pair is worth holding together. There, `From:` said `meridian.test` while the authenticated domain said otherwise, and DMARC alignment is exactly the control that catches it. Here nothing is misaligned, so alignment has nothing to object to. The two examples mark the boundary of what the record stack can do: it can prove which domain sent a message, and it can never tell you whether that domain should be trusted.
+This is the case **Phishing & Spear-Phishing Methodology** contrasts with the misaligned one, and the pair is worth holding together. There, `From:` said `meridian.test` while the authenticated domain said otherwise, and DMARC alignment is exactly the control that catches it. Here nothing is misaligned, so alignment has nothing to object to. The two examples mark the boundary of what the record stack can do: it can prove which domain sent a message, and it can never tell you whether that domain should be trusted.
 
 So the header answers a narrow question precisely. `dmarc=pass` reads as reassurance and means only "the sender controls the domain they claimed" — which is worth knowing, and is not the question the recipient was actually asking.
 
@@ -161,10 +165,19 @@ They authenticate **the domain in the `From` header and nothing else**. A lookal
 **Open relays are a legacy catastrophe.** A misconfigured SMTP server that relays mail for anyone becomes a spam and phishing cannon attributed to your infrastructure. Servers must relay only for authenticated users or known internal networks. Testing your own server for open relay is basic hygiene:
 
 ```bash
-swaks --to test@external.example --from spoofed@other.example --server <your server>
+swaks --to test@external.example --from spoofed@other.example --server mail.meridian.test
 ```
 
-A properly configured server rejects relay for a sender and recipient both external to it.
+Expected excerpt from a correctly configured server:
+
+```text
+ -> RCPT TO:<test@external.example>
+<** 554 5.7.1 <test@external.example>: Relay access denied
+ -> QUIT
+<-  221 2.0.0 Bye
+```
+
+`->` marks what `swaks` sent, `<-` a normal reply, and `<**` an error reply. The server refused at the `RCPT TO` stage because neither the sender nor the recipient belongs to it, and that refusal is the correct result. An open relay would answer `250` there and accept the message for onward delivery.
 
 **Email headers are forensic evidence.** The `Received:` chain records each server that handled a message, and the authentication results record how SPF, DKIM, and DMARC evaluated. Reading full headers is how phishing is investigated — the visible `From:` is the least trustworthy line in the message, and the headers reveal the true path and authentication verdicts.
 

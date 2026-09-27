@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 368" width="720" height="368"
+     role="img" aria-labelledby="nro-s-title nro-s-desc" data-c2r-asset="name-resolution-order">
+  <title id="nro-s-title">Name resolution order: which source answers, and where an unresolved name goes</title>
+  <desc id="nro-s-desc">A Windows host resolves a name through the hosts file, then DNS, then two fallbacks that ask the whole local segment: LLMNR, multicast to 224.0.0.252 port 5355, and NetBIOS name service, broadcast to 10.10.10.255 port 137. track.meridian.test is pinned in the hosts file, which answers 203.0.113.20; DNS is never asked. app01.meridian.test is not in the hosts file, and DNS answers 10.10.20.30. fileserv is in neither: the hosts file misses and DNS returns no such name, so the host asks the segment, over LLMNR and over NetBIOS — the point at which any host on the wire, not a configured server, may supply the answer.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .name    { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .hit     { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.16; stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.5; }
+    .miss    { fill: none; stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .seg     { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 2 4; }
+    .fb      { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; }
+    .flow    { stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1.25; }
+    .flow-h  { fill: var(--c2r-muted, #9BA3AF); }
+    .flow-a  { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.5; }
+    .flow-ah { fill: var(--c2r-accent, #E8B04C); }
+    .col-h   { fill: var(--c2r-text, #E6E8EE); font-size: 11.5px; font-weight: 600; }
+    .col-q   { fill: var(--c2r-muted, #9BA3AF); font-size: 9.5px; }
+    .n-n     { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .n-q     { fill: var(--c2r-muted, #9BA3AF); font-size: 10px; }
+    .v-hit   { fill: var(--c2r-accent, #E8B04C); font-size: 11px; font-weight: 600; }
+    .v-q     { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .fb-t    { fill: var(--c2r-accent, #E8B04C); font-size: 10.5px; font-weight: 600; }
+    .fb-q    { fill: var(--c2r-text-soft, #C9CED6); font-size: 9.5px; }
+    .read    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .read-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+  ]]></style>
+  <rect class="bg" width="720" height="368" rx="8"/>
+  <text class="title" x="40" y="42">Where a name goes <tspan class="sub" dx="8">hosts file → DNS → the segment, on a Windows host</tspan></text>
+  <text class="col-h" x="256" y="96" text-anchor="middle">1. hosts file</text>
+  <text class="col-q mono" x="256" y="109" text-anchor="middle">static, local</text>
+  <text class="col-h" x="380" y="96" text-anchor="middle">2. DNS</text>
+  <text class="col-q mono" x="380" y="109" text-anchor="middle">10.10.20.10:53</text>
+  <text class="col-h" x="504" y="96" text-anchor="middle">3. LLMNR</text>
+  <text class="col-q mono" x="504" y="109" text-anchor="middle">224.0.0.252:5355</text>
+  <text class="col-h" x="628" y="96" text-anchor="middle">4. NetBIOS</text>
+  <text class="col-q mono" x="628" y="109" text-anchor="middle">10.10.10.255:137</text>
+  <line class="seg" x1="442.0" y1="78" x2="442.0" y2="282"/>
+  <text class="fb-t" x="450" y="74">asks the whole segment →</text>
+  <text class="v-q" x="434" y="74" text-anchor="end">← asks a configured source</text>
+  <g id="nro-s-row-track">
+    <rect class="name hl" x="40.5" y="122.5" width="149" height="40" rx="6"/>
+    <text class="n-n mono" x="50" y="140">track.meridian.test</text>
+    <text class="n-q" x="50" y="154">pinned in the hosts file</text>
+    <line class="flow-a" x1="190" y1="142" x2="198.0" y2="142"/>
+    <path class="flow-ah" d="M204.0 142 l-7 -4 v8 z"/>
+    <rect class="hit" x="204.5" y="122.5" width="103" height="40" rx="5"/>
+    <text class="v-hit mono" x="256" y="140" text-anchor="middle">203.0.113.20</text>
+    <text class="v-q" x="256" y="154" text-anchor="middle">answers</text>
+  </g>
+  <g id="nro-s-row-app01">
+    <rect class="name hl" x="40.5" y="180.5" width="149" height="40" rx="6"/>
+    <text class="n-n mono" x="50" y="198">app01.meridian.test</text>
+    <text class="n-q" x="50" y="212">held in DNS</text>
+    <line class="flow" x1="190" y1="200" x2="198.0" y2="200"/>
+    <path class="flow-h" d="M204.0 200 l-7 -4 v8 z"/>
+    <rect class="miss" x="204.5" y="180.5" width="103" height="40" rx="5"/>
+    <text class="v-q mono" x="256" y="198" text-anchor="middle">miss</text>
+    <text class="v-q" x="256" y="212" text-anchor="middle">not here</text>
+    <line class="flow-a" x1="308.0" y1="200" x2="322.0" y2="200"/>
+    <path class="flow-ah" d="M328.0 200 l-7 -4 v8 z"/>
+    <rect class="hit" x="328.5" y="180.5" width="103" height="40" rx="5"/>
+    <text class="v-hit mono" x="380" y="198" text-anchor="middle">10.10.20.30</text>
+    <text class="v-q" x="380" y="212" text-anchor="middle">answers</text>
+  </g>
+  <g id="nro-s-row-fileserv">
+    <rect class="name hl" x="40.5" y="238.5" width="149" height="40" rx="6"/>
+    <text class="n-n mono" x="50" y="256">fileserv</text>
+    <text class="n-q" x="50" y="270">a name DNS does not hold</text>
+    <line class="flow" x1="190" y1="258" x2="198.0" y2="258"/>
+    <path class="flow-h" d="M204.0 258 l-7 -4 v8 z"/>
+    <rect class="miss" x="204.5" y="238.5" width="103" height="40" rx="5"/>
+    <text class="v-q mono" x="256" y="256" text-anchor="middle">miss</text>
+    <text class="v-q" x="256" y="270" text-anchor="middle">not here</text>
+    <line class="flow" x1="308.0" y1="258" x2="322.0" y2="258"/>
+    <path class="flow-h" d="M328.0 258 l-7 -4 v8 z"/>
+    <rect class="miss" x="328.5" y="238.5" width="103" height="40" rx="5"/>
+    <text class="v-q mono" x="380" y="256" text-anchor="middle">miss</text>
+    <text class="v-q" x="380" y="270" text-anchor="middle">no such name</text>
+    <line class="flow-a" x1="432.0" y1="258" x2="446.0" y2="258"/>
+    <path class="flow-ah" d="M452.0 258 l-7 -4 v8 z"/>
+    <rect class="fb" x="452.5" y="238.5" width="103" height="40" rx="5"/>
+    <text class="fb-t" x="504" y="256" text-anchor="middle">who is fileserv?</text>
+    <text class="fb-q" x="504" y="270" text-anchor="middle">multicast</text>
+    <line class="flow-a" x1="556.0" y1="258" x2="570.0" y2="258"/>
+    <path class="flow-ah" d="M576.0 258 l-7 -4 v8 z"/>
+    <rect class="fb" x="576.5" y="238.5" width="103" height="40" rx="5"/>
+    <text class="fb-t" x="628" y="256" text-anchor="middle">who is fileserv?</text>
+    <text class="fb-q" x="628" y="270" text-anchor="middle">broadcast</text>
+  </g>
+  <text class="read" x="40" y="322"><tspan class="read-a">The first source with the name wins. </tspan>Only a name DNS cannot answer is put to the segment —</text>
+  <text class="read" x="40" y="342">where no server is in charge, and any host on the wire may reply.</text>
+</svg>

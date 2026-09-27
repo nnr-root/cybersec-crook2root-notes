@@ -6,6 +6,7 @@ tags:
   - cyber/networking/services
   - type/concept
   - difficulty/medium
+visual-verified: 2026-09-27
 Domain:
   - "[[Core Network Services]]"
 Color: "#42D4F4"
@@ -53,19 +54,8 @@ Hold that shape, because it is what makes clock drift such a distinctive class o
 
 NTP's cleverness is measuring and removing network delay. A simple "what time is it?" would be wrong by however long the reply took to arrive. NTP exchanges **four timestamps** to solve this:
 
-```mermaid
-sequenceDiagram
-    participant C as Client
-    participant S as NTP server
-    Note over C: T1 = client send time
-    C->>S: Request (carries T1)
-    Note over S: T2 = server receive time
-    Note over S: T3 = server send time
-    S->>C: Reply (carries T1, T2, T3)
-    Note over C: T4 = client receive time
-    Note over C: offset = ((T2-T1) + (T3-T4)) / 2
-    Note over C: round-trip delay = (T4-T1) - (T3-T2)
-```
+![[ntp-offset.svg|WS-014, a stratum-3 client, synchronises to DC01, 10.10.20.10, stratum 2, using four timestamps. T1: the client sends the request at 12 ms on its own clock. T2: the server receives it at 23.4 ms on the server clock. T3: the server replies at 28.4 ms. T4: the client receives the reply at 23 ms on its own clock. The client works out offset = ((T2 − T1) + (T3 − T4)) / 2 = 8.4 ms and delay = (T4 − T1) − (T3 − T2) = 6 ms. Its clock is really 8 ms behind. The 0.4 ms error is half the path's 0.8 ms asymmetry, which the formula cannot see.]]
+*The network delay cancels out of the offset. Only the asymmetry between the outbound and return legs does not, and that is the error an attacker who delays packets in one direction can introduce.*
 
 From the four timestamps the client computes two values: the **offset** (how far its clock differs from the server's) and the **round-trip delay**. The formula assumes the network delay is roughly symmetric — that the request and reply took about the same time. This assumption is usually fine and is the one thing an attacker manipulating path delay can exploit to skew a target's clock even without forging any packet contents.
 
@@ -120,9 +110,20 @@ It is a **hard authentication dependency**. Kerberos rejects tickets whose times
 
 **NTP was a premier amplification weapon.** Older NTP servers supported a `monlist` command that returned a long list of recent clients in response to a tiny request — an amplification factor in the hundreds. Combined with UDP's spoofable source (port 123), attackers used open NTP servers to direct massive reflected floods at victims. The response was to disable the offending commands by default, and modern servers do not expose them. It remains a canonical example of why any UDP service must consider amplification, and why running old server software is dangerous beyond its own vulnerabilities.
 
+Checking your own server means asking for the command that caused the problem. `monlist` is a mode 7 query, made with `ntpdc`; it is not the mode 6 variables that `ntpq` reads:
+
 ```bash
-ntpq -c rv <server> 2>/dev/null || echo "monlist/mode6 disabled — good"
+ntpdc -n -c monlist 10.10.20.10
 ```
+
+Expected output from a correctly configured server:
+
+```text
+10.10.20.10: timed out, nothing received
+***Request timed out
+```
+
+A timeout here is the good result: the server refuses mode 7 entirely, as chrony and modern ntpd do by default. A server that replies with a list of recent client addresses still has the command enabled and can be used to amplify traffic at third parties.
 
 **Time manipulation is an attack in itself.** An attacker who can control or spoof a target's time source can push its clock forward or backward. Backward, and expired certificates or credentials become valid again, and time-based one-time passwords can be replayed. Forward, and valid material expires prematurely, causing denial of service. Because classic NTP is unauthenticated, an on-path attacker can manipulate it; **NTS (Network Time Security)** adds cryptographic authentication to NTP to prevent forged time, and authenticated time sources matter most for the systems whose security depends on time — domain controllers, certificate authorities, logging infrastructure.
 

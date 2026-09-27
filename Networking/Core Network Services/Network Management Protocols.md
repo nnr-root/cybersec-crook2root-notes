@@ -6,6 +6,7 @@ tags:
   - cyber/networking/services
   - type/concept
   - difficulty/medium
+visual-verified: 2026-09-27
 Domain:
   - "[[Core Network Services]]"
 Color: "#42D4F4"
@@ -53,7 +54,7 @@ Expected excerpt:
 
 ```text
 SNMPv2-MIB::sysDescr.0 = STRING: Router OS v12.4, 8-port
-SNMPv2-MIB::sysUpTime.0 = Timeticks: (184023100) 21 days, 07:03:51.00
+SNMPv2-MIB::sysUpTime.0 = Timeticks: (183983100) 21 days, 07:03:51.00
 SNMPv2-MIB::sysContact.0 = STRING: netops@meridian.test
 SNMPv2-MIB::sysName.0 = STRING: R1
 ```
@@ -80,6 +81,9 @@ flowchart LR
 
 That leading number is not a message id, and it is the field most often skipped. The **priority value** encodes both fields the paragraph above named, as `facility × 8 + severity`. So `36` divides into facility `4` and severity `4` — `auth` and `warning` — which is why a collector can route this message to a security queue without parsing a word of the English text after it.
 
+![[syslog-priority.svg|The number in angle brackets at the start of a syslog message is facility times eight plus severity. 36 decodes as facility 4, auth, and severity 4, warning. 134 decodes as facility 16, local0, and severity 6, informational. Below them, the severity scale runs from 0, emergency, to 7, debug. It runs backwards from intuition, so a filter for severity greater than 4 selects notice, informational and debug.]]
+*Two fields in one number. The scale's direction is the trap: "greater than 4" keeps the noise and drops the emergencies.*
+
 The arithmetic is worth doing once by hand, because getting it wrong in a filter is silent. A rule written for `<134>` catches `local0` at `informational`, an entirely different class of message; the login failure above would pass straight through it. Severity also runs *backwards* from intuition — `0` is emergency and `7` is debug — so a filter for "severity greater than 4" collects the debug noise and discards the emergencies.
 
 Centralizing syslog is a security necessity for one blunt reason: **logs on a compromised device cannot be trusted.** An attacker who controls a device edits or deletes its local logs. Forwarding events to a separate, hardened collector in real time means the evidence exists somewhere the attacker does not control by the time they think to erase it. The value of central logging is precisely that it removes the evidence from the attacker's reach.
@@ -99,7 +103,7 @@ SrcIP           DstIP           Proto SrcPt DstPt  Packets Bytes  Flags
 
 Flow data is uniquely valuable because it scales and it survives encryption. Recording the full payload of a busy network is impractical and, increasingly, impossible because the traffic is encrypted. But flow *metadata* — who connected to whom, when, how much — is compact enough to retain for long periods and remains visible even when the content does not.
 
-Read those three rows as a set, because the first two are what make the third visible. `WS-014` fetching the tracking site over 443 and asking `DC01` for a name is what an ordinary workstation minute looks like: a few hundred kilobytes, six DNS packets, unremarkable ports. The third row is `WS-030` moving fourteen megabytes to an external address on port 4444 across eighty-eight thousand packets, and every field in it disagrees with the two above — a port with no registered service, an external destination that is not a web server, a volume an order of magnitude larger, and a duration long enough to be a session rather than a request.
+Read those three rows as a set, because the first two are what make the third visible. `WS-014` fetching the tracking site over 443 and asking `DC01` for a name is what an ordinary workstation minute looks like: under a hundred kilobytes, six DNS packets, unremarkable ports. The third row is `WS-030` moving fourteen megabytes to an external address on port 4444 across eighty-eight thousand packets, and every field in it disagrees with the two above — a port with no registered service, an external destination that is not a web server, more than a hundred times the bytes, and more than seventy times the packets.
 
 No payload was inspected to reach any of that, and none could have been; the traffic may well be encrypted. The finding is entirely in the shape of the metadata, which is why the row is legible at all.
 

@@ -1,0 +1,244 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 624" width="720" height="624"
+     role="group" aria-labelledby="mp-i-title mp-i-desc" data-c2r-asset="mail-path">
+  <title id="mp-i-title">One message's path: three connections, two protocols, and what each hop can check</title>
+  <desc id="mp-i-desc">R. Okonkwo, on WS-014, sends a message from r.okonkwo@meridian.test to j.lind@example.net, who reads it on a phone. Connection 1: the mail client submits it to mail.meridian.test over SMTP on port 587, with STARTTLS and then AUTH, so this hop knows which user is sending. Connection 2: mail.meridian.test looks up the MX record for example.net, finds mx.example.net, and relays the message to it over SMTP on port 25; this hop can check only which domain sent it, with SPF, DKIM and DMARC, and records the result in an Authentication-Results header. Connection 3: the phone connects to the recipient's server over IMAP on port 993 and pulls the message, authenticating the reader. Three connections, two protocols: SMTP pushes the message twice, IMAP pulls it once.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .node        { cursor: pointer; outline: none; transition: opacity 160ms ease; }
+    .node .hl    { transition: stroke 160ms ease, fill-opacity 160ms ease; }
+    .detail-card { opacity: 0; pointer-events: none; transition: opacity 160ms ease; }
+    .card   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-accent, #E8B04C); stroke-opacity: 0.45; stroke-width: 1; }
+    .notch  { fill: var(--c2r-surface, #1B2026); }
+    .k      { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; }
+    .v      { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; }
+    .g      { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .g-hl   { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 500; }
+    .c-t    { fill: var(--c2r-text, #E6E8EE); font-size: 14px; font-weight: 600; }
+    .c-m    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .rule-l { stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .idle   { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; }
+    @media (prefers-reduced-motion: reduce) { .node, .node .hl, .detail-card { transition: none; } }
+    .dev     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .dns     { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 4 3; }
+    .link    { stroke: var(--c2r-text-soft, #C9CED6); stroke-width: 1.5; }
+    .link-h  { fill: var(--c2r-text-soft, #C9CED6); }
+    .q       { stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1.25; stroke-dasharray: 3 3; fill: none; }
+    .q-h     { fill: var(--c2r-muted, #9BA3AF); }
+    .chk     { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .chk-a   { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.14; stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; }
+    .n-n     { fill: var(--c2r-text, #E6E8EE); font-size: 12px; font-weight: 600; }
+    .n-q     { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .p-n     { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+    .p-q     { fill: var(--c2r-text-soft, #C9CED6); font-size: 10.5px; }
+    .p-m     { fill: var(--c2r-muted, #9BA3AF); font-size: 10px; }
+    .d-t     { fill: var(--c2r-text-soft, #C9CED6); font-size: 10.5px; }
+    .c-h     { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .c-n     { fill: var(--c2r-text, #E6E8EE); font-size: 11.5px; font-weight: 600; }
+    .c-na    { fill: var(--c2r-accent, #E8B04C); font-size: 11.5px; font-weight: 600; }
+    .c-q     { fill: var(--c2r-text-soft, #C9CED6); font-size: 10.5px; }
+    .read    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .read-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+    .node:hover .hl,
+    svg:not(:has(.node:hover)) .node:focus .hl,
+    svg[data-active="h-sub"] #mp-i-node-h-sub .hl,
+    svg[data-active="dns"] #mp-i-node-dns .hl,
+    svg[data-active="h-rel"] #mp-i-node-h-rel .hl,
+    svg[data-active="h-imap"] #mp-i-node-h-imap .hl { stroke: var(--c2r-accent, #E8B04C); }
+    svg:has(.node:hover) .node:not(:hover),
+    svg:not(:has(.node:hover)):has(.node:focus) .node:not(:focus),
+    svg[data-active] .node { opacity: 0.55; }
+    svg[data-active="h-sub"] #mp-i-node-h-sub, svg[data-active="dns"] #mp-i-node-dns, svg[data-active="h-rel"] #mp-i-node-h-rel, svg[data-active="h-imap"] #mp-i-node-h-imap { opacity: 1; }
+    svg:has(#mp-i-node-h-sub:hover) #mp-i-detail-h-sub,
+    svg:not(:has(.node:hover)):has(#mp-i-node-h-sub:focus) #mp-i-detail-h-sub,
+    svg[data-active="h-sub"] #mp-i-detail-h-sub,
+    svg:has(#mp-i-node-dns:hover) #mp-i-detail-dns,
+    svg:not(:has(.node:hover)):has(#mp-i-node-dns:focus) #mp-i-detail-dns,
+    svg[data-active="dns"] #mp-i-detail-dns,
+    svg:has(#mp-i-node-h-rel:hover) #mp-i-detail-h-rel,
+    svg:not(:has(.node:hover)):has(#mp-i-node-h-rel:focus) #mp-i-detail-h-rel,
+    svg[data-active="h-rel"] #mp-i-detail-h-rel,
+    svg:has(#mp-i-node-h-imap:hover) #mp-i-detail-h-imap,
+    svg:not(:has(.node:hover)):has(#mp-i-node-h-imap:focus) #mp-i-detail-h-imap,
+    svg[data-active="h-imap"] #mp-i-detail-h-imap { opacity: 1; }
+    #mp-i-idle { transition: opacity 160ms ease; }
+    svg:has(.node:hover) #mp-i-idle, svg:has(.node:focus) #mp-i-idle, svg[data-active] #mp-i-idle { opacity: 0; }
+    
+  ]]></style>
+  <rect class="bg" width="720" height="624" rx="8"/>
+  <text class="title" x="40" y="42">One message, end to end <tspan class="sub" dx="8">how many protocols carried it?</tspan></text>
+  <g id="mp-i-n-ws">
+    <rect class="dev hl" x="28.5" y="128.5" width="135" height="51" rx="6"/>
+    <text class="n-n" x="96" y="149" text-anchor="middle">WS-014</text>
+    <text class="n-q" x="96" y="166" text-anchor="middle">R. Okonkwo's laptop</text>
+  </g>
+  <g id="mp-i-n-out">
+    <rect class="dev hl" x="204.5" y="128.5" width="135" height="51" rx="6"/>
+    <text class="n-n" x="272" y="149" text-anchor="middle">mail.meridian.test</text>
+    <text class="n-q" x="272" y="166" text-anchor="middle">sending server</text>
+  </g>
+  <g id="mp-i-n-mx">
+    <rect class="dev hl" x="380.5" y="128.5" width="135" height="51" rx="6"/>
+    <text class="n-n" x="448" y="149" text-anchor="middle">mx.example.net</text>
+    <text class="n-q" x="448" y="166" text-anchor="middle">receiving server</text>
+  </g>
+  <g id="mp-i-n-ph">
+    <rect class="dev hl" x="556.5" y="128.5" width="135" height="51" rx="6"/>
+    <text class="n-n" x="624" y="149" text-anchor="middle">phone</text>
+    <text class="n-q" x="624" y="166" text-anchor="middle">J. Lind reads it</text>
+  </g>
+  <g>
+    <g id="mp-i-node-h-sub" class="node" tabindex="0" aria-label="Connection 1 · submission, SMTP, port 587" aria-describedby="mp-i-detail-h-sub">
+    <line class="link" x1="166.0" y1="154.0" x2="196.0" y2="154.0"/>
+    <path class="link-h" d="M203.0 154.0 l-8 -4.5 v9 z"/>
+    <text class="p-n" x="184.0" y="206" text-anchor="middle">SMTP · 587</text>
+    <text class="p-q" x="184.0" y="222" text-anchor="middle">submission</text>
+    <text class="p-m" x="184.0" y="237" text-anchor="middle">configured in the mail client</text>
+    <rect class="chk" x="103.5" y="290.5" width="161" height="44" rx="5"/>
+    <text class="c-n" x="184.0" y="308" text-anchor="middle">the user</text>
+    <text class="c-q" x="184.0" y="324" text-anchor="middle">AUTH: r.okonkwo's login</text>
+    </g>
+  </g>
+  <g>
+    <g id="mp-i-node-h-rel" class="node" tabindex="0" aria-label="Connection 2 · relay, SMTP, port 25" aria-describedby="mp-i-detail-h-rel">
+    <line class="link" x1="342.0" y1="154.0" x2="372.0" y2="154.0"/>
+    <path class="link-h" d="M379.0 154.0 l-8 -4.5 v9 z"/>
+    <text class="p-n" x="360.0" y="206" text-anchor="middle">SMTP · 25</text>
+    <text class="p-q" x="360.0" y="222" text-anchor="middle">relay</text>
+    <text class="p-m" x="360.0" y="237" text-anchor="middle">MX lookup: mx.example.net</text>
+    <rect class="chk-a" x="279.5" y="290.5" width="161" height="44" rx="5"/>
+    <text class="c-na" x="360.0" y="308" text-anchor="middle">the domain</text>
+    <text class="c-q" x="360.0" y="324" text-anchor="middle">SPF · DKIM · DMARC</text>
+    </g>
+  </g>
+  <g>
+    <g id="mp-i-node-h-imap" class="node" tabindex="0" aria-label="Connection 3 · retrieval, IMAP, port 993" aria-describedby="mp-i-detail-h-imap">
+    <line class="link" x1="518.0" y1="154.0" x2="548.0" y2="154.0"/>
+    <path class="link-h" d="M555.0 154.0 l-8 -4.5 v9 z"/>
+    <text class="p-n" x="536.0" y="206" text-anchor="middle">IMAP · 993</text>
+    <text class="p-q" x="536.0" y="222" text-anchor="middle">retrieval</text>
+    <text class="p-m" x="536.0" y="237" text-anchor="middle">the phone connects and pulls</text>
+    <rect class="chk" x="455.5" y="290.5" width="161" height="44" rx="5"/>
+    <text class="c-n" x="536.0" y="308" text-anchor="middle">the reader</text>
+    <text class="c-q" x="536.0" y="324" text-anchor="middle">j.lind's login</text>
+    </g>
+  </g>
+  <text class="c-h" x="40" y="280">what this connection can check</text>
+  <g>
+    <g id="mp-i-node-dns" class="node" tabindex="0" aria-label="The MX lookup, example.net. MX 10 mx.example.net." aria-describedby="mp-i-detail-dns">
+    <rect class="dns" x="209.5" y="70.5" width="301" height="30" rx="5"/>
+    <text class="d-t mono" x="360.0" y="89" text-anchor="middle">example.net. MX 10 mx.example.net.</text>
+    <text class="c-h" x="202.0" y="89" text-anchor="end">DNS</text>
+    <path class="q" d="M302 127 V101"/>
+    </g>
+  </g>
+  <g>
+    <text class="read" x="40" y="374"><tspan class="read-a">Three connections, two protocols. </tspan>SMTP pushes it twice and IMAP pulls it once.</text>
+    <text class="read" x="40" y="394">Only the first hop knows who the sender is; the relay can learn only which domain sent it.</text>
+  </g>
+  <text id="mp-i-idle" class="idle" x="360" y="520" text-anchor="middle">Hover a connection or the MX lookup, or Tab to it, to see what it carries and checks.</text>
+  <g id="mp-i-cards">
+    <g id="mp-i-detail-h-sub" class="detail-card">
+      <rect class="card" x="40.5" y="428.5" width="639" height="175" rx="8"/>
+      <path class="notch" d="M175 429.5 L184 419.5 L193 429.5 Z"/>
+      <path class="card" d="M175 428.5 L184 419.5 L193 428.5" fill="none"/>
+      <text class="c-t" x="62" y="460">Connection 1 · submission</text>
+      <text class="c-m mono" x="658" y="460" text-anchor="end">SMTP, port 587</text>
+      <line class="rule-l" x1="62" y1="476.5" x2="658" y2="476.5"/>
+      <text class="k" x="62" y="504">from</text>
+      <text class="v mono" x="190" y="504">the mail client</text>
+      <text class="g" x="390" y="504">on WS-014</text>
+      <text class="k" x="62" y="529">secured by</text>
+      <text class="v mono" x="190" y="529">STARTTLS, then AUTH</text>
+      <text class="g" x="390" y="529">credentials only after encryption</text>
+      <text class="k" x="62" y="554">knows</text>
+      <text class="v mono" x="190" y="554">which user sends</text>
+      <text class="g-hl" x="390" y="554">the only hop that does</text>
+    </g>
+    <g id="mp-i-detail-dns" class="detail-card">
+      <rect class="card" x="40.5" y="428.5" width="639" height="175" rx="8"/>
+      <path class="notch" d="M351 429.5 L360 419.5 L369 429.5 Z"/>
+      <path class="card" d="M351 428.5 L360 419.5 L369 428.5" fill="none"/>
+      <text class="c-t" x="62" y="460">The MX lookup</text>
+      <text class="c-m mono" x="658" y="460" text-anchor="end">example.net. MX 10 mx.example.net.</text>
+      <line class="rule-l" x1="62" y1="476.5" x2="658" y2="476.5"/>
+      <text class="k" x="62" y="504">asked by</text>
+      <text class="v mono" x="190" y="504">mail.meridian.test</text>
+      <text class="g" x="390" y="504">not by the client</text>
+      <text class="k" x="62" y="529">answers</text>
+      <text class="v mono" x="190" y="529">where the domain takes mail</text>
+      <text class="g" x="390" y="529">lowest preference first</text>
+      <text class="k" x="62" y="554">so</text>
+      <text class="v mono" x="190" y="554">DNS routes mail</text>
+      <text class="g-hl" x="390" y="554">the same records carry SPF and DMARC</text>
+    </g>
+    <g id="mp-i-detail-h-rel" class="detail-card">
+      <rect class="card" x="40.5" y="428.5" width="639" height="175" rx="8"/>
+      <path class="notch" d="M351 429.5 L360 419.5 L369 429.5 Z"/>
+      <path class="card" d="M351 428.5 L360 419.5 L369 428.5" fill="none"/>
+      <text class="c-t" x="62" y="460">Connection 2 · relay</text>
+      <text class="c-m mono" x="658" y="460" text-anchor="end">SMTP, port 25</text>
+      <line class="rule-l" x1="62" y1="476.5" x2="658" y2="476.5"/>
+      <text class="k" x="62" y="504">between</text>
+      <text class="v mono" x="190" y="504">two servers</text>
+      <text class="g" x="390" y="504">no user credentials</text>
+      <text class="k" x="62" y="529">checks</text>
+      <text class="v mono" x="190" y="529">SPF, DKIM, DMARC</text>
+      <text class="g-hl" x="390" y="529">which domain sent it</text>
+      <text class="k" x="62" y="554">writes</text>
+      <text class="v mono" x="190" y="554">Authentication-Results</text>
+      <text class="g" x="390" y="554">the header an investigation reads</text>
+      <text class="k" x="62" y="579">TLS</text>
+      <text class="v mono" x="190" y="579">opportunistic</text>
+      <text class="g-hl" x="390" y="579">STARTTLS can be stripped</text>
+    </g>
+    <g id="mp-i-detail-h-imap" class="detail-card">
+      <rect class="card" x="40.5" y="428.5" width="639" height="175" rx="8"/>
+      <path class="notch" d="M527 429.5 L536 419.5 L545 429.5 Z"/>
+      <path class="card" d="M527 428.5 L536 419.5 L545 428.5" fill="none"/>
+      <text class="c-t" x="62" y="460">Connection 3 · retrieval</text>
+      <text class="c-m mono" x="658" y="460" text-anchor="end">IMAP, port 993</text>
+      <line class="rule-l" x1="62" y1="476.5" x2="658" y2="476.5"/>
+      <text class="k" x="62" y="504">from</text>
+      <text class="v mono" x="190" y="504">the phone</text>
+      <text class="g" x="390" y="504">it connects; the server waits</text>
+      <text class="k" x="62" y="529">secured by</text>
+      <text class="v mono" x="190" y="529">TLS from the first byte</text>
+      <text class="g" x="390" y="529">and the reader's login</text>
+      <text class="k" x="62" y="554">never</text>
+      <text class="v mono" x="190" y="554">sends mail</text>
+      <text class="g-hl" x="390" y="554">IMAP and POP3 only retrieve</text>
+    </g>
+  </g>
+</svg>

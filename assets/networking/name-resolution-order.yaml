@@ -1,0 +1,52 @@
+# Sidecar for assets/networking/name-resolution-order.svg
+# Schema: docs/templates/Crook2Root Style Bible.md → "Asset sidecars"
+# Written by name-resolution-order.py: edit the generator, not this file.
+
+slug: name-resolution-order
+title: "Name resolution order: which source answers, and where an unresolved name goes"
+tier: 2
+kind: diagram
+treatment: static (note) + interactive (website)
+archetype: E
+status: draft
+created: 2026-09-27
+author: Claude (Crook2Root design system)
+files:
+  - path: assets/networking/name-resolution-order.svg
+    variant: static
+    viewbox: 0 0 720 368
+  - path: assets/networking/name-resolution-order.interactive.svg
+    variant: interactive
+    viewbox: 0 0 720 572
+  - path: assets/networking/name-resolution-order.py
+    variant: source
+
+style:
+  tokens: docs/templates/c2r-tokens.css
+  shared: docs/scripts/c2rkit.py
+  territory_default: foundations
+  accent_only: true
+  glow: false
+  narrow_variant: "not needed: drawn at 720 px, the note column"
+  emphasis: "the source that answers each name, and the one name put to the segment"
+  resting_frame: the whole table (static asset)
+
+used_in:
+  - note: "Networking/Core Network Services/Local Name Resolution & Service Discovery.md"
+
+accessibility:
+  static:
+    title_id: nro-s-title
+    desc_id: nro-s-desc
+  interactive:
+    title_id: nro-i-title
+    desc_id: nro-i-desc
+    fields: "the three names, keyboard focusable"
+
+facts:
+  source: "the note's Windows resolution chain, hosts-file entry, capture and example names; The Thread"
+  order: "hosts file, DNS, LLMNR (224.0.0.252:5355), NetBIOS name service (10.10.10.255:137)"
+  linux: "the note's nsswitch.conf chain has no segment fallback: an unresolved name just fails"
+  verified: "The generator reads the chain from the note, resolves each name source by source, and asserts the hosts file answers track, DNS answers app01, and only fileserv reaches the fallbacks that ask the segment."
+
+regenerate: "python3 assets/networking/name-resolution-order.py && python3 docs/scripts/svg-lint.py assets/networking/name-resolution-order.svg assets/networking/name-resolution-order.interactive.svg"

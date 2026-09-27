@@ -1,0 +1,51 @@
+# Sidecar for assets/networking/syslog-priority.svg
+# Schema: docs/templates/Crook2Root Style Bible.md → "Asset sidecars"
+# Written by syslog-priority.py: edit the generator, not this file.
+
+slug: syslog-priority
+title: "The syslog priority value: facility times eight, plus severity"
+tier: 2
+kind: diagram
+treatment: static (note) + interactive (website)
+archetype: A
+status: draft
+created: 2026-09-27
+author: Claude (Crook2Root design system)
+files:
+  - path: assets/networking/syslog-priority.svg
+    variant: static
+    viewbox: 0 0 720 456
+  - path: assets/networking/syslog-priority.interactive.svg
+    variant: interactive
+    viewbox: 0 0 720 634
+  - path: assets/networking/syslog-priority.py
+    variant: source
+
+style:
+  tokens: docs/templates/c2r-tokens.css
+  shared: docs/scripts/c2rkit.py
+  territory_default: foundations
+  accent_only: true
+  glow: false
+  narrow_variant: "not needed: drawn at 720 px, the note column"
+  emphasis: "the facility/severity split, and the backwards severity scale"
+  resting_frame: both decodings and the severity scale (static asset)
+
+used_in:
+  - note: Networking/Core Network Services/Network Management Protocols.md
+
+accessibility:
+  static:
+    title_id: slg-s-title
+    desc_id: slg-s-desc
+  interactive:
+    title_id: slg-i-title
+    desc_id: slg-i-desc
+    fields: "the two priority values and the severity scale, keyboard focusable"
+
+facts:
+  source: "the note's <36> login failure and <134> filter example"
+  rule: "PRI = facility x 8 + severity (RFC 5424); severity 0 = emergency, 7 = debug"
+  verified: "The generator decodes 36 and 134 with divmod(PRI, 8), asserts auth/warning and local0/informational, and that severity > 4 selects notice, informational, debug."
+
+regenerate: "python3 assets/networking/syslog-priority.py && python3 docs/scripts/svg-lint.py assets/networking/syslog-priority.svg assets/networking/syslog-priority.interactive.svg"

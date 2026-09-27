@@ -1,0 +1,51 @@
+# Sidecar for assets/networking/mail-path.svg
+# Schema: docs/templates/Crook2Root Style Bible.md → "Asset sidecars"
+# Written by mail-path.py: edit the generator, not this file.
+
+slug: mail-path
+title: "One message's path: three connections, two protocols, and what each hop can check"
+tier: 2
+kind: diagram
+treatment: animated (note) + interactive (website)
+archetype: C
+status: draft
+created: 2026-09-27
+author: Claude (Crook2Root design system)
+files:
+  - path: assets/networking/mail-path.svg
+    variant: animated
+    viewbox: 0 0 720 480
+  - path: assets/networking/mail-path.interactive.svg
+    variant: interactive
+    viewbox: 0 0 720 624
+  - path: assets/networking/mail-path.py
+    variant: source
+
+style:
+  tokens: docs/templates/c2r-tokens.css
+  shared: docs/scripts/c2rkit.py
+  territory_default: foundations
+  accent_only: true
+  glow: false
+  narrow_variant: "not needed: drawn at 720 px, the note column"
+  emphasis: "the relay hop, which can check only the sending domain"
+  resting_frame: "all three connections, the MX lookup, and what each hop can check"
+
+used_in:
+  - note: Networking/Core Network Services/Email Transport Protocols.md
+
+accessibility:
+  animated:
+    title_id: mp-a-title
+    desc_id: mp-a-desc
+  interactive:
+    title_id: mp-i-title
+    desc_id: mp-i-desc
+    fields: "the three connections and the MX lookup, keyboard focusable"
+
+facts:
+  source: "the note's protocol table and port roles; sender r.okonkwo@meridian.test from the note"
+  illustrative: "the recipient j.lind@example.net and its MX record are illustrative (RFC 2606 domain)"
+  verified: "The generator reads the ports from the note's table, asserts each hop's port belongs to its protocol, that the path is three connections over two protocols, and that only submission authenticates the sending user."
+
+regenerate: "python3 assets/networking/mail-path.py && python3 docs/scripts/svg-lint.py assets/networking/mail-path.svg assets/networking/mail-path.interactive.svg"

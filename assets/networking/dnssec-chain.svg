@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 540" width="720" height="540"
+     role="img" aria-labelledby="dsc-s-title dsc-s-desc" data-c2r-asset="dnssec-chain">
+  <title id="dsc-s-title">The DNSSEC chain of trust: from a trust anchor down to one signed record</title>
+  <desc id="dsc-s-desc">Three zones of the lab hierarchy, each with a key-signing key (DNSKEY flags 257) and a zone-signing key (flags 256), algorithm 13, ECDSA P-256. In each zone the KSK signs the zone's key set, which vouches for the ZSK. The root's ZSK signs a DS record for test., whose SHA-256 digest matches test.'s KSK, key tag 64279. test.'s ZSK signs a DS record for meridian.test., matching its KSK, key tag 1712. meridian.test.'s ZSK, key tag 43386, signs the A record for track.meridian.test, 203.0.113.20, with an RRSIG of algorithm 13, 3 labels, TTL 300. The chain must start at a key the resolver already trusts. The lab root's KSK has key tag 3127; a stock resolver trusts only the IANA root anchors, 20326 and 38696, so it cannot validate and returns no ad flag. With the lab root key configured as a trust anchor, every link verifies and the answer carries ad.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .band    { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .key     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ksk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-text-soft, #C9CED6); stroke-width: 1.25; }
+    .ds      { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; }
+    .rr      { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.5; }
+    .ln      { stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1.25; fill: none; }
+    .lh      { fill: var(--c2r-muted, #9BA3AF); }
+    .la      { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.5; fill: none; }
+    .lah     { fill: var(--c2r-accent, #E8B04C); }
+    .z-n     { fill: var(--c2r-text, #E6E8EE); font-size: 12px; font-weight: 600; }
+    .z-q     { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .k-n     { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .k-v     { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .k-a     { fill: var(--c2r-accent, #E8B04C); font-size: 11px; font-weight: 600; }
+    .e-l     { fill: var(--c2r-muted, #9BA3AF); font-size: 10px;
+               paint-order: stroke; stroke: var(--c2r-cover, #161A1F); stroke-width: 4px; stroke-linejoin: round; }
+    .e-a     { fill: var(--c2r-accent, #E8B04C); font-size: 10px; font-weight: 600;
+               paint-order: stroke; stroke: var(--c2r-ground, #13171B); stroke-width: 4px; stroke-linejoin: round; }
+    .vrow    { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .v-t     { fill: var(--c2r-text-soft, #C9CED6); font-size: 11px; }
+    .v-n     { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .v-bad   { fill: var(--c2r-accent, #E8B04C); font-size: 11.5px; font-weight: 600; }
+    .v-ok    { fill: var(--c2r-text, #E6E8EE); font-size: 11.5px; font-weight: 600; }
+    .read    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .read-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+  ]]></style>
+  <rect class="bg" width="720" height="540" rx="8"/>
+  <text class="title" x="40" y="42">The chain of trust <tspan class="sub" dx="8">real keys, real key tags, real DS digests · algorithm 13</tspan></text>
+  <g id="dsc-s-z-root">
+    <rect class="band hl" x="40.5" y="88.5" width="639" height="83" rx="7"/>
+  <text class="z-n" x="54" y="106">the root  .</text>
+    <rect class="ksk" x="68.5" y="118.5" width="139" height="45" rx="5"/>
+    <text class="k-n" x="138" y="137" text-anchor="middle">KSK · DNSKEY 257</text>
+    <text class="k-v mono" x="138" y="153" text-anchor="middle">key tag 3127</text>
+    <rect class="key" x="290.5" y="118.5" width="139" height="45" rx="5"/>
+    <text class="k-n" x="360" y="137" text-anchor="middle">ZSK · DNSKEY 256</text>
+    <text class="k-v mono" x="360" y="153" text-anchor="middle">key tag 55098</text>
+    <line class="ln" x1="211.0" y1="141.0" x2="281.0" y2="141.0"/>
+    <path class="lh" d="M287.0 141.0 l-7 -4 v8 z"/>
+  <text class="e-l" x="249" y="134" text-anchor="middle">signs key set</text>
+    <rect class="ds" x="512.5" y="118.5" width="139" height="45" rx="5"/>
+    <text class="k-a" x="582" y="137" text-anchor="middle">DS for test.</text>
+    <text class="k-v mono" x="582" y="153" text-anchor="middle">64279 13 2 AE15FC…</text>
+    <line class="ln" x1="433.0" y1="141.0" x2="503.0" y2="141.0"/>
+    <path class="lh" d="M509.0 141.0 l-7 -4 v8 z"/>
+  <text class="e-l" x="471" y="134" text-anchor="middle">signs</text>
+  </g>
+  <g id="dsc-s-z-test">
+    <rect class="band hl" x="40.5" y="190.5" width="639" height="83" rx="7"/>
+  <text class="z-n" x="54" y="208">test.</text>
+    <rect class="ksk" x="512.5" y="220.5" width="139" height="45" rx="5"/>
+    <text class="k-n" x="582" y="239" text-anchor="middle">KSK · DNSKEY 257</text>
+    <text class="k-v mono" x="582" y="255" text-anchor="middle">key tag 64279</text>
+    <rect class="key" x="290.5" y="220.5" width="139" height="45" rx="5"/>
+    <text class="k-n" x="360" y="239" text-anchor="middle">ZSK · DNSKEY 256</text>
+    <text class="k-v mono" x="360" y="255" text-anchor="middle">key tag 35958</text>
+    <line class="ln" x1="509.0" y1="243.0" x2="439.0" y2="243.0"/>
+    <path class="lh" d="M433.0 243.0 l7 -4 v8 z"/>
+  <text class="e-l" x="471" y="236" text-anchor="middle">signs key set</text>
+    <rect class="ds" x="68.5" y="220.5" width="139" height="45" rx="5"/>
+    <text class="k-a" x="138" y="239" text-anchor="middle">DS for meridian.test.</text>
+    <text class="k-v mono" x="138" y="255" text-anchor="middle">1712 13 2 D7BA2C…</text>
+    <line class="ln" x1="287.0" y1="243.0" x2="217.0" y2="243.0"/>
+    <path class="lh" d="M211.0 243.0 l7 -4 v8 z"/>
+  <text class="e-l" x="249" y="236" text-anchor="middle">signs</text>
+  </g>
+  <g id="dsc-s-z-meridian">
+    <rect class="band hl" x="40.5" y="292.5" width="639" height="83" rx="7"/>
+  <text class="z-n" x="54" y="310">meridian.test.</text>
+    <rect class="ksk" x="68.5" y="322.5" width="139" height="45" rx="5"/>
+    <text class="k-n" x="138" y="341" text-anchor="middle">KSK · DNSKEY 257</text>
+    <text class="k-v mono" x="138" y="357" text-anchor="middle">key tag 1712</text>
+    <rect class="key" x="290.5" y="322.5" width="139" height="45" rx="5"/>
+    <text class="k-n" x="360" y="341" text-anchor="middle">ZSK · DNSKEY 256</text>
+    <text class="k-v mono" x="360" y="357" text-anchor="middle">key tag 43386</text>
+    <line class="ln" x1="211.0" y1="345.0" x2="281.0" y2="345.0"/>
+    <path class="lh" d="M287.0 345.0 l-7 -4 v8 z"/>
+  <text class="e-l" x="249" y="338" text-anchor="middle">signs key set</text>
+    <rect class="rr" x="512.5" y="322.5" width="139" height="45" rx="5"/>
+    <text class="k-a" x="582" y="341" text-anchor="middle">A 203.0.113.20</text>
+    <text class="k-v mono" x="582" y="357" text-anchor="middle">RRSIG A 13 3 300</text>
+    <line class="la" x1="433.0" y1="345.0" x2="503.0" y2="345.0"/>
+    <path class="lah" d="M509.0 345.0 l-7 -4 v8 z"/>
+  <text class="e-l" x="471" y="338" text-anchor="middle">signs record</text>
+  </g>
+    <line class="la" x1="582" y1="164" x2="582" y2="214"/>
+    <path class="lah" d="M582 220 l-4 -7 h8 z"/>
+  <text class="e-a" x="574" y="196" text-anchor="end">SHA-256 of this KSK = the DS digest</text>
+    <line class="la" x1="138" y1="266" x2="138" y2="316"/>
+    <path class="lah" d="M138 322 l-4 -7 h8 z"/>
+  <text class="e-a" x="146" y="298" text-anchor="start">SHA-256 of this KSK = the DS digest</text>
+  <g id="dsc-s-v-anchor">
+    <rect class="vrow" x="40.5" y="400.5" width="639" height="28" rx="5"/>
+    <text class="v-n" x="54" y="418">Stock resolver</text>
+    <text class="v-t" x="216" y="418">trusts the IANA root anchors 20326 and 38696 · the lab root KSK is 3127</text>
+    <text class="v-bad mono" x="664" y="418" text-anchor="end">no ad</text>
+    <rect class="vrow" x="40.5" y="434.5" width="639" height="28" rx="5"/>
+    <text class="v-n" x="54" y="452">Lab root key configured</text>
+    <text class="v-t" x="216" y="452">anchor = key tag 3127 · every link above verifies</text>
+    <text class="v-ok mono" x="664" y="452" text-anchor="end">ad</text>
+  </g>
+  <text class="read" x="40" y="494"><tspan class="read-a">Every link can be perfect and the chain still fail at the top. </tspan>DNSSEC</text>
+  <text class="read" x="40" y="514">starts from a key the resolver already trusts, and no zone can grant itself that.</text>
+</svg>

@@ -6,6 +6,7 @@ tags:
   - cyber/networking/dns
   - type/technique
   - difficulty/hard
+visual-verified: 2026-09-27
 Domain:
   - "[[Core Network Services]]"
 Color: "#42D4F4"
@@ -52,15 +53,8 @@ DNSSEC signs answers but transmits them in the clear — anyone watching still s
 
 The trust model is a **chain** that mirrors the delegation hierarchy. Each zone's signing key is vouched for by its parent, up to the root zone whose key is a well-known trust anchor.
 
-```mermaid
-flowchart TB
-    Root["Root zone key — the trust anchor"] --> DS1["DS record in root vouches for .test's key"]
-    DS1 --> COM[".test zone key"]
-    COM --> DS2["DS record in .test vouches for meridian.test's key"]
-    DS2 --> EX["meridian.test zone key"]
-    EX --> SIG["RRSIG signatures over the actual records"]
-    SIG --> V["Validating resolver verifies the whole chain or REJECTS the answer"]
-```
+![[dnssec-chain.svg|The chain of trust for the lab hierarchy, three zones deep, with real ECDSA P-256 keys (algorithm 13). In each zone the key-signing key (DNSKEY 257) signs the zone's key set, which vouches for the zone-signing key (DNSKEY 256). The root's ZSK signs a DS record for test., whose SHA-256 digest matches test.'s KSK. test.'s ZSK signs a DS record for meridian.test., matching its KSK. meridian.test.'s ZSK signs the A record for track.meridian.test, 203.0.113.20: RRSIG A 13 3 300. The chain has to start at a key the resolver already trusts. A stock resolver trusts only the IANA root anchors, key tags 20326 and 38696, and the lab root's KSK is neither, so it returns no ad. With the lab root key configured as a trust anchor, every link verifies and the answer carries ad.]]
+*Each parent's DS is a hash of its child's key-signing key. The whole chain is only as good as the anchor at the top.*
 
 The records involved: **DNSKEY** holds a zone's public keys, **RRSIG** holds signatures over record sets, **DS** sits in the *parent* zone and vouches for the child's key, and **NSEC/NSEC3** provide authenticated denial — proving a name genuinely does not exist rather than letting an attacker forge a "no such name" reply.
 
@@ -102,7 +96,7 @@ meridian.test.  3600  IN  DNSKEY  256 3 13 (...)
 
 No `ad` on the first, but `DNSKEY` records on the second. The zone *is* signed, so the gap is on the resolver's side: it is returning signed data without checking it, and every client behind it is unprotected while appearing to use a DNSSEC-enabled domain. Had the second query returned nothing, the conclusion would be the opposite — the resolver may be validating perfectly and simply has nothing to validate.
 
-Two queries, two independent facts, and the pair of them is a real finding where either alone is a guess. This is the same shape as the route-versus-next-hop check in [[Static Routing & Default Gateways]]: when one signal has two possible causes, the method is to add a second signal that separates them, not to interpret the first one harder.
+Two queries, two independent facts, and the pair of them is a real finding where either alone is a guess. This is the same shape as the route-versus-next-hop check in **Static Routing & Default Gateways**: when one signal has two possible causes, the method is to add a second signal that separates them, not to interpret the first one harder.
 
 **What DNSSEC does not do**, stated plainly because it is widely overestimated: it does not encrypt anything, it does not authenticate the *user*, it does not protect the last hop between your device and your resolver unless that link is separately secured, and adoption remains partial so many zones are simply unsigned. It also introduces operational risk — a signing or key-rollover mistake makes a zone fail validation, which for validating resolvers means the domain becomes unreachable rather than merely unverified. That failure mode is a real deterrent to adoption and worth acknowledging honestly.
 

@@ -1,0 +1,63 @@
+# Sidecar for assets/networking/dnssec-chain.svg
+# Schema: docs/templates/Crook2Root Style Bible.md → "Asset sidecars"
+# Written by dnssec-chain.py: edit the generator, not this file.
+
+slug: dnssec-chain
+title: "The DNSSEC chain of trust: from a trust anchor down to one signed record"
+tier: 2
+kind: diagram
+treatment: static (note) + interactive (website)
+archetype: D
+status: draft
+created: 2026-09-27
+author: Claude (Crook2Root design system)
+replaces: "the Mermaid flowchart in \"DNSSEC: Proving the Answer Is Genuine\""
+files:
+  - path: assets/networking/dnssec-chain.svg
+    variant: static
+    viewbox: 0 0 720 540
+  - path: assets/networking/dnssec-chain.interactive.svg
+    variant: interactive
+    viewbox: 0 0 720 718
+  - path: assets/networking/dnssec-chain.py
+    variant: source
+
+style:
+  tokens: docs/templates/c2r-tokens.css
+  shared: docs/scripts/c2rkit.py
+  territory_default: foundations
+  accent_only: true
+  glow: false
+  narrow_variant: "not needed: drawn at 720 px, the note column"
+  emphasis: "the DS-to-KSK links, and the anchor that decides whether any of it counts"
+  resting_frame: the whole chain and both anchor verdicts (static asset)
+
+used_in:
+  - note: "Networking/Core Network Services/DNS Security & Encrypted Transports.md"
+
+accessibility:
+  static:
+    title_id: dsc-s-title
+    desc_id: dsc-s-desc
+  interactive:
+    title_id: dsc-i-title
+    desc_id: dsc-i-desc
+    fields: "the three zones and the anchor rows, keyboard focusable"
+
+facts:
+  source: "the note's chain of trust, its dig output (RRSIG A 13 3 300; DNSKEY 257 and 256) and its lab trust-anchor caveat"
+  keys: "ECDSA P-256 (algorithm 13) keys derived deterministically from seeds for the lab; illustrative, not the lab's production keys"
+  key_tags:
+    root:
+      ksk: 3127
+      zsk: 55098
+    test:
+      ksk: 64279
+      zsk: 35958
+    meridian_test:
+      ksk: 1712
+      zsk: 43386
+  iana_anchors: "20326 (KSK-2017), 38696 (KSK-2024)"
+  verified: "The generator derives the public keys, builds DNSKEY RDATA, computes key tags (RFC 4034 App. B) and SHA-256 DS digests, asserts each DS matches its child KSK, and that the lab root tag is not an IANA anchor."
+
+regenerate: "python3 assets/networking/dnssec-chain.py && python3 docs/scripts/svg-lint.py assets/networking/dnssec-chain.svg assets/networking/dnssec-chain.interactive.svg"

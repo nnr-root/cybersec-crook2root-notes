@@ -1,0 +1,177 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 538" width="720" height="538"
+     role="img" aria-labelledby="ntp-a-title ntp-a-desc" data-c2r-asset="ntp-offset">
+  <title id="ntp-a-title">NTP's four timestamps: measuring the offset while removing the network delay</title>
+  <desc id="ntp-a-desc">WS-014, a stratum-3 client, synchronises to DC01, 10.10.20.10, stratum 2. Four timestamps are taken: T1 when the client sends the request (12 ms), T2 when the server receives it (23.4 ms on the server clock), T3 when the server replies (28.4 ms), and T4 when the client receives the reply (23 ms). The client computes the offset as ((T2 - T1) + (T3 - T4)) / 2 = 8.4 ms and the round-trip delay as (T4 - T1) - (T3 - T2) = 6 ms. The client clock is truly 8 ms behind; the formula recovers 8.4 ms, off by 0.4 ms — exactly half the path's asymmetry, the one error an attacker who delays packets in one direction can introduce without forging anything.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .bar     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .pip     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .pip-n   { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; font-weight: 600; }
+    .pip-fill{ fill: var(--c2r-accent, #E8B04C); }
+    .pip-nd  { fill: var(--c2r-ground, #13171B); font-size: 11px; font-weight: 600; }
+    .st      { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .st-b    { fill: var(--c2r-text, #E6E8EE); font-weight: 600; }
+    .tok     { fill: var(--c2r-accent, #E8B04C); }
+    .hd      { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .lane    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 2 4; }
+    .msg     { stroke: var(--c2r-text-soft, #C9CED6); stroke-width: 1.5; }
+    .msg-h   { fill: var(--c2r-text-soft, #C9CED6); }
+    .dot     { fill: var(--c2r-accent, #E8B04C); }
+    .h-n     { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 600; }
+    .h-a     { fill: var(--c2r-muted, #9BA3AF); font-size: 10px; }
+    .ts-k    { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .ts-v    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .ts-q    { fill: var(--c2r-muted, #9BA3AF); font-size: 10px; }
+    .mlab    { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px;
+               paint-order: stroke; stroke: var(--c2r-ground, #13171B); stroke-width: 4px; stroke-linejoin: round; }
+    .card    { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .c-lab   { fill: var(--c2r-text, #E6E8EE); font-size: 11.5px; font-weight: 600; }
+    .c-eq    { fill: var(--c2r-text-soft, #C9CED6); font-size: 11px; }
+    .c-res   { fill: var(--c2r-accent, #E8B04C); font-size: 14px; font-weight: 600; }
+    .c-q     { fill: var(--c2r-muted, #9BA3AF); font-size: 10px; }
+    .read    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .read-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+
+    /* Resting frame (reduced motion, print): the picture the note describes. */
+    .status, .tok { opacity: 0; }
+    .summary { opacity: 1; }
+    .s1-1x, .s2-2x, .s3-3x, .s4-4x { opacity: 0; }
+    @media (prefers-reduced-motion: no-preference) {
+      .summary { opacity: 0; }
+      @keyframes ntp-a-s1-1x { 0.00% { opacity: 0; } 2.67% { opacity: 0; } 4.67% { opacity: 1; } 23.33% { opacity: 1; } 25.33% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s1-1x { animation: ntp-a-s1-1x 15s ease-in-out infinite; }
+      @keyframes ntp-a-s1-4 { 0.00% { opacity: 0; } 2.67% { opacity: 0; } 4.67% { opacity: 1; } 95.67% { opacity: 1; } 97.67% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s1-4 { animation: ntp-a-s1-4 15s ease-in-out infinite; }
+      @keyframes ntp-a-s2-2x { 0.00% { opacity: 0; } 25.33% { opacity: 0; } 27.33% { opacity: 1; } 46.00% { opacity: 1; } 48.00% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s2-2x { animation: ntp-a-s2-2x 15s ease-in-out infinite; }
+      @keyframes ntp-a-s2-4 { 0.00% { opacity: 0; } 25.33% { opacity: 0; } 27.33% { opacity: 1; } 95.67% { opacity: 1; } 97.67% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s2-4 { animation: ntp-a-s2-4 15s ease-in-out infinite; }
+      @keyframes ntp-a-s3-3x { 0.00% { opacity: 0; } 48.00% { opacity: 0; } 50.00% { opacity: 1; } 68.67% { opacity: 1; } 70.67% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s3-3x { animation: ntp-a-s3-3x 15s ease-in-out infinite; }
+      @keyframes ntp-a-s3-4 { 0.00% { opacity: 0; } 48.00% { opacity: 0; } 50.00% { opacity: 1; } 95.67% { opacity: 1; } 97.67% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s3-4 { animation: ntp-a-s3-4 15s ease-in-out infinite; }
+      @keyframes ntp-a-s4-4 { 0.00% { opacity: 0; } 70.67% { opacity: 0; } 72.67% { opacity: 1; } 95.67% { opacity: 1; } 97.67% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s4-4 { animation: ntp-a-s4-4 15s ease-in-out infinite; }
+      @keyframes ntp-a-s4-4x { 0.00% { opacity: 0; } 70.67% { opacity: 0; } 72.67% { opacity: 1; } 95.67% { opacity: 1; } 97.67% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s4-4x { animation: ntp-a-s4-4x 15s ease-in-out infinite; }
+      @keyframes ntp-a-m1 { 0%, 4.33% { opacity: 0; transform: translate(0px, 0px); } 5.33% { opacity: 1; transform: translate(0px, 0px); } 21.33% { opacity: 1; transform: translate(350px, 46px); } 23.00% { opacity: 1; transform: translate(350px, 46px); } 24.00%, 100% { opacity: 0; transform: translate(350px, 46px); } }
+      .m1 { animation: ntp-a-m1 15s ease-in-out infinite; }
+      @keyframes ntp-a-m2 { 0%, 49.67% { opacity: 0; transform: translate(0px, 0px); } 50.67% { opacity: 1; transform: translate(0px, 0px); } 66.67% { opacity: 1; transform: translate(-350px, 46px); } 68.33% { opacity: 1; transform: translate(-350px, 46px); } 69.33%, 100% { opacity: 0; transform: translate(-350px, 46px); } }
+      .m2 { animation: ntp-a-m2 15s ease-in-out infinite; }
+    }
+    svg:hover .anim, svg[data-paused] .anim { animation-play-state: paused; }
+  ]]></style>
+  <rect class="bg" width="720" height="538" rx="8"/>
+  <text class="title" x="40" y="42">Four timestamps, one round trip <tspan class="sub" dx="8">the offset survives the network delay</tspan></text>
+  <g id="ntp-a-e-c">
+    <rect class="hd hl" x="75.5" y="75.5" width="149" height="40" rx="6"/>
+    <text class="h-n" x="150" y="93" text-anchor="middle">WS-014</text>
+    <text class="h-a mono" x="150" y="108" text-anchor="middle">client · stratum 3</text>
+  </g>
+  <line class="lane" x1="150" y1="116" x2="150" y2="320"/>
+  <g id="ntp-a-e-s">
+    <rect class="hd hl" x="425.5" y="75.5" width="149" height="40" rx="6"/>
+    <text class="h-n" x="500" y="93" text-anchor="middle">DC01</text>
+    <text class="h-a mono" x="500" y="108" text-anchor="middle">server · stratum 2</text>
+  </g>
+  <line class="lane" x1="500" y1="116" x2="500" y2="320"/>
+  <g class="anim s1-4">
+    <line class="msg" x1="160" y1="150" x2="484" y2="196"/>
+    <path class="msg-h" d="M490 196 l-8 -3 l1 8 z"/>
+    <text class="mlab" x="325.0" y="167.0" text-anchor="middle">request</text>
+  </g>
+  <g class="anim s1-4">
+    <circle class="dot" cx="150" cy="150" r="4"/>
+    <text class="ts-k mono" x="138" y="146" text-anchor="end">T1</text>
+    <text class="ts-v mono" x="138" y="161" text-anchor="end">12 ms</text>
+  </g>
+  <g class="anim s2-4">
+    <circle class="dot" cx="500" cy="196" r="4"/>
+    <text class="ts-k mono" x="512" y="192" text-anchor="start">T2</text>
+    <text class="ts-v mono" x="512" y="207" text-anchor="start">23.4 ms</text>
+  </g>
+  <g class="anim s3-4">
+    <circle class="dot" cx="500" cy="250" r="4"/>
+    <text class="ts-k mono" x="512" y="246" text-anchor="start">T3</text>
+    <text class="ts-v mono" x="512" y="261" text-anchor="start">28.4 ms</text>
+  </g>
+  <g class="anim s3-4">
+    <text class="ts-q" x="512" y="274" text-anchor="start">+5 ms to process</text>
+  </g>
+  <g class="anim s3-4">
+    <line class="msg" x1="490" y1="250" x2="166" y2="296"/>
+    <path class="msg-h" d="M160 296 l8 -3 l-1 8 z"/>
+    <text class="mlab" x="325.0" y="301.0" text-anchor="middle">reply · carries T1, T2, T3</text>
+  </g>
+  <g class="anim s4-4">
+    <circle class="dot" cx="150" cy="296" r="4"/>
+    <text class="ts-k mono" x="138" y="292" text-anchor="end">T4</text>
+    <text class="ts-v mono" x="138" y="307" text-anchor="end">23 ms</text>
+  </g>
+  <circle class="tok anim m1" cx="150" cy="150" r="5"/>
+  <circle class="tok anim m2" cx="500" cy="250" r="5"/>
+  <g class="anim s4-4">
+    <rect class="card" x="40.5" y="340.5" width="308" height="58" rx="6"/>
+    <text class="c-lab" x="56" y="362">offset</text>
+    <text class="c-eq mono" x="114" y="362">((T2 − T1) + (T3 − T4)) / 2</text>
+    <text class="c-res mono" x="56" y="386">= 8.4 ms</text>
+    <text class="c-q" x="132" y="386">how far the client clock is off</text>
+    <rect class="card" x="370.5" y="340.5" width="308" height="58" rx="6"/>
+    <text class="c-lab" x="386" y="362">delay</text>
+    <text class="c-eq mono" x="444" y="362">(T4 − T1) − (T3 − T2)</text>
+    <text class="c-res mono" x="386" y="386">= 6 ms</text>
+    <text class="c-q" x="462" y="386">the round trip, server time removed</text>
+  </g>
+  <g class="anim s4-4">
+    <text class="read" x="40" y="432"><tspan class="read-a">The offset is right to within half the path asymmetry. </tspan>True offset 8 ms,</text>
+    <text class="read" x="40" y="452">recovered 8.4 ms — the 0.4 ms error is half the 0.8 ms asymmetry the formula cannot see.</text>
+  </g>
+  <g id="ntp-a-status">
+    <rect class="bar" x="40.5" y="482.5" width="639" height="39" rx="8"/>
+    <circle class="pip" cx="62" cy="502" r="9"/><text class="pip-n" x="62" y="506" text-anchor="middle">1</text>
+    <g class="anim s1-4"><circle class="pip-fill" cx="62" cy="502" r="9"/><text class="pip-nd" x="62" y="506" text-anchor="middle">1</text></g>
+    <circle class="pip" cx="90" cy="502" r="9"/><text class="pip-n" x="90" y="506" text-anchor="middle">2</text>
+    <g class="anim s2-4"><circle class="pip-fill" cx="90" cy="502" r="9"/><text class="pip-nd" x="90" y="506" text-anchor="middle">2</text></g>
+    <circle class="pip" cx="118" cy="502" r="9"/><text class="pip-n" x="118" y="506" text-anchor="middle">3</text>
+    <g class="anim s3-4"><circle class="pip-fill" cx="118" cy="502" r="9"/><text class="pip-nd" x="118" y="506" text-anchor="middle">3</text></g>
+    <circle class="pip" cx="146" cy="502" r="9"/><text class="pip-n" x="146" y="506" text-anchor="middle">4</text>
+    <g class="anim s4-4"><circle class="pip-fill" cx="146" cy="502" r="9"/><text class="pip-nd" x="146" y="506" text-anchor="middle">4</text></g>
+    <text class="summary st" x="170" y="507"><tspan class="st-b">offset</tspan> and <tspan class="st-b">delay</tspan> from four timestamps · the path cancels out</text>
+    <text class="status st anim s1-1x" x="170" y="507"><tspan class="st-b">T1.</tspan> The client sends at 12 ms and records T1.</text>
+    <text class="status st anim s2-2x" x="170" y="507"><tspan class="st-b">T2.</tspan> The server stamps arrival on its own clock.</text>
+    <text class="status st anim s3-3x" x="170" y="507"><tspan class="st-b">T3, T4.</tspan> The server replies; the client stamps T4 on arrival.</text>
+    <text class="status st anim s4-4x" x="170" y="507"><tspan class="st-b">The maths.</tspan> offset 8.4 ms, delay 6 ms — delay removed from the offset.</text>
+  </g>
+</svg>

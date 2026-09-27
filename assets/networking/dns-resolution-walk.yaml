@@ -1,0 +1,52 @@
+# Sidecar for assets/networking/dns-resolution-walk.svg
+# Schema: docs/templates/Crook2Root Style Bible.md → "Asset sidecars"
+# Written by dns-resolution-walk.py: edit the generator, not this file.
+
+slug: dns-resolution-walk
+title: "DNS resolution: a cache miss walks the delegation tree, and a cache hit answers from memory"
+tier: 2
+kind: diagram
+treatment: animated (note) + interactive (website)
+archetype: C
+status: draft
+created: 2026-09-27
+author: Claude (Crook2Root design system)
+replaces: "the Mermaid sequence diagram in \"Walking the Hierarchy\""
+files:
+  - path: assets/networking/dns-resolution-walk.svg
+    variant: animated
+    viewbox: 0 0 720 668
+  - path: assets/networking/dns-resolution-walk.interactive.svg
+    variant: interactive
+    viewbox: 0 0 720 786
+  - path: assets/networking/dns-resolution-walk.py
+    variant: source
+
+style:
+  tokens: docs/templates/c2r-tokens.css
+  shared: docs/scripts/c2rkit.py
+  territory_default: foundations
+  accent_only: true
+  glow: false
+  narrow_variant: "not needed: drawn at 720 px, the note column"
+  emphasis: "the single authoritative answer, and the cached copy counting down"
+  resting_frame: "the whole walk, the cached copy, and the second answer at TTL 287"
+
+used_in:
+  - note: "Networking/Core Network Services/DNS Resolution & Records.md"
+
+accessibility:
+  animated:
+    title_id: dw-a-title
+    desc_id: dw-a-desc
+  interactive:
+    title_id: dw-i-title
+    desc_id: dw-i-desc
+    fields: "the five participants, keyboard focusable"
+
+facts:
+  source: "the note's dig +trace and its two digs thirteen seconds apart; The Thread"
+  lab: RFC 6761 reserves .test; the lab runs its own root and test. zone
+  verified: "The generator walks the lab delegations as data, asserts the four +trace lines, three servers asked and two referrals, and TTL 300 - 13 s = 287."
+
+regenerate: "python3 assets/networking/dns-resolution-walk.py && python3 docs/scripts/svg-lint.py assets/networking/dns-resolution-walk.svg assets/networking/dns-resolution-walk.interactive.svg"

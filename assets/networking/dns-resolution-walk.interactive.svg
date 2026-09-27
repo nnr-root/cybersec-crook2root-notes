@@ -1,0 +1,275 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 786" width="720" height="786"
+     role="group" aria-labelledby="dw-i-title dw-i-desc" data-c2r-asset="dns-resolution-walk">
+  <title id="dw-i-title">DNS resolution: a cache miss walks the delegation tree, and a cache hit answers from memory</title>
+  <desc id="dw-i-desc">WS-014 asks its recursive resolver, DC01 at 10.10.20.10, for track.meridian.test. DC01 has nothing cached, so it walks the tree. The root does not know the answer and refers it to the test. servers — in the lab, ns1.meridian.test. The test. zone refers it to meridian.test.'s server, ns1.meridian.test. That server owns the zone and answers authoritatively: A 203.0.113.20, TTL 300, with the aa flag. DC01 returns the address to WS-014 and keeps a copy. Thirteen seconds later WS-014 asks again: DC01 answers from its cache without asking anyone, and the TTL now reads 287 — a countdown on a remembered copy.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .node        { cursor: pointer; outline: none; transition: opacity 160ms ease; }
+    .node .hl    { transition: stroke 160ms ease, fill-opacity 160ms ease; }
+    .detail-card { opacity: 0; pointer-events: none; transition: opacity 160ms ease; }
+    .card   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-accent, #E8B04C); stroke-opacity: 0.45; stroke-width: 1; }
+    .notch  { fill: var(--c2r-surface, #1B2026); }
+    .k      { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; }
+    .v      { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; }
+    .g      { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .g-hl   { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 500; }
+    .c-t    { fill: var(--c2r-text, #E6E8EE); font-size: 14px; font-weight: 600; }
+    .c-m    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .rule-l { stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .idle   { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; }
+    @media (prefers-reduced-motion: reduce) { .node, .node .hl, .detail-card { transition: none; } }
+    .hd      { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .lane    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 2 4; }
+    .m-q     { stroke: var(--c2r-text-soft, #C9CED6); stroke-width: 1.25; }
+    .m-qh    { fill: var(--c2r-text-soft, #C9CED6); }
+    .m-r     { stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1.25; stroke-dasharray: 5 3; }
+    .m-rh    { fill: var(--c2r-muted, #9BA3AF); }
+    .m-a     { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.75; }
+    .m-ah    { fill: var(--c2r-accent, #E8B04C); }
+    .h-n     { fill: var(--c2r-text, #E6E8EE); font-size: 12px; font-weight: 600; }
+    .h-a     { fill: var(--c2r-muted, #9BA3AF); font-size: 9.5px; }
+    .l-q     { fill: var(--c2r-text-soft, #C9CED6); font-size: 10.5px;
+               paint-order: stroke; stroke: var(--c2r-ground, #13171B); stroke-width: 4px; stroke-linejoin: round; }
+    .l-r     { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px;
+               paint-order: stroke; stroke: var(--c2r-ground, #13171B); stroke-width: 4px; stroke-linejoin: round; }
+    .l-a     { fill: var(--c2r-accent, #E8B04C); font-size: 10.5px; font-weight: 600;
+               paint-order: stroke; stroke: var(--c2r-ground, #13171B); stroke-width: 4px; stroke-linejoin: round; }
+    .cache   { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; }
+    .c-t     { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .c-a     { fill: var(--c2r-accent, #E8B04C); font-size: 11px; font-weight: 600; }
+    .gap     { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .quiet   { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .read    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .read-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+    .node:hover .hl,
+    svg:not(:has(.node:hover)) .node:focus .hl,
+    svg[data-active="ws"] #dw-i-node-ws .hl,
+    svg[data-active="dc"] #dw-i-node-dc .hl,
+    svg[data-active="root"] #dw-i-node-root .hl,
+    svg[data-active="tld"] #dw-i-node-tld .hl,
+    svg[data-active="auth"] #dw-i-node-auth .hl { stroke: var(--c2r-accent, #E8B04C); }
+    svg:has(.node:hover) .node:not(:hover),
+    svg:not(:has(.node:hover)):has(.node:focus) .node:not(:focus),
+    svg[data-active] .node { opacity: 0.55; }
+    svg[data-active="ws"] #dw-i-node-ws, svg[data-active="dc"] #dw-i-node-dc, svg[data-active="root"] #dw-i-node-root, svg[data-active="tld"] #dw-i-node-tld, svg[data-active="auth"] #dw-i-node-auth { opacity: 1; }
+    svg:has(#dw-i-node-ws:hover) #dw-i-detail-ws,
+    svg:not(:has(.node:hover)):has(#dw-i-node-ws:focus) #dw-i-detail-ws,
+    svg[data-active="ws"] #dw-i-detail-ws,
+    svg:has(#dw-i-node-dc:hover) #dw-i-detail-dc,
+    svg:not(:has(.node:hover)):has(#dw-i-node-dc:focus) #dw-i-detail-dc,
+    svg[data-active="dc"] #dw-i-detail-dc,
+    svg:has(#dw-i-node-root:hover) #dw-i-detail-root,
+    svg:not(:has(.node:hover)):has(#dw-i-node-root:focus) #dw-i-detail-root,
+    svg[data-active="root"] #dw-i-detail-root,
+    svg:has(#dw-i-node-tld:hover) #dw-i-detail-tld,
+    svg:not(:has(.node:hover)):has(#dw-i-node-tld:focus) #dw-i-detail-tld,
+    svg[data-active="tld"] #dw-i-detail-tld,
+    svg:has(#dw-i-node-auth:hover) #dw-i-detail-auth,
+    svg:not(:has(.node:hover)):has(#dw-i-node-auth:focus) #dw-i-detail-auth,
+    svg[data-active="auth"] #dw-i-detail-auth { opacity: 1; }
+    #dw-i-idle { transition: opacity 160ms ease; }
+    svg:has(.node:hover) #dw-i-idle, svg:has(.node:focus) #dw-i-idle, svg[data-active] #dw-i-idle { opacity: 0; }
+    
+  ]]></style>
+  <rect class="bg" width="720" height="786" rx="8"/>
+  <text class="title" x="40" y="42">Walking the hierarchy <tspan class="sub" dx="8">one cache miss, then one cache hit</tspan></text>
+  <g id="dw-i-node-ws" class="node" tabindex="0" aria-label="WS-014, the stub resolver" aria-describedby="dw-i-detail-ws">
+    <rect class="hd hl" x="12.5" y="70.5" width="119" height="40" rx="6"/>
+    <text class="h-n" x="72" y="88" text-anchor="middle">WS-014</text>
+    <text class="h-a mono" x="72" y="102" text-anchor="middle">stub resolver</text>
+  </g>
+  <line class="lane" x1="72" y1="112" x2="72" y2="528"/>
+  <g id="dw-i-node-dc" class="node" tabindex="0" aria-label="DC01, recursive resolver · 10.10.20.10" aria-describedby="dw-i-detail-dc">
+    <rect class="hd hl" x="170.5" y="70.5" width="119" height="40" rx="6"/>
+    <text class="h-n" x="230" y="88" text-anchor="middle">DC01</text>
+    <text class="h-a mono" x="230" y="102" text-anchor="middle">recursive resolver</text>
+  </g>
+  <line class="lane" x1="230" y1="112" x2="230" y2="528"/>
+  <g id="dw-i-node-root" class="node" tabindex="0" aria-label="Root, a.root-servers.net" aria-describedby="dw-i-detail-root">
+    <rect class="hd hl" x="322.5" y="70.5" width="119" height="40" rx="6"/>
+    <text class="h-n" x="382" y="88" text-anchor="middle">root</text>
+    <text class="h-a mono" x="382" y="102" text-anchor="middle">a.root-servers.net</text>
+  </g>
+  <line class="lane" x1="382" y1="112" x2="382" y2="528"/>
+  <g id="dw-i-node-tld" class="node" tabindex="0" aria-label="test., in the lab: ns1.meridian.test" aria-describedby="dw-i-detail-tld">
+    <rect class="hd hl" x="454.5" y="70.5" width="119" height="40" rx="6"/>
+    <text class="h-n" x="514" y="88" text-anchor="middle">test.</text>
+    <text class="h-a mono" x="514" y="102" text-anchor="middle">lab: served by ns1</text>
+  </g>
+  <line class="lane" x1="514" y1="112" x2="514" y2="528"/>
+  <g id="dw-i-node-auth" class="node" tabindex="0" aria-label="meridian.test., ns1.meridian.test · authoritative" aria-describedby="dw-i-detail-auth">
+    <rect class="hd hl" x="588.5" y="70.5" width="119" height="40" rx="6"/>
+    <text class="h-n" x="648" y="88" text-anchor="middle">meridian.test.</text>
+    <text class="h-a mono" x="648" y="102" text-anchor="middle">ns1.meridian.test</text>
+  </g>
+  <line class="lane" x1="648" y1="112" x2="648" y2="528"/>
+  <g>
+    <line class="m-q" x1="76" y1="138" x2="221" y2="138"/>
+    <path class="m-qh" d="M227 138 l-8 -4 v8 z"/>
+    <text class="l-q mono" x="151.0" y="132" text-anchor="middle">A? track.meridian.test</text>
+  </g>
+  <g>
+    <line class="m-q" x1="234" y1="170" x2="373" y2="170"/>
+    <path class="m-qh" d="M379 170 l-8 -4 v8 z"/>
+    <text class="l-q mono" x="306.0" y="164" text-anchor="middle">A? track.meridian.test</text>
+  </g>
+  <g>
+    <line class="m-r" x1="378" y1="202" x2="239" y2="202"/>
+    <path class="m-rh" d="M233 202 l8 -4 v8 z"/>
+    <text class="l-r mono" x="306.0" y="196" text-anchor="middle">referral · test. NS ns1.meridian.test</text>
+  </g>
+  <g>
+    <line class="m-q" x1="234" y1="234" x2="505" y2="234"/>
+    <path class="m-qh" d="M511 234 l-8 -4 v8 z"/>
+    <text class="l-q mono" x="372.0" y="228" text-anchor="middle">A? track.meridian.test</text>
+  </g>
+  <g>
+    <line class="m-r" x1="510" y1="266" x2="239" y2="266"/>
+    <path class="m-rh" d="M233 266 l8 -4 v8 z"/>
+    <text class="l-r mono" x="372.0" y="260" text-anchor="middle">referral · meridian.test. NS ns1.meridian.test</text>
+  </g>
+  <g>
+    <line class="m-q" x1="234" y1="298" x2="639" y2="298"/>
+    <path class="m-qh" d="M645 298 l-8 -4 v8 z"/>
+    <text class="l-q mono" x="439.0" y="292" text-anchor="middle">A? track.meridian.test</text>
+  </g>
+  <g>
+    <line class="m-a" x1="644" y1="330" x2="239" y2="330"/>
+    <path class="m-ah" d="M233 330 l8 -4 v8 z"/>
+    <text class="l-a mono" x="439.0" y="324" text-anchor="middle">answer · A 203.0.113.20 · TTL 300 · aa</text>
+  </g>
+  <g>
+    <line class="m-a" x1="226" y1="362" x2="81" y2="362"/>
+    <path class="m-ah" d="M75 362 l8 -4 v8 z"/>
+    <text class="l-a mono" x="151.0" y="356" text-anchor="middle">203.0.113.20 · TTL 300</text>
+  </g>
+  <g>
+    <rect class="cache" x="149.5" y="384.5" width="338" height="38" rx="5"/>
+    <text class="c-a" x="160" y="400">DC01 keeps a copy</text>
+    <text class="c-t mono" x="160" y="415">track.meridian.test A 203.0.113.20 · TTL 300↓</text>
+  </g>
+  <g>
+    <text class="gap" x="40" y="448">13 seconds later</text>
+    <line class="m-q" x1="76" y1="468" x2="221" y2="468"/>
+    <path class="m-qh" d="M227 468 l-8 -4 v8 z"/>
+    <text class="l-q mono" x="151.0" y="462" text-anchor="middle">A? track.meridian.test</text>
+    <line class="m-a" x1="226" y1="500" x2="81" y2="500"/>
+    <path class="m-ah" d="M75 500 l8 -4 v8 z"/>
+    <text class="l-a mono" x="151.0" y="494" text-anchor="middle">203.0.113.20 · TTL 287</text>
+    <text class="quiet" x="342" y="480">root, test. and ns1: not asked</text>
+    <text class="quiet" x="342" y="496">no aa flag · the TTL is counting down</text>
+  </g>
+  <text class="read" x="40" y="562"><tspan class="read-a">Referrals, not answers, until the last step. </tspan>Only ns1 owns the record; every later</text>
+  <text class="read" x="40" y="582">answer is DC01’s memory of it, trusted until TTL 300 runs down to zero.</text>
+  <text id="dw-i-idle" class="idle" x="360" y="695" text-anchor="middle">Hover a server, or Tab to it, to see what it knows and what it answers.</text>
+  <g id="dw-i-cards">
+    <g id="dw-i-detail-ws" class="detail-card">
+      <rect class="card" x="40.5" y="616.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M63 617.5 L72 607.5 L81 617.5 Z"/>
+      <path class="card" d="M63 616.5 L72 607.5 L81 616.5" fill="none"/>
+      <text class="c-t" x="62" y="648">WS-014</text>
+      <text class="c-m mono" x="658" y="648" text-anchor="end">the stub resolver</text>
+      <line class="rule-l" x1="62" y1="664.5" x2="658" y2="664.5"/>
+      <text class="k" x="62" y="692">knows</text>
+      <text class="v mono" x="190" y="692">one resolver address</text>
+      <text class="g" x="390" y="692">DC01, from its lease</text>
+      <text class="k" x="62" y="717">asks</text>
+      <text class="v mono" x="190" y="717">and waits</text>
+      <text class="g" x="390" y="717">it never walks the tree itself</text>
+    </g>
+    <g id="dw-i-detail-dc" class="detail-card">
+      <rect class="card" x="40.5" y="616.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M221 617.5 L230 607.5 L239 617.5 Z"/>
+      <path class="card" d="M221 616.5 L230 607.5 L239 616.5" fill="none"/>
+      <text class="c-t" x="62" y="648">DC01</text>
+      <text class="c-m mono" x="658" y="648" text-anchor="end">recursive resolver · 10.10.20.10</text>
+      <line class="rule-l" x1="62" y1="664.5" x2="658" y2="664.5"/>
+      <text class="k" x="62" y="692">does</text>
+      <text class="v mono" x="190" y="692">the walk</text>
+      <text class="g" x="390" y="692">three servers, two referrals</text>
+      <text class="k" x="62" y="717">caches</text>
+      <text class="v mono" x="190" y="717">answers and referrals</text>
+      <text class="g-hl" x="390" y="717">each for its TTL</text>
+      <text class="k" x="62" y="742">so later</text>
+      <text class="v mono" x="190" y="742">TTL 287, no aa</text>
+      <text class="g-hl" x="390" y="742">a copy, counting down</text>
+    </g>
+    <g id="dw-i-detail-root" class="detail-card">
+      <rect class="card" x="40.5" y="616.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M373 617.5 L382 607.5 L391 617.5 Z"/>
+      <path class="card" d="M373 616.5 L382 607.5 L391 616.5" fill="none"/>
+      <text class="c-t" x="62" y="648">Root</text>
+      <text class="c-m mono" x="658" y="648" text-anchor="end">a.root-servers.net</text>
+      <line class="rule-l" x1="62" y1="664.5" x2="658" y2="664.5"/>
+      <text class="k" x="62" y="692">knows</text>
+      <text class="v mono" x="190" y="692">only the TLDs</text>
+      <text class="g" x="390" y="692">never the final address</text>
+      <text class="k" x="62" y="717">answers</text>
+      <text class="v mono" x="190" y="717">a referral</text>
+      <text class="g" x="390" y="717">test. NS, TTL 172800</text>
+    </g>
+    <g id="dw-i-detail-tld" class="detail-card">
+      <rect class="card" x="40.5" y="616.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M505 617.5 L514 607.5 L523 617.5 Z"/>
+      <path class="card" d="M505 616.5 L514 607.5 L523 616.5" fill="none"/>
+      <text class="c-t" x="62" y="648">test.</text>
+      <text class="c-m mono" x="658" y="648" text-anchor="end">in the lab: ns1.meridian.test</text>
+      <line class="rule-l" x1="62" y1="664.5" x2="658" y2="664.5"/>
+      <text class="k" x="62" y="692">knows</text>
+      <text class="v mono" x="190" y="692">who serves meridian.test.</text>
+      <text class="g" x="390" y="692">delegation, one level down</text>
+      <text class="k" x="62" y="717">lab note</text>
+      <text class="v mono" x="190" y="717">RFC 6761 reserves .test</text>
+      <text class="g-hl" x="390" y="717">the lab runs its own root and test.</text>
+    </g>
+    <g id="dw-i-detail-auth" class="detail-card">
+      <rect class="card" x="40.5" y="616.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M639 617.5 L648 607.5 L657 617.5 Z"/>
+      <path class="card" d="M639 616.5 L648 607.5 L657 616.5" fill="none"/>
+      <text class="c-t" x="62" y="648">meridian.test.</text>
+      <text class="c-m mono" x="658" y="648" text-anchor="end">ns1.meridian.test · authoritative</text>
+      <line class="rule-l" x1="62" y1="664.5" x2="658" y2="664.5"/>
+      <text class="k" x="62" y="692">owns</text>
+      <text class="v mono" x="190" y="692">the zone</text>
+      <text class="g" x="390" y="692">states what it holds</text>
+      <text class="k" x="62" y="717">answers</text>
+      <text class="v mono" x="190" y="717">A 203.0.113.20, TTL 300</text>
+      <text class="g" x="390" y="717">full TTL every time</text>
+      <text class="k" x="62" y="742">flag</text>
+      <text class="v mono" x="190" y="742">aa</text>
+      <text class="g-hl" x="390" y="742">the only fact in the picture</text>
+    </g>
+  </g>
+</svg>
