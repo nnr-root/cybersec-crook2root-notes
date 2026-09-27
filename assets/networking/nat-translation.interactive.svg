@@ -1,0 +1,235 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 726" width="720" height="726"
+     role="group" aria-labelledby="nt-i-title nt-i-desc" data-c2r-asset="nat-translation">
+  <title id="nt-i-title">Port address translation: one flow rewritten, remembered and reversed, and a packet with no entry</title>
+  <desc id="nt-i-desc">WS-014, 10.10.10.14, behind the NAT router whose public address is 203.0.113.5, talks to a server at 192.0.2.20 port 443. Step 1: the packet leaves WS-014 from 10.10.10.14 port 15401. Step 2: the router rewrites the source to 203.0.113.5 port 19273 and records the pair in its translation table; the server sees only the public address. Step 3: the reply comes back to 203.0.113.5 port 19273; the router finds the entry and rewrites the destination back to 10.10.10.14 port 15401. Step 4: a packet arrives for a public port with no entry; there is nothing to translate it to, so it is dropped — a side effect of a missing entry, not a policy decision.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .node        { cursor: pointer; outline: none; transition: opacity 160ms ease; }
+    .node .hl    { transition: stroke 160ms ease, fill-opacity 160ms ease; }
+    .detail-card { opacity: 0; pointer-events: none; transition: opacity 160ms ease; }
+    .card   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-accent, #E8B04C); stroke-opacity: 0.45; stroke-width: 1; }
+    .notch  { fill: var(--c2r-surface, #1B2026); }
+    .k      { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; }
+    .v      { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; }
+    .g      { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .g-hl   { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 500; }
+    .c-t    { fill: var(--c2r-text, #E6E8EE); font-size: 14px; font-weight: 600; }
+    .c-m    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .rule-l { stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .idle   { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; }
+    @media (prefers-reduced-motion: reduce) { .node, .node .hl, .detail-card { transition: none; } }
+    .dev     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .zone    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 4 4; }
+    .wire    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1.5; }
+    .wire-a  { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.75; }
+    .head    { fill: var(--c2r-accent, #E8B04C); }
+    .head-q  { fill: var(--c2r-line-strong, #4A5160); }
+    .x-mark  { stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1.75; stroke-linecap: round; fill: none; }
+    .tbl     { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .row-hl  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .d-n     { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 600; }
+    .d-a     { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .zl      { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .h       { fill: var(--c2r-text-soft, #C9CED6); font-size: 10.5px; }
+    .h-a     { fill: var(--c2r-accent, #E8B04C); font-size: 10.5px; font-weight: 600; }
+    .h-q     { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .t-h     { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .t-v     { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .t-g     { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .lane    { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .read    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .read-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+    .node:hover .hl,
+    svg:not(:has(.node:hover)) .node:focus .hl,
+    svg[data-active="ws"] #nt-i-node-ws .hl,
+    svg[data-active="nat"] #nt-i-node-nat .hl,
+    svg[data-active="srv"] #nt-i-node-srv .hl,
+    svg[data-active="table"] #nt-i-node-table .hl { stroke: var(--c2r-accent, #E8B04C); }
+    svg:has(.node:hover) .node:not(:hover),
+    svg:not(:has(.node:hover)):has(.node:focus) .node:not(:focus),
+    svg[data-active] .node { opacity: 0.55; }
+    svg[data-active="ws"] #nt-i-node-ws, svg[data-active="nat"] #nt-i-node-nat, svg[data-active="srv"] #nt-i-node-srv, svg[data-active="table"] #nt-i-node-table { opacity: 1; }
+    svg:has(#nt-i-node-ws:hover) #nt-i-detail-ws,
+    svg:not(:has(.node:hover)):has(#nt-i-node-ws:focus) #nt-i-detail-ws,
+    svg[data-active="ws"] #nt-i-detail-ws,
+    svg:has(#nt-i-node-nat:hover) #nt-i-detail-nat,
+    svg:not(:has(.node:hover)):has(#nt-i-node-nat:focus) #nt-i-detail-nat,
+    svg[data-active="nat"] #nt-i-detail-nat,
+    svg:has(#nt-i-node-srv:hover) #nt-i-detail-srv,
+    svg:not(:has(.node:hover)):has(#nt-i-node-srv:focus) #nt-i-detail-srv,
+    svg[data-active="srv"] #nt-i-detail-srv,
+    svg:has(#nt-i-node-table:hover) #nt-i-detail-table,
+    svg:not(:has(.node:hover)):has(#nt-i-node-table:focus) #nt-i-detail-table,
+    svg[data-active="table"] #nt-i-detail-table { opacity: 1; }
+    #nt-i-idle { transition: opacity 160ms ease; }
+    svg:has(.node:hover) #nt-i-idle, svg:has(.node:focus) #nt-i-idle, svg[data-active] #nt-i-idle { opacity: 0; }
+    
+  ]]></style>
+  <rect class="bg" width="720" height="726" rx="8"/>
+  <text class="title" x="40" y="42">Port address translation <tspan class="sub" dx="8">rewrite on the way out, remember, reverse on the way back</tspan></text>
+  <line class="zone" x1="360" y1="140" x2="360" y2="224"/>
+  <text class="zl" x="350" y="154" text-anchor="end">inside</text>
+  <text class="zl" x="370" y="154">outside</text>
+  <g id="nt-i-node-ws" class="node" tabindex="0" aria-label="WS-014, 10.10.10.14 · inside" aria-describedby="nt-i-detail-ws">
+    <rect class="dev hl" x="46.5" y="80.5" width="103" height="53" rx="6"/>
+    <text class="d-n" x="98" y="102" text-anchor="middle">WS-014</text>
+    <text class="d-a mono" x="98" y="119" text-anchor="middle">10.10.10.14</text>
+  </g>
+  <g id="nt-i-node-nat" class="node" tabindex="0" aria-label="NAT router, PAT · masquerade" aria-describedby="nt-i-detail-nat">
+    <rect class="dev hl" x="298.5" y="80.5" width="123" height="53" rx="6"/>
+    <text class="d-n" x="360" y="102" text-anchor="middle">NAT router</text>
+    <text class="d-a mono" x="360" y="119" text-anchor="middle">203.0.113.5</text>
+  </g>
+  <g id="nt-i-node-srv" class="node" tabindex="0" aria-label="server, 192.0.2.20:443" aria-describedby="nt-i-detail-srv">
+    <rect class="dev hl" x="570.5" y="80.5" width="103" height="53" rx="6"/>
+    <text class="d-n" x="622" y="102" text-anchor="middle">server</text>
+    <text class="d-a mono" x="622" y="119" text-anchor="middle">192.0.2.20</text>
+  </g>
+  <g>
+  <line class="wire" x1="150.0" y1="186" x2="290.0" y2="186"/>
+  <path class="head-q" d="M298.0 186 l-9 -4.5 v9 z"/>
+  <text class="h mono" x="224.0" y="164" text-anchor="middle">src 10.10.10.14:15401</text>
+  <text class="h mono" x="224.0" y="177" text-anchor="middle">dst 192.0.2.20:443</text>
+  </g>
+  <g>
+  <line class="wire-a" x1="422.0" y1="186" x2="562.0" y2="186"/>
+  <path class="head" d="M570.0 186 l-9 -4.5 v9 z"/>
+  <text class="h-a mono" x="496.0" y="164" text-anchor="middle">src 203.0.113.5:19273</text>
+  <text class="h mono" x="496.0" y="177" text-anchor="middle">dst 192.0.2.20:443</text>
+  </g>
+  <g id="nt-i-node-table" class="node" tabindex="0" aria-label="translation table" aria-describedby="nt-i-detail-table">
+    <rect class="tbl hl" x="210.5" y="232.5" width="299" height="63" rx="6"/>
+    <text class="t-h" x="224.0" y="252">translation table</text>
+    <text class="t-h" x="496.0" y="252" text-anchor="end">inside ↔ public</text>
+  </g>
+  <g>
+    <rect class="row-hl" x="211.0" y="262" width="298" height="24"/>
+    <text class="t-v mono" x="360" y="278" text-anchor="middle">10.10.10.14:15401  ↔  203.0.113.5:19273</text>
+  </g>
+  <g>
+  <line class="wire" x1="570.0" y1="350" x2="430.0" y2="350"/>
+  <path class="head-q" d="M422.0 350 l9 -4.5 v9 z"/>
+  <text class="h mono" x="496.0" y="328" text-anchor="middle">src 192.0.2.20:443</text>
+  <text class="h mono" x="496.0" y="341" text-anchor="middle">dst 203.0.113.5:19273</text>
+  <line class="wire-a" x1="298.0" y1="350" x2="158.0" y2="350"/>
+  <path class="head" d="M150.0 350 l9 -4.5 v9 z"/>
+  <text class="h mono" x="224.0" y="328" text-anchor="middle">src 192.0.2.20:443</text>
+  <text class="h-a mono" x="224.0" y="341" text-anchor="middle">dst 10.10.10.14:15401</text>
+  </g>
+  <g>
+  <line class="wire" x1="570.0" y1="424" x2="444.0" y2="424"/>
+  <path class="head-q" d="M436.0 424 l9 -4.5 v9 z"/>
+    <path class="x-mark" d="M420 418 l12 12 m0 -12 l-12 12"/>
+    <text class="h-q mono" x="506.0" y="415" text-anchor="middle">dst 203.0.113.5:44321</text>
+    <text class="h-q" x="506.0" y="442" text-anchor="middle">no entry: nothing to translate it to</text>
+  </g>
+  <g>
+    <text class="read" x="40" y="476"><tspan class="read-a">Blocked by a missing entry, not by a rule. </tspan>Anything WS-014 starts outbound</text>
+    <text class="read" x="40" y="496">creates its own entry, and its own way back in. NAT is not a firewall.</text>
+  </g>
+  <text id="nt-i-idle" class="idle" x="360" y="622" text-anchor="middle">Hover a device or the table, or Tab to it, to see what it rewrites and what it sees.</text>
+  <g id="nt-i-cards">
+    <g id="nt-i-detail-ws" class="detail-card">
+      <rect class="card" x="40.5" y="530.5" width="639" height="175" rx="8"/>
+      <path class="notch" d="M89 531.5 L98 521.5 L107 531.5 Z"/>
+      <path class="card" d="M89 530.5 L98 521.5 L107 530.5" fill="none"/>
+      <text class="c-t" x="62" y="562">WS-014</text>
+      <text class="c-m mono" x="658" y="562" text-anchor="end">10.10.10.14 · inside</text>
+      <line class="rule-l" x1="62" y1="578.5" x2="658" y2="578.5"/>
+      <text class="k" x="62" y="606">sends from</text>
+      <text class="v mono" x="190" y="606">10.10.10.14:15401</text>
+      <text class="g" x="390" y="606">an ephemeral source port</text>
+      <text class="k" x="62" y="631">never sees</text>
+      <text class="v mono" x="190" y="631">203.0.113.5:19273</text>
+      <text class="g" x="390" y="631">the rewrite is invisible to it</text>
+      <text class="k" x="62" y="656">outbound</text>
+      <text class="v mono" x="190" y="656">unrestricted</text>
+      <text class="g-hl" x="390" y="656">each flow opens its own way back</text>
+    </g>
+    <g id="nt-i-detail-nat" class="detail-card">
+      <rect class="card" x="40.5" y="530.5" width="639" height="175" rx="8"/>
+      <path class="notch" d="M351 531.5 L360 521.5 L369 531.5 Z"/>
+      <path class="card" d="M351 530.5 L360 521.5 L369 530.5" fill="none"/>
+      <text class="c-t" x="62" y="562">NAT router</text>
+      <text class="c-m mono" x="658" y="562" text-anchor="end">PAT · masquerade</text>
+      <line class="rule-l" x1="62" y1="578.5" x2="658" y2="578.5"/>
+      <text class="k" x="62" y="606">rewrites</text>
+      <text class="v mono" x="190" y="606">source, outbound</text>
+      <text class="g-hl" x="390" y="606">10.10.10.14:15401 → 203.0.113.5:19273</text>
+      <text class="k" x="62" y="631">remembers</text>
+      <text class="v mono" x="190" y="631">the pair</text>
+      <text class="g" x="390" y="631">conntrack: original and reply tuple</text>
+      <text class="k" x="62" y="656">reverses</text>
+      <text class="v mono" x="190" y="656">destination, inbound</text>
+      <text class="g-hl" x="390" y="656">only if an entry matches</text>
+      <text class="k" x="62" y="681">logs</text>
+      <text class="v mono" x="190" y="681">must, for attribution</text>
+      <text class="g" x="390" y="681">or the public address names no one</text>
+    </g>
+    <g id="nt-i-detail-srv" class="detail-card">
+      <rect class="card" x="40.5" y="530.5" width="639" height="175" rx="8"/>
+      <path class="notch" d="M613 531.5 L622 521.5 L631 531.5 Z"/>
+      <path class="card" d="M613 530.5 L622 521.5 L631 530.5" fill="none"/>
+      <text class="c-t" x="62" y="562">server</text>
+      <text class="c-m mono" x="658" y="562" text-anchor="end">192.0.2.20:443</text>
+      <line class="rule-l" x1="62" y1="578.5" x2="658" y2="578.5"/>
+      <text class="k" x="62" y="606">sees</text>
+      <text class="v mono" x="190" y="606">203.0.113.5:19273</text>
+      <text class="g-hl" x="390" y="606">never the inside address</text>
+      <text class="k" x="62" y="631">so</text>
+      <text class="v mono" x="190" y="631">one address</text>
+      <text class="g" x="390" y="631">for everything behind the router</text>
+      <text class="k" x="62" y="656">attribution</text>
+      <text class="v mono" x="190" y="656">needs the NAT log</text>
+      <text class="g-hl" x="390" y="656">timestamp, public and inside tuples</text>
+    </g>
+    <g id="nt-i-detail-table" class="detail-card">
+      <rect class="card" x="40.5" y="530.5" width="639" height="175" rx="8"/>
+      <path class="notch" d="M351 531.5 L360 521.5 L369 531.5 Z"/>
+      <path class="card" d="M351 530.5 L360 521.5 L369 530.5" fill="none"/>
+      <text class="c-t" x="62" y="562">translation table</text>
+      <text class="c-m mono" x="658" y="562" text-anchor="end">created by traffic</text>
+      <line class="rule-l" x1="62" y1="578.5" x2="658" y2="578.5"/>
+      <text class="k" x="62" y="606">entry</text>
+      <text class="v mono" x="190" y="606">10.10.10.14:15401 ↔ 203.0.113.5:19273</text>
+      <text class="k" x="62" y="631">lifetime</text>
+      <text class="v mono" x="190" y="631">until the flow ends</text>
+      <text class="g" x="390" y="631">then it expires</text>
+      <text class="k" x="62" y="656">capacity</text>
+      <text class="v mono" x="190" y="656">finite</text>
+      <text class="g-hl" x="390" y="656">count = max drops new flows</text>
+    </g>
+  </g>
+</svg>

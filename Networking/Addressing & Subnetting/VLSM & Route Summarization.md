@@ -6,6 +6,7 @@ tags:
   - cyber/networking/addressing
   - type/technique
   - difficulty/medium
+visual-verified: 2026-09-27
 Domain:
   - "[[Addressing & Subnetting]]"
 Color: "#42D4F4"
@@ -82,20 +83,9 @@ Remaining space begins at `10.10.42.160`.
 
 `10.10.42.164` through `10.10.43.255` remains free for growth — 348 addresses held in reserve, contiguous and therefore still summarizable.
 
-```mermaid
-flowchart TB
-    P["10.10.40.0/22 — 1024 addresses"]
-    P --> S["Staff /23 — 512<br/>10.10.40.0 – 10.10.41.255"]
-    P --> R["remainder<br/>10.10.42.0 – 10.10.43.255"]
-    R --> SV["Servers /25 — 128<br/>10.10.42.0 – 10.10.42.127"]
-    R --> R2["remainder<br/>10.10.42.128 – 10.10.43.255"]
-    R2 --> M["Management /27 — 32<br/>10.10.42.128 – 10.10.42.159"]
-    R2 --> R3["remainder<br/>10.10.42.160 – 10.10.43.255"]
-    R3 --> L["P2P link /30 — 4<br/>10.10.42.160 – 10.10.42.163"]
-    R3 --> F["free — 348 addresses<br/>10.10.42.164 – 10.10.43.255"]
-```
+![[vlsm-allocation.svg|The parent block 10.10.40.0/22 drawn to scale, with a zoom on 10.10.42.0/24. Staff takes 10.10.40.0/23, the first 512 addresses. Servers takes 10.10.42.0/25, Management 10.10.42.128/27, and the point-to-point link 10.10.42.160/30. Each block starts on a multiple of its own size. The remaining 348 addresses, 10.10.42.164 to 10.10.43.255, stay contiguous and free.]]
 
-Read the diagram as repeated halving, and note that the remainders are labelled by range rather than by prefix. That is deliberate: only the first of them happens to be a single clean block (`10.10.42.0/23`). After the servers are allocated, what is left is `10.10.42.128/25` **plus** the whole of `10.10.43.0/24` — two prefixes, not one. Remaining space in a VLSM design is a range that may need several prefixes to express, and writing it as a single prefix is how people convince themselves they have less room than they do. Each allocation still consumes an aligned block and leaves an aligned remainder, which is what keeps the free space usable. Allocating out of order — taking the `/30` from the middle of the range first — would leave two smaller fragments where the `/23` needed to fit, and the design would fail with plenty of "free" addresses available.
+Read it as repeated halving, and read the free space as a range rather than a prefix. After the Staff block the remainder happens to be a single clean block (`10.10.42.0/23`). After the servers, what is left is `10.10.42.128/25` **plus** the whole of `10.10.43.0/24` — two prefixes, not one — and the final 348 addresses take five (`/30`, `/29`, `/28`, `/26` and `/24`) to write down. Remaining space in a VLSM design is a range that may need several prefixes to express, and writing it as a single prefix is how people convince themselves they have less room than they do. Each allocation still consumes an aligned block and leaves an aligned remainder, which is what keeps the free space usable. Allocating out of order — taking the `/30` from the middle of the range first — would leave two smaller fragments where the `/23` needed to fit, and the design would fail with plenty of "free" addresses available.
 
 Verify each block:
 
@@ -206,7 +196,7 @@ The routing behaviour above transfers directly into two security problems.
 
 **Specific routes override broad intent.** Because longest match always wins, an attacker or a misconfiguration that inserts a more specific prefix silently captures traffic for that destination. Nothing breaks, users notice nothing, and the traffic simply travels through somewhere it should not. Detection requires monitoring for unexpected specific prefixes and for changes in path, not merely for reachability — everything still "works" during such an event. On the public Internet the same mechanism is BGP hijacking, mitigated by origin validation such as RPKI; internally the equivalent control is authenticating routing protocol updates and filtering which prefixes a neighbour may announce.
 
-**Summarization applied to policy is a silent privilege grant.** Aggregating *routes* is good engineering. Aggregating *firewall rules* the same way is not. A reviewer who replaces four `/24` permit rules with one `/22` for tidiness has authorized 1,024 addresses instead of 1,016 — and if the four subnets were non-contiguous, far more. Address ranges in rules must be expanded to their literal extent during review, because the notation hides the difference between what was intended and what was granted.
+**Summarization applied to policy is a silent privilege grant.** Aggregating *routes* is good engineering. Aggregating *firewall rules* the same way is not. A reviewer who replaces four `/24` permit rules with one `/22` for tidiness has changed nothing only if the four were exactly the four inside that `/22`. If one of them was `10.10.44.0/24` rather than `10.10.43.0/24`, the `/22` quietly grants a `/24` nobody asked for and drops the one that was; if the four were scattered, the smallest prefix that covers them all can be far larger than the four together. Address ranges in rules must be expanded to their literal extent during review, because the notation hides the difference between what was intended and what was granted.
 
 **Reserved space is not unused space.** The contiguous remainder left by good VLSM design is often absent from rules, monitoring, and asset inventories. When it is later allocated, hosts appear in a range no control anticipated. Reserved blocks should be explicitly denied and monitored until they are formally assigned.
 

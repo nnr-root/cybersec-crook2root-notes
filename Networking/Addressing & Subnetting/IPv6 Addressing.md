@@ -6,6 +6,9 @@ tags:
   - cyber/networking/addressing
   - type/concept
   - difficulty/medium
+thread-exempt:
+  - "5e:ff:fe:00:53:0e: the EUI-64 form of WS-014's MAC (02:00:5e:ff:fe:00:53:0e), derived in the note — the derivation is the lesson"
+visual-verified: 2026-09-27
 Domain:
   - "[[Addressing & Subnetting]]"
 Color: "#42D4F4"
@@ -127,6 +130,8 @@ Every line then carries a finding:
 - **`200:5eff:fe00:530e`** — the `ff:fe` in the middle marks a EUI-64 identifier derived from the hardware address. Work it backwards and the MAC falls out: split the interface identifier into bytes, drop the `ff:fe` inserted in the middle, and invert the second-lowest bit of the first byte, which is the universal/local flag that IPv6 flips on the way in. `02:00:5e:ff:fe:00:53:0e` becomes `00:00:5e:00:53:0e`, which is `WS-014`. That is the whole problem with EUI-64: the address carries the network card's identity, so a host is trackable across every network it joins, and one line of arithmetic recovers the hardware address from a packet capture. It is why privacy extensions exist, and seeing this pattern on a modern client means they are switched off.
 - **`default via fe80::1 ... proto ra`** — the default gateway is a *link-local* address learned from a Router Advertisement. `proto ra` names the source of the route, and `expires` shows it must be refreshed. If a rogue advertisement wins, this line is where it appears.
 - **`router REACHABLE`** — the neighbour entry confirms the device identified itself as a router.
+
+![[eui64-derivation.svg|WS-014's MAC, 00:00:5e:00:53:0e, split into two halves. ff:fe is inserted between them, making eight bytes. The universal/local bit of the first byte is inverted, so 00 becomes 02. The result, 0200:5eff:fe00:530e, joined to the advertised prefix 2001:db8:acad:10::/64, is 2001:db8:acad:10:200:5eff:fe00:530e — the stable address above. Run the three steps backwards and the MAC comes out again.]]
 
 Test reachability, noting that link-local addresses require a zone index because the same address can exist on multiple interfaces:
 

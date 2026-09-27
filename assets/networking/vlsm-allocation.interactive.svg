@@ -1,0 +1,254 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 602" width="720" height="602"
+     role="group" aria-labelledby="vl-i-title vl-i-desc" data-c2r-asset="vlsm-allocation">
+  <title id="vl-i-title">VLSM, largest first: 10.10.40.0/22 carved into /23, /25, /27 and /30, to scale</title>
+  <desc id="vl-i-desc">The parent block 10.10.40.0/22, 1,024 addresses, drawn to scale, with a zoom on 10.10.42.0/24. Staff, 500 hosts, takes 10.10.40.0/23, the first 512 addresses. Servers, 100 hosts, takes 10.10.42.0/25, 128. Management, 25 hosts, takes 10.10.42.128/27, 32. The point-to-point link, 2 hosts, takes 10.10.42.160/30, 4. Each block starts on a multiple of its own size. The remaining 348 addresses, 10.10.42.164 to 10.10.43.255, stay contiguous and free for growth.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .node        { cursor: pointer; outline: none; transition: opacity 160ms ease; }
+    .node .hl    { transition: stroke 160ms ease, fill-opacity 160ms ease; }
+    .detail-card { opacity: 0; pointer-events: none; transition: opacity 160ms ease; }
+    .card   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-accent, #E8B04C); stroke-opacity: 0.45; stroke-width: 1; }
+    .notch  { fill: var(--c2r-surface, #1B2026); }
+    .k      { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; }
+    .v      { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; }
+    .g      { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .g-hl   { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 500; }
+    .c-t    { fill: var(--c2r-text, #E6E8EE); font-size: 14px; font-weight: 600; }
+    .c-m    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .rule-l { stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .idle   { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; }
+    @media (prefers-reduced-motion: reduce) { .node, .node .hl, .detail-card { transition: none; } }
+    .blk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .blk-n   { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.14; stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; }
+    .free    { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 4 3; }
+    .frame   { fill: none; stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .zoomln  { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.6; stroke-width: 1; stroke-dasharray: 2 3; fill: none; }
+    .b-n     { fill: var(--c2r-text, #E6E8EE); font-size: 12px; font-weight: 600; }
+    .b-q     { fill: var(--c2r-text-soft, #C9CED6); font-size: 11px; }
+    .b-f     { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .ed      { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .ed-a    { fill: var(--c2r-accent, #E8B04C); font-size: 10.5px; font-weight: 600; }
+    .cap     { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .read    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .read-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+    .node:hover .hl,
+    svg:not(:has(.node:hover)) .node:focus .hl,
+    svg[data-active="staff"] #vl-i-node-staff .hl,
+    svg[data-active="servers"] #vl-i-node-servers .hl,
+    svg[data-active="mgmt"] #vl-i-node-mgmt .hl,
+    svg[data-active="p2p"] #vl-i-node-p2p .hl,
+    svg[data-active="free"] #vl-i-node-free .hl { stroke: var(--c2r-accent, #E8B04C); }
+    svg:has(.node:hover) .node:not(:hover),
+    svg:not(:has(.node:hover)):has(.node:focus) .node:not(:focus),
+    svg[data-active] .node { opacity: 0.55; }
+    svg[data-active="staff"] #vl-i-node-staff, svg[data-active="servers"] #vl-i-node-servers, svg[data-active="mgmt"] #vl-i-node-mgmt, svg[data-active="p2p"] #vl-i-node-p2p, svg[data-active="free"] #vl-i-node-free { opacity: 1; }
+    svg:has(#vl-i-node-staff:hover) #vl-i-detail-staff,
+    svg:not(:has(.node:hover)):has(#vl-i-node-staff:focus) #vl-i-detail-staff,
+    svg[data-active="staff"] #vl-i-detail-staff,
+    svg:has(#vl-i-node-servers:hover) #vl-i-detail-servers,
+    svg:not(:has(.node:hover)):has(#vl-i-node-servers:focus) #vl-i-detail-servers,
+    svg[data-active="servers"] #vl-i-detail-servers,
+    svg:has(#vl-i-node-mgmt:hover) #vl-i-detail-mgmt,
+    svg:not(:has(.node:hover)):has(#vl-i-node-mgmt:focus) #vl-i-detail-mgmt,
+    svg[data-active="mgmt"] #vl-i-detail-mgmt,
+    svg:has(#vl-i-node-p2p:hover) #vl-i-detail-p2p,
+    svg:not(:has(.node:hover)):has(#vl-i-node-p2p:focus) #vl-i-detail-p2p,
+    svg[data-active="p2p"] #vl-i-detail-p2p,
+    svg:has(#vl-i-node-free:hover) #vl-i-detail-free,
+    svg:not(:has(.node:hover)):has(#vl-i-node-free:focus) #vl-i-detail-free,
+    svg[data-active="free"] #vl-i-detail-free { opacity: 1; }
+    #vl-i-idle { transition: opacity 160ms ease; }
+    svg:has(.node:hover) #vl-i-idle, svg:has(.node:focus) #vl-i-idle, svg[data-active] #vl-i-idle { opacity: 0; }
+    
+  ]]></style>
+  <rect class="bg" width="720" height="602" rx="8"/>
+  <text class="title" x="40" y="42">VLSM, largest first <tspan class="sub" dx="8">one /22, four needs, every block aligned to its own size</tspan></text>
+  <text class="cap" x="40" y="100">10.10.40.0/22 · 1,024 addresses · to scale</text>
+  <rect class="frame" x="40.5" y="112.5" width="639" height="39" rx="3"/>
+  <text class="cap" x="40" y="250">zoom: 10.10.42.0/24 · 256 addresses</text>
+  <rect class="frame" x="40.5" y="262.5" width="639" height="39" rx="3"/>
+  <path class="zoomln" d="M360.0 176 L40 236 M520.0 176 L680 236"/>
+  <text class="ed mono" x="40" y="168" text-anchor="start">10.10.40.0</text>
+  <text class="ed mono" x="360" y="168" text-anchor="middle">10.10.42.0</text>
+  <text class="ed mono" x="520" y="168" text-anchor="middle">10.10.43.0</text>
+  <text class="ed mono" x="680" y="168" text-anchor="end">10.10.44.0</text>
+  <g>
+    <g id="vl-i-node-staff" class="node" tabindex="0" aria-label="Staff · needs 500, 10.10.40.0/23" aria-describedby="vl-i-detail-staff">
+  <rect class="blk-n hl" x="40.50" y="112.5" width="319.00" height="39" rx="3"/>
+  <text class="b-n" x="200.0" y="131.0" text-anchor="middle">Staff</text>
+  <text class="b-q mono" x="200.0" y="145.0" text-anchor="middle">/23 · 512</text>
+    </g>
+  </g>
+  <g>
+    <g id="vl-i-node-servers" class="node" tabindex="0" aria-label="Servers · needs 100, 10.10.42.0/25" aria-describedby="vl-i-detail-servers">
+  <rect class="blk-n hl" x="360.50" y="112.5" width="79.00" height="39" rx="3"/>
+  <text class="b-n" x="400.0" y="131.0" text-anchor="middle">Servers</text>
+  <text class="b-q mono" x="400.0" y="145.0" text-anchor="middle">/25 · 128</text>
+  <rect class="blk-n hl" x="40.50" y="262.5" width="319.00" height="39" rx="3"/>
+  <text class="b-n" x="200.0" y="281.0" text-anchor="middle">Servers</text>
+  <text class="b-q mono" x="200.0" y="295.0" text-anchor="middle">/25 · 128</text>
+    </g>
+  </g>
+  <g>
+    <g id="vl-i-node-mgmt" class="node" tabindex="0" aria-label="Management · needs 25, 10.10.42.128/27" aria-describedby="vl-i-detail-mgmt">
+  <rect class="blk-n hl" x="440.50" y="112.5" width="19.00" height="39" rx="3"/>
+  <rect class="blk-n hl" x="360.50" y="262.5" width="79.00" height="39" rx="3"/>
+  <text class="b-n" x="400.0" y="281.0" text-anchor="middle">Mgmt</text>
+  <text class="b-q mono" x="400.0" y="295.0" text-anchor="middle">/27 · 32</text>
+      <text class="ed-a mono" x="360.0" y="318" text-anchor="middle">.128</text>
+    </g>
+  </g>
+  <g>
+    <g id="vl-i-node-p2p" class="node" tabindex="0" aria-label="P2P link · needs 2, 10.10.42.160/30" aria-describedby="vl-i-detail-p2p">
+  <rect class="blk-n hl" x="460.50" y="112.5" width="1.50" height="39" rx="3"/>
+  <rect class="blk-n hl" x="440.50" y="262.5" width="9.00" height="39" rx="3"/>
+      <text class="ed-a mono" x="440.0" y="318" text-anchor="middle">.160</text>
+    </g>
+  </g>
+  <g>
+    <g id="vl-i-node-free" class="node" tabindex="0" aria-label="Free for growth, 348 addresses" aria-describedby="vl-i-detail-free">
+      <rect class="free hl" x="463.0" y="112.5" width="216.5" height="39" rx="3"/>
+      <text class="b-f" x="571.2" y="136.0" text-anchor="middle">free · 348</text>
+      <rect class="free" x="450.5" y="262.5" width="229.0" height="39" rx="3"/>
+      <text class="b-f" x="565.0" y="286.0" text-anchor="middle">free → continues through 10.10.43.255</text>
+    </g>
+  </g>
+  <text class="ed mono" x="40" y="318" text-anchor="start">.0</text>
+  <text class="ed mono" x="680" y="318" text-anchor="end">.255</text>
+  <g>
+    <text class="read" x="40" y="352"><tspan class="read-a">Each block starts on a multiple of its own size, </tspan>so the 348 addresses left over</text>
+    <text class="read" x="40" y="372">stay in one contiguous run — 10.10.42.164 to 10.10.43.255 — still summarizable into the /22.</text>
+  </g>
+  <text id="vl-i-idle" class="idle" x="360" y="498" text-anchor="middle">Hover a block, or Tab to it, to read its range and why it is that size.</text>
+  <g id="vl-i-cards">
+    <g id="vl-i-detail-staff" class="detail-card">
+      <rect class="card" x="40.5" y="406.5" width="639" height="175" rx="8"/>
+      <path class="notch" d="M191 407.5 L200 397.5 L209 407.5 Z"/>
+      <path class="card" d="M191 406.5 L200 397.5 L209 406.5" fill="none"/>
+      <text class="c-t" x="62" y="438">Staff · needs 500</text>
+      <text class="c-m mono" x="658" y="438" text-anchor="end">10.10.40.0/23</text>
+      <line class="rule-l" x1="62" y1="454.5" x2="658" y2="454.5"/>
+      <text class="k" x="62" y="482">block</text>
+      <text class="v mono" x="190" y="482">512 addresses</text>
+      <text class="g" x="390" y="482">/23: 9 host bits</text>
+      <text class="k" x="62" y="507">usable</text>
+      <text class="v mono" x="190" y="507">510 hosts</text>
+      <text class="g-hl" x="390" y="507">for 500 needed</text>
+      <text class="k" x="62" y="532">range</text>
+      <text class="v mono" x="190" y="532">.40.1 – .41.254</text>
+      <text class="g" x="390" y="532">broadcast 10.10.41.255</text>
+      <text class="k" x="62" y="557">aligned</text>
+      <text class="v mono" x="190" y="557">on a multiple of 512</text>
+      <text class="g" x="390" y="557">what keeps the remainder usable</text>
+    </g>
+    <g id="vl-i-detail-servers" class="detail-card">
+      <rect class="card" x="40.5" y="406.5" width="639" height="175" rx="8"/>
+      <path class="notch" d="M391 407.5 L400 397.5 L409 407.5 Z"/>
+      <path class="card" d="M391 406.5 L400 397.5 L409 406.5" fill="none"/>
+      <text class="c-t" x="62" y="438">Servers · needs 100</text>
+      <text class="c-m mono" x="658" y="438" text-anchor="end">10.10.42.0/25</text>
+      <line class="rule-l" x1="62" y1="454.5" x2="658" y2="454.5"/>
+      <text class="k" x="62" y="482">block</text>
+      <text class="v mono" x="190" y="482">128 addresses</text>
+      <text class="g" x="390" y="482">/25: 7 host bits</text>
+      <text class="k" x="62" y="507">usable</text>
+      <text class="v mono" x="190" y="507">126 hosts</text>
+      <text class="g-hl" x="390" y="507">for 100 needed</text>
+      <text class="k" x="62" y="532">range</text>
+      <text class="v mono" x="190" y="532">.42.1 – .42.126</text>
+      <text class="g" x="390" y="532">broadcast 10.10.42.127</text>
+      <text class="k" x="62" y="557">aligned</text>
+      <text class="v mono" x="190" y="557">on a multiple of 128</text>
+      <text class="g" x="390" y="557">what keeps the remainder usable</text>
+    </g>
+    <g id="vl-i-detail-mgmt" class="detail-card">
+      <rect class="card" x="40.5" y="406.5" width="639" height="175" rx="8"/>
+      <path class="notch" d="M441 407.5 L450 397.5 L459 407.5 Z"/>
+      <path class="card" d="M441 406.5 L450 397.5 L459 406.5" fill="none"/>
+      <text class="c-t" x="62" y="438">Management · needs 25</text>
+      <text class="c-m mono" x="658" y="438" text-anchor="end">10.10.42.128/27</text>
+      <line class="rule-l" x1="62" y1="454.5" x2="658" y2="454.5"/>
+      <text class="k" x="62" y="482">block</text>
+      <text class="v mono" x="190" y="482">32 addresses</text>
+      <text class="g" x="390" y="482">/27: 5 host bits</text>
+      <text class="k" x="62" y="507">usable</text>
+      <text class="v mono" x="190" y="507">30 hosts</text>
+      <text class="g-hl" x="390" y="507">for 25 needed</text>
+      <text class="k" x="62" y="532">range</text>
+      <text class="v mono" x="190" y="532">.42.129 – .42.158</text>
+      <text class="g" x="390" y="532">broadcast 10.10.42.159</text>
+      <text class="k" x="62" y="557">aligned</text>
+      <text class="v mono" x="190" y="557">on a multiple of 32</text>
+      <text class="g" x="390" y="557">what keeps the remainder usable</text>
+    </g>
+    <g id="vl-i-detail-p2p" class="detail-card">
+      <rect class="card" x="40.5" y="406.5" width="639" height="175" rx="8"/>
+      <path class="notch" d="M452.25 407.5 L461.25 397.5 L470.25 407.5 Z"/>
+      <path class="card" d="M452.25 406.5 L461.25 397.5 L470.25 406.5" fill="none"/>
+      <text class="c-t" x="62" y="438">P2P link · needs 2</text>
+      <text class="c-m mono" x="658" y="438" text-anchor="end">10.10.42.160/30</text>
+      <line class="rule-l" x1="62" y1="454.5" x2="658" y2="454.5"/>
+      <text class="k" x="62" y="482">block</text>
+      <text class="v mono" x="190" y="482">4 addresses</text>
+      <text class="g" x="390" y="482">/30: 2 host bits</text>
+      <text class="k" x="62" y="507">usable</text>
+      <text class="v mono" x="190" y="507">2 hosts</text>
+      <text class="g-hl" x="390" y="507">for 2 needed</text>
+      <text class="k" x="62" y="532">range</text>
+      <text class="v mono" x="190" y="532">.42.161 – .42.162</text>
+      <text class="g" x="390" y="532">broadcast 10.10.42.163</text>
+      <text class="k" x="62" y="557">aligned</text>
+      <text class="v mono" x="190" y="557">on a multiple of 4</text>
+      <text class="g" x="390" y="557">what keeps the remainder usable</text>
+    </g>
+    <g id="vl-i-detail-free" class="detail-card">
+      <rect class="card" x="40.5" y="406.5" width="639" height="175" rx="8"/>
+      <path class="notch" d="M562.25 407.5 L571.25 397.5 L580.25 407.5 Z"/>
+      <path class="card" d="M562.25 406.5 L571.25 397.5 L580.25 406.5" fill="none"/>
+      <text class="c-t" x="62" y="438">Free for growth</text>
+      <text class="c-m mono" x="658" y="438" text-anchor="end">348 addresses</text>
+      <line class="rule-l" x1="62" y1="454.5" x2="658" y2="454.5"/>
+      <text class="k" x="62" y="482">range</text>
+      <text class="v mono" x="190" y="482">10.10.42.164 – 10.10.43.255</text>
+      <text class="g-hl" x="390" y="482">one contiguous run</text>
+      <text class="k" x="62" y="507">as prefixes</text>
+      <text class="v mono" x="190" y="507">/30 /29 /28 /26 /24</text>
+      <text class="g" x="390" y="507">5 prefixes to write it down</text>
+      <text class="k" x="62" y="532">security</text>
+      <text class="v mono" x="190" y="532">deny and monitor it</text>
+      <text class="g-hl" x="390" y="532">until it is formally assigned</text>
+    </g>
+  </g>
+</svg>

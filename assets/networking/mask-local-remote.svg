@@ -1,0 +1,238 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 380" width="720" height="380"
+     role="img" aria-labelledby="mlr-s-title mlr-s-desc" data-c2r-asset="mask-local-remote">
+  <title id="mlr-s-title">Local or remote: how the mask decides, and what a /16 in place of a /24 changes</title>
+  <desc id="mlr-s-desc">WS-014, 10.10.10.14, compared bit by bit with three destinations. Under the correct /24 mask the first 24 bits must match for a destination to be local. WS-030, 10.10.10.30, differs only in the last octet: local under /24 and under /16. FS01, 10.10.20.20, differs from WS-014 in bits of the third octet: remote under /24, so it goes via the gateway, but under a /16 mask those bits are no longer compared, so WS-014 treats it as a neighbour, asks for it on the segment, and gets FAILED. track, 203.0.113.20, differs in the first octet: remote under either mask. Only FS01's answer changes.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .net     { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .b16     { stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; stroke-dasharray: 3 3; }
+    .b24     { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; }
+    .bit     { fill: var(--c2r-text-soft, #C9CED6); font-size: 11px; }
+    .bit-h   { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .bit-d   { fill: var(--c2r-accent, #E8B04C); font-size: 11px; font-weight: 600; }
+    .dcell   { fill: none; stroke: var(--c2r-accent, #E8B04C); stroke-width: 1; }
+    .row     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .row-me  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .n       { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 600; }
+    .ip      { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .col-h   { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .col-ha  { fill: var(--c2r-accent, #E8B04C); font-size: 11px; font-weight: 600; }
+    .v       { fill: var(--c2r-text-soft, #C9CED6); font-size: 11px; }
+    .v-bad   { fill: var(--c2r-accent, #E8B04C); font-size: 11px; font-weight: 600; }
+    .read    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .read-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+  ]]></style>
+  <rect class="bg" width="720" height="380" rx="8"/>
+  <text class="title" x="40" y="42">Local or remote? <tspan class="sub" dx="8">the mask sets how many bits must match</tspan></text>
+  <rect class="net" x="196" y="120" width="264" height="180" rx="4"/>
+  <line class="b24" x1="460.0" y1="98" x2="460.0" y2="304"/>
+  <line class="b16" x1="372.0" y1="80" x2="372.0" y2="304"/>
+  <text class="col-ha" x="466.0" y="108">/24 · the real mask</text>
+  <text class="col-h" x="378.0" y="90">/16 · the typo</text>
+  <text class="col-ha" x="604" y="90" text-anchor="middle">/24</text>
+  <text class="col-h" x="654" y="90" text-anchor="middle">/16</text>
+  <g id="mlr-s-row-me">
+    <rect class="row-me hl" x="40.5" y="124.5" width="639" height="35" rx="6"/>
+    <text class="n" x="52" y="141">WS-014</text>
+    <text class="ip mono" x="52" y="156">10.10.10.14</text>
+    <text class="bit mono" x="205.0" y="145" text-anchor="middle">0</text>
+    <text class="bit mono" x="215.0" y="145" text-anchor="middle">0</text>
+    <text class="bit mono" x="225.0" y="145" text-anchor="middle">0</text>
+    <text class="bit mono" x="235.0" y="145" text-anchor="middle">0</text>
+    <text class="bit mono" x="245.0" y="145" text-anchor="middle">1</text>
+    <text class="bit mono" x="255.0" y="145" text-anchor="middle">0</text>
+    <text class="bit mono" x="265.0" y="145" text-anchor="middle">1</text>
+    <text class="bit mono" x="275.0" y="145" text-anchor="middle">0</text>
+    <text class="bit mono" x="293.0" y="145" text-anchor="middle">0</text>
+    <text class="bit mono" x="303.0" y="145" text-anchor="middle">0</text>
+    <text class="bit mono" x="313.0" y="145" text-anchor="middle">0</text>
+    <text class="bit mono" x="323.0" y="145" text-anchor="middle">0</text>
+    <text class="bit mono" x="333.0" y="145" text-anchor="middle">1</text>
+    <text class="bit mono" x="343.0" y="145" text-anchor="middle">0</text>
+    <text class="bit mono" x="353.0" y="145" text-anchor="middle">1</text>
+    <text class="bit mono" x="363.0" y="145" text-anchor="middle">0</text>
+    <text class="bit mono" x="381.0" y="145" text-anchor="middle">0</text>
+    <text class="bit mono" x="391.0" y="145" text-anchor="middle">0</text>
+    <text class="bit mono" x="401.0" y="145" text-anchor="middle">0</text>
+    <text class="bit mono" x="411.0" y="145" text-anchor="middle">0</text>
+    <text class="bit mono" x="421.0" y="145" text-anchor="middle">1</text>
+    <text class="bit mono" x="431.0" y="145" text-anchor="middle">0</text>
+    <text class="bit mono" x="441.0" y="145" text-anchor="middle">1</text>
+    <text class="bit mono" x="451.0" y="145" text-anchor="middle">0</text>
+    <text class="bit-h mono" x="469.0" y="145" text-anchor="middle">0</text>
+    <text class="bit-h mono" x="479.0" y="145" text-anchor="middle">0</text>
+    <text class="bit-h mono" x="489.0" y="145" text-anchor="middle">0</text>
+    <text class="bit-h mono" x="499.0" y="145" text-anchor="middle">0</text>
+    <text class="bit-h mono" x="509.0" y="145" text-anchor="middle">1</text>
+    <text class="bit-h mono" x="519.0" y="145" text-anchor="middle">1</text>
+    <text class="bit-h mono" x="529.0" y="145" text-anchor="middle">1</text>
+    <text class="bit-h mono" x="539.0" y="145" text-anchor="middle">0</text>
+    <text class="v" x="629.0" y="145" text-anchor="middle">the source</text>
+  </g>
+  <g id="mlr-s-row-ws030">
+    <rect class="row hl" x="40.5" y="168.5" width="639" height="35" rx="6"/>
+    <text class="n" x="52" y="185">WS-030</text>
+    <text class="ip mono" x="52" y="200">10.10.10.30</text>
+    <text class="bit mono" x="205.0" y="189" text-anchor="middle">0</text>
+    <text class="bit mono" x="215.0" y="189" text-anchor="middle">0</text>
+    <text class="bit mono" x="225.0" y="189" text-anchor="middle">0</text>
+    <text class="bit mono" x="235.0" y="189" text-anchor="middle">0</text>
+    <text class="bit mono" x="245.0" y="189" text-anchor="middle">1</text>
+    <text class="bit mono" x="255.0" y="189" text-anchor="middle">0</text>
+    <text class="bit mono" x="265.0" y="189" text-anchor="middle">1</text>
+    <text class="bit mono" x="275.0" y="189" text-anchor="middle">0</text>
+    <text class="bit mono" x="293.0" y="189" text-anchor="middle">0</text>
+    <text class="bit mono" x="303.0" y="189" text-anchor="middle">0</text>
+    <text class="bit mono" x="313.0" y="189" text-anchor="middle">0</text>
+    <text class="bit mono" x="323.0" y="189" text-anchor="middle">0</text>
+    <text class="bit mono" x="333.0" y="189" text-anchor="middle">1</text>
+    <text class="bit mono" x="343.0" y="189" text-anchor="middle">0</text>
+    <text class="bit mono" x="353.0" y="189" text-anchor="middle">1</text>
+    <text class="bit mono" x="363.0" y="189" text-anchor="middle">0</text>
+    <text class="bit mono" x="381.0" y="189" text-anchor="middle">0</text>
+    <text class="bit mono" x="391.0" y="189" text-anchor="middle">0</text>
+    <text class="bit mono" x="401.0" y="189" text-anchor="middle">0</text>
+    <text class="bit mono" x="411.0" y="189" text-anchor="middle">0</text>
+    <text class="bit mono" x="421.0" y="189" text-anchor="middle">1</text>
+    <text class="bit mono" x="431.0" y="189" text-anchor="middle">0</text>
+    <text class="bit mono" x="441.0" y="189" text-anchor="middle">1</text>
+    <text class="bit mono" x="451.0" y="189" text-anchor="middle">0</text>
+    <text class="bit-h mono" x="469.0" y="189" text-anchor="middle">0</text>
+    <text class="bit-h mono" x="479.0" y="189" text-anchor="middle">0</text>
+    <text class="bit-h mono" x="489.0" y="189" text-anchor="middle">0</text>
+    <text class="bit-h mono" x="499.0" y="189" text-anchor="middle">1</text>
+    <text class="bit-h mono" x="509.0" y="189" text-anchor="middle">1</text>
+    <text class="bit-h mono" x="519.0" y="189" text-anchor="middle">1</text>
+    <text class="bit-h mono" x="529.0" y="189" text-anchor="middle">1</text>
+    <text class="bit-h mono" x="539.0" y="189" text-anchor="middle">0</text>
+    <text class="v mono" x="604" y="189" text-anchor="middle">local</text>
+    <text class="v mono" x="654" y="189" text-anchor="middle">local</text>
+  </g>
+  <g id="mlr-s-row-fs01">
+    <rect class="row hl" x="40.5" y="212.5" width="639" height="35" rx="6"/>
+    <text class="n" x="52" y="229">FS01</text>
+    <text class="ip mono" x="52" y="244">10.10.20.20</text>
+    <text class="bit mono" x="205.0" y="233" text-anchor="middle">0</text>
+    <text class="bit mono" x="215.0" y="233" text-anchor="middle">0</text>
+    <text class="bit mono" x="225.0" y="233" text-anchor="middle">0</text>
+    <text class="bit mono" x="235.0" y="233" text-anchor="middle">0</text>
+    <text class="bit mono" x="245.0" y="233" text-anchor="middle">1</text>
+    <text class="bit mono" x="255.0" y="233" text-anchor="middle">0</text>
+    <text class="bit mono" x="265.0" y="233" text-anchor="middle">1</text>
+    <text class="bit mono" x="275.0" y="233" text-anchor="middle">0</text>
+    <text class="bit mono" x="293.0" y="233" text-anchor="middle">0</text>
+    <text class="bit mono" x="303.0" y="233" text-anchor="middle">0</text>
+    <text class="bit mono" x="313.0" y="233" text-anchor="middle">0</text>
+    <text class="bit mono" x="323.0" y="233" text-anchor="middle">0</text>
+    <text class="bit mono" x="333.0" y="233" text-anchor="middle">1</text>
+    <text class="bit mono" x="343.0" y="233" text-anchor="middle">0</text>
+    <text class="bit mono" x="353.0" y="233" text-anchor="middle">1</text>
+    <text class="bit mono" x="363.0" y="233" text-anchor="middle">0</text>
+    <text class="bit mono" x="381.0" y="233" text-anchor="middle">0</text>
+    <text class="bit mono" x="391.0" y="233" text-anchor="middle">0</text>
+    <text class="bit mono" x="401.0" y="233" text-anchor="middle">0</text>
+    <rect class="dcell" x="406.5" y="220.5" width="9" height="17" rx="2"/>
+    <text class="bit-d mono" x="411.0" y="233" text-anchor="middle">1</text>
+    <rect class="dcell" x="416.5" y="220.5" width="9" height="17" rx="2"/>
+    <text class="bit-d mono" x="421.0" y="233" text-anchor="middle">0</text>
+    <rect class="dcell" x="426.5" y="220.5" width="9" height="17" rx="2"/>
+    <text class="bit-d mono" x="431.0" y="233" text-anchor="middle">1</text>
+    <rect class="dcell" x="436.5" y="220.5" width="9" height="17" rx="2"/>
+    <text class="bit-d mono" x="441.0" y="233" text-anchor="middle">0</text>
+    <text class="bit mono" x="451.0" y="233" text-anchor="middle">0</text>
+    <text class="bit-h mono" x="469.0" y="233" text-anchor="middle">0</text>
+    <text class="bit-h mono" x="479.0" y="233" text-anchor="middle">0</text>
+    <text class="bit-h mono" x="489.0" y="233" text-anchor="middle">0</text>
+    <text class="bit-h mono" x="499.0" y="233" text-anchor="middle">1</text>
+    <text class="bit-h mono" x="509.0" y="233" text-anchor="middle">0</text>
+    <text class="bit-h mono" x="519.0" y="233" text-anchor="middle">1</text>
+    <text class="bit-h mono" x="529.0" y="233" text-anchor="middle">0</text>
+    <text class="bit-h mono" x="539.0" y="233" text-anchor="middle">0</text>
+    <text class="v mono" x="604" y="233" text-anchor="middle">via gw</text>
+    <text class="v-bad mono" x="654" y="233" text-anchor="middle">local</text>
+  </g>
+  <g id="mlr-s-row-track">
+    <rect class="row hl" x="40.5" y="256.5" width="639" height="35" rx="6"/>
+    <text class="n" x="52" y="273">track</text>
+    <text class="ip mono" x="52" y="288">203.0.113.20</text>
+    <rect class="dcell" x="200.5" y="264.5" width="9" height="17" rx="2"/>
+    <text class="bit-d mono" x="205.0" y="277" text-anchor="middle">1</text>
+    <rect class="dcell" x="210.5" y="264.5" width="9" height="17" rx="2"/>
+    <text class="bit-d mono" x="215.0" y="277" text-anchor="middle">1</text>
+    <text class="bit mono" x="225.0" y="277" text-anchor="middle">0</text>
+    <text class="bit mono" x="235.0" y="277" text-anchor="middle">0</text>
+    <text class="bit mono" x="245.0" y="277" text-anchor="middle">1</text>
+    <text class="bit mono" x="255.0" y="277" text-anchor="middle">0</text>
+    <text class="bit mono" x="265.0" y="277" text-anchor="middle">1</text>
+    <rect class="dcell" x="270.5" y="264.5" width="9" height="17" rx="2"/>
+    <text class="bit-d mono" x="275.0" y="277" text-anchor="middle">1</text>
+    <text class="bit mono" x="293.0" y="277" text-anchor="middle">0</text>
+    <text class="bit mono" x="303.0" y="277" text-anchor="middle">0</text>
+    <text class="bit mono" x="313.0" y="277" text-anchor="middle">0</text>
+    <text class="bit mono" x="323.0" y="277" text-anchor="middle">0</text>
+    <rect class="dcell" x="328.5" y="264.5" width="9" height="17" rx="2"/>
+    <text class="bit-d mono" x="333.0" y="277" text-anchor="middle">0</text>
+    <text class="bit mono" x="343.0" y="277" text-anchor="middle">0</text>
+    <rect class="dcell" x="348.5" y="264.5" width="9" height="17" rx="2"/>
+    <text class="bit-d mono" x="353.0" y="277" text-anchor="middle">0</text>
+    <text class="bit mono" x="363.0" y="277" text-anchor="middle">0</text>
+    <text class="bit mono" x="381.0" y="277" text-anchor="middle">0</text>
+    <rect class="dcell" x="386.5" y="264.5" width="9" height="17" rx="2"/>
+    <text class="bit-d mono" x="391.0" y="277" text-anchor="middle">1</text>
+    <rect class="dcell" x="396.5" y="264.5" width="9" height="17" rx="2"/>
+    <text class="bit-d mono" x="401.0" y="277" text-anchor="middle">1</text>
+    <rect class="dcell" x="406.5" y="264.5" width="9" height="17" rx="2"/>
+    <text class="bit-d mono" x="411.0" y="277" text-anchor="middle">1</text>
+    <rect class="dcell" x="416.5" y="264.5" width="9" height="17" rx="2"/>
+    <text class="bit-d mono" x="421.0" y="277" text-anchor="middle">0</text>
+    <text class="bit mono" x="431.0" y="277" text-anchor="middle">0</text>
+    <rect class="dcell" x="436.5" y="264.5" width="9" height="17" rx="2"/>
+    <text class="bit-d mono" x="441.0" y="277" text-anchor="middle">0</text>
+    <rect class="dcell" x="446.5" y="264.5" width="9" height="17" rx="2"/>
+    <text class="bit-d mono" x="451.0" y="277" text-anchor="middle">1</text>
+    <text class="bit-h mono" x="469.0" y="277" text-anchor="middle">0</text>
+    <text class="bit-h mono" x="479.0" y="277" text-anchor="middle">0</text>
+    <text class="bit-h mono" x="489.0" y="277" text-anchor="middle">0</text>
+    <text class="bit-h mono" x="499.0" y="277" text-anchor="middle">1</text>
+    <text class="bit-h mono" x="509.0" y="277" text-anchor="middle">0</text>
+    <text class="bit-h mono" x="519.0" y="277" text-anchor="middle">1</text>
+    <text class="bit-h mono" x="529.0" y="277" text-anchor="middle">0</text>
+    <text class="bit-h mono" x="539.0" y="277" text-anchor="middle">0</text>
+    <text class="v mono" x="604" y="277" text-anchor="middle">via gw</text>
+    <text class="v mono" x="654" y="277" text-anchor="middle">via gw</text>
+  </g>
+  <text class="read" x="40" y="334"><tspan class="read-a">Only FS01 changes its answer. </tspan>Its differing bits sit between bit 16 and bit 24,</text>
+  <text class="read" x="40" y="354">the slice a /16 stops comparing — so WS-014 asks the segment for a host that is not on it.</text>
+</svg>

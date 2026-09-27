@@ -1,0 +1,248 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 578" width="720" height="578"
+     role="group" aria-labelledby="eui-i-title eui-i-desc" data-c2r-asset="eui64-derivation">
+  <title id="eui-i-title">Modified EUI-64: from WS-014's MAC to its IPv6 address, and back again</title>
+  <desc id="eui-i-desc">WS-014's MAC address, 00:00:5e:00:53:0e, is split into two halves, 00:00:5e and 00:53:0e. Step 2: ff:fe is inserted between them, making eight bytes. Step 3: the universal/local bit of the first byte is inverted, so 00 becomes 02. The result, 0200:5eff:fe00:530e, is the interface identifier. Step 4: joined to the advertised prefix 2001:db8:acad:10::/64 it gives 2001:db8:acad:10:200:5eff:fe00:530e, the stable address in the note's output. Step 5: reversing the three steps recovers 00:00:5e:00:53:0e from any packet that carries the address, which is why EUI-64 makes a host trackable.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .node        { cursor: pointer; outline: none; transition: opacity 160ms ease; }
+    .node .hl    { transition: stroke 160ms ease, fill-opacity 160ms ease; }
+    .detail-card { opacity: 0; pointer-events: none; transition: opacity 160ms ease; }
+    .card   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-accent, #E8B04C); stroke-opacity: 0.45; stroke-width: 1; }
+    .notch  { fill: var(--c2r-surface, #1B2026); }
+    .k      { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; }
+    .v      { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; }
+    .g      { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .g-hl   { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 500; }
+    .c-t    { fill: var(--c2r-text, #E6E8EE); font-size: 14px; font-weight: 600; }
+    .c-m    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .rule-l { stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .idle   { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; }
+    @media (prefers-reduced-motion: reduce) { .node, .node .hl, .detail-card { transition: none; } }
+    .cell    { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .cell-a  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.14; stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; }
+    .slot    { fill: none; stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hx      { fill: var(--c2r-text, #E6E8EE); font-size: 13px; }
+    .hx-a    { fill: var(--c2r-accent, #E8B04C); font-size: 13px; font-weight: 600; }
+    .n       { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 600; }
+    .n-q     { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .bits    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12px; }
+    .bits-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .note    { fill: var(--c2r-text-soft, #C9CED6); font-size: 11.5px; }
+    .note-a  { fill: var(--c2r-accent, #E8B04C); font-size: 11.5px; font-weight: 600; }
+    .addr    { fill: var(--c2r-text, #E6E8EE); font-size: 14px; }
+    .addr-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 14px; }
+    .addr-a  { fill: var(--c2r-accent, #E8B04C); font-size: 14px; font-weight: 600; }
+    .read    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .read-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+    .node:hover .hl,
+    svg:not(:has(.node:hover)) .node:focus .hl,
+    svg[data-active="mac"] #eui-i-node-mac .hl,
+    svg[data-active="fffe"] #eui-i-node-fffe .hl,
+    svg[data-active="flip"] #eui-i-node-flip .hl,
+    svg[data-active="addr"] #eui-i-node-addr .hl { stroke: var(--c2r-accent, #E8B04C); }
+    svg:has(.node:hover) .node:not(:hover),
+    svg:not(:has(.node:hover)):has(.node:focus) .node:not(:focus),
+    svg[data-active] .node { opacity: 0.55; }
+    svg[data-active="mac"] #eui-i-node-mac, svg[data-active="fffe"] #eui-i-node-fffe, svg[data-active="flip"] #eui-i-node-flip, svg[data-active="addr"] #eui-i-node-addr { opacity: 1; }
+    svg:has(#eui-i-node-mac:hover) #eui-i-detail-mac,
+    svg:not(:has(.node:hover)):has(#eui-i-node-mac:focus) #eui-i-detail-mac,
+    svg[data-active="mac"] #eui-i-detail-mac,
+    svg:has(#eui-i-node-fffe:hover) #eui-i-detail-fffe,
+    svg:not(:has(.node:hover)):has(#eui-i-node-fffe:focus) #eui-i-detail-fffe,
+    svg[data-active="fffe"] #eui-i-detail-fffe,
+    svg:has(#eui-i-node-flip:hover) #eui-i-detail-flip,
+    svg:not(:has(.node:hover)):has(#eui-i-node-flip:focus) #eui-i-detail-flip,
+    svg[data-active="flip"] #eui-i-detail-flip,
+    svg:has(#eui-i-node-addr:hover) #eui-i-detail-addr,
+    svg:not(:has(.node:hover)):has(#eui-i-node-addr:focus) #eui-i-detail-addr,
+    svg[data-active="addr"] #eui-i-detail-addr { opacity: 1; }
+    #eui-i-idle { transition: opacity 160ms ease; }
+    svg:has(.node:hover) #eui-i-idle, svg:has(.node:focus) #eui-i-idle, svg[data-active] #eui-i-idle { opacity: 0; }
+    
+  ]]></style>
+  <rect class="bg" width="720" height="578" rx="8"/>
+  <text class="title" x="40" y="42">Modified EUI-64 <tspan class="sub" dx="8">a MAC address, rebuilt as the last 64 bits of an IPv6 address</tspan></text>
+  <g>
+    <g id="eui-i-node-mac" class="node" tabindex="0" aria-label="MAC address, 00:00:5e:00:53:0e" aria-describedby="eui-i-detail-mac">
+      <text class="n" x="40" y="116">MAC</text>
+      <text class="n-q" x="40" y="131">WS-014</text>
+      <rect class="cell hl" x="180.5" y="100.5" width="55" height="35" rx="4"/>
+      <text class="hx mono" x="208.0" y="123" text-anchor="middle">00</text>
+      <rect class="cell hl" x="242.5" y="100.5" width="55" height="35" rx="4"/>
+      <text class="hx mono" x="270.0" y="123" text-anchor="middle">00</text>
+      <rect class="cell hl" x="304.5" y="100.5" width="55" height="35" rx="4"/>
+      <text class="hx mono" x="332.0" y="123" text-anchor="middle">5e</text>
+      <rect class="slot" x="366.5" y="100.5" width="55" height="35" rx="4"/>
+      <rect class="slot" x="428.5" y="100.5" width="55" height="35" rx="4"/>
+      <rect class="cell hl" x="490.5" y="100.5" width="55" height="35" rx="4"/>
+      <text class="hx mono" x="518.0" y="123" text-anchor="middle">00</text>
+      <rect class="cell hl" x="552.5" y="100.5" width="55" height="35" rx="4"/>
+      <text class="hx mono" x="580.0" y="123" text-anchor="middle">53</text>
+      <rect class="cell hl" x="614.5" y="100.5" width="55" height="35" rx="4"/>
+      <text class="hx mono" x="642.0" y="123" text-anchor="middle">0e</text>
+    </g>
+  </g>
+  <g>
+    <g id="eui-i-node-fffe" class="node" tabindex="0" aria-label="insert ff:fe, 48 → 64 bits" aria-describedby="eui-i-detail-fffe">
+      <text class="n" x="40" y="166">insert ff:fe</text>
+      <text class="n-q" x="40" y="181">in the middle</text>
+      <rect class="cell hl" x="180.5" y="150.5" width="55" height="35" rx="4"/>
+      <text class="hx mono" x="208.0" y="173" text-anchor="middle">00</text>
+      <rect class="cell hl" x="242.5" y="150.5" width="55" height="35" rx="4"/>
+      <text class="hx mono" x="270.0" y="173" text-anchor="middle">00</text>
+      <rect class="cell hl" x="304.5" y="150.5" width="55" height="35" rx="4"/>
+      <text class="hx mono" x="332.0" y="173" text-anchor="middle">5e</text>
+      <rect class="cell-a hl" x="366.5" y="150.5" width="55" height="35" rx="4"/>
+      <text class="hx-a mono" x="394.0" y="173" text-anchor="middle">ff</text>
+      <rect class="cell-a hl" x="428.5" y="150.5" width="55" height="35" rx="4"/>
+      <text class="hx-a mono" x="456.0" y="173" text-anchor="middle">fe</text>
+      <rect class="cell hl" x="490.5" y="150.5" width="55" height="35" rx="4"/>
+      <text class="hx mono" x="518.0" y="173" text-anchor="middle">00</text>
+      <rect class="cell hl" x="552.5" y="150.5" width="55" height="35" rx="4"/>
+      <text class="hx mono" x="580.0" y="173" text-anchor="middle">53</text>
+      <rect class="cell hl" x="614.5" y="150.5" width="55" height="35" rx="4"/>
+      <text class="hx mono" x="642.0" y="173" text-anchor="middle">0e</text>
+    </g>
+  </g>
+  <g>
+    <g id="eui-i-node-flip" class="node" tabindex="0" aria-label="flip the U/L bit, 0x02 of the first byte" aria-describedby="eui-i-detail-flip">
+      <text class="n" x="40" y="216">flip U/L</text>
+      <text class="n-q" x="40" y="231">bit 0x02 of byte 1</text>
+      <rect class="cell-a hl" x="180.5" y="200.5" width="55" height="35" rx="4"/>
+      <text class="hx-a mono" x="208.0" y="223" text-anchor="middle">02</text>
+      <rect class="cell hl" x="242.5" y="200.5" width="55" height="35" rx="4"/>
+      <text class="hx mono" x="270.0" y="223" text-anchor="middle">00</text>
+      <rect class="cell hl" x="304.5" y="200.5" width="55" height="35" rx="4"/>
+      <text class="hx mono" x="332.0" y="223" text-anchor="middle">5e</text>
+      <rect class="cell hl" x="366.5" y="200.5" width="55" height="35" rx="4"/>
+      <text class="hx mono" x="394.0" y="223" text-anchor="middle">ff</text>
+      <rect class="cell hl" x="428.5" y="200.5" width="55" height="35" rx="4"/>
+      <text class="hx mono" x="456.0" y="223" text-anchor="middle">fe</text>
+      <rect class="cell hl" x="490.5" y="200.5" width="55" height="35" rx="4"/>
+      <text class="hx mono" x="518.0" y="223" text-anchor="middle">00</text>
+      <rect class="cell hl" x="552.5" y="200.5" width="55" height="35" rx="4"/>
+      <text class="hx mono" x="580.0" y="223" text-anchor="middle">53</text>
+      <rect class="cell hl" x="614.5" y="200.5" width="55" height="35" rx="4"/>
+      <text class="hx mono" x="642.0" y="223" text-anchor="middle">0e</text>
+    </g>
+  </g>
+  <g>
+    <text class="bits mono" x="180" y="256" xml:space="preserve">00000000 → 000010<tspan class="bits-a">1</tspan>0</text>
+    <text class="note" x="346" y="256">the universal/local bit: 0 on a vendor MAC, <tspan class="note-a">inverted to 1</tspan></text>
+  </g>
+  <g>
+    <g id="eui-i-node-addr" class="node" tabindex="0" aria-label="the address, 2001:db8:acad:10:200:5eff:fe00:530e" aria-describedby="eui-i-detail-addr">
+      <text class="n" x="40" y="296">address</text>
+      <text class="n-q" x="40" y="311">prefix + identifier</text>
+      <text class="mono" x="180" y="300"><tspan class="addr-q">2001:db8:acad:10</tspan><tspan class="addr-a">:200:5eff:fe00:530e</tspan></text>
+      <text class="n-q" x="180" y="320">/64 from the router advertisement · the last 64 bits from the MAC</text>
+    </g>
+  </g>
+  <g>
+    <text class="read" x="40" y="354"><tspan class="read-a">Run it backwards: </tspan>drop ff:fe, flip the bit, and any packet from this address names 00:00:5e:00:53:0e.</text>
+    <text class="read" x="40" y="374">The same card, on every network the host joins — which is what privacy extensions exist to prevent.</text>
+  </g>
+  <text id="eui-i-idle" class="idle" x="360" y="487" text-anchor="middle">Hover a step, or Tab to it, to read what it does.</text>
+  <g id="eui-i-cards">
+    <g id="eui-i-detail-mac" class="detail-card">
+      <rect class="card" x="40.5" y="408.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M81 409.5 L90 399.5 L99 409.5 Z"/>
+      <path class="card" d="M81 408.5 L90 399.5 L99 408.5" fill="none"/>
+      <text class="c-t" x="62" y="440">MAC address</text>
+      <text class="c-m mono" x="658" y="440" text-anchor="end">00:00:5e:00:53:0e</text>
+      <line class="rule-l" x1="62" y1="456.5" x2="658" y2="456.5"/>
+      <text class="k" x="62" y="484">belongs to</text>
+      <text class="v mono" x="190" y="484">WS-014</text>
+      <text class="g" x="390" y="484">its network card</text>
+      <text class="k" x="62" y="509">first half</text>
+      <text class="v mono" x="190" y="509">00:00:5e</text>
+      <text class="g" x="390" y="509">the vendor block (OUI)</text>
+      <text class="k" x="62" y="534">U/L bit</text>
+      <text class="v mono" x="190" y="534">0</text>
+      <text class="g-hl" x="390" y="534">universally administered</text>
+    </g>
+    <g id="eui-i-detail-fffe" class="detail-card">
+      <rect class="card" x="40.5" y="408.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M81 409.5 L90 399.5 L99 409.5 Z"/>
+      <path class="card" d="M81 408.5 L90 399.5 L99 408.5" fill="none"/>
+      <text class="c-t" x="62" y="440">insert ff:fe</text>
+      <text class="c-m mono" x="658" y="440" text-anchor="end">48 → 64 bits</text>
+      <line class="rule-l" x1="62" y1="456.5" x2="658" y2="456.5"/>
+      <text class="k" x="62" y="484">why</text>
+      <text class="v mono" x="190" y="484">the identifier is 64 bits</text>
+      <text class="g" x="390" y="484">a MAC has only 48</text>
+      <text class="k" x="62" y="509">where</text>
+      <text class="v mono" x="190" y="509">between the halves</text>
+      <text class="g-hl" x="390" y="509">00:00:5e:ff:fe:00:53:0e</text>
+      <text class="k" x="62" y="534">tell-tale</text>
+      <text class="v mono" x="190" y="534">ff:fe in the middle</text>
+      <text class="g-hl" x="390" y="534">how you spot EUI-64 in an address</text>
+    </g>
+    <g id="eui-i-detail-flip" class="detail-card">
+      <rect class="card" x="40.5" y="408.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M81 409.5 L90 399.5 L99 409.5 Z"/>
+      <path class="card" d="M81 408.5 L90 399.5 L99 408.5" fill="none"/>
+      <text class="c-t" x="62" y="440">flip the U/L bit</text>
+      <text class="c-m mono" x="658" y="440" text-anchor="end">0x02 of the first byte</text>
+      <line class="rule-l" x1="62" y1="456.5" x2="658" y2="456.5"/>
+      <text class="k" x="62" y="484">before</text>
+      <text class="v mono" x="190" y="484">00000000</text>
+      <text class="g" x="390" y="484">the MAC's first byte</text>
+      <text class="k" x="62" y="509">after</text>
+      <text class="v mono" x="190" y="509">00000010</text>
+      <text class="g-hl" x="390" y="509">so 00 becomes 02</text>
+      <text class="k" x="62" y="534">written</text>
+      <text class="v mono" x="190" y="534">0200:5eff:fe00:530e</text>
+      <text class="g" x="390" y="534">leading zero dropped: 200:…</text>
+    </g>
+    <g id="eui-i-detail-addr" class="detail-card">
+      <rect class="card" x="40.5" y="408.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M81 409.5 L90 399.5 L99 409.5 Z"/>
+      <path class="card" d="M81 408.5 L90 399.5 L99 408.5" fill="none"/>
+      <text class="c-t" x="62" y="440">the address</text>
+      <text class="c-m mono" x="658" y="440" text-anchor="end">2001:db8:acad:10:200:5eff:fe00:530e</text>
+      <line class="rule-l" x1="62" y1="456.5" x2="658" y2="456.5"/>
+      <text class="k" x="62" y="484">prefix</text>
+      <text class="v mono" x="190" y="484">2001:db8:acad:10::/64</text>
+      <text class="g" x="390" y="484">from the router advertisement</text>
+      <text class="k" x="62" y="509">identifier</text>
+      <text class="v mono" x="190" y="509">200:5eff:fe00:530e</text>
+      <text class="g-hl" x="390" y="509">from the MAC</text>
+      <text class="k" x="62" y="534">so</text>
+      <text class="v mono" x="190" y="534">trackable everywhere</text>
+      <text class="g-hl" x="390" y="534">the identifier travels with the card</text>
+    </g>
+  </g>
+</svg>

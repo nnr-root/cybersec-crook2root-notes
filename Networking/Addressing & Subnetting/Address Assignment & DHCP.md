@@ -6,6 +6,7 @@ tags:
   - cyber/networking/dhcp
   - type/concept
   - difficulty/medium
+visual-verified: 2026-09-27
 Domain:
   - "[[Addressing & Subnetting]]"
 Color: "#42D4F4"
@@ -83,6 +84,8 @@ Read the two offers against each other, though, and a human can. The legitimate 
 **The Request is also broadcast**, naming the chosen server, so the losing servers know to release their reservation.
 
 Renewal skips the broadcast: at 50% of the lease (T1) the client unicasts a Request directly to its server, and at 87.5% (T2) it broadcasts to reach any server. Only if both fail does the address expire and the interface fall back to `169.254.x.x`.
+
+![[dhcp-lease-timers.svg|WS-014's 86,400-second lease of 10.10.10.14 from 10.10.10.1, on a 24-hour axis. Top, the server answers: at T1, 12 hours in, a unicast Request is acknowledged and the lease starts again. Bottom, the server has gone: the T1 Request goes unanswered; at T2, 21 hours in, a broadcast Request to any server goes unanswered too; at 24 hours the address is removed and the interface falls back to 169.254.x.x.]]
 
 ## Reading Lease State
 

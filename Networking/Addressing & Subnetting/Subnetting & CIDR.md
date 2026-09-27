@@ -6,6 +6,7 @@ tags:
   - cyber/networking/addressing
   - type/technique
   - difficulty/easy
+visual-verified: 2026-09-27
 Domain:
   - "[[Addressing & Subnetting]]"
 thread-exempt:
@@ -131,6 +132,8 @@ Hosts/Net: 4094
 ```
 
 The space in the binary column marks the prefix boundary. Everything left of it is fixed for the whole subnet; everything right of it varies per host. Reading that split is the entire skill.
+
+![[subnet-magic-number.svg|10.10.203.77 with a /20 mask. The /20 boundary falls four bits into the third octet. The mask is 255.255.240.0, so the block size is 256 minus 240, which is 16. Clearing every host bit gives the network, 10.10.192.0; setting every host bit gives the broadcast, 10.10.207.255. Below, the third octet from 0 to 255 drawn to scale in blocks of 16: 203 falls in the block from 192 to 207, and the /24 a classful reflex would scan is a sliver one sixteenth of that block.]]
 
 ```mermaid
 flowchart TB

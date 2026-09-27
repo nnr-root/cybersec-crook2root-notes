@@ -1,0 +1,167 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 458" width="720" height="458"
+     role="img" aria-labelledby="vl-a-title vl-a-desc" data-c2r-asset="vlsm-allocation">
+  <title id="vl-a-title">VLSM, largest first: 10.10.40.0/22 carved into /23, /25, /27 and /30, to scale</title>
+  <desc id="vl-a-desc">The parent block 10.10.40.0/22, 1,024 addresses, drawn to scale, with a zoom on 10.10.42.0/24. Staff, 500 hosts, takes 10.10.40.0/23, the first 512 addresses. Servers, 100 hosts, takes 10.10.42.0/25, 128. Management, 25 hosts, takes 10.10.42.128/27, 32. The point-to-point link, 2 hosts, takes 10.10.42.160/30, 4. Each block starts on a multiple of its own size. The remaining 348 addresses, 10.10.42.164 to 10.10.43.255, stay contiguous and free for growth.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .bar     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .pip     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .pip-n   { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; font-weight: 600; }
+    .pip-fill{ fill: var(--c2r-accent, #E8B04C); }
+    .pip-nd  { fill: var(--c2r-ground, #13171B); font-size: 11px; font-weight: 600; }
+    .st      { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .st-b    { fill: var(--c2r-text, #E6E8EE); font-weight: 600; }
+    .tok     { fill: var(--c2r-accent, #E8B04C); }
+    .blk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .blk-n   { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.14; stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; }
+    .free    { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 4 3; }
+    .frame   { fill: none; stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .zoomln  { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.6; stroke-width: 1; stroke-dasharray: 2 3; fill: none; }
+    .b-n     { fill: var(--c2r-text, #E6E8EE); font-size: 12px; font-weight: 600; }
+    .b-q     { fill: var(--c2r-text-soft, #C9CED6); font-size: 11px; }
+    .b-f     { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .ed      { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .ed-a    { fill: var(--c2r-accent, #E8B04C); font-size: 10.5px; font-weight: 600; }
+    .cap     { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .read    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .read-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+
+    /* Resting frame (reduced motion, print): the picture the note describes. */
+    .status, .tok { opacity: 0; }
+    .summary { opacity: 1; }
+    .s1-1x, .s2-2x, .s3-3x, .s4-4x, .s5-5x { opacity: 0; }
+    @media (prefers-reduced-motion: no-preference) {
+      .summary { opacity: 0; }
+      @keyframes vl-a-s1-1x { 0.00% { opacity: 0; } 2.67% { opacity: 0; } 4.67% { opacity: 1; } 18.00% { opacity: 1; } 20.00% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s1-1x { animation: vl-a-s1-1x 15s ease-in-out infinite; }
+      @keyframes vl-a-s1-5 { 0.00% { opacity: 0; } 2.67% { opacity: 0; } 4.67% { opacity: 1; } 95.67% { opacity: 1; } 97.67% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s1-5 { animation: vl-a-s1-5 15s ease-in-out infinite; }
+      @keyframes vl-a-s2-2x { 0.00% { opacity: 0; } 20.00% { opacity: 0; } 22.00% { opacity: 1; } 35.33% { opacity: 1; } 37.33% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s2-2x { animation: vl-a-s2-2x 15s ease-in-out infinite; }
+      @keyframes vl-a-s2-5 { 0.00% { opacity: 0; } 20.00% { opacity: 0; } 22.00% { opacity: 1; } 95.67% { opacity: 1; } 97.67% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s2-5 { animation: vl-a-s2-5 15s ease-in-out infinite; }
+      @keyframes vl-a-s3-3x { 0.00% { opacity: 0; } 37.33% { opacity: 0; } 39.33% { opacity: 1; } 52.67% { opacity: 1; } 54.67% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s3-3x { animation: vl-a-s3-3x 15s ease-in-out infinite; }
+      @keyframes vl-a-s3-5 { 0.00% { opacity: 0; } 37.33% { opacity: 0; } 39.33% { opacity: 1; } 95.67% { opacity: 1; } 97.67% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s3-5 { animation: vl-a-s3-5 15s ease-in-out infinite; }
+      @keyframes vl-a-s4-4x { 0.00% { opacity: 0; } 54.67% { opacity: 0; } 56.67% { opacity: 1; } 70.00% { opacity: 1; } 72.00% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s4-4x { animation: vl-a-s4-4x 15s ease-in-out infinite; }
+      @keyframes vl-a-s4-5 { 0.00% { opacity: 0; } 54.67% { opacity: 0; } 56.67% { opacity: 1; } 95.67% { opacity: 1; } 97.67% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s4-5 { animation: vl-a-s4-5 15s ease-in-out infinite; }
+      @keyframes vl-a-s5-5 { 0.00% { opacity: 0; } 72.00% { opacity: 0; } 74.00% { opacity: 1; } 95.67% { opacity: 1; } 97.67% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s5-5 { animation: vl-a-s5-5 15s ease-in-out infinite; }
+      @keyframes vl-a-s5-5x { 0.00% { opacity: 0; } 72.00% { opacity: 0; } 74.00% { opacity: 1; } 95.67% { opacity: 1; } 97.67% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s5-5x { animation: vl-a-s5-5x 15s ease-in-out infinite; }
+    }
+    svg:hover .anim, svg[data-paused] .anim { animation-play-state: paused; }
+  ]]></style>
+  <rect class="bg" width="720" height="458" rx="8"/>
+  <text class="title" x="40" y="42">VLSM, largest first <tspan class="sub" dx="8">one /22, four needs, every block aligned to its own size</tspan></text>
+  <text class="cap" x="40" y="100">10.10.40.0/22 · 1,024 addresses · to scale</text>
+  <rect class="frame" x="40.5" y="112.5" width="639" height="39" rx="3"/>
+  <text class="cap" x="40" y="250">zoom: 10.10.42.0/24 · 256 addresses</text>
+  <rect class="frame" x="40.5" y="262.5" width="639" height="39" rx="3"/>
+  <path class="zoomln" d="M360.0 176 L40 236 M520.0 176 L680 236"/>
+  <text class="ed mono" x="40" y="168" text-anchor="start">10.10.40.0</text>
+  <text class="ed mono" x="360" y="168" text-anchor="middle">10.10.42.0</text>
+  <text class="ed mono" x="520" y="168" text-anchor="middle">10.10.43.0</text>
+  <text class="ed mono" x="680" y="168" text-anchor="end">10.10.44.0</text>
+  <g class="anim s1-5">
+    <g id="vl-a-blk-staff">
+  <rect class="blk-n hl" x="40.50" y="112.5" width="319.00" height="39" rx="3"/>
+  <text class="b-n" x="200.0" y="131.0" text-anchor="middle">Staff</text>
+  <text class="b-q mono" x="200.0" y="145.0" text-anchor="middle">/23 · 512</text>
+    </g>
+  </g>
+  <g class="anim s2-5">
+    <g id="vl-a-blk-servers">
+  <rect class="blk-n hl" x="360.50" y="112.5" width="79.00" height="39" rx="3"/>
+  <text class="b-n" x="400.0" y="131.0" text-anchor="middle">Servers</text>
+  <text class="b-q mono" x="400.0" y="145.0" text-anchor="middle">/25 · 128</text>
+  <rect class="blk-n hl" x="40.50" y="262.5" width="319.00" height="39" rx="3"/>
+  <text class="b-n" x="200.0" y="281.0" text-anchor="middle">Servers</text>
+  <text class="b-q mono" x="200.0" y="295.0" text-anchor="middle">/25 · 128</text>
+    </g>
+  </g>
+  <g class="anim s3-5">
+    <g id="vl-a-blk-mgmt">
+  <rect class="blk-n hl" x="440.50" y="112.5" width="19.00" height="39" rx="3"/>
+  <rect class="blk-n hl" x="360.50" y="262.5" width="79.00" height="39" rx="3"/>
+  <text class="b-n" x="400.0" y="281.0" text-anchor="middle">Mgmt</text>
+  <text class="b-q mono" x="400.0" y="295.0" text-anchor="middle">/27 · 32</text>
+      <text class="ed-a mono" x="360.0" y="318" text-anchor="middle">.128</text>
+    </g>
+  </g>
+  <g class="anim s4-5">
+    <g id="vl-a-blk-p2p">
+  <rect class="blk-n hl" x="460.50" y="112.5" width="1.50" height="39" rx="3"/>
+  <rect class="blk-n hl" x="440.50" y="262.5" width="9.00" height="39" rx="3"/>
+      <text class="ed-a mono" x="440.0" y="318" text-anchor="middle">.160</text>
+    </g>
+  </g>
+  <g class="anim s5-5">
+    <g id="vl-a-blk-free">
+      <rect class="free hl" x="463.0" y="112.5" width="216.5" height="39" rx="3"/>
+      <text class="b-f" x="571.2" y="136.0" text-anchor="middle">free · 348</text>
+      <rect class="free" x="450.5" y="262.5" width="229.0" height="39" rx="3"/>
+      <text class="b-f" x="565.0" y="286.0" text-anchor="middle">free → continues through 10.10.43.255</text>
+    </g>
+  </g>
+  <text class="ed mono" x="40" y="318" text-anchor="start">.0</text>
+  <text class="ed mono" x="680" y="318" text-anchor="end">.255</text>
+  <g class="anim s5-5">
+    <text class="read" x="40" y="352"><tspan class="read-a">Each block starts on a multiple of its own size, </tspan>so the 348 addresses left over</text>
+    <text class="read" x="40" y="372">stay in one contiguous run — 10.10.42.164 to 10.10.43.255 — still summarizable into the /22.</text>
+  </g>
+  <g id="vl-a-status">
+    <rect class="bar" x="40.5" y="402.5" width="639" height="39" rx="8"/>
+    <circle class="pip" cx="62" cy="422" r="9"/><text class="pip-n" x="62" y="426" text-anchor="middle">1</text>
+    <g class="anim s1-5"><circle class="pip-fill" cx="62" cy="422" r="9"/><text class="pip-nd" x="62" y="426" text-anchor="middle">1</text></g>
+    <circle class="pip" cx="90" cy="422" r="9"/><text class="pip-n" x="90" y="426" text-anchor="middle">2</text>
+    <g class="anim s2-5"><circle class="pip-fill" cx="90" cy="422" r="9"/><text class="pip-nd" x="90" y="426" text-anchor="middle">2</text></g>
+    <circle class="pip" cx="118" cy="422" r="9"/><text class="pip-n" x="118" y="426" text-anchor="middle">3</text>
+    <g class="anim s3-5"><circle class="pip-fill" cx="118" cy="422" r="9"/><text class="pip-nd" x="118" y="426" text-anchor="middle">3</text></g>
+    <circle class="pip" cx="146" cy="422" r="9"/><text class="pip-n" x="146" y="426" text-anchor="middle">4</text>
+    <g class="anim s4-5"><circle class="pip-fill" cx="146" cy="422" r="9"/><text class="pip-nd" x="146" y="426" text-anchor="middle">4</text></g>
+    <circle class="pip" cx="174" cy="422" r="9"/><text class="pip-n" x="174" y="426" text-anchor="middle">5</text>
+    <g class="anim s5-5"><circle class="pip-fill" cx="174" cy="422" r="9"/><text class="pip-nd" x="174" y="426" text-anchor="middle">5</text></g>
+    <text class="summary st" x="198" y="427"><tspan class="st-b">/23 · /25 · /27 · /30</tspan>, largest first · <tspan class="st-b">348</tspan> free, contiguous</text>
+    <text class="status st anim s1-1x" x="198" y="427"><tspan class="st-b">Staff, 500.</tspan> 512 needed: a /23, 10.10.40.0 – 10.10.41.255.</text>
+    <text class="status st anim s2-2x" x="198" y="427"><tspan class="st-b">Servers, 100.</tspan> 128 needed: a /25 from 10.10.42.0.</text>
+    <text class="status st anim s3-3x" x="198" y="427"><tspan class="st-b">Management, 25.</tspan> 32 needed: a /27 from 10.10.42.128.</text>
+    <text class="status st anim s4-4x" x="198" y="427"><tspan class="st-b">The link, 2.</tspan> 4 needed: a /30 from 10.10.42.160.</text>
+    <text class="status st anim s5-5x" x="198" y="427"><tspan class="st-b">What is left.</tspan> 348 addresses, contiguous, held for growth.</text>
+  </g>
+</svg>

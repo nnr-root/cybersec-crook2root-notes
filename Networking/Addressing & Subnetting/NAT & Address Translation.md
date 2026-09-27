@@ -6,6 +6,7 @@ tags:
   - cyber/networking/nat
   - type/concept
   - difficulty/medium
+visual-verified: 2026-09-27
 Domain:
   - "[[Addressing & Subnetting]]"
 thread-exempt:
@@ -32,18 +33,7 @@ IPv4 provides about 4.3 billion addresses, which the Internet exhausted. **NAT (
 
 The device performing translation must solve one problem. If ten internal hosts all send from the same public address, how does a returning packet get to the right one? The answer is to rewrite the **source port** as well, making every outbound flow unique in the table. That is why the common form of NAT is more precisely called **PAT (Port Address Translation)**, or "NAT overload."
 
-```mermaid
-sequenceDiagram
-    participant L as WS-014 10.10.10.14:15401
-    participant R as NAT router (public 203.0.113.5)
-    participant S as Server 192.0.2.20:443
-    L->>R: src 10.10.10.14:15401 dst 192.0.2.20:443
-    Note over R: Create entry — 10.10.10.14:15401 <-> 203.0.113.5:19273
-    R->>S: src 203.0.113.5:19273 dst 192.0.2.20:443
-    S-->>R: src 192.0.2.20:443 dst 203.0.113.5:19273
-    Note over R: Table lookup reverses the rewrite
-    R-->>L: src 192.0.2.20:443 dst 10.10.10.14:15401
-```
+![[nat-translation.svg|WS-014 at 10.10.10.14, a NAT router whose public address is 203.0.113.5, and a server at 192.0.2.20 port 443. The first packet leaves WS-014 from 10.10.10.14 port 15401; the router rewrites the source to 203.0.113.5 port 19273 and records the pair in its translation table. The reply comes back to 203.0.113.5 port 19273, matches the entry, and is rewritten to 10.10.10.14 port 15401. A packet for a public port with no entry has nothing to translate to and is dropped.]]
 
 The server never learns the internal address. It sees only `203.0.113.5:19273`, which is why translation destroys attribution unless the translating device logs the mapping — a point returned to below.
 

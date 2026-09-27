@@ -1,0 +1,51 @@
+# Sidecar for assets/networking/subnet-magic-number.svg
+# Schema: docs/templates/Crook2Root Style Bible.md → "Asset sidecars"
+# Written by subnet-magic-number.py: edit the generator, not this file.
+
+slug: subnet-magic-number
+title: "Which subnet holds 10.10.203.77/20: the magic-number method, in bits and to scale"
+tier: 2
+kind: diagram
+treatment: animated (note) + interactive (website)
+archetype: E
+status: draft
+created: 2026-09-27
+author: Claude (Crook2Root design system)
+files:
+  - path: assets/networking/subnet-magic-number.svg
+    variant: animated
+    viewbox: 0 0 720 522
+  - path: assets/networking/subnet-magic-number.interactive.svg
+    variant: interactive
+    viewbox: 0 0 720 636
+  - path: assets/networking/subnet-magic-number.py
+    variant: source
+
+style:
+  tokens: docs/templates/c2r-tokens.css
+  shared: docs/scripts/c2rkit.py
+  territory_default: foundations
+  accent_only: true
+  glow: false
+  narrow_variant: "not needed: drawn at 720 px, the note column"
+  emphasis: "the /20 boundary inside the third octet, and the 192–207 block"
+  resting_frame: all four rows and the to-scale number line
+
+used_in:
+  - note: "Networking/Addressing & Subnetting/Subnetting & CIDR.md"
+
+accessibility:
+  animated:
+    title_id: smn-a-title
+    desc_id: smn-a-desc
+  interactive:
+    title_id: smn-i-title
+    desc_id: smn-i-desc
+    fields: "the four rows, keyboard focusable"
+
+facts:
+  source: "the note's worked example and its ipcalc output"
+  to_scale: 2.50 px per third-octet value
+  verified: "The generator computes the block size, network and broadcast with ipaddress and asserts the note's values, and that the /24 guess is one sixteenth."
+
+regenerate: "python3 assets/networking/subnet-magic-number.py && python3 docs/scripts/svg-lint.py assets/networking/subnet-magic-number.svg assets/networking/subnet-magic-number.interactive.svg"

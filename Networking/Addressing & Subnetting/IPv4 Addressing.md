@@ -6,6 +6,7 @@ tags:
   - cyber/networking/addressing
   - type/concept
   - difficulty/easy
+visual-verified: 2026-09-27
 Domain:
   - "[[Addressing & Subnetting]]"
 thread-exempt:
@@ -59,7 +60,7 @@ flowchart TD
 The diagram shows why the mask is not cosmetic: it is the input to the local-versus-remote decision made for every single packet. Change the mask and you change which destinations the host believes it can reach without a router.
 
 > [!tip] The analogy, and where it breaks
-> An address is often compared to a postal address, with the network as the street and the host as the house number. It works for the hierarchy. It breaks because a street has a fixed length while a network prefix can be any number of bits, and because a house cannot silently move to another street while keeping its number — an interface can be re-addressed instantly.
+> An address is often compared to a postal address, with the network as the street and the host as the house number. It works for the hierarchy. The analogy breaks because a street has a fixed length while a network prefix can be any number of bits, and because a house cannot silently move to another street while keeping its number — an interface can be re-addressed instantly.
 
 **The deliberate break:** an IP address feels like it identifies a machine, the way a phone number identifies a phone. It does neither of those things reliably.
 
@@ -106,8 +107,6 @@ An interface holding a `169.254.x.x` address is telling you, unambiguously, that
 An address in `100.64.0.0/10` means you are behind carrier-grade NAT and share a public address with other customers — inbound connections are impossible without provider cooperation, and any address-based reputation applies to strangers as well as you.
 
 A service bound to `0.0.0.0` is listening on **every** interface, which is very different from `127.0.0.1`. Confusing the two is one of the most common ways a service intended for local use becomes network-reachable.
-
-Read together, these make the address itself a diagnosis. `169.254.x.x` means the host asked for a DHCP lease and got no answer — a link or DHCP problem, never a routing one. `100.64.x.x` means you are behind carrier-grade NAT and share a public address with strangers, so inbound connections are impossible and any address reputation is not yours alone. Reading these before you start troubleshooting saves the first twenty minutes.
 
 ## Reading a Real Configuration
 
@@ -173,6 +172,9 @@ ip neigh show 10.10.20.20
 ```
 
 `FAILED` is the neighbour table admitting it asked and nobody answered. That is the whole diagnosis in one line, and it is why a mask error presents as partial connectivity with no error message: the segment is fine, the gateway is fine, the host is simply asking the wrong question about one specific slice of the address space.
+
+![[mask-local-remote.svg|WS-014, 10.10.10.14, compared bit by bit with three destinations, with the /24 network bits shaded and the /16 boundary marked. WS-030, 10.10.10.30, differs only in host bits: local under either mask. FS01, 10.10.20.20, differs in bits 20 to 23, inside the third octet: via the gateway under /24, but local under /16. track, 203.0.113.20, differs in the first octet: via the gateway under either mask. Only FS01's answer changes.]]
+*The whole bug in one picture. FS01 differs from WS-014 only in the bits between the /16 and /24 boundaries — exactly the bits the wrong mask stops comparing.*
 
 Note which destinations do *not* reveal the bug. A test against `203.0.113.20` succeeds on the broken host, because that address is remote under both masks and takes the default route regardless. Choosing a diagnostic destination that behaves identically either way is the most common reason a mask error survives an afternoon of troubleshooting.
 

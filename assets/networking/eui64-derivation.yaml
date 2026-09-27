@@ -1,0 +1,50 @@
+# Sidecar for assets/networking/eui64-derivation.svg
+# Schema: docs/templates/Crook2Root Style Bible.md → "Asset sidecars"
+# Written by eui64-derivation.py: edit the generator, not this file.
+
+slug: eui64-derivation
+title: "Modified EUI-64: from WS-014's MAC to its IPv6 address, and back again"
+tier: 2
+kind: diagram
+treatment: animated (note) + interactive (website)
+archetype: E
+status: draft
+created: 2026-09-27
+author: Claude (Crook2Root design system)
+files:
+  - path: assets/networking/eui64-derivation.svg
+    variant: animated
+    viewbox: 0 0 720 460
+  - path: assets/networking/eui64-derivation.interactive.svg
+    variant: interactive
+    viewbox: 0 0 720 578
+  - path: assets/networking/eui64-derivation.py
+    variant: source
+
+style:
+  tokens: docs/templates/c2r-tokens.css
+  shared: docs/scripts/c2rkit.py
+  territory_default: foundations
+  accent_only: true
+  glow: false
+  narrow_variant: "not needed: drawn at 720 px, the note column"
+  emphasis: "the inserted ff:fe and the flipped bit"
+  resting_frame: "all steps, the address, and the reverse reading"
+
+used_in:
+  - note: "Networking/Addressing & Subnetting/IPv6 Addressing.md"
+
+accessibility:
+  animated:
+    title_id: eui-a-title
+    desc_id: eui-a-desc
+  interactive:
+    title_id: eui-i-title
+    desc_id: eui-i-desc
+    fields: "the four steps, keyboard focusable"
+
+facts:
+  source: "RFC 4291 appendix A (modified EUI-64); WS-014's MAC from The Thread; the note's prefix"
+  verified: "The generator derives the address from the MAC, asserts it equals the note's stable address, and asserts that reversing the steps recovers the MAC."
+
+regenerate: "python3 assets/networking/eui64-derivation.py && python3 docs/scripts/svg-lint.py assets/networking/eui64-derivation.svg assets/networking/eui64-derivation.interactive.svg"

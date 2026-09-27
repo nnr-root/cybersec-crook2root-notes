@@ -1,0 +1,51 @@
+# Sidecar for assets/networking/vlsm-allocation.svg
+# Schema: docs/templates/Crook2Root Style Bible.md → "Asset sidecars"
+# Written by vlsm-allocation.py: edit the generator, not this file.
+
+slug: vlsm-allocation
+title: "VLSM, largest first: 10.10.40.0/22 carved into /23, /25, /27 and /30, to scale"
+tier: 2
+kind: diagram
+treatment: animated (note) + interactive (website)
+archetype: A
+status: draft
+created: 2026-09-27
+author: Claude (Crook2Root design system)
+files:
+  - path: assets/networking/vlsm-allocation.svg
+    variant: animated
+    viewbox: 0 0 720 458
+  - path: assets/networking/vlsm-allocation.interactive.svg
+    variant: interactive
+    viewbox: 0 0 720 602
+  - path: assets/networking/vlsm-allocation.py
+    variant: source
+
+style:
+  tokens: docs/templates/c2r-tokens.css
+  shared: docs/scripts/c2rkit.py
+  territory_default: foundations
+  accent_only: true
+  glow: false
+  narrow_variant: "not needed: drawn at 720 px, the note column"
+  emphasis: "each block landing on an aligned boundary, and the contiguous remainder"
+  resting_frame: the finished allocation and the free run
+
+used_in:
+  - note: "Networking/Addressing & Subnetting/VLSM & Route Summarization.md"
+
+accessibility:
+  animated:
+    title_id: vl-a-title
+    desc_id: vl-a-desc
+  interactive:
+    title_id: vl-i-title
+    desc_id: vl-i-desc
+    fields: "the four allocations and the free run, keyboard focusable"
+
+facts:
+  source: "the note's depot requirements and worked allocation; 10.10.40.0/22 per Lab Topology §5c"
+  to_scale: "0.625 px per address in the /22, 2.50 in the zoom"
+  verified: "The generator allocates largest-first with alignment and asserts the note's four prefixes and the 348 free addresses; the card lists the prefixes the free run needs."
+
+regenerate: "python3 assets/networking/vlsm-allocation.py && python3 docs/scripts/svg-lint.py assets/networking/vlsm-allocation.svg assets/networking/vlsm-allocation.interactive.svg"

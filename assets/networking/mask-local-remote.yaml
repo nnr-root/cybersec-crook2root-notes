@@ -1,0 +1,51 @@
+# Sidecar for assets/networking/mask-local-remote.svg
+# Schema: docs/templates/Crook2Root Style Bible.md → "Asset sidecars"
+# Written by mask-local-remote.py: edit the generator, not this file.
+
+slug: mask-local-remote
+title: "Local or remote: how the mask decides, and what a /16 in place of a /24 changes"
+tier: 2
+kind: diagram
+treatment: static (note) + interactive (website)
+archetype: E
+status: draft
+created: 2026-09-27
+author: Claude (Crook2Root design system)
+files:
+  - path: assets/networking/mask-local-remote.svg
+    variant: static
+    viewbox: 0 0 720 380
+  - path: assets/networking/mask-local-remote.interactive.svg
+    variant: interactive
+    viewbox: 0 0 720 584
+  - path: assets/networking/mask-local-remote.py
+    variant: source
+
+style:
+  tokens: docs/templates/c2r-tokens.css
+  shared: docs/scripts/c2rkit.py
+  territory_default: foundations
+  accent_only: true
+  glow: false
+  narrow_variant: "not needed: drawn at 720 px, the note column"
+  emphasis: "FS01's differing bits, and the one verdict that flips"
+  resting_frame: the whole comparison (static asset)
+
+used_in:
+  - note: "Networking/Addressing & Subnetting/IPv4 Addressing.md"
+
+accessibility:
+  static:
+    title_id: mlr-s-title
+    desc_id: mlr-s-desc
+  interactive:
+    title_id: mlr-i-title
+    desc_id: mlr-i-desc
+    fields: "the three destinations, keyboard focusable"
+
+facts:
+  source: "the note's broken-mask example and its three destinations; The Thread"
+  rule: "a destination is local when its network bits equal the host's under the host's mask"
+  verified: "The generator computes every verdict under /24 and /16, asserts only FS01 flips, and that FS01's differing network bits all lie between the two boundaries."
+
+regenerate: "python3 assets/networking/mask-local-remote.py && python3 docs/scripts/svg-lint.py assets/networking/mask-local-remote.svg assets/networking/mask-local-remote.interactive.svg"

@@ -1,0 +1,51 @@
+# Sidecar for assets/networking/nat-translation.svg
+# Schema: docs/templates/Crook2Root Style Bible.md → "Asset sidecars"
+# Written by nat-translation.py: edit the generator, not this file.
+
+slug: nat-translation
+title: "Port address translation: one flow rewritten, remembered and reversed, and a packet with no entry"
+tier: 2
+kind: diagram
+treatment: animated (note) + interactive (website)
+archetype: B + D
+status: draft
+created: 2026-09-27
+author: Claude (Crook2Root design system)
+files:
+  - path: assets/networking/nat-translation.svg
+    variant: animated
+    viewbox: 0 0 720 582
+  - path: assets/networking/nat-translation.interactive.svg
+    variant: interactive
+    viewbox: 0 0 720 726
+  - path: assets/networking/nat-translation.py
+    variant: source
+
+style:
+  tokens: docs/templates/c2r-tokens.css
+  shared: docs/scripts/c2rkit.py
+  territory_default: foundations
+  accent_only: true
+  glow: false
+  narrow_variant: "not needed: drawn at 720 px, the note column"
+  emphasis: "the rewritten field on each side, and the table entry that makes the reverse possible"
+  resting_frame: "the whole exchange, the dropped packet and the reading"
+
+used_in:
+  - note: "Networking/Addressing & Subnetting/NAT & Address Translation.md"
+
+accessibility:
+  animated:
+    title_id: nt-a-title
+    desc_id: nt-a-desc
+  interactive:
+    title_id: nt-i-title
+    desc_id: nt-i-desc
+    fields: "the three devices and the table, keyboard focusable"
+
+facts:
+  source: "the note's sequence and conntrack tuples; 203.0.113.5 is Meridian's egress on The Thread"
+  unsolicited_port: 44321 stands for any public port with no entry; the value is illustrative
+  verified: "The generator applies the table to each packet and asserts the note's tuples, and that the unsolicited packet has no entry."
+
+regenerate: "python3 assets/networking/nat-translation.py && python3 docs/scripts/svg-lint.py assets/networking/nat-translation.svg assets/networking/nat-translation.interactive.svg"

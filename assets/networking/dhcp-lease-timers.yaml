@@ -1,0 +1,51 @@
+# Sidecar for assets/networking/dhcp-lease-timers.svg
+# Schema: docs/templates/Crook2Root Style Bible.md → "Asset sidecars"
+# Written by dhcp-lease-timers.py: edit the generator, not this file.
+
+slug: dhcp-lease-timers
+title: "A DHCP lease's timers: renew at T1, rebind at T2, fall back to 169.254 at expiry"
+tier: 2
+kind: diagram
+treatment: animated (note) + interactive (website)
+archetype: B
+status: draft
+created: 2026-09-27
+author: Claude (Crook2Root design system)
+files:
+  - path: assets/networking/dhcp-lease-timers.svg
+    variant: animated
+    viewbox: 0 0 720 480
+  - path: assets/networking/dhcp-lease-timers.interactive.svg
+    variant: interactive
+    viewbox: 0 0 720 598
+  - path: assets/networking/dhcp-lease-timers.py
+    variant: source
+
+style:
+  tokens: docs/templates/c2r-tokens.css
+  shared: docs/scripts/c2rkit.py
+  territory_default: foundations
+  accent_only: true
+  glow: false
+  narrow_variant: "not needed: drawn at 720 px, the note column"
+  emphasis: "the renewed lease on top, and the 169.254 fallback below"
+  resting_frame: "both lanes complete, with the reading"
+
+used_in:
+  - note: "Networking/Addressing & Subnetting/Address Assignment & DHCP.md"
+
+accessibility:
+  animated:
+    title_id: dl-a-title
+    desc_id: dl-a-desc
+  interactive:
+    title_id: dl-i-title
+    desc_id: dl-i-desc
+    fields: "the four deadlines, keyboard focusable"
+
+facts:
+  source: "the note's networkctl output (lease, T1, T2) and dhclient output (server, address)"
+  to_scale: "the axis is 24 hours; T1 and T2 sit at 50% and 87.5% of it"
+  verified: "The generator asserts T1 and T2 are 50% and 87.5% of the lease (RFC 2131 defaults)."
+
+regenerate: "python3 assets/networking/dhcp-lease-timers.py && python3 docs/scripts/svg-lint.py assets/networking/dhcp-lease-timers.svg assets/networking/dhcp-lease-timers.interactive.svg"

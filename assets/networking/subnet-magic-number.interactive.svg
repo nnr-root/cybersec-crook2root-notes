@@ -1,0 +1,366 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 636" width="720" height="636"
+     role="group" aria-labelledby="smn-i-title smn-i-desc" data-c2r-asset="subnet-magic-number">
+  <title id="smn-i-title">Which subnet holds 10.10.203.77/20: the magic-number method, in bits and to scale</title>
+  <desc id="smn-i-desc">10.10.203.77 with a /20 mask, 255.255.240.0. The mask changes from ones to zeros inside the third octet, so that octet is the interesting one: block size is 256 minus 240, which is 16. Clearing every host bit gives the network, 10.10.192.0; setting every host bit gives the broadcast, 10.10.207.255, for 4,094 usable hosts. On a number line of the third octet, drawn to scale in blocks of 16, 203 falls in the block from 192 to 207. The /24 a classful reflex would scan, 10.10.203.0/24, is one sixteenth of the real subnet.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .node        { cursor: pointer; outline: none; transition: opacity 160ms ease; }
+    .node .hl    { transition: stroke 160ms ease, fill-opacity 160ms ease; }
+    .detail-card { opacity: 0; pointer-events: none; transition: opacity 160ms ease; }
+    .card   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-accent, #E8B04C); stroke-opacity: 0.45; stroke-width: 1; }
+    .notch  { fill: var(--c2r-surface, #1B2026); }
+    .k      { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; }
+    .v      { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; }
+    .g      { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .g-hl   { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 500; }
+    .c-t    { fill: var(--c2r-text, #E6E8EE); font-size: 14px; font-weight: 600; }
+    .c-m    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .rule-l { stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .idle   { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; }
+    @media (prefers-reduced-motion: reduce) { .node, .node .hl, .detail-card { transition: none; } }
+    .row     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .net     { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .bnd     { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; }
+    .bit     { fill: var(--c2r-text-soft, #C9CED6); font-size: 11px; }
+    .bit-h   { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .bit-a   { fill: var(--c2r-accent, #E8B04C); font-size: 11px; font-weight: 600; }
+    .n       { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 600; }
+    .n-q     { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .val     { fill: var(--c2r-text, #E6E8EE); font-size: 12px; }
+    .val-a   { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .lab     { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .lab-a   { fill: var(--c2r-accent, #E8B04C); font-size: 11px; font-weight: 600; }
+    .axis    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .blk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .blk-a   { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.18; stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; }
+    .guess   { fill: var(--c2r-text, #E6E8EE); }
+    .mark    { stroke: var(--c2r-text, #E6E8EE); stroke-width: 1.5; }
+    .calc    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12px; }
+    .calc-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .node:hover .hl,
+    svg:not(:has(.node:hover)) .node:focus .hl,
+    svg[data-active="addr"] #smn-i-node-addr .hl,
+    svg[data-active="mask"] #smn-i-node-mask .hl,
+    svg[data-active="net"] #smn-i-node-net .hl,
+    svg[data-active="bcast"] #smn-i-node-bcast .hl { stroke: var(--c2r-accent, #E8B04C); }
+    svg:has(.node:hover) .node:not(:hover),
+    svg:not(:has(.node:hover)):has(.node:focus) .node:not(:focus),
+    svg[data-active] .node { opacity: 0.55; }
+    svg[data-active="addr"] #smn-i-node-addr, svg[data-active="mask"] #smn-i-node-mask, svg[data-active="net"] #smn-i-node-net, svg[data-active="bcast"] #smn-i-node-bcast { opacity: 1; }
+    svg:has(#smn-i-node-addr:hover) #smn-i-detail-addr,
+    svg:not(:has(.node:hover)):has(#smn-i-node-addr:focus) #smn-i-detail-addr,
+    svg[data-active="addr"] #smn-i-detail-addr,
+    svg:has(#smn-i-node-mask:hover) #smn-i-detail-mask,
+    svg:not(:has(.node:hover)):has(#smn-i-node-mask:focus) #smn-i-detail-mask,
+    svg[data-active="mask"] #smn-i-detail-mask,
+    svg:has(#smn-i-node-net:hover) #smn-i-detail-net,
+    svg:not(:has(.node:hover)):has(#smn-i-node-net:focus) #smn-i-detail-net,
+    svg[data-active="net"] #smn-i-detail-net,
+    svg:has(#smn-i-node-bcast:hover) #smn-i-detail-bcast,
+    svg:not(:has(.node:hover)):has(#smn-i-node-bcast:focus) #smn-i-detail-bcast,
+    svg[data-active="bcast"] #smn-i-detail-bcast { opacity: 1; }
+    #smn-i-idle { transition: opacity 160ms ease; }
+    svg:has(.node:hover) #smn-i-idle, svg:has(.node:focus) #smn-i-idle, svg[data-active] #smn-i-idle { opacity: 0; }
+    
+  ]]></style>
+  <rect class="bg" width="720" height="636" rx="8"/>
+  <text class="title" x="40" y="42">The magic number <tspan class="sub" dx="8">10.10.203.77/20 · which subnet is it in?</tspan></text>
+  <rect class="net" x="176" y="106" width="219" height="160" rx="4"/>
+  <line class="bnd" x1="395" y1="88" x2="395" y2="268"/>
+  <text class="lab-a" x="401" y="98">/20: network bits | host bits</text>
+  <g>
+    <g id="smn-i-node-addr" class="node" tabindex="0" aria-label="address, 10.10.203.77" aria-describedby="smn-i-detail-addr">
+      <rect class="row hl" x="40.5" y="110.5" width="639" height="33" rx="6"/>
+      <text class="n" x="52" y="127">address</text>
+      <text class="bit mono" x="185.0" y="132" text-anchor="middle">0</text>
+      <text class="bit mono" x="195.0" y="132" text-anchor="middle">0</text>
+      <text class="bit mono" x="205.0" y="132" text-anchor="middle">0</text>
+      <text class="bit mono" x="215.0" y="132" text-anchor="middle">0</text>
+      <text class="bit mono" x="225.0" y="132" text-anchor="middle">1</text>
+      <text class="bit mono" x="235.0" y="132" text-anchor="middle">0</text>
+      <text class="bit mono" x="245.0" y="132" text-anchor="middle">1</text>
+      <text class="bit mono" x="255.0" y="132" text-anchor="middle">0</text>
+      <text class="bit mono" x="273.0" y="132" text-anchor="middle">0</text>
+      <text class="bit mono" x="283.0" y="132" text-anchor="middle">0</text>
+      <text class="bit mono" x="293.0" y="132" text-anchor="middle">0</text>
+      <text class="bit mono" x="303.0" y="132" text-anchor="middle">0</text>
+      <text class="bit mono" x="313.0" y="132" text-anchor="middle">1</text>
+      <text class="bit mono" x="323.0" y="132" text-anchor="middle">0</text>
+      <text class="bit mono" x="333.0" y="132" text-anchor="middle">1</text>
+      <text class="bit mono" x="343.0" y="132" text-anchor="middle">0</text>
+      <text class="bit mono" x="361.0" y="132" text-anchor="middle">1</text>
+      <text class="bit mono" x="371.0" y="132" text-anchor="middle">1</text>
+      <text class="bit mono" x="381.0" y="132" text-anchor="middle">0</text>
+      <text class="bit mono" x="391.0" y="132" text-anchor="middle">0</text>
+      <text class="bit-h mono" x="401.0" y="132" text-anchor="middle">1</text>
+      <text class="bit-h mono" x="411.0" y="132" text-anchor="middle">0</text>
+      <text class="bit-h mono" x="421.0" y="132" text-anchor="middle">1</text>
+      <text class="bit-h mono" x="431.0" y="132" text-anchor="middle">1</text>
+      <text class="bit-h mono" x="449.0" y="132" text-anchor="middle">0</text>
+      <text class="bit-h mono" x="459.0" y="132" text-anchor="middle">1</text>
+      <text class="bit-h mono" x="469.0" y="132" text-anchor="middle">0</text>
+      <text class="bit-h mono" x="479.0" y="132" text-anchor="middle">0</text>
+      <text class="bit-h mono" x="489.0" y="132" text-anchor="middle">1</text>
+      <text class="bit-h mono" x="499.0" y="132" text-anchor="middle">1</text>
+      <text class="bit-h mono" x="509.0" y="132" text-anchor="middle">0</text>
+      <text class="bit-h mono" x="519.0" y="132" text-anchor="middle">1</text>
+      <text class="val mono" x="548" y="132">10.10.203.77</text>
+    </g>
+  </g>
+  <g>
+    <g id="smn-i-node-mask" class="node" tabindex="0" aria-label="mask, 255.255.240.0" aria-describedby="smn-i-detail-mask">
+      <rect class="row hl" x="40.5" y="150.5" width="639" height="33" rx="6"/>
+      <text class="n" x="52" y="167">mask /20</text>
+      <text class="bit mono" x="185.0" y="172" text-anchor="middle">1</text>
+      <text class="bit mono" x="195.0" y="172" text-anchor="middle">1</text>
+      <text class="bit mono" x="205.0" y="172" text-anchor="middle">1</text>
+      <text class="bit mono" x="215.0" y="172" text-anchor="middle">1</text>
+      <text class="bit mono" x="225.0" y="172" text-anchor="middle">1</text>
+      <text class="bit mono" x="235.0" y="172" text-anchor="middle">1</text>
+      <text class="bit mono" x="245.0" y="172" text-anchor="middle">1</text>
+      <text class="bit mono" x="255.0" y="172" text-anchor="middle">1</text>
+      <text class="bit mono" x="273.0" y="172" text-anchor="middle">1</text>
+      <text class="bit mono" x="283.0" y="172" text-anchor="middle">1</text>
+      <text class="bit mono" x="293.0" y="172" text-anchor="middle">1</text>
+      <text class="bit mono" x="303.0" y="172" text-anchor="middle">1</text>
+      <text class="bit mono" x="313.0" y="172" text-anchor="middle">1</text>
+      <text class="bit mono" x="323.0" y="172" text-anchor="middle">1</text>
+      <text class="bit mono" x="333.0" y="172" text-anchor="middle">1</text>
+      <text class="bit mono" x="343.0" y="172" text-anchor="middle">1</text>
+      <text class="bit mono" x="361.0" y="172" text-anchor="middle">1</text>
+      <text class="bit mono" x="371.0" y="172" text-anchor="middle">1</text>
+      <text class="bit mono" x="381.0" y="172" text-anchor="middle">1</text>
+      <text class="bit mono" x="391.0" y="172" text-anchor="middle">1</text>
+      <text class="bit-h mono" x="401.0" y="172" text-anchor="middle">0</text>
+      <text class="bit-h mono" x="411.0" y="172" text-anchor="middle">0</text>
+      <text class="bit-h mono" x="421.0" y="172" text-anchor="middle">0</text>
+      <text class="bit-h mono" x="431.0" y="172" text-anchor="middle">0</text>
+      <text class="bit-h mono" x="449.0" y="172" text-anchor="middle">0</text>
+      <text class="bit-h mono" x="459.0" y="172" text-anchor="middle">0</text>
+      <text class="bit-h mono" x="469.0" y="172" text-anchor="middle">0</text>
+      <text class="bit-h mono" x="479.0" y="172" text-anchor="middle">0</text>
+      <text class="bit-h mono" x="489.0" y="172" text-anchor="middle">0</text>
+      <text class="bit-h mono" x="499.0" y="172" text-anchor="middle">0</text>
+      <text class="bit-h mono" x="509.0" y="172" text-anchor="middle">0</text>
+      <text class="bit-h mono" x="519.0" y="172" text-anchor="middle">0</text>
+      <text class="val mono" x="548" y="172">255.255.240.0</text>
+    </g>
+  </g>
+  <g>
+    <g id="smn-i-node-net" class="node" tabindex="0" aria-label="network, 10.10.192.0" aria-describedby="smn-i-detail-net">
+      <rect class="row hl" x="40.5" y="190.5" width="639" height="33" rx="6"/>
+      <text class="n" x="52" y="207">network</text>
+      <text class="n-q" x="52" y="220">host bits → 0</text>
+      <text class="bit mono" x="185.0" y="212" text-anchor="middle">0</text>
+      <text class="bit mono" x="195.0" y="212" text-anchor="middle">0</text>
+      <text class="bit mono" x="205.0" y="212" text-anchor="middle">0</text>
+      <text class="bit mono" x="215.0" y="212" text-anchor="middle">0</text>
+      <text class="bit mono" x="225.0" y="212" text-anchor="middle">1</text>
+      <text class="bit mono" x="235.0" y="212" text-anchor="middle">0</text>
+      <text class="bit mono" x="245.0" y="212" text-anchor="middle">1</text>
+      <text class="bit mono" x="255.0" y="212" text-anchor="middle">0</text>
+      <text class="bit mono" x="273.0" y="212" text-anchor="middle">0</text>
+      <text class="bit mono" x="283.0" y="212" text-anchor="middle">0</text>
+      <text class="bit mono" x="293.0" y="212" text-anchor="middle">0</text>
+      <text class="bit mono" x="303.0" y="212" text-anchor="middle">0</text>
+      <text class="bit mono" x="313.0" y="212" text-anchor="middle">1</text>
+      <text class="bit mono" x="323.0" y="212" text-anchor="middle">0</text>
+      <text class="bit mono" x="333.0" y="212" text-anchor="middle">1</text>
+      <text class="bit mono" x="343.0" y="212" text-anchor="middle">0</text>
+      <text class="bit mono" x="361.0" y="212" text-anchor="middle">1</text>
+      <text class="bit mono" x="371.0" y="212" text-anchor="middle">1</text>
+      <text class="bit mono" x="381.0" y="212" text-anchor="middle">0</text>
+      <text class="bit mono" x="391.0" y="212" text-anchor="middle">0</text>
+      <text class="bit-a mono" x="401.0" y="212" text-anchor="middle">0</text>
+      <text class="bit-a mono" x="411.0" y="212" text-anchor="middle">0</text>
+      <text class="bit-a mono" x="421.0" y="212" text-anchor="middle">0</text>
+      <text class="bit-a mono" x="431.0" y="212" text-anchor="middle">0</text>
+      <text class="bit-a mono" x="449.0" y="212" text-anchor="middle">0</text>
+      <text class="bit-a mono" x="459.0" y="212" text-anchor="middle">0</text>
+      <text class="bit-a mono" x="469.0" y="212" text-anchor="middle">0</text>
+      <text class="bit-a mono" x="479.0" y="212" text-anchor="middle">0</text>
+      <text class="bit-a mono" x="489.0" y="212" text-anchor="middle">0</text>
+      <text class="bit-a mono" x="499.0" y="212" text-anchor="middle">0</text>
+      <text class="bit-a mono" x="509.0" y="212" text-anchor="middle">0</text>
+      <text class="bit-a mono" x="519.0" y="212" text-anchor="middle">0</text>
+      <text class="val-a mono" x="548" y="212">10.10.192.0</text>
+    </g>
+  </g>
+  <g>
+    <g id="smn-i-node-bcast" class="node" tabindex="0" aria-label="broadcast, 10.10.207.255" aria-describedby="smn-i-detail-bcast">
+      <rect class="row hl" x="40.5" y="230.5" width="639" height="33" rx="6"/>
+      <text class="n" x="52" y="247">broadcast</text>
+      <text class="n-q" x="52" y="260">host bits → 1</text>
+      <text class="bit mono" x="185.0" y="252" text-anchor="middle">0</text>
+      <text class="bit mono" x="195.0" y="252" text-anchor="middle">0</text>
+      <text class="bit mono" x="205.0" y="252" text-anchor="middle">0</text>
+      <text class="bit mono" x="215.0" y="252" text-anchor="middle">0</text>
+      <text class="bit mono" x="225.0" y="252" text-anchor="middle">1</text>
+      <text class="bit mono" x="235.0" y="252" text-anchor="middle">0</text>
+      <text class="bit mono" x="245.0" y="252" text-anchor="middle">1</text>
+      <text class="bit mono" x="255.0" y="252" text-anchor="middle">0</text>
+      <text class="bit mono" x="273.0" y="252" text-anchor="middle">0</text>
+      <text class="bit mono" x="283.0" y="252" text-anchor="middle">0</text>
+      <text class="bit mono" x="293.0" y="252" text-anchor="middle">0</text>
+      <text class="bit mono" x="303.0" y="252" text-anchor="middle">0</text>
+      <text class="bit mono" x="313.0" y="252" text-anchor="middle">1</text>
+      <text class="bit mono" x="323.0" y="252" text-anchor="middle">0</text>
+      <text class="bit mono" x="333.0" y="252" text-anchor="middle">1</text>
+      <text class="bit mono" x="343.0" y="252" text-anchor="middle">0</text>
+      <text class="bit mono" x="361.0" y="252" text-anchor="middle">1</text>
+      <text class="bit mono" x="371.0" y="252" text-anchor="middle">1</text>
+      <text class="bit mono" x="381.0" y="252" text-anchor="middle">0</text>
+      <text class="bit mono" x="391.0" y="252" text-anchor="middle">0</text>
+      <text class="bit-a mono" x="401.0" y="252" text-anchor="middle">1</text>
+      <text class="bit-a mono" x="411.0" y="252" text-anchor="middle">1</text>
+      <text class="bit-a mono" x="421.0" y="252" text-anchor="middle">1</text>
+      <text class="bit-a mono" x="431.0" y="252" text-anchor="middle">1</text>
+      <text class="bit-a mono" x="449.0" y="252" text-anchor="middle">1</text>
+      <text class="bit-a mono" x="459.0" y="252" text-anchor="middle">1</text>
+      <text class="bit-a mono" x="469.0" y="252" text-anchor="middle">1</text>
+      <text class="bit-a mono" x="479.0" y="252" text-anchor="middle">1</text>
+      <text class="bit-a mono" x="489.0" y="252" text-anchor="middle">1</text>
+      <text class="bit-a mono" x="499.0" y="252" text-anchor="middle">1</text>
+      <text class="bit-a mono" x="509.0" y="252" text-anchor="middle">1</text>
+      <text class="bit-a mono" x="519.0" y="252" text-anchor="middle">1</text>
+      <text class="val-a mono" x="548" y="252">10.10.207.255</text>
+    </g>
+  </g>
+  <g>
+    <text class="calc" x="40" y="294">interesting octet: the third · <tspan class="calc-a">block = 256 − 240 = 16</tspan> · the /20 spans third-octet values 192–207</text>
+  </g>
+  <g>
+  <text class="lab" x="40" y="328">third octet, 0–255, to scale · blocks of 16</text>
+    <rect class="blk" x="40.5" y="345.5" width="39.0" height="24" rx="2"/>
+    <rect class="blk" x="80.5" y="345.5" width="39.0" height="24" rx="2"/>
+    <rect class="blk" x="120.5" y="345.5" width="39.0" height="24" rx="2"/>
+    <rect class="blk" x="160.5" y="345.5" width="39.0" height="24" rx="2"/>
+    <rect class="blk" x="200.5" y="345.5" width="39.0" height="24" rx="2"/>
+    <rect class="blk" x="240.5" y="345.5" width="39.0" height="24" rx="2"/>
+    <rect class="blk" x="280.5" y="345.5" width="39.0" height="24" rx="2"/>
+    <rect class="blk" x="320.5" y="345.5" width="39.0" height="24" rx="2"/>
+    <rect class="blk" x="360.5" y="345.5" width="39.0" height="24" rx="2"/>
+    <rect class="blk" x="400.5" y="345.5" width="39.0" height="24" rx="2"/>
+    <rect class="blk" x="440.5" y="345.5" width="39.0" height="24" rx="2"/>
+    <rect class="blk" x="480.5" y="345.5" width="39.0" height="24" rx="2"/>
+    <rect class="blk-a" x="520.5" y="345.5" width="39.0" height="24" rx="2"/>
+    <rect class="blk" x="560.5" y="345.5" width="39.0" height="24" rx="2"/>
+    <rect class="blk" x="600.5" y="345.5" width="39.0" height="24" rx="2"/>
+    <rect class="blk" x="640.5" y="345.5" width="39.0" height="24" rx="2"/>
+    <text class="lab mono" x="40.0" y="388" text-anchor="middle">0</text>
+    <text class="lab mono" x="200.0" y="388" text-anchor="middle">64</text>
+    <text class="lab mono" x="360.0" y="388" text-anchor="middle">128</text>
+    <text class="lab mono" x="680.0" y="388" text-anchor="middle">256</text>
+    <text class="lab-a mono" x="520.0" y="388" text-anchor="middle">192</text>
+    <text class="lab-a mono" x="560.0" y="388" text-anchor="middle">208</text>
+    <rect class="guess" x="547.5" y="346" width="2.50" height="24"/>
+    <line class="mark" x1="548.8" y1="336" x2="548.8" y2="345"/>
+    <text class="lab mono" x="548.8" y="332" text-anchor="middle">203</text>
+    <text class="calc" x="40" y="416"><tspan class="calc-a">10.10.192.0/20 holds 4,096 addresses. </tspan>Scanning 10.10.203.0/24 because “the third octet is 203”</text>
+    <text class="calc" x="40" y="436">covers the one white sliver at 203: 256 of them, one sixteenth.</text>
+  </g>
+  <text id="smn-i-idle" class="idle" x="360" y="545" text-anchor="middle">Hover a row, or Tab to it, to read how it is derived.</text>
+  <g id="smn-i-cards">
+    <g id="smn-i-detail-addr" class="detail-card">
+      <rect class="card" x="40.5" y="466.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M91 467.5 L100 457.5 L109 467.5 Z"/>
+      <path class="card" d="M91 466.5 L100 457.5 L109 466.5" fill="none"/>
+      <text class="c-t" x="62" y="498">address</text>
+      <text class="c-m mono" x="658" y="498" text-anchor="end">10.10.203.77</text>
+      <line class="rule-l" x1="62" y1="514.5" x2="658" y2="514.5"/>
+      <text class="k" x="62" y="542">prefix</text>
+      <text class="v mono" x="190" y="542">/20</text>
+      <text class="g" x="390" y="542">20 network bits, 12 host bits</text>
+      <text class="k" x="62" y="567">boundary</text>
+      <text class="v mono" x="190" y="567">inside the third octet</text>
+      <text class="g-hl" x="390" y="567">4 bits in: 1100 | 1011</text>
+      <text class="k" x="62" y="592">so</text>
+      <text class="v mono" x="190" y="592">203 is not the network</text>
+      <text class="g-hl" x="390" y="592">the network starts lower</text>
+    </g>
+    <g id="smn-i-detail-mask" class="detail-card">
+      <rect class="card" x="40.5" y="466.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M91 467.5 L100 457.5 L109 467.5 Z"/>
+      <path class="card" d="M91 466.5 L100 457.5 L109 466.5" fill="none"/>
+      <text class="c-t" x="62" y="498">mask</text>
+      <text class="c-m mono" x="658" y="498" text-anchor="end">255.255.240.0</text>
+      <line class="rule-l" x1="62" y1="514.5" x2="658" y2="514.5"/>
+      <text class="k" x="62" y="542">interesting octet</text>
+      <text class="v mono" x="190" y="542">240</text>
+      <text class="g-hl" x="390" y="542">the one that is not 255 or 0</text>
+      <text class="k" x="62" y="567">block size</text>
+      <text class="v mono" x="190" y="567">256 − 240 = 16</text>
+      <text class="g-hl" x="390" y="567">subnets start at multiples of 16</text>
+      <text class="k" x="62" y="592">third octet</text>
+      <text class="v mono" x="190" y="592">…, 176, 192, 208, …</text>
+      <text class="g" x="390" y="592">203 falls after 192</text>
+    </g>
+    <g id="smn-i-detail-net" class="detail-card">
+      <rect class="card" x="40.5" y="466.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M91 467.5 L100 457.5 L109 467.5 Z"/>
+      <path class="card" d="M91 466.5 L100 457.5 L109 466.5" fill="none"/>
+      <text class="c-t" x="62" y="498">network</text>
+      <text class="c-m mono" x="658" y="498" text-anchor="end">10.10.192.0</text>
+      <line class="rule-l" x1="62" y1="514.5" x2="658" y2="514.5"/>
+      <text class="k" x="62" y="542">rule</text>
+      <text class="v mono" x="190" y="542">host bits → 0</text>
+      <text class="g" x="390" y="542">keep the network bits</text>
+      <text class="k" x="62" y="567">names</text>
+      <text class="v mono" x="190" y="567">the subnet itself</text>
+      <text class="g-hl" x="390" y="567">not assignable to a host</text>
+      <text class="k" x="62" y="592">first host</text>
+      <text class="v mono" x="190" y="592">10.10.192.1</text>
+      <text class="g" x="390" y="592">ipcalc: HostMin</text>
+    </g>
+    <g id="smn-i-detail-bcast" class="detail-card">
+      <rect class="card" x="40.5" y="466.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M91 467.5 L100 457.5 L109 467.5 Z"/>
+      <path class="card" d="M91 466.5 L100 457.5 L109 466.5" fill="none"/>
+      <text class="c-t" x="62" y="498">broadcast</text>
+      <text class="c-m mono" x="658" y="498" text-anchor="end">10.10.207.255</text>
+      <line class="rule-l" x1="62" y1="514.5" x2="658" y2="514.5"/>
+      <text class="k" x="62" y="542">rule</text>
+      <text class="v mono" x="190" y="542">host bits → 1</text>
+      <text class="g" x="390" y="542">keep the network bits</text>
+      <text class="k" x="62" y="567">addresses</text>
+      <text class="v mono" x="190" y="567">every host on it</text>
+      <text class="g-hl" x="390" y="567">not assignable either</text>
+      <text class="k" x="62" y="592">last host</text>
+      <text class="v mono" x="190" y="592">10.10.207.254</text>
+      <text class="g" x="390" y="592">4,094 usable in between</text>
+    </g>
+  </g>
+</svg>
