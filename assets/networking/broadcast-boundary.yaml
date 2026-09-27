@@ -1,0 +1,51 @@
+# Sidecar for assets/networking/broadcast-boundary.svg
+# Schema: docs/templates/Crook2Root Style Bible.md → "Asset sidecars"
+# Written by broadcast-boundary.py: edit the generator, not this file.
+
+slug: broadcast-boundary
+title: "Where the broadcast domain ends: two pings from WS-014 and the neighbour table they leave"
+tier: 2
+kind: diagram
+treatment: animated (note) + interactive (website)
+archetype: D
+status: draft
+created: 2026-09-27
+author: Claude (Crook2Root design system)
+files:
+  - path: assets/networking/broadcast-boundary.svg
+    variant: animated
+    viewbox: 0 0 720 466
+  - path: assets/networking/broadcast-boundary.interactive.svg
+    variant: interactive
+    viewbox: 0 0 720 620
+  - path: assets/networking/broadcast-boundary.py
+    variant: source
+
+style:
+  tokens: docs/templates/c2r-tokens.css
+  shared: docs/scripts/c2rkit.py
+  territory_default: foundations
+  accent_only: true
+  glow: false
+  narrow_variant: "not needed: drawn at 720 px, the note column"
+  emphasis: "the lit VLAN 10 wire when WS-014 asks, and the missing row for DC01"
+  resting_frame: "the finished table: two rows and the empty one, with the reading beside it"
+
+used_in:
+  - note: "Networking/Network Foundations/Network Types & Topologies.md"
+
+accessibility:
+  animated:
+    title_id: bb-a-title
+    desc_id: bb-a-desc
+  interactive:
+    title_id: bb-i-title
+    desc_id: bb-i-desc
+    fields: "the four hosts, keyboard focusable, each with a detail card"
+
+facts:
+  source: "the note's two pings and `ip neigh` output; addresses from The Thread"
+  rule: "a destination inside the host's own prefix is resolved on the segment; anything else is sent to the gateway, and only the gateway is resolved"
+  verified: "The generator applies that rule to WS-030 and DC01 and asserts the result equals the note's table: WS-030 and 10.10.10.1, no DC01."
+
+regenerate: "python3 assets/networking/broadcast-boundary.py && python3 docs/scripts/svg-lint.py assets/networking/broadcast-boundary.svg assets/networking/broadcast-boundary.interactive.svg"

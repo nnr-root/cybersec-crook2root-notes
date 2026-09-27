@@ -6,6 +6,7 @@ tags:
   - cyber/networking/foundations
   - type/concept
   - difficulty/easy
+visual-verified: 2026-09-27
 Domain:
   - "[[Network Foundations]]"
 Color: "#42D4F4"
@@ -152,6 +153,9 @@ Expected output:
 Both pings succeeded. Only one of the two destinations is in the table.
 
 `WS-030` is there because it is on this segment: `WS-014` resolved its hardware address by asking the segment directly, and now holds a link-layer route to it. `DC01` is not there and never will be, because it is not on this segment — there is no address to resolve. Its packets went to `10.10.10.1`, and the only new neighbour entry is the gateway's.
+
+![[broadcast-boundary.svg|WS-014 and WS-030 share VLAN 10, one broadcast domain; DC01 is on VLAN 20, and the gateway 10.10.10.1 joins them. To ping WS-030, WS-014 asks everyone on VLAN 10 who has 10.10.10.30, and WS-030's hardware address enters its neighbour table. To ping DC01 it never asks for DC01 at all: DC01 is outside 10.10.10.0/24, so WS-014 asks for the gateway instead and hands the ping to it. Both pings succeed, and the table ends with two rows — WS-030 and the gateway — and no row for DC01.]]
+*Two pings, one table. The wire lights up each time WS-014 asks a question out loud, and it only ever asks about its own segment. The empty third row is the edge of the broadcast domain.*
 
 That difference is the broadcast domain, and it is worth holding onto because most of Layer 2 security follows from it. Every attack in the switching branch — ARP spoofing, MAC flooding, VLAN hopping — works by living inside that first line. An attacker on VLAN 10 can offer `WS-014` a false answer for `10.10.10.30` because the question was asked out loud on a shared segment. They cannot do the same for `10.10.20.10`, because `WS-014` never asks about it; it asks the router, and the router is where a control can sit. Segmentation is a security boundary for exactly this mechanical reason, not as a matter of policy hygiene.
 

@@ -1,0 +1,212 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 466" width="720" height="466"
+     role="img" aria-labelledby="bb-a-title bb-a-desc" data-c2r-asset="broadcast-boundary">
+  <title id="bb-a-title">Where the broadcast domain ends: two pings from WS-014 and the neighbour table they leave</title>
+  <desc id="bb-a-desc">WS-014 (10.10.10.14/24) and WS-030 (10.10.10.30) share VLAN 10, one broadcast domain. DC01 (10.10.20.10) is on VLAN 20. The gateway, 10.10.10.1, joins the two. Step 1: to ping WS-030, WS-014 asks everyone on VLAN 10 who has 10.10.10.30; WS-030 answers, and its hardware address 00:00:5e:00:53:1e enters WS-014's neighbour table. Step 2: the ping goes straight to WS-030. Step 3: DC01 is outside 10.10.10.0/24, so WS-014 never asks for it; it asks who has 10.10.10.1, the gateway answers with 00:00:5e:00:53:01, and the ping to DC01 is handed to the gateway, which forwards it into VLAN 20. Step 4: the neighbour table holds two rows, WS-030 and the gateway. Both pings succeeded, but there is no row for DC01 and never will be: that missing row is the edge of the broadcast domain, and the gateway is where a control can sit.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .bar     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .pip     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .pip-n   { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; font-weight: 600; }
+    .pip-fill{ fill: var(--c2r-accent, #E8B04C); }
+    .pip-nd  { fill: var(--c2r-ground, #13171B); font-size: 11px; font-weight: 600; }
+    .st      { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .st-b    { fill: var(--c2r-text, #E6E8EE); font-weight: 600; }
+    .tok     { fill: var(--c2r-accent, #E8B04C); }
+    .sw      { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .port    { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .port-a  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.5; }
+    .host    { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .link    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1.5; }
+    .link-a  { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; }
+    .head    { fill: var(--c2r-accent, #E8B04C); }
+    .x-mark  { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; stroke-linecap: round; fill: none; }
+    .sw-n    { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .sw-m    { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .dec     { fill: var(--c2r-text-soft, #C9CED6); font-size: 11.5px; }
+    .dec-a   { fill: var(--c2r-accent, #E8B04C); font-size: 11.5px; font-weight: 500; }
+    .p-l     { fill: var(--c2r-text-soft, #C9CED6); font-size: 11px; }
+    .h-n     { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 600; }
+    .h-a     { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .fr      { fill: var(--c2r-text-soft, #C9CED6); font-size: 10.5px; }
+    .verdict { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .verdict-a { fill: var(--c2r-accent, #E8B04C); font-size: 11px; font-weight: 600; }
+    .zone    { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 4 4; }
+    .zone-l  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .zone-la { fill: var(--c2r-text-soft, #C9CED6); font-size: 11px; font-weight: 600; }
+    .seg     { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 3; stroke-linecap: round; }
+    .seg-a   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 3; stroke-linecap: round; }
+    .drop    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1.5; }
+    .rtr     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ask     { fill: var(--c2r-accent, #E8B04C); font-size: 11px; font-weight: 500;
+               paint-order: stroke; stroke: var(--c2r-ground, #13171B); stroke-width: 4px; stroke-linejoin: round; }
+    .tbl     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .row-hl  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .ghost   { fill: none; stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .t-h     { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .t-cmd   { fill: var(--c2r-text-soft, #C9CED6); font-size: 11.5px; }
+    .t-v     { fill: var(--c2r-text, #E6E8EE); font-size: 11.5px; }
+    .t-g     { fill: var(--c2r-muted, #9BA3AF); font-size: 11.5px; }
+    .side    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12px; }
+    .side-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+
+    /* Resting frame (reduced motion, print): the picture the note describes. */
+    .status, .tok { opacity: 0; }
+    .summary { opacity: 1; }
+    .s1-1x, .s2-2x, .s3-3x, .s4-4x { opacity: 0; }
+    @media (prefers-reduced-motion: no-preference) {
+      .summary { opacity: 0; }
+      @keyframes bb-a-s1-1x { 0.00% { opacity: 0; } 2.50% { opacity: 0; } 4.38% { opacity: 1; } 24.38% { opacity: 1; } 26.25% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s1-1x { animation: bb-a-s1-1x 16s ease-in-out infinite; }
+      @keyframes bb-a-s1-4 { 0.00% { opacity: 0; } 2.50% { opacity: 0; } 4.38% { opacity: 1; } 95.94% { opacity: 1; } 97.81% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s1-4 { animation: bb-a-s1-4 16s ease-in-out infinite; }
+      @keyframes bb-a-s2-2x { 0.00% { opacity: 0; } 26.25% { opacity: 0; } 28.12% { opacity: 1; } 46.88% { opacity: 1; } 48.75% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s2-2x { animation: bb-a-s2-2x 16s ease-in-out infinite; }
+      @keyframes bb-a-s2-4 { 0.00% { opacity: 0; } 26.25% { opacity: 0; } 28.12% { opacity: 1; } 95.94% { opacity: 1; } 97.81% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s2-4 { animation: bb-a-s2-4 16s ease-in-out infinite; }
+      @keyframes bb-a-s3-3x { 0.00% { opacity: 0; } 48.75% { opacity: 0; } 50.62% { opacity: 1; } 76.88% { opacity: 1; } 78.75% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s3-3x { animation: bb-a-s3-3x 16s ease-in-out infinite; }
+      @keyframes bb-a-s3-4 { 0.00% { opacity: 0; } 48.75% { opacity: 0; } 50.62% { opacity: 1; } 95.94% { opacity: 1; } 97.81% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s3-4 { animation: bb-a-s3-4 16s ease-in-out infinite; }
+      @keyframes bb-a-s4-4 { 0.00% { opacity: 0; } 78.75% { opacity: 0; } 80.62% { opacity: 1; } 95.94% { opacity: 1; } 97.81% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s4-4 { animation: bb-a-s4-4 16s ease-in-out infinite; }
+      @keyframes bb-a-s4-4x { 0.00% { opacity: 0; } 78.75% { opacity: 0; } 80.62% { opacity: 1; } 95.94% { opacity: 1; } 97.81% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s4-4x { animation: bb-a-s4-4x 16s ease-in-out infinite; }
+      @keyframes bb-a-ans1 { 0%, 12.81% { opacity: 0; transform: translate(0px, 0px); } 13.75% { opacity: 1; transform: translate(0px, 0px); } 20.00% { opacity: 1; transform: translate(-218px, 0px); } 21.56% { opacity: 1; transform: translate(-218px, 0px); } 22.50%, 100% { opacity: 0; transform: translate(-218px, 0px); } }
+      .ans1 { animation: bb-a-ans1 16s ease-in-out infinite; }
+      @keyframes bb-a-png1 { 0%, 27.81% { opacity: 0; transform: translate(0px, 0px); } 28.75% { opacity: 1; transform: translate(0px, 0px); } 35.00% { opacity: 1; transform: translate(218px, 0px); } 36.56% { opacity: 1; transform: translate(218px, 0px); } 37.50%, 100% { opacity: 0; transform: translate(218px, 0px); } }
+      .png1 { animation: bb-a-png1 16s ease-in-out infinite; }
+      @keyframes bb-a-rep1 { 0%, 36.56% { opacity: 0; transform: translate(0px, 0px); } 37.50% { opacity: 1; transform: translate(0px, 0px); } 43.75% { opacity: 1; transform: translate(-218px, 0px); } 45.31% { opacity: 1; transform: translate(-218px, 0px); } 46.25%, 100% { opacity: 0; transform: translate(-218px, 0px); } }
+      .rep1 { animation: bb-a-rep1 16s ease-in-out infinite; }
+      @keyframes bb-a-ans2 { 0%, 57.81% { opacity: 0; transform: translate(0px, 0px); } 58.75% { opacity: 1; transform: translate(0px, 0px); } 65.00% { opacity: 1; transform: translate(-330px, 0px); } 66.56% { opacity: 1; transform: translate(-330px, 0px); } 67.50%, 100% { opacity: 0; transform: translate(-330px, 0px); } }
+      .ans2 { animation: bb-a-ans2 16s ease-in-out infinite; }
+      @keyframes bb-a-png2 { 0%, 65.31% { opacity: 0; transform: translate(0px, 0px); } 66.25% { opacity: 1; transform: translate(0px, 0px); } 71.25% { opacity: 1; transform: translate(330px, 0px); } 72.81% { opacity: 1; transform: translate(330px, 0px); } 73.75%, 100% { opacity: 0; transform: translate(330px, 0px); } }
+      .png2 { animation: bb-a-png2 16s ease-in-out infinite; }
+      @keyframes bb-a-fwd2 { 0%, 70.94% { opacity: 0; transform: translate(0px, 0px); } 71.88% { opacity: 1; transform: translate(0px, 0px); } 76.25% { opacity: 1; transform: translate(76px, 0px); } 77.81% { opacity: 1; transform: translate(76px, 0px); } 78.75%, 100% { opacity: 0; transform: translate(76px, 0px); } }
+      .fwd2 { animation: bb-a-fwd2 16s ease-in-out infinite; }
+    }
+    svg:hover .anim, svg[data-paused] .anim { animation-play-state: paused; }
+  ]]></style>
+  <rect class="bg" width="720" height="466" rx="8"/>
+  <text class="title" x="40" y="42">Where the broadcast domain ends <tspan class="sub" dx="8">two pings, one neighbour table</tspan></text>
+  <rect class="zone" x="40.5" y="76.5" width="411" height="161" rx="8"/>
+  <text class="sans" x="54" y="96"><tspan class="zone-la">VLAN 10</tspan><tspan class="zone-l mono" dx="8">10.10.10.0/24 · one broadcast domain</tspan></text>
+  <rect class="zone" x="508.5" y="76.5" width="171" height="161" rx="8"/>
+  <text class="sans" x="522" y="96"><tspan class="zone-la">VLAN 20</tspan><tspan class="zone-l mono" dx="8">10.10.20.0/24</tspan></text>
+  <line class="seg" x1="62" y1="206" x2="442" y2="206"/>
+  <line class="seg" x1="518" y1="206" x2="658" y2="206"/>
+  <g id="bb-a-h-ws014">
+    <line class="drop" x1="112" y1="160" x2="112" y2="206"/>
+    <rect class="host hl" x="61.5" y="108.5" width="101" height="51" rx="6"/>
+    <text class="h-n" x="112" y="128" text-anchor="middle">WS-014</text>
+    <text class="h-a mono" x="112" y="144" text-anchor="middle">10.10.10.14</text>
+    <text class="h-a mono" x="112" y="157" text-anchor="middle">…53:0e</text>
+  </g>
+  <g id="bb-a-h-ws030">
+    <line class="drop" x1="330" y1="160" x2="330" y2="206"/>
+    <rect class="host hl" x="279.5" y="108.5" width="101" height="51" rx="6"/>
+    <text class="h-n" x="330" y="128" text-anchor="middle">WS-030</text>
+    <text class="h-a mono" x="330" y="144" text-anchor="middle">10.10.10.30</text>
+    <text class="h-a mono" x="330" y="157" text-anchor="middle">…53:1e</text>
+  </g>
+  <g id="bb-a-h-dc01">
+    <line class="drop" x1="594" y1="160" x2="594" y2="206"/>
+    <rect class="host hl" x="543.5" y="108.5" width="101" height="51" rx="6"/>
+    <text class="h-n" x="594" y="128" text-anchor="middle">DC01</text>
+    <text class="h-a mono" x="594" y="144" text-anchor="middle">10.10.20.10</text>
+  </g>
+  <g id="bb-a-h-gw">
+    <rect class="rtr hl" x="442.5" y="180.5" width="75" height="51" rx="6"/>
+    <text class="h-n" x="480" y="200" text-anchor="middle">gateway</text>
+    <text class="h-a mono" x="480" y="216" text-anchor="middle">10.10.10.1</text>
+  </g>
+  <g class="anim s1-1x">
+    <line class="seg-a" x1="62" y1="206" x2="442" y2="206"/>
+    <text class="ask mono" x="252.0" y="194" text-anchor="middle">who has 10.10.10.30? · to all of VLAN 10</text>
+  </g>
+  <g class="anim s3-3x">
+    <line class="seg-a" x1="62" y1="206" x2="442" y2="206"/>
+    <text class="ask mono" x="252.0" y="194" text-anchor="middle">who has 10.10.10.1? · DC01 is off-segment</text>
+  </g>
+  <circle class="tok anim ans1" cx="330" cy="206" r="5"/>
+  <circle class="tok anim png1" cx="112" cy="206" r="5"/>
+  <circle class="tok anim rep1" cx="330" cy="206" r="5"/>
+  <circle class="tok anim ans2" cx="442" cy="206" r="5"/>
+  <circle class="tok anim png2" cx="112" cy="206" r="5"/>
+  <circle class="tok anim fwd2" cx="518" cy="206" r="5"/>
+  <g class="anim s2-4">
+    <text class="verdict-a" x="330" y="230" text-anchor="middle">reached directly</text>
+  </g>
+  <g class="anim s3-4">
+    <text class="verdict-a" x="594" y="230" text-anchor="middle">reached via 10.10.10.1</text>
+  </g>
+  <rect class="tbl" x="40.5" y="268.5" width="411" height="122" rx="6"/>
+  <text class="t-cmd mono" x="54" y="290">WS-014$ ip neigh</text>
+  <g class="anim s1-4">
+    <rect class="row-hl" x="41" y="308" width="410" height="24"/>
+    <text class="t-v mono" x="54" y="325" xml:space="preserve">10.10.10.30  lladdr 00:00:5e:00:53:1e  REACHABLE</text>
+  </g>
+  <g class="anim s3-4">
+    <rect class="row-hl" x="41" y="334" width="410" height="24"/>
+    <text class="t-v mono" x="54" y="351" xml:space="preserve">10.10.10.1   lladdr 00:00:5e:00:53:01  REACHABLE</text>
+  </g>
+  <g class="anim s4-4">
+    <rect class="ghost" x="46.5" y="362.5" width="399" height="21" rx="3"/>
+    <text class="t-g mono" x="54" y="377" xml:space="preserve">10.10.20.10  no entry · never on this segment</text>
+  </g>
+  <g class="anim s4-4">
+    <text class="side-a" x="508" y="288">Both pings succeeded.</text>
+    <text class="side" x="508" y="305">Only one destination was</text>
+    <text class="side" x="508" y="322">asked for on the segment.</text>
+    <text class="side" x="508" y="356">DC01 is reached through</text>
+    <text class="side" x="508" y="373">the gateway: the one place</text>
+    <text class="side" x="508" y="390">a rule can sit.</text>
+  </g>
+  <g id="bb-a-status">
+    <rect class="bar" x="40.5" y="410.5" width="639" height="39" rx="8"/>
+    <circle class="pip" cx="62" cy="430" r="9"/><text class="pip-n" x="62" y="434" text-anchor="middle">1</text>
+    <g class="anim s1-4"><circle class="pip-fill" cx="62" cy="430" r="9"/><text class="pip-nd" x="62" y="434" text-anchor="middle">1</text></g>
+    <circle class="pip" cx="90" cy="430" r="9"/><text class="pip-n" x="90" y="434" text-anchor="middle">2</text>
+    <g class="anim s2-4"><circle class="pip-fill" cx="90" cy="430" r="9"/><text class="pip-nd" x="90" y="434" text-anchor="middle">2</text></g>
+    <circle class="pip" cx="118" cy="430" r="9"/><text class="pip-n" x="118" y="434" text-anchor="middle">3</text>
+    <g class="anim s3-4"><circle class="pip-fill" cx="118" cy="430" r="9"/><text class="pip-nd" x="118" y="434" text-anchor="middle">3</text></g>
+    <circle class="pip" cx="146" cy="430" r="9"/><text class="pip-n" x="146" y="434" text-anchor="middle">4</text>
+    <g class="anim s4-4"><circle class="pip-fill" cx="146" cy="430" r="9"/><text class="pip-nd" x="146" y="434" text-anchor="middle">4</text></g>
+    <text class="summary st" x="170" y="435"><tspan class="st-b">1</tspan> ask the segment · <tspan class="st-b">2</tspan> direct · <tspan class="st-b">3</tspan> via the gateway · <tspan class="st-b">4</tspan> two rows, not three</text>
+    <text class="status st anim s1-1x" x="170" y="435"><tspan class="st-b">Ask the segment.</tspan> WS-030 is inside 10.10.10.0/24: who has 10.10.10.30?</text>
+    <text class="status st anim s2-2x" x="170" y="435"><tspan class="st-b">Deliver directly.</tspan> The ping goes straight to WS-030 and back.</text>
+    <text class="status st anim s3-3x" x="170" y="435"><tspan class="st-b">Ask for the gateway.</tspan> DC01 is outside the /24; only the gateway is asked for.</text>
+    <text class="status st anim s4-4x" x="170" y="435"><tspan class="st-b">Read the table.</tspan> Two rows. DC01 has none, and never will.</text>
+  </g>
+</svg>

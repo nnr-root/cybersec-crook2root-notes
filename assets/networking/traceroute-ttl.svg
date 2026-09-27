@@ -1,0 +1,222 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 524" width="720" height="524"
+     role="img" aria-labelledby="tt-a-title tt-a-desc" data-c2r-asset="traceroute-ttl">
+  <title id="tt-a-title">Traceroute's TTL walk from WS-014 to edge, and what mtr's loss column means</title>
+  <desc id="tt-a-desc">WS-014 sends TCP probes to 203.0.113.10 port 443 with TTL 1, 2, 3, 4 and 5. The probe with TTL 1 expires at hop 1, 10.10.10.1, which returns Time Exceeded in 0.498 ms. TTL 2 expires at hop 2, 10.10.250.1, 2.104 ms. TTL 3 expires at hop 3, which returns nothing: three asterisks. TTL 4 expires at hop 4, 10.10.250.9, 2.410 ms, so traffic clearly passed hop 3. TTL 5 reaches edge itself, which answers with a SYN-ACK in 3.011 ms and ends the walk. In mtr's report, hop 3 shows 100 per cent loss and the hops after it show none: that is a reporting artefact, a hop that does not generate Time Exceeded. Only the 5 per cent at the last hop describes the path.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .bar     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .pip     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .pip-n   { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; font-weight: 600; }
+    .pip-fill{ fill: var(--c2r-accent, #E8B04C); }
+    .pip-nd  { fill: var(--c2r-ground, #13171B); font-size: 11px; font-weight: 600; }
+    .st      { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .st-b    { fill: var(--c2r-text, #E6E8EE); font-weight: 600; }
+    .tok     { fill: var(--c2r-accent, #E8B04C); }
+    .dev     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .dev-s   { fill: none; stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 4 4; }
+    .wire    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1.5; }
+    .probe   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.5; }
+    .probe-s { stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1.5; stroke-dasharray: 3 3; }
+    .head    { fill: var(--c2r-accent, #E8B04C); }
+    .head-s  { fill: var(--c2r-muted, #9BA3AF); }
+    .x-mark  { stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1.75; stroke-linecap: round; fill: none; }
+    .d-n     { fill: var(--c2r-text, #E6E8EE); font-size: 12px; font-weight: 600; }
+    .d-a     { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .ttl     { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; font-weight: 600; }
+    .lane-l  { fill: var(--c2r-text-soft, #C9CED6); font-size: 11px;
+               paint-order: stroke; stroke: var(--c2r-ground, #13171B); stroke-width: 4px; stroke-linejoin: round; }
+    .lane-la { fill: var(--c2r-accent, #E8B04C); font-size: 11px; font-weight: 500;
+               paint-order: stroke; stroke: var(--c2r-ground, #13171B); stroke-width: 4px; stroke-linejoin: round; }
+    .lane-lq { fill: var(--c2r-muted, #9BA3AF); font-size: 11px;
+               paint-order: stroke; stroke: var(--c2r-ground, #13171B); stroke-width: 4px; stroke-linejoin: round; }
+    .mtr-h   { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .mtr     { fill: var(--c2r-text, #E6E8EE); font-size: 12px; }
+    .mtr-a   { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .mtr-q   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .note    { fill: var(--c2r-text-soft, #C9CED6); font-size: 11px; }
+    .note-a  { fill: var(--c2r-accent, #E8B04C); font-size: 11px; font-weight: 600; }
+    .read    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .read-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+
+    /* Resting frame (reduced motion, print): the picture the note describes. */
+    .status, .tok { opacity: 0; }
+    .summary { opacity: 1; }
+    .s1-1x, .s2-2x, .s3-3x, .s4-4x, .s5-5x, .s6-6x { opacity: 0; }
+    @media (prefers-reduced-motion: no-preference) {
+      .summary { opacity: 0; }
+      @keyframes tt-a-s1-1x { 0.00% { opacity: 0; } 2.35% { opacity: 0; } 4.12% { opacity: 1; } 15.88% { opacity: 1; } 17.65% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s1-1x { animation: tt-a-s1-1x 17s ease-in-out infinite; }
+      @keyframes tt-a-s1-6 { 0.00% { opacity: 0; } 2.35% { opacity: 0; } 4.12% { opacity: 1; } 96.18% { opacity: 1; } 97.94% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s1-6 { animation: tt-a-s1-6 17s ease-in-out infinite; }
+      @keyframes tt-a-s2-2x { 0.00% { opacity: 0; } 17.65% { opacity: 0; } 19.41% { opacity: 1; } 31.18% { opacity: 1; } 32.94% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s2-2x { animation: tt-a-s2-2x 17s ease-in-out infinite; }
+      @keyframes tt-a-s2-6 { 0.00% { opacity: 0; } 17.65% { opacity: 0; } 19.41% { opacity: 1; } 96.18% { opacity: 1; } 97.94% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s2-6 { animation: tt-a-s2-6 17s ease-in-out infinite; }
+      @keyframes tt-a-s3-3x { 0.00% { opacity: 0; } 32.94% { opacity: 0; } 34.71% { opacity: 1; } 46.47% { opacity: 1; } 48.24% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s3-3x { animation: tt-a-s3-3x 17s ease-in-out infinite; }
+      @keyframes tt-a-s3-6 { 0.00% { opacity: 0; } 32.94% { opacity: 0; } 34.71% { opacity: 1; } 96.18% { opacity: 1; } 97.94% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s3-6 { animation: tt-a-s3-6 17s ease-in-out infinite; }
+      @keyframes tt-a-s4-4x { 0.00% { opacity: 0; } 48.24% { opacity: 0; } 50.00% { opacity: 1; } 61.76% { opacity: 1; } 63.53% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s4-4x { animation: tt-a-s4-4x 17s ease-in-out infinite; }
+      @keyframes tt-a-s4-6 { 0.00% { opacity: 0; } 48.24% { opacity: 0; } 50.00% { opacity: 1; } 96.18% { opacity: 1; } 97.94% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s4-6 { animation: tt-a-s4-6 17s ease-in-out infinite; }
+      @keyframes tt-a-s5-5x { 0.00% { opacity: 0; } 63.53% { opacity: 0; } 65.29% { opacity: 1; } 77.06% { opacity: 1; } 78.82% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s5-5x { animation: tt-a-s5-5x 17s ease-in-out infinite; }
+      @keyframes tt-a-s5-6 { 0.00% { opacity: 0; } 63.53% { opacity: 0; } 65.29% { opacity: 1; } 96.18% { opacity: 1; } 97.94% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s5-6 { animation: tt-a-s5-6 17s ease-in-out infinite; }
+      @keyframes tt-a-s6-6 { 0.00% { opacity: 0; } 78.82% { opacity: 0; } 80.59% { opacity: 1; } 96.18% { opacity: 1; } 97.94% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s6-6 { animation: tt-a-s6-6 17s ease-in-out infinite; }
+      @keyframes tt-a-s6-6x { 0.00% { opacity: 0; } 78.82% { opacity: 0; } 80.59% { opacity: 1; } 96.18% { opacity: 1; } 97.94% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s6-6x { animation: tt-a-s6-6x 17s ease-in-out infinite; }
+      @keyframes tt-a-p1 { 0%, 2.65% { opacity: 0; transform: translate(0px, 0px); } 3.53% { opacity: 1; transform: translate(0px, 0px); } 9.41% { opacity: 1; transform: translate(84px, 0px); } 10.88% { opacity: 1; transform: translate(84px, 0px); } 11.76%, 100% { opacity: 0; transform: translate(84px, 0px); } }
+      .p1 { animation: tt-a-p1 17s ease-in-out infinite; }
+      @keyframes tt-a-p2 { 0%, 17.94% { opacity: 0; transform: translate(0px, 0px); } 18.82% { opacity: 1; transform: translate(0px, 0px); } 24.71% { opacity: 1; transform: translate(196px, 0px); } 26.18% { opacity: 1; transform: translate(196px, 0px); } 27.06%, 100% { opacity: 0; transform: translate(196px, 0px); } }
+      .p2 { animation: tt-a-p2 17s ease-in-out infinite; }
+      @keyframes tt-a-p3 { 0%, 33.24% { opacity: 0; transform: translate(0px, 0px); } 34.12% { opacity: 1; transform: translate(0px, 0px); } 40.00% { opacity: 1; transform: translate(308px, 0px); } 41.47% { opacity: 1; transform: translate(308px, 0px); } 42.35%, 100% { opacity: 0; transform: translate(308px, 0px); } }
+      .p3 { animation: tt-a-p3 17s ease-in-out infinite; }
+      @keyframes tt-a-p4 { 0%, 48.53% { opacity: 0; transform: translate(0px, 0px); } 49.41% { opacity: 1; transform: translate(0px, 0px); } 55.29% { opacity: 1; transform: translate(420px, 0px); } 56.76% { opacity: 1; transform: translate(420px, 0px); } 57.65%, 100% { opacity: 0; transform: translate(420px, 0px); } }
+      .p4 { animation: tt-a-p4 17s ease-in-out infinite; }
+      @keyframes tt-a-p5 { 0%, 63.82% { opacity: 0; transform: translate(0px, 0px); } 64.71% { opacity: 1; transform: translate(0px, 0px); } 70.59% { opacity: 1; transform: translate(532px, 0px); } 72.06% { opacity: 1; transform: translate(532px, 0px); } 72.94%, 100% { opacity: 0; transform: translate(532px, 0px); } }
+      .p5 { animation: tt-a-p5 17s ease-in-out infinite; }
+    }
+    svg:hover .anim, svg[data-paused] .anim { animation-play-state: paused; }
+  ]]></style>
+  <rect class="bg" width="720" height="524" rx="8"/>
+  <text class="title" x="40" y="42">Traceroute, one TTL at a time <tspan class="sub" dx="8">each probe dies one hop further on</tspan></text>
+  <line class="wire" x1="114" y1="106.0" x2="128" y2="106.0"/>
+  <line class="wire" x1="220" y1="106.0" x2="240" y2="106.0"/>
+  <line class="wire" x1="332" y1="106.0" x2="352" y2="106.0"/>
+  <line class="wire" x1="444" y1="106.0" x2="464" y2="106.0"/>
+  <line class="wire" x1="556" y1="106.0" x2="576" y2="106.0"/>
+  <rect class="dev" x="26.5" y="80.5" width="87" height="51" rx="6"/>
+  <text class="d-n" x="70" y="101" text-anchor="middle">WS-014</text>
+  <text class="d-a mono" x="70" y="117" text-anchor="middle">10.10.10.14</text>
+  <g id="tt-a-hop-1">
+    <rect class="dev hl" x="128.5" y="80.5" width="95" height="51" rx="6"/>
+    <text class="d-n" x="176" y="101" text-anchor="middle">1 · gateway</text>
+    <text class="d-a mono" x="176" y="117" text-anchor="middle">10.10.10.1</text>
+  </g>
+  <g id="tt-a-hop-2">
+    <rect class="dev hl" x="240.5" y="80.5" width="95" height="51" rx="6"/>
+    <text class="d-n" x="288" y="101" text-anchor="middle">2 · router</text>
+    <text class="d-a mono" x="288" y="117" text-anchor="middle">10.10.250.1</text>
+  </g>
+  <g id="tt-a-hop-3">
+    <rect class="dev-s hl" x="352.5" y="80.5" width="95" height="51" rx="6"/>
+    <text class="d-n" x="400" y="101" text-anchor="middle">3 · silent</text>
+    <text class="d-a mono" x="400" y="117" text-anchor="middle">? ? ?</text>
+  </g>
+  <g id="tt-a-hop-4">
+    <rect class="dev hl" x="464.5" y="80.5" width="95" height="51" rx="6"/>
+    <text class="d-n" x="512" y="101" text-anchor="middle">4 · router</text>
+    <text class="d-a mono" x="512" y="117" text-anchor="middle">10.10.250.9</text>
+  </g>
+  <g id="tt-a-hop-5">
+    <rect class="dev hl" x="576.5" y="80.5" width="95" height="51" rx="6"/>
+    <text class="d-n" x="624" y="101" text-anchor="middle">5 · edge</text>
+    <text class="d-a mono" x="624" y="117" text-anchor="middle">203.0.113.10</text>
+  </g>
+  <g class="anim s1-6">
+    <text class="ttl mono" x="40" y="180">ttl 1</text>
+    <line class="probe" x1="84" y1="176" x2="168" y2="176"/>
+    <path class="head" d="M176 176 l-9 -4.5 v9 z"/>
+    <text class="lane-l mono" x="92" y="170">Time Exceeded from 10.10.10.1 · 0.498 ms</text>
+  </g>
+  <g class="anim s2-6">
+    <text class="ttl mono" x="40" y="212">ttl 2</text>
+    <line class="probe" x1="84" y1="208" x2="280" y2="208"/>
+    <path class="head" d="M288 208 l-9 -4.5 v9 z"/>
+    <text class="lane-l mono" x="92" y="202">Time Exceeded from 10.10.250.1 · 2.104 ms</text>
+  </g>
+  <g class="anim s3-6">
+    <text class="ttl mono" x="40" y="244">ttl 3</text>
+    <line class="probe-s" x1="84" y1="240" x2="392" y2="240"/>
+    <path class="x-mark" d="M395 235 l10 10 m0 -10 l-10 10"/>
+    <text class="lane-lq mono" x="92" y="234">* * *  no Time Exceeded</text>
+  </g>
+  <g class="anim s4-6">
+    <text class="ttl mono" x="40" y="276">ttl 4</text>
+    <line class="probe" x1="84" y1="272" x2="504" y2="272"/>
+    <path class="head" d="M512 272 l-9 -4.5 v9 z"/>
+    <text class="lane-l mono" x="92" y="266">Time Exceeded from 10.10.250.9 · 2.410 ms</text>
+  </g>
+  <g class="anim s5-6">
+    <text class="ttl mono" x="40" y="308">ttl 5</text>
+    <line class="probe" x1="84" y1="304" x2="616" y2="304"/>
+    <path class="head" d="M624 304 l-9 -4.5 v9 z"/>
+    <text class="lane-la mono" x="92" y="298">SYN-ACK from 203.0.113.10:443 · 3.011 ms</text>
+  </g>
+  <circle class="tok anim p1" cx="84" cy="176" r="4.5"/>
+  <circle class="tok anim p2" cx="84" cy="208" r="4.5"/>
+  <circle class="tok anim p3" cx="84" cy="240" r="4.5"/>
+  <circle class="tok anim p4" cx="84" cy="272" r="4.5"/>
+  <circle class="tok anim p5" cx="84" cy="304" r="4.5"/>
+  <g class="anim s6-6">
+    <text class="mtr-h" x="70" y="368" text-anchor="middle">mtr Loss%</text>
+    <text class="mtr mono" x="176" y="368" text-anchor="middle">0.0%</text>
+    <text class="mtr mono" x="288" y="368" text-anchor="middle">0.0%</text>
+    <text class="mtr-q mono" x="400" y="368" text-anchor="middle">100.0%</text>
+    <text class="note" x="400" y="386" text-anchor="middle">artefact</text>
+    <text class="mtr mono" x="512" y="368" text-anchor="middle">0.0%</text>
+    <text class="mtr-a mono" x="624" y="368" text-anchor="middle">5.0%</text>
+    <text class="note-a" x="624" y="386" text-anchor="middle">real</text>
+  </g>
+  <g class="anim s6-6">
+    <text class="read" x="40" y="418"><tspan class="read-a">Hop 3 is silent, not broken: </tspan>probes with ttl 4 and 5 went through it.</text>
+    <text class="read" x="40" y="438">Loss that does not persist to the last hop is an artefact; <tspan class="read-a">only the 5% at edge is real.</tspan></text>
+  </g>
+  <g id="tt-a-status">
+    <rect class="bar" x="40.5" y="468.5" width="639" height="39" rx="8"/>
+    <circle class="pip" cx="62" cy="488" r="9"/><text class="pip-n" x="62" y="492" text-anchor="middle">1</text>
+    <g class="anim s1-6"><circle class="pip-fill" cx="62" cy="488" r="9"/><text class="pip-nd" x="62" y="492" text-anchor="middle">1</text></g>
+    <circle class="pip" cx="90" cy="488" r="9"/><text class="pip-n" x="90" y="492" text-anchor="middle">2</text>
+    <g class="anim s2-6"><circle class="pip-fill" cx="90" cy="488" r="9"/><text class="pip-nd" x="90" y="492" text-anchor="middle">2</text></g>
+    <circle class="pip" cx="118" cy="488" r="9"/><text class="pip-n" x="118" y="492" text-anchor="middle">3</text>
+    <g class="anim s3-6"><circle class="pip-fill" cx="118" cy="488" r="9"/><text class="pip-nd" x="118" y="492" text-anchor="middle">3</text></g>
+    <circle class="pip" cx="146" cy="488" r="9"/><text class="pip-n" x="146" y="492" text-anchor="middle">4</text>
+    <g class="anim s4-6"><circle class="pip-fill" cx="146" cy="488" r="9"/><text class="pip-nd" x="146" y="492" text-anchor="middle">4</text></g>
+    <circle class="pip" cx="174" cy="488" r="9"/><text class="pip-n" x="174" y="492" text-anchor="middle">5</text>
+    <g class="anim s5-6"><circle class="pip-fill" cx="174" cy="488" r="9"/><text class="pip-nd" x="174" y="492" text-anchor="middle">5</text></g>
+    <circle class="pip" cx="202" cy="488" r="9"/><text class="pip-n" x="202" y="492" text-anchor="middle">6</text>
+    <g class="anim s6-6"><circle class="pip-fill" cx="202" cy="488" r="9"/><text class="pip-nd" x="202" y="492" text-anchor="middle">6</text></g>
+    <text class="summary st" x="226" y="493"><tspan class="st-b">1–5</tspan> one hop further per probe · <tspan class="st-b">6</tspan> only end-to-end loss is real</text>
+    <text class="status st anim s1-1x" x="226" y="493"><tspan class="st-b">ttl 1.</tspan> It dies at the gateway, which says so: Time Exceeded.</text>
+    <text class="status st anim s2-2x" x="226" y="493"><tspan class="st-b">ttl 2.</tspan> One hop further, one more router revealed.</text>
+    <text class="status st anim s3-3x" x="226" y="493"><tspan class="st-b">ttl 3.</tspan> Hop 3 drops it and says nothing: * * *.</text>
+    <text class="status st anim s4-4x" x="226" y="493"><tspan class="st-b">ttl 4.</tspan> Hop 4 answers, so the probe went through hop 3.</text>
+    <text class="status st anim s5-5x" x="226" y="493"><tspan class="st-b">ttl 5.</tspan> edge answers the probe itself. The walk ends.</text>
+    <text class="status st anim s6-6x" x="226" y="493"><tspan class="st-b">Read mtr.</tspan> 100% at a middle hop is an artefact; 5% at the end is real.</text>
+  </g>
+</svg>

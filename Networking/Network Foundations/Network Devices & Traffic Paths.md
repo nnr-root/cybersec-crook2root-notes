@@ -6,6 +6,7 @@ tags:
   - cyber/networking/foundations
   - type/concept
   - difficulty/easy
+visual-verified: 2026-09-27
 Domain:
   - "[[Network Foundations]]"
 Color: "#42D4F4"
@@ -170,13 +171,15 @@ Expected excerpts:
     10.10.10.14.52418 > 203.0.113.10.443: Flags [S], seq 2419087713
 ```
 
+![[router-rewrite.svg|The two captures as rows of fields. Capture A, on VLAN 10: destination MAC 00:00:5e:00:53:01, source 00:00:5e:00:53:0e, TTL 64, header checksum 49a2. Capture B, on the DMZ side of the gateway: destination 00:00:5e:00:53:50, source 00:00:5e:00:53:02, TTL 63, checksum 4aa2. The IP addresses, ports and sequence number are identical in both. The switch between WS-014 and the gateway changed nothing.]]
+
 Set the two side by side and sort the fields into three groups.
 
 **Both hardware addresses changed.** Not one — both. The first capture is `WS-014` talking to its gateway; the second is the router talking to `edge`. Neither address in the second line appeared in the first. The frame was not edited in transit, it was discarded and a new one built, which is what step 5 means in practice.
 
 **The IP addresses, the ports and the sequence number did not change.** `10.10.10.14` is still the source at a point in the network where `10.10.10.14` is not reachable and its VLAN does not exist. That is the end-to-end property the whole Internet layer is built on, and it is also precisely why a forged source address survives to the destination: nothing along the path had any reason to rewrite it.
 
-**Exactly two fields moved.** `ttl 64` became `ttl 63`, and the header checksum was recomputed to match. Those are the entire footprint a router leaves on a packet it forwards.
+**Exactly two fields moved.** `ttl 64` became `ttl 63`, and the header checksum was recomputed to match. The capture does not print the checksum, but it can be worked out from the header: `49a2` before the router, `4aa2` after, because lowering the TTL by one raises the checksum by `0x0100`. Those are the entire footprint a router leaves on a packet it forwards.
 
 Hold onto the second group. An attacker who can reach the segment can change the first group at will; an attacker anywhere at all can set the second group to whatever they like before the packet is ever sent. Nothing in the path corrected either one, and that is the default state of the network — [[Routing Security & Path Validation]] is the note about the controls that have to be added to change it.
 

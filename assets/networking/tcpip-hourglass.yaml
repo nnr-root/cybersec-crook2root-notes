@@ -1,0 +1,51 @@
+# Sidecar for assets/networking/tcpip-hourglass.svg
+# Schema: docs/templates/Crook2Root Style Bible.md → "Asset sidecars"
+# Written by tcpip-hourglass.py: edit the generator, not this file.
+
+slug: tcpip-hourglass
+title: "OSI and TCP/IP side by side, with IP as the narrow waist"
+tier: 2
+kind: diagram
+treatment: static (note) + interactive (website)
+archetype: stack
+status: draft
+created: 2026-09-27
+author: Claude (Crook2Root design system)
+files:
+  - path: assets/networking/tcpip-hourglass.svg
+    variant: static
+    viewbox: 0 0 720 448
+  - path: assets/networking/tcpip-hourglass.interactive.svg
+    variant: interactive
+    viewbox: 0 0 720 626
+  - path: assets/networking/tcpip-hourglass.py
+    variant: source
+
+style:
+  tokens: docs/templates/c2r-tokens.css
+  shared: docs/scripts/c2rkit.py
+  territory_default: foundations
+  accent_only: true
+  glow: false
+  narrow_variant: "not needed: drawn at 720 px, the note column"
+  emphasis: IP alone at the waist
+  resting_frame: the whole diagram (static asset)
+
+used_in:
+  - note: Networking/Network Foundations/The TCP-IP Model.md
+
+accessibility:
+  static:
+    title_id: thg-s-title
+    desc_id: thg-s-desc
+  interactive:
+    title_id: thg-i-title
+    desc_id: thg-i-desc
+    fields: "the four TCP/IP layers, keyboard focusable"
+
+facts:
+  source: "the note's RFC 1122 mapping table, its hourglass, and its 'who can lie where' table"
+  shape: "each band's width is computed from the number of protocols in it"
+  verified: "The generator asserts every OSI layer is mapped exactly once and that the narrowest band is the Internet layer, holding IP alone."
+
+regenerate: "python3 assets/networking/tcpip-hourglass.py && python3 docs/scripts/svg-lint.py assets/networking/tcpip-hourglass.svg assets/networking/tcpip-hourglass.interactive.svg"

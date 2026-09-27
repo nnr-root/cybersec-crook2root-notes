@@ -6,6 +6,7 @@ tags:
   - cyber/networking/osi
   - type/concept
   - difficulty/easy
+visual-verified: 2026-09-27
 Domain:
   - "[[Network Foundations]]"
 Color: "#42D4F4"
@@ -143,10 +144,13 @@ Consider this outcome:
 
 ```text
 2 packets transmitted, 2 received, 0% packet loss     # ping 192.0.2.10 works
-;; connection timed out; no servers could be reached  # name resolution fails
+(no output, exit status 2)                            # getent hosts example.com: name resolution fails
 ```
 
 Routing is healthy and the Internet is reachable, yet a browser reports "no Internet." The fault is at Layer 7 — the configured resolver is unreachable or wrong — and no amount of cable-checking will fix it. Users report symptoms at Layer 7 because that is the only layer they can see; the responder's job is to translate the symptom into the layer that actually failed.
+
+![[osi-isolation-ladder.svg|The isolation procedure run on this failure, from the bottom up. Step 1, ip link: state UP, passes. Step 2, the gateway's neighbour entry: REACHABLE, passes. Step 3, ping the gateway: passes. Step 4, ping 192.0.2.10 off-segment: passes. Step 5, name resolution: no answer, exit status 2, fails. Step 6, fetching the page, is not run. Steps 1 to 4 are proved, so the fault is at layer 7, the resolver.]]
+*Climb until something fails, then stop. The four passing steps are not wasted effort — they are what lets you say the fault is at Layer 7 with confidence rather than as a guess.*
 
 The reverse error is equally common: concluding "the network is fine" because ping succeeds. Ping exercises Layers 1 through 3 only. An application failure over an established TCP connection is above transport by definition, and the network team cannot fix it.
 

@@ -275,11 +275,11 @@ def write_sidecar(path, data, header):
 
 
 def note_sidecar(here, slug, title, *, archetype, treatment, files, note, emphasis, resting,
-                 a11y, facts, replaces=None, created=None):
+                 a11y, facts, replaces=None, created=None, status="draft"):
     """The standard sidecar of a note asset. `files` = [(filename, variant, viewbox)]."""
     from datetime import date
     data = {"slug": slug, "title": title, "tier": 2, "kind": "diagram", "treatment": treatment,
-            "archetype": archetype, "status": "draft", "created": created or date.today().isoformat(),
+            "archetype": archetype, "status": status, "created": created or date.today().isoformat(),
             "author": "Claude (Crook2Root design system)"}
     if replaces:
         data["replaces"] = replaces
@@ -389,3 +389,20 @@ def sidecar_header(slug, extra=""):
     return (f"# Sidecar for assets/<domain>/{slug}.svg (+ .interactive.svg){extra}\n"
             f"# Schema: docs/templates/Crook2Root Style Bible.md → \"Asset sidecars\"\n"
             f"# Written by {slug}.py: edit the generator, not this file.")
+
+
+def when(tl, kind, *args):
+    """Classes for one step of a drawing shared by the animated and interactive treatments.
+    With a Timeline: ' anim …'. Without (the interactive treatment, drawn as the resting
+    frame): '' for steps that belong to the resting frame, None for steps that do not."""
+    if tl is None:
+        return "" if kind in ("span", "only", "hold") else None
+    return " " + getattr(tl, kind)(*args)
+
+
+def g_open(d, k, indent=2):
+    """Open a <g> carrying step classes k (from when()); returns False if the step is skipped."""
+    if k is None:
+        return False
+    d.add(f'<g class="{k.strip()}">' if k.strip() else "<g>", indent)
+    return True

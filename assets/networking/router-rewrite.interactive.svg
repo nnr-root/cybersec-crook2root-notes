@@ -1,0 +1,255 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 612" width="720" height="612"
+     role="group" aria-labelledby="rr-i-title rr-i-desc" data-c2r-asset="router-rewrite">
+  <title id="rr-i-title">The same SYN on both sides of the gateway: what a router rewrites</title>
+  <desc id="rr-i-desc">WS-014 sends a SYN to edge, 203.0.113.10 port 443, through the access switch SW-01 and the gateway R1. Captured on VLAN 10 the frame reads: destination MAC 00:00:5e:00:53:01, source 00:00:5e:00:53:0e, TTL 64, header checksum 49a2. Captured on the DMZ side of the gateway it reads: destination MAC 00:00:5e:00:53:50, source 00:00:5e:00:53:02, TTL 63, header checksum 4aa2. The switch rewrote nothing. The router built a new frame, so both hardware addresses changed, and moved exactly two IP fields, the TTL and the checksum. The IP addresses 10.10.10.14 to 203.0.113.10, the ports 52418 to 443 and the sequence number 2419087713 are identical in both captures.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .node        { cursor: pointer; outline: none; transition: opacity 160ms ease; }
+    .node .hl    { transition: stroke 160ms ease, fill-opacity 160ms ease; }
+    .detail-card { opacity: 0; pointer-events: none; transition: opacity 160ms ease; }
+    .card   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-accent, #E8B04C); stroke-opacity: 0.45; stroke-width: 1; }
+    .notch  { fill: var(--c2r-surface, #1B2026); }
+    .k      { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; }
+    .v      { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; }
+    .g      { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .g-hl   { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 500; }
+    .c-t    { fill: var(--c2r-text, #E6E8EE); font-size: 14px; font-weight: 600; }
+    .c-m    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .rule-l { stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .idle   { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; }
+    @media (prefers-reduced-motion: reduce) { .node, .node .hl, .detail-card { transition: none; } }
+    .dev     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .wire    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1.5; }
+    .wire-a  { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; }
+    .cap     { fill: var(--c2r-ground, #13171B); stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.5; }
+    .cap-l   { fill: var(--c2r-accent, #E8B04C); font-size: 11px; font-weight: 600; }
+    .d-n     { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 600; }
+    .d-a     { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .d-r     { fill: var(--c2r-text-soft, #C9CED6); font-size: 11px; }
+    .cell    { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .cell-c  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.10; stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; }
+    .f-h     { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .f-v     { fill: var(--c2r-text, #E6E8EE); font-size: 11.5px; }
+    .f-va    { fill: var(--c2r-accent, #E8B04C); font-size: 11.5px; font-weight: 500; }
+    .row-l   { fill: var(--c2r-text-soft, #C9CED6); font-size: 11.5px; }
+    .grp     { fill: var(--c2r-muted, #9BA3AF); font-size: 11.5px; }
+    .grp-a   { fill: var(--c2r-accent, #E8B04C); font-size: 11.5px; font-weight: 600; }
+    .rule    { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .rule-a  { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1; fill: none; }
+    .node:hover .hl,
+    svg:not(:has(.node:hover)) .node:focus .hl,
+    svg[data-active="ws014"] #rr-i-node-ws014 .hl,
+    svg[data-active="sw01"] #rr-i-node-sw01 .hl,
+    svg[data-active="r1"] #rr-i-node-r1 .hl,
+    svg[data-active="edge"] #rr-i-node-edge .hl { stroke: var(--c2r-accent, #E8B04C); }
+    svg:has(.node:hover) .node:not(:hover),
+    svg:not(:has(.node:hover)):has(.node:focus) .node:not(:focus),
+    svg[data-active] .node { opacity: 0.55; }
+    svg[data-active="ws014"] #rr-i-node-ws014, svg[data-active="sw01"] #rr-i-node-sw01, svg[data-active="r1"] #rr-i-node-r1, svg[data-active="edge"] #rr-i-node-edge { opacity: 1; }
+    svg:has(#rr-i-node-ws014:hover) #rr-i-detail-ws014,
+    svg:not(:has(.node:hover)):has(#rr-i-node-ws014:focus) #rr-i-detail-ws014,
+    svg[data-active="ws014"] #rr-i-detail-ws014,
+    svg:has(#rr-i-node-sw01:hover) #rr-i-detail-sw01,
+    svg:not(:has(.node:hover)):has(#rr-i-node-sw01:focus) #rr-i-detail-sw01,
+    svg[data-active="sw01"] #rr-i-detail-sw01,
+    svg:has(#rr-i-node-r1:hover) #rr-i-detail-r1,
+    svg:not(:has(.node:hover)):has(#rr-i-node-r1:focus) #rr-i-detail-r1,
+    svg[data-active="r1"] #rr-i-detail-r1,
+    svg:has(#rr-i-node-edge:hover) #rr-i-detail-edge,
+    svg:not(:has(.node:hover)):has(#rr-i-node-edge:focus) #rr-i-detail-edge,
+    svg[data-active="edge"] #rr-i-detail-edge { opacity: 1; }
+    #rr-i-idle { transition: opacity 160ms ease; }
+    svg:has(.node:hover) #rr-i-idle, svg:has(.node:focus) #rr-i-idle, svg[data-active] #rr-i-idle { opacity: 0; }
+    
+  ]]></style>
+  <rect class="bg" width="720" height="612" rx="8"/>
+  <text class="title" x="40" y="42">One SYN, two captures <tspan class="sub" dx="8">the router builds a new frame; the packet inside barely moves</tspan></text>
+  <line class="wire" x1="156" y1="110.0" x2="206" y2="110.0"/>
+  <line class="wire" x1="318" y1="110.0" x2="396" y2="110.0"/>
+  <line class="wire" x1="508" y1="110.0" x2="564" y2="110.0"/>
+  <g id="rr-i-node-ws014" class="node" tabindex="0" aria-label="WS-014, the sender · 10.10.10.14" aria-describedby="rr-i-detail-ws014">
+    <rect class="dev hl" x="44.5" y="84.5" width="111" height="51" rx="6"/>
+  <text class="d-n" x="100" y="105" text-anchor="middle">WS-014</text>
+  <text class="d-a mono" x="100" y="121" text-anchor="middle">10.10.10.14</text>
+  </g>
+  <g id="rr-i-node-sw01" class="node" tabindex="0" aria-label="SW-01, switch · reads the link layer" aria-describedby="rr-i-detail-sw01">
+    <rect class="dev hl" x="206.5" y="84.5" width="111" height="51" rx="6"/>
+  <text class="d-n" x="262" y="105" text-anchor="middle">SW-01</text>
+  <text class="d-a mono" x="262" y="121" text-anchor="middle">access switch</text>
+  </g>
+  <g id="rr-i-node-r1" class="node" tabindex="0" aria-label="gateway · R1, router · reads the IP header" aria-describedby="rr-i-detail-r1">
+    <rect class="dev hl" x="396.5" y="84.5" width="111" height="51" rx="6"/>
+  <text class="d-n" x="452" y="105" text-anchor="middle">gateway</text>
+  <text class="d-a mono" x="452" y="121" text-anchor="middle">R1 · 10.10.10.1</text>
+  </g>
+  <g id="rr-i-node-edge" class="node" tabindex="0" aria-label="edge, 203.0.113.10 · reverse proxy" aria-describedby="rr-i-detail-edge">
+    <rect class="dev hl" x="564.5" y="84.5" width="111" height="51" rx="6"/>
+  <text class="d-n" x="620" y="105" text-anchor="middle">edge</text>
+  <text class="d-a mono" x="620" y="121" text-anchor="middle">203.0.113.10</text>
+  </g>
+  <circle class="cap" cx="181.0" cy="110.0" r="9"/>
+  <text class="cap-l" x="181" y="114" text-anchor="middle">A</text>
+  <circle class="cap" cx="536.0" cy="110.0" r="9"/>
+  <text class="cap-l" x="536" y="114" text-anchor="middle">B</text>
+  <g>
+    <text class="d-r" x="262" y="156" text-anchor="middle">reads dst MAC · rewrites nothing</text>
+  </g>
+  <g>
+    <text class="d-r" x="452" y="156" text-anchor="middle">reads dst IP · new frame, TTL −1</text>
+  </g>
+  <g>
+    <text class="row-l" x="40" y="206">A · captured on WS-014, VLAN 10</text>
+    <rect class="cell" x="40.5" y="214.5" width="79" height="35" rx="3"/>
+    <text class="f-v mono" x="80.0" y="236" text-anchor="middle">…53:01</text>
+    <rect class="cell" x="120.5" y="214.5" width="79" height="35" rx="3"/>
+    <text class="f-v mono" x="160.0" y="236" text-anchor="middle">…53:0e</text>
+    <rect class="cell" x="200.5" y="214.5" width="39" height="35" rx="3"/>
+    <text class="f-v mono" x="220.0" y="236" text-anchor="middle">64</text>
+    <rect class="cell" x="240.5" y="214.5" width="59" height="35" rx="3"/>
+    <text class="f-v mono" x="270.0" y="236" text-anchor="middle">49a2</text>
+    <rect class="cell" x="300.5" y="214.5" width="195" height="35" rx="3"/>
+    <text class="f-v mono" x="398.0" y="236" text-anchor="middle">10.10.10.14 → 203.0.113.10</text>
+    <rect class="cell" x="496.5" y="214.5" width="99" height="35" rx="3"/>
+    <text class="f-v mono" x="546.0" y="236" text-anchor="middle">52418 → 443</text>
+    <rect class="cell" x="596.5" y="214.5" width="83" height="35" rx="3"/>
+    <text class="f-v mono" x="638.0" y="236" text-anchor="middle">2419087713</text>
+  </g>
+  <g>
+    <text class="row-l" x="40" y="296">B · captured on the DMZ side of the gateway</text>
+    <rect class="cell-c" x="40.5" y="304.5" width="79" height="35" rx="3"/>
+    <text class="f-va mono" x="80.0" y="326" text-anchor="middle">…53:50</text>
+    <rect class="cell-c" x="120.5" y="304.5" width="79" height="35" rx="3"/>
+    <text class="f-va mono" x="160.0" y="326" text-anchor="middle">…53:02</text>
+    <rect class="cell-c" x="200.5" y="304.5" width="39" height="35" rx="3"/>
+    <text class="f-va mono" x="220.0" y="326" text-anchor="middle">63</text>
+    <rect class="cell-c" x="240.5" y="304.5" width="59" height="35" rx="3"/>
+    <text class="f-va mono" x="270.0" y="326" text-anchor="middle">4aa2</text>
+    <rect class="cell" x="300.5" y="304.5" width="195" height="35" rx="3"/>
+    <text class="f-v mono" x="398.0" y="326" text-anchor="middle">10.10.10.14 → 203.0.113.10</text>
+    <rect class="cell" x="496.5" y="304.5" width="99" height="35" rx="3"/>
+    <text class="f-v mono" x="546.0" y="326" text-anchor="middle">52418 → 443</text>
+    <rect class="cell" x="596.5" y="304.5" width="83" height="35" rx="3"/>
+    <text class="f-v mono" x="638.0" y="326" text-anchor="middle">2419087713</text>
+  </g>
+  <text class="f-h" x="80" y="267" text-anchor="middle">dst MAC</text>
+  <text class="f-h" x="160" y="267" text-anchor="middle">src MAC</text>
+  <text class="f-h" x="220" y="267" text-anchor="middle">TTL</text>
+  <text class="f-h" x="270" y="267" text-anchor="middle">checksum</text>
+  <text class="f-h" x="398" y="267" text-anchor="middle">src → dst IP</text>
+  <text class="f-h" x="546" y="267" text-anchor="middle">ports</text>
+  <text class="f-h" x="638" y="267" text-anchor="middle">seq</text>
+  <g>
+    <path class="rule-a" d="M43.5 354 v6 H196.5 v-6"/>
+    <text class="grp-a" x="120.0" y="376" text-anchor="middle">both rebuilt</text>
+    <path class="rule-a" d="M203.5 354 v6 H296.5 v-6"/>
+    <text class="grp-a" x="250.0" y="376" text-anchor="middle">the two that move</text>
+    <path class="rule" d="M303.5 354 v6 H676.5 v-6"/>
+    <text class="grp" x="490.0" y="376" text-anchor="middle">untouched end to end</text>
+  </g>
+  <text id="rr-i-idle" class="idle" x="360" y="508" text-anchor="middle">Hover a device, or Tab to it, to see which header it reads and what it rewrites.</text>
+  <g id="rr-i-cards">
+    <g id="rr-i-detail-ws014" class="detail-card">
+      <rect class="card" x="40.5" y="416.5" width="639" height="175" rx="8"/>
+      <path class="notch" d="M91 417.5 L100 407.5 L109 417.5 Z"/>
+      <path class="card" d="M91 416.5 L100 407.5 L109 416.5" fill="none"/>
+      <text class="c-t" x="62" y="448">WS-014</text>
+      <text class="c-m mono" x="658" y="448" text-anchor="end">the sender · 10.10.10.14</text>
+      <line class="rule-l" x1="62" y1="464.5" x2="658" y2="464.5"/>
+      <text class="k" x="62" y="492">builds</text>
+      <text class="v mono" x="190" y="492">the frame to the gateway</text>
+      <text class="g-hl" x="390" y="492">dst 00:00:5e:00:53:01, not edge</text>
+      <text class="k" x="62" y="517">knows</text>
+      <text class="v mono" x="190" y="517">edge is off-segment</text>
+      <text class="g" x="390" y="517">so only the gateway is resolved</text>
+      <text class="k" x="62" y="542">sets</text>
+      <text class="v mono" x="190" y="542">ttl 64</text>
+      <text class="g" x="390" y="542">the Linux default</text>
+    </g>
+    <g id="rr-i-detail-sw01" class="detail-card">
+      <rect class="card" x="40.5" y="416.5" width="639" height="175" rx="8"/>
+      <path class="notch" d="M253 417.5 L262 407.5 L271 417.5 Z"/>
+      <path class="card" d="M253 416.5 L262 407.5 L271 416.5" fill="none"/>
+      <text class="c-t" x="62" y="448">SW-01</text>
+      <text class="c-m mono" x="658" y="448" text-anchor="end">switch · reads the link layer</text>
+      <line class="rule-l" x1="62" y1="464.5" x2="658" y2="464.5"/>
+      <text class="k" x="62" y="492">reads</text>
+      <text class="v mono" x="190" y="492">destination MAC</text>
+      <text class="g" x="390" y="492">which port leads to it?</text>
+      <text class="k" x="62" y="517">rewrites</text>
+      <text class="v mono" x="190" y="517">nothing</text>
+      <text class="g-hl" x="390" y="517">capture A is what leaves it</text>
+      <text class="k" x="62" y="542">trusts</text>
+      <text class="v mono" x="190" y="542">unauthenticated fields</text>
+      <text class="g" x="390" y="542">why L2 controls exist</text>
+    </g>
+    <g id="rr-i-detail-r1" class="detail-card">
+      <rect class="card" x="40.5" y="416.5" width="639" height="175" rx="8"/>
+      <path class="notch" d="M443 417.5 L452 407.5 L461 417.5 Z"/>
+      <path class="card" d="M443 416.5 L452 407.5 L461 416.5" fill="none"/>
+      <text class="c-t" x="62" y="448">gateway · R1</text>
+      <text class="c-m mono" x="658" y="448" text-anchor="end">router · reads the IP header</text>
+      <line class="rule-l" x1="62" y1="464.5" x2="658" y2="464.5"/>
+      <text class="k" x="62" y="492">reads</text>
+      <text class="v mono" x="190" y="492">destination IP</text>
+      <text class="g" x="390" y="492">longest-prefix match</text>
+      <text class="k" x="62" y="517">rewrites</text>
+      <text class="v mono" x="190" y="517">the whole frame</text>
+      <text class="g-hl" x="390" y="517">src :02, dst :50 (edge)</text>
+      <text class="k" x="62" y="542">moves</text>
+      <text class="v mono" x="190" y="542">ttl and checksum</text>
+      <text class="g-hl" x="390" y="542">64 → 63 · 49a2 → 4aa2, nothing else</text>
+      <text class="k" x="62" y="567">answers to</text>
+      <text class="v mono" x="190" y="567">ttl reaching 0</text>
+      <text class="g" x="390" y="567">with ICMP Time Exceeded</text>
+    </g>
+    <g id="rr-i-detail-edge" class="detail-card">
+      <rect class="card" x="40.5" y="416.5" width="639" height="175" rx="8"/>
+      <path class="notch" d="M611 417.5 L620 407.5 L629 417.5 Z"/>
+      <path class="card" d="M611 416.5 L620 407.5 L629 416.5" fill="none"/>
+      <text class="c-t" x="62" y="448">edge</text>
+      <text class="c-m mono" x="658" y="448" text-anchor="end">203.0.113.10 · reverse proxy</text>
+      <line class="rule-l" x1="62" y1="464.5" x2="658" y2="464.5"/>
+      <text class="k" x="62" y="492">receives</text>
+      <text class="v mono" x="190" y="492">src 10.10.10.14</text>
+      <text class="g" x="390" y="492">an address not routable here</text>
+      <text class="k" x="62" y="517">so</text>
+      <text class="v mono" x="190" y="517">a forged source</text>
+      <text class="g-hl" x="390" y="517">would arrive just the same</text>
+      <text class="k" x="62" y="542">next</text>
+      <text class="v mono" x="190" y="542">terminates the flow</text>
+      <text class="g" x="390" y="542">and opens its own to the backend</text>
+    </g>
+  </g>
+</svg>

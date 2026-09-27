@@ -1,0 +1,51 @@
+# Sidecar for assets/networking/router-rewrite.svg
+# Schema: docs/templates/Crook2Root Style Bible.md → "Asset sidecars"
+# Written by router-rewrite.py: edit the generator, not this file.
+
+slug: router-rewrite
+title: "The same SYN on both sides of the gateway: what a router rewrites"
+tier: 2
+kind: diagram
+treatment: animated (note) + interactive (website)
+archetype: D + A
+status: draft
+created: 2026-09-27
+author: Claude (Crook2Root design system)
+files:
+  - path: assets/networking/router-rewrite.svg
+    variant: animated
+    viewbox: 0 0 720 462
+  - path: assets/networking/router-rewrite.interactive.svg
+    variant: interactive
+    viewbox: 0 0 720 612
+  - path: assets/networking/router-rewrite.py
+    variant: source
+
+style:
+  tokens: docs/templates/c2r-tokens.css
+  shared: docs/scripts/c2rkit.py
+  territory_default: foundations
+  accent_only: true
+  glow: false
+  narrow_variant: "not needed: drawn at 720 px, the note column"
+  emphasis: the four fields that differ between capture A and capture B
+  resting_frame: "both captures, with the three field groups named"
+
+used_in:
+  - note: "Networking/Network Foundations/Network Devices & Traffic Paths.md"
+
+accessibility:
+  animated:
+    title_id: rr-a-title
+    desc_id: rr-a-desc
+  interactive:
+    title_id: rr-i-title
+    desc_id: rr-i-desc
+    fields: "the four devices on the path, keyboard focusable"
+
+facts:
+  source: "the note's two tcpdump captures of the same SYN; addresses from The Thread"
+  checksum: "computed (RFC 791) over the 20-byte header: 49a2 at ttl 64, 4aa2 at ttl 63; a TTL decrement adds 0x0100 (RFC 1624)"
+  verified: "The generator verifies both checksums, and asserts that the fields differing between the captures are exactly both MACs, the TTL and the checksum."
+
+regenerate: "python3 assets/networking/router-rewrite.py && python3 docs/scripts/svg-lint.py assets/networking/router-rewrite.svg assets/networking/router-rewrite.interactive.svg"

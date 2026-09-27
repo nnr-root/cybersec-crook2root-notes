@@ -6,6 +6,7 @@ tags:
   - cyber/networking/foundations
   - type/technique
   - difficulty/easy
+visual-verified: 2026-09-27
 Domain:
   - "[[Network Foundations]]"
 Color: "#42D4F4"
@@ -157,6 +158,8 @@ HOST: workstation           Loss%   Snt   Last   Avg  Best  Wrst StDev
   4.|-- 10.10.250.9         0.0%    20    2.4   2.5   2.3   3.9   0.4
   5.|-- 203.0.113.10        5.0%    20    3.0   3.1   2.9   5.2   0.6
 ```
+
+![[traceroute-ttl.svg|Five probes from WS-014 to edge, 203.0.113.10 port 443. TTL 1 expires at the gateway, 10.10.10.1, which returns Time Exceeded. TTL 2 expires at 10.10.250.1. TTL 3 expires at hop 3, which returns nothing. TTL 4 expires at 10.10.250.9 — so the probe passed hop 3. TTL 5 reaches edge, which answers with a SYN-ACK. Under each hop, mtr's loss: 0, 0, 100, 0 and 5 per cent. The 100 at hop 3 is an artefact; the 5 at edge is real.]]
 
 This output contains the single most misread pattern in network diagnostics. Hop 3 shows 100% loss, yet hops 4 and 5 are fine — so traffic obviously passes through hop 3 without difficulty. That hop simply does not generate Time Exceeded messages, usually by policy or ICMP rate limiting. **Loss at an intermediate hop that does not persist to subsequent hops is a reporting artefact, not a fault.** Only loss that continues to the final destination — the 5% at hop 5 here — describes the actual path quality.
 

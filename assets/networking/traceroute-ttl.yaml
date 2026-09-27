@@ -1,0 +1,51 @@
+# Sidecar for assets/networking/traceroute-ttl.svg
+# Schema: docs/templates/Crook2Root Style Bible.md → "Asset sidecars"
+# Written by traceroute-ttl.py: edit the generator, not this file.
+
+slug: traceroute-ttl
+title: "Traceroute's TTL walk from WS-014 to edge, and what mtr's loss column means"
+tier: 2
+kind: diagram
+treatment: animated (note) + interactive (website)
+archetype: B
+status: draft
+created: 2026-09-27
+author: Claude (Crook2Root design system)
+files:
+  - path: assets/networking/traceroute-ttl.svg
+    variant: animated
+    viewbox: 0 0 720 524
+  - path: assets/networking/traceroute-ttl.interactive.svg
+    variant: interactive
+    viewbox: 0 0 720 642
+  - path: assets/networking/traceroute-ttl.py
+    variant: source
+
+style:
+  tokens: docs/templates/c2r-tokens.css
+  shared: docs/scripts/c2rkit.py
+  territory_default: foundations
+  accent_only: true
+  glow: false
+  narrow_variant: "not needed: drawn at 720 px, the note column"
+  emphasis: "the silent hop that forwards anyway, and the one loss figure that is real"
+  resting_frame: all five probes and the mtr column with its reading
+
+used_in:
+  - note: "Networking/Network Foundations/Reachability Testing & ICMP.md"
+
+accessibility:
+  animated:
+    title_id: tt-a-title
+    desc_id: tt-a-desc
+  interactive:
+    title_id: tt-i-title
+    desc_id: tt-i-desc
+    fields: "the five hops, keyboard focusable"
+
+facts:
+  source: "the note's `traceroute -n -T -p 443` and `mtr --report` output to edge"
+  rule: a probe with ttl n expires at hop n; the destination answers the probe itself
+  verified: "The generator derives each probe's fate from the TTL rule and asserts the note's shape: hop 3 silent; its 100% loss an artefact; 5% at edge real."
+
+regenerate: "python3 assets/networking/traceroute-ttl.py && python3 docs/scripts/svg-lint.py assets/networking/traceroute-ttl.svg assets/networking/traceroute-ttl.interactive.svg"

@@ -1,0 +1,296 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 646" width="720" height="646"
+     role="group" aria-labelledby="oil-i-title oil-i-desc" data-c2r-asset="osi-isolation-ladder">
+  <title id="oil-i-title">Layer isolation: work upward and stop at the first failure</title>
+  <desc id="oil-i-desc">Six checks, run from the bottom up. Step 1, ip link show eth0, layers 1 and 2: state UP, LOWER_UP, passes. Step 2, ip neigh show 10.10.10.1, layer 2: REACHABLE, passes. Step 3, ping 10.10.10.1, layer 3: 0% loss, passes. Step 4, ping 192.0.2.10, off-segment, layer 3: 0% loss, passes. Step 5, getent hosts example.com, layer 7: no answer, exit status 2, fails. Step 6, curl https://example.com, layers 4 to 7: not run, because it depends on step 5. The procedure stops at step 5. Everything below it is proved to work, so the fault is at layer 7, name resolution, and no amount of cable-checking will fix it.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .node        { cursor: pointer; outline: none; transition: opacity 160ms ease; }
+    .node .hl    { transition: stroke 160ms ease, fill-opacity 160ms ease; }
+    .detail-card { opacity: 0; pointer-events: none; transition: opacity 160ms ease; }
+    .card   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-accent, #E8B04C); stroke-opacity: 0.45; stroke-width: 1; }
+    .notch  { fill: var(--c2r-surface, #1B2026); }
+    .k      { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; }
+    .v      { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; }
+    .g      { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .g-hl   { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 500; }
+    .c-t    { fill: var(--c2r-text, #E6E8EE); font-size: 14px; font-weight: 600; }
+    .c-m    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .rule-l { stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .idle   { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; }
+    @media (prefers-reduced-motion: reduce) { .node, .node .hl, .detail-card { transition: none; } }
+    .row     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .row-f   { fill: none; stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.5; }
+    .row-u   { fill: none; stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 4 4; }
+    .proved  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.06; }
+    .badge   { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .badge-f { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-accent, #E8B04C); stroke-width: 1; }
+    .b-t     { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .b-ta    { fill: var(--c2r-accent, #E8B04C); font-size: 11px; font-weight: 600; }
+    .cmd     { fill: var(--c2r-text, #E6E8EE); font-size: 11.5px; }
+    .cmd-q   { fill: var(--c2r-muted, #9BA3AF); font-size: 11.5px; }
+    .res     { fill: var(--c2r-text-soft, #C9CED6); font-size: 11.5px; }
+    .res-a   { fill: var(--c2r-accent, #E8B04C); font-size: 11.5px; font-weight: 500; }
+    .res-q   { fill: var(--c2r-muted, #9BA3AF); font-size: 11.5px; }
+    .tick    { stroke: var(--c2r-text-soft, #C9CED6); stroke-width: 2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    .x-mark  { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; stroke-linecap: round; fill: none; }
+    .dash    { stroke: var(--c2r-muted, #9BA3AF); stroke-width: 2; stroke-linecap: round; }
+    .climb   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1.5; fill: none; }
+    .climb-h { fill: var(--c2r-line-strong, #4A5160); }
+    .num     { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; font-weight: 600; }
+    .col-h   { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .read    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .read-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+    .node:hover .hl,
+    svg:not(:has(.node:hover)) .node:focus .hl,
+    svg[data-active="1"] #oil-i-node-1 .hl,
+    svg[data-active="2"] #oil-i-node-2 .hl,
+    svg[data-active="3"] #oil-i-node-3 .hl,
+    svg[data-active="4"] #oil-i-node-4 .hl,
+    svg[data-active="5"] #oil-i-node-5 .hl,
+    svg[data-active="6"] #oil-i-node-6 .hl { stroke: var(--c2r-accent, #E8B04C); }
+    svg:has(.node:hover) .node:not(:hover),
+    svg:not(:has(.node:hover)):has(.node:focus) .node:not(:focus),
+    svg[data-active] .node { opacity: 0.55; }
+    svg[data-active="1"] #oil-i-node-1, svg[data-active="2"] #oil-i-node-2, svg[data-active="3"] #oil-i-node-3, svg[data-active="4"] #oil-i-node-4, svg[data-active="5"] #oil-i-node-5, svg[data-active="6"] #oil-i-node-6 { opacity: 1; }
+    svg:has(#oil-i-node-1:hover) #oil-i-detail-1,
+    svg:not(:has(.node:hover)):has(#oil-i-node-1:focus) #oil-i-detail-1,
+    svg[data-active="1"] #oil-i-detail-1,
+    svg:has(#oil-i-node-2:hover) #oil-i-detail-2,
+    svg:not(:has(.node:hover)):has(#oil-i-node-2:focus) #oil-i-detail-2,
+    svg[data-active="2"] #oil-i-detail-2,
+    svg:has(#oil-i-node-3:hover) #oil-i-detail-3,
+    svg:not(:has(.node:hover)):has(#oil-i-node-3:focus) #oil-i-detail-3,
+    svg[data-active="3"] #oil-i-detail-3,
+    svg:has(#oil-i-node-4:hover) #oil-i-detail-4,
+    svg:not(:has(.node:hover)):has(#oil-i-node-4:focus) #oil-i-detail-4,
+    svg[data-active="4"] #oil-i-detail-4,
+    svg:has(#oil-i-node-5:hover) #oil-i-detail-5,
+    svg:not(:has(.node:hover)):has(#oil-i-node-5:focus) #oil-i-detail-5,
+    svg[data-active="5"] #oil-i-detail-5,
+    svg:has(#oil-i-node-6:hover) #oil-i-detail-6,
+    svg:not(:has(.node:hover)):has(#oil-i-node-6:focus) #oil-i-detail-6,
+    svg[data-active="6"] #oil-i-detail-6 { opacity: 1; }
+    #oil-i-idle { transition: opacity 160ms ease; }
+    svg:has(.node:hover) #oil-i-idle, svg:has(.node:focus) #oil-i-idle, svg[data-active] #oil-i-idle { opacity: 0; }
+    
+  ]]></style>
+  <rect class="bg" width="720" height="646" rx="8"/>
+  <text class="title" x="40" y="42">Layer isolation <tspan class="sub" dx="8">work upward · stop at the first failure</tspan></text>
+  <text class="col-h" x="158" y="90">check</text>
+  <text class="col-h" x="384" y="90">result</text>
+  <path class="climb" d="M34 384 V114"/>
+  <path class="climb-h" d="M34 106 l-4 9 h8 z"/>
+  <g>
+    <rect class="proved" x="58" y="195" width="628" height="194" rx="9"/>
+  </g>
+  <g id="oil-i-node-1" class="node" tabindex="0" aria-label="Step 1: ip link show eth0" aria-describedby="oil-i-detail-1">
+    <rect class="row hl" x="64.5" y="344.5" width="615" height="39" rx="6"/>
+    <text class="num" x="50" y="368.0" text-anchor="middle">1</text>
+    <rect class="badge" x="70.5" y="353.5" width="58" height="21" rx="4"/>
+    <text class="b-t" x="99.5" y="368.0" text-anchor="middle">L1/L2</text>
+    <text class="cmd mono" x="158" y="368.0">ip link show eth0</text>
+  </g>
+  <g>
+    <text class="res mono" x="384" y="368.0">state UP · LOWER_UP</text>
+    <path class="tick" d="M642 364.0 l4 5 l8 -10"/>
+  </g>
+  <g id="oil-i-node-2" class="node" tabindex="0" aria-label="Step 2: ip neigh show 10.10.10.1" aria-describedby="oil-i-detail-2">
+    <rect class="row hl" x="64.5" y="296.5" width="615" height="39" rx="6"/>
+    <text class="num" x="50" y="320.0" text-anchor="middle">2</text>
+    <rect class="badge" x="70.5" y="305.5" width="58" height="21" rx="4"/>
+    <text class="b-t" x="99.5" y="320.0" text-anchor="middle">L2</text>
+    <text class="cmd mono" x="158" y="320.0">ip neigh show 10.10.10.1</text>
+  </g>
+  <g>
+    <text class="res mono" x="384" y="320.0">REACHABLE</text>
+    <path class="tick" d="M642 316.0 l4 5 l8 -10"/>
+  </g>
+  <g id="oil-i-node-3" class="node" tabindex="0" aria-label="Step 3: ping -c 2 10.10.10.1" aria-describedby="oil-i-detail-3">
+    <rect class="row hl" x="64.5" y="248.5" width="615" height="39" rx="6"/>
+    <text class="num" x="50" y="272.0" text-anchor="middle">3</text>
+    <rect class="badge" x="70.5" y="257.5" width="58" height="21" rx="4"/>
+    <text class="b-t" x="99.5" y="272.0" text-anchor="middle">L3</text>
+    <text class="cmd mono" x="158" y="272.0">ping -c 2 10.10.10.1</text>
+  </g>
+  <g>
+    <text class="res mono" x="384" y="272.0">2 received · 0% loss</text>
+    <path class="tick" d="M642 268.0 l4 5 l8 -10"/>
+  </g>
+  <g id="oil-i-node-4" class="node" tabindex="0" aria-label="Step 4: ping -c 2 192.0.2.10" aria-describedby="oil-i-detail-4">
+    <rect class="row hl" x="64.5" y="200.5" width="615" height="39" rx="6"/>
+    <text class="num" x="50" y="224.0" text-anchor="middle">4</text>
+    <rect class="badge" x="70.5" y="209.5" width="58" height="21" rx="4"/>
+    <text class="b-t" x="99.5" y="224.0" text-anchor="middle">L3</text>
+    <text class="cmd mono" x="158" y="224.0">ping -c 2 192.0.2.10</text>
+  </g>
+  <g>
+    <text class="res mono" x="384" y="224.0">2 received · 0% loss</text>
+    <path class="tick" d="M642 220.0 l4 5 l8 -10"/>
+  </g>
+  <g id="oil-i-node-5" class="node" tabindex="0" aria-label="Step 5: getent hosts example.com" aria-describedby="oil-i-detail-5">
+    <rect class="row hl" x="64.5" y="152.5" width="615" height="39" rx="6"/>
+    <text class="num" x="50" y="176.0" text-anchor="middle">5</text>
+    <rect class="badge-f" x="70.5" y="161.5" width="58" height="21" rx="4"/>
+    <text class="b-ta" x="99.5" y="176.0" text-anchor="middle">L7</text>
+    <text class="cmd mono" x="158" y="176.0">getent hosts example.com</text>
+  </g>
+  <g>
+    <text class="res-a mono" x="384" y="176.0">no answer · exit 2</text>
+    <path class="x-mark" d="M642 166 l12 12 m0 -12 l-12 12"/>
+  </g>
+  <g>
+    <rect class="row-f" x="64.5" y="152.5" width="615" height="39" rx="6"/>
+  </g>
+  <g id="oil-i-node-6" class="node" tabindex="0" aria-label="Step 6: curl https://example.com" aria-describedby="oil-i-detail-6">
+    <rect class="row-u hl" x="64.5" y="104.5" width="615" height="39" rx="6"/>
+    <text class="num" x="50" y="128.0" text-anchor="middle">6</text>
+    <rect class="badge" x="70.5" y="113.5" width="58" height="21" rx="4"/>
+    <text class="b-t" x="99.5" y="128.0" text-anchor="middle">L4–L7</text>
+    <text class="cmd-q mono" x="158" y="128.0">curl https://example.com</text>
+  </g>
+  <g>
+    <text class="res-q mono" x="384" y="128.0">not run</text>
+    <line class="dash" x1="642" y1="124.0" x2="654" y2="124.0"/>
+  </g>
+  <g>
+    <text class="read" x="40" y="418"><tspan class="read-a">Steps 1–4 are proved: </tspan>the link, the neighbour, local and off-segment routing all work.</text>
+    <text class="read" x="40" y="438"><tspan class="read-a">The fault is at L7: </tspan>the resolver. Step 6 means nothing until step 5 passes.</text>
+  </g>
+  <text id="oil-i-idle" class="idle" x="360" y="555" text-anchor="middle">Hover a step, or Tab to it, to read what it proves and what a failure there means.</text>
+  <g id="oil-i-cards">
+    <g id="oil-i-detail-1" class="detail-card">
+      <rect class="card" x="40.5" y="476.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M101 477.5 L110 467.5 L119 477.5 Z"/>
+      <path class="card" d="M101 476.5 L110 467.5 L119 476.5" fill="none"/>
+      <text class="c-t" x="62" y="508">Step 1 · ip link</text>
+      <text class="c-m mono" x="658" y="508" text-anchor="end">L1/L2</text>
+      <line class="rule-l" x1="62" y1="524.5" x2="658" y2="524.5"/>
+      <text class="k" x="62" y="552">proves</text>
+      <text class="v mono" x="190" y="552">a signal on the link</text>
+      <text class="g" x="390" y="552">state UP and LOWER_UP</text>
+      <text class="k" x="62" y="577">if it fails</text>
+      <text class="v mono" x="190" y="577">no link</text>
+      <text class="g-hl" x="390" y="577">no ping result below means anything</text>
+      <text class="k" x="62" y="602">look at</text>
+      <text class="v mono" x="190" y="602">cable, port, driver</text>
+      <text class="g" x="390" y="602">the physical layer</text>
+    </g>
+    <g id="oil-i-detail-2" class="detail-card">
+      <rect class="card" x="40.5" y="476.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M101 477.5 L110 467.5 L119 477.5 Z"/>
+      <path class="card" d="M101 476.5 L110 467.5 L119 476.5" fill="none"/>
+      <text class="c-t" x="62" y="508">Step 2 · ip neigh</text>
+      <text class="c-m mono" x="658" y="508" text-anchor="end">L2</text>
+      <line class="rule-l" x1="62" y1="524.5" x2="658" y2="524.5"/>
+      <text class="k" x="62" y="552">proves</text>
+      <text class="v mono" x="190" y="552">the gateway answered</text>
+      <text class="g" x="390" y="552">address resolution on this link</text>
+      <text class="k" x="62" y="577">if it fails</text>
+      <text class="v mono" x="190" y="577">link, but no neighbour</text>
+      <text class="g-hl" x="390" y="577">a layer 2 problem</text>
+      <text class="k" x="62" y="602">look at</text>
+      <text class="v mono" x="190" y="602">VLAN, port, switch</text>
+      <text class="g" x="390" y="602">who is on this segment</text>
+    </g>
+    <g id="oil-i-detail-3" class="detail-card">
+      <rect class="card" x="40.5" y="476.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M101 477.5 L110 467.5 L119 477.5 Z"/>
+      <path class="card" d="M101 476.5 L110 467.5 L119 476.5" fill="none"/>
+      <text class="c-t" x="62" y="508">Step 3 · ping the gateway</text>
+      <text class="c-m mono" x="658" y="508" text-anchor="end">L3</text>
+      <line class="rule-l" x1="62" y1="524.5" x2="658" y2="524.5"/>
+      <text class="k" x="62" y="552">proves</text>
+      <text class="v mono" x="190" y="552">the local gateway</text>
+      <text class="g" x="390" y="552">is reachable at layer 3</text>
+      <text class="k" x="62" y="577">if it fails</text>
+      <text class="v mono" x="190" y="577">neighbour, but no ping</text>
+      <text class="g-hl" x="390" y="577">a layer 3 problem</text>
+      <text class="k" x="62" y="602">note</text>
+      <text class="v mono" x="190" y="602">ICMP may be filtered</text>
+      <text class="g" x="390" y="602">silence is not proof of absence</text>
+    </g>
+    <g id="oil-i-detail-4" class="detail-card">
+      <rect class="card" x="40.5" y="476.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M101 477.5 L110 467.5 L119 477.5 Z"/>
+      <path class="card" d="M101 476.5 L110 467.5 L119 476.5" fill="none"/>
+      <text class="c-t" x="62" y="508">Step 4 · ping off-segment</text>
+      <text class="c-m mono" x="658" y="508" text-anchor="end">L3</text>
+      <line class="rule-l" x1="62" y1="524.5" x2="658" y2="524.5"/>
+      <text class="k" x="62" y="552">proves</text>
+      <text class="v mono" x="190" y="552">routing, both ways</text>
+      <text class="g" x="390" y="552">out through the gateway and back</text>
+      <text class="k" x="62" y="577">if it fails</text>
+      <text class="v mono" x="190" y="577">routing or return path</text>
+      <text class="g-hl" x="390" y="577">still layer 3</text>
+      <text class="k" x="62" y="602">proves not</text>
+      <text class="v mono" x="190" y="602">anything above L3</text>
+      <text class="g" x="390" y="602">ping never touches a port</text>
+    </g>
+    <g id="oil-i-detail-5" class="detail-card">
+      <rect class="card" x="40.5" y="476.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M101 477.5 L110 467.5 L119 477.5 Z"/>
+      <path class="card" d="M101 476.5 L110 467.5 L119 476.5" fill="none"/>
+      <text class="c-t" x="62" y="508">Step 5 · name resolution</text>
+      <text class="c-m mono" x="658" y="508" text-anchor="end">L7</text>
+      <line class="rule-l" x1="62" y1="524.5" x2="658" y2="524.5"/>
+      <text class="k" x="62" y="552">result</text>
+      <text class="v mono" x="190" y="552">no answer · exit 2</text>
+      <text class="g-hl" x="390" y="552">the failure in this example</text>
+      <text class="k" x="62" y="577">so</text>
+      <text class="v mono" x="190" y="577">the fault is at L7</text>
+      <text class="g-hl" x="390" y="577">the resolver is wrong or unreachable</text>
+      <text class="k" x="62" y="602">users see</text>
+      <text class="v mono" x="190" y="602">“no Internet”</text>
+      <text class="g" x="390" y="602">a layer 7 symptom of a layer 7 fault</text>
+    </g>
+    <g id="oil-i-detail-6" class="detail-card">
+      <rect class="card" x="40.5" y="476.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M101 477.5 L110 467.5 L119 477.5 Z"/>
+      <path class="card" d="M101 476.5 L110 467.5 L119 476.5" fill="none"/>
+      <text class="c-t" x="62" y="508">Step 6 · fetch the page</text>
+      <text class="c-m mono" x="658" y="508" text-anchor="end">L4–L7</text>
+      <line class="rule-l" x1="62" y1="524.5" x2="658" y2="524.5"/>
+      <text class="k" x="62" y="552">status</text>
+      <text class="v mono" x="190" y="552">not run</text>
+      <text class="g" x="390" y="552">it needs step 5 to pass first</text>
+      <text class="k" x="62" y="577">once 5 passes</text>
+      <text class="v mono" x="190" y="577">a port or an app</text>
+      <text class="g-hl" x="390" y="577">refused is L4; an error is L7</text>
+      <text class="k" x="62" y="602">rule</text>
+      <text class="v mono" x="190" y="602">stop at the first failure</text>
+      <text class="g" x="390" y="602">higher tests are meaningless below it</text>
+    </g>
+  </g>
+</svg>

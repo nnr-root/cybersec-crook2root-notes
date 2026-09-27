@@ -1,0 +1,200 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 462" width="720" height="462"
+     role="img" aria-labelledby="rr-a-title rr-a-desc" data-c2r-asset="router-rewrite">
+  <title id="rr-a-title">The same SYN on both sides of the gateway: what a router rewrites</title>
+  <desc id="rr-a-desc">WS-014 sends a SYN to edge, 203.0.113.10 port 443, through the access switch SW-01 and the gateway R1. Captured on VLAN 10 the frame reads: destination MAC 00:00:5e:00:53:01, source 00:00:5e:00:53:0e, TTL 64, header checksum 49a2. Captured on the DMZ side of the gateway it reads: destination MAC 00:00:5e:00:53:50, source 00:00:5e:00:53:02, TTL 63, header checksum 4aa2. The switch rewrote nothing. The router built a new frame, so both hardware addresses changed, and moved exactly two IP fields, the TTL and the checksum. The IP addresses 10.10.10.14 to 203.0.113.10, the ports 52418 to 443 and the sequence number 2419087713 are identical in both captures.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .bar     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .pip     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .pip-n   { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; font-weight: 600; }
+    .pip-fill{ fill: var(--c2r-accent, #E8B04C); }
+    .pip-nd  { fill: var(--c2r-ground, #13171B); font-size: 11px; font-weight: 600; }
+    .st      { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .st-b    { fill: var(--c2r-text, #E6E8EE); font-weight: 600; }
+    .tok     { fill: var(--c2r-accent, #E8B04C); }
+    .dev     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .wire    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1.5; }
+    .wire-a  { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; }
+    .cap     { fill: var(--c2r-ground, #13171B); stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.5; }
+    .cap-l   { fill: var(--c2r-accent, #E8B04C); font-size: 11px; font-weight: 600; }
+    .d-n     { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 600; }
+    .d-a     { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .d-r     { fill: var(--c2r-text-soft, #C9CED6); font-size: 11px; }
+    .cell    { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .cell-c  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.10; stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; }
+    .f-h     { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .f-v     { fill: var(--c2r-text, #E6E8EE); font-size: 11.5px; }
+    .f-va    { fill: var(--c2r-accent, #E8B04C); font-size: 11.5px; font-weight: 500; }
+    .row-l   { fill: var(--c2r-text-soft, #C9CED6); font-size: 11.5px; }
+    .grp     { fill: var(--c2r-muted, #9BA3AF); font-size: 11.5px; }
+    .grp-a   { fill: var(--c2r-accent, #E8B04C); font-size: 11.5px; font-weight: 600; }
+    .rule    { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .rule-a  { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1; fill: none; }
+
+    /* Resting frame (reduced motion, print): the picture the note describes. */
+    .status, .tok { opacity: 0; }
+    .summary { opacity: 1; }
+    .s1-1x, .s2-2x, .s3-3x, .s4-4x { opacity: 0; }
+    @media (prefers-reduced-motion: no-preference) {
+      .summary { opacity: 0; }
+      @keyframes rr-a-s1-1x { 0.00% { opacity: 0; } 2.67% { opacity: 0; } 4.67% { opacity: 1; } 20.67% { opacity: 1; } 22.67% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s1-1x { animation: rr-a-s1-1x 15s ease-in-out infinite; }
+      @keyframes rr-a-s1-4 { 0.00% { opacity: 0; } 2.67% { opacity: 0; } 4.67% { opacity: 1; } 95.67% { opacity: 1; } 97.67% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s1-4 { animation: rr-a-s1-4 15s ease-in-out infinite; }
+      @keyframes rr-a-s2-2x { 0.00% { opacity: 0; } 22.67% { opacity: 0; } 24.67% { opacity: 1; } 40.67% { opacity: 1; } 42.67% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s2-2x { animation: rr-a-s2-2x 15s ease-in-out infinite; }
+      @keyframes rr-a-s2-4 { 0.00% { opacity: 0; } 22.67% { opacity: 0; } 24.67% { opacity: 1; } 95.67% { opacity: 1; } 97.67% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s2-4 { animation: rr-a-s2-4 15s ease-in-out infinite; }
+      @keyframes rr-a-s3-3x { 0.00% { opacity: 0; } 42.67% { opacity: 0; } 44.67% { opacity: 1; } 67.33% { opacity: 1; } 69.33% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s3-3x { animation: rr-a-s3-3x 15s ease-in-out infinite; }
+      @keyframes rr-a-s3-4 { 0.00% { opacity: 0; } 42.67% { opacity: 0; } 44.67% { opacity: 1; } 95.67% { opacity: 1; } 97.67% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s3-4 { animation: rr-a-s3-4 15s ease-in-out infinite; }
+      @keyframes rr-a-s4-4 { 0.00% { opacity: 0; } 69.33% { opacity: 0; } 71.33% { opacity: 1; } 95.67% { opacity: 1; } 97.67% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s4-4 { animation: rr-a-s4-4 15s ease-in-out infinite; }
+      @keyframes rr-a-s4-4x { 0.00% { opacity: 0; } 69.33% { opacity: 0; } 71.33% { opacity: 1; } 95.67% { opacity: 1; } 97.67% { opacity: 0; } 100.00% { opacity: 0; } }
+      .s4-4x { animation: rr-a-s4-4x 15s ease-in-out infinite; }
+      @keyframes rr-a-m1 { 0%, 4.33% { opacity: 0; transform: translate(0px, 0px); } 5.33% { opacity: 1; transform: translate(0px, 0px); } 14.67% { opacity: 1; transform: translate(50px, 0px); } 16.33% { opacity: 1; transform: translate(50px, 0px); } 17.33%, 100% { opacity: 0; transform: translate(50px, 0px); } }
+      .m1 { animation: rr-a-m1 15s ease-in-out infinite; }
+      @keyframes rr-a-m2 { 0%, 24.33% { opacity: 0; transform: translate(0px, 0px); } 25.33% { opacity: 1; transform: translate(0px, 0px); } 36.00% { opacity: 1; transform: translate(78px, 0px); } 37.67% { opacity: 1; transform: translate(78px, 0px); } 38.67%, 100% { opacity: 0; transform: translate(78px, 0px); } }
+      .m2 { animation: rr-a-m2 15s ease-in-out infinite; }
+      @keyframes rr-a-m3 { 0%, 48.33% { opacity: 0; transform: translate(0px, 0px); } 49.33% { opacity: 1; transform: translate(0px, 0px); } 60.00% { opacity: 1; transform: translate(56px, 0px); } 61.67% { opacity: 1; transform: translate(56px, 0px); } 62.67%, 100% { opacity: 0; transform: translate(56px, 0px); } }
+      .m3 { animation: rr-a-m3 15s ease-in-out infinite; }
+    }
+    svg:hover .anim, svg[data-paused] .anim { animation-play-state: paused; }
+  ]]></style>
+  <rect class="bg" width="720" height="462" rx="8"/>
+  <text class="title" x="40" y="42">One SYN, two captures <tspan class="sub" dx="8">the router builds a new frame; the packet inside barely moves</tspan></text>
+  <line class="wire" x1="156" y1="110.0" x2="206" y2="110.0"/>
+  <line class="wire" x1="318" y1="110.0" x2="396" y2="110.0"/>
+  <line class="wire" x1="508" y1="110.0" x2="564" y2="110.0"/>
+  <g id="rr-a-dev-ws014">
+    <rect class="dev hl" x="44.5" y="84.5" width="111" height="51" rx="6"/>
+  <text class="d-n" x="100" y="105" text-anchor="middle">WS-014</text>
+  <text class="d-a mono" x="100" y="121" text-anchor="middle">10.10.10.14</text>
+  </g>
+  <g id="rr-a-dev-sw01">
+    <rect class="dev hl" x="206.5" y="84.5" width="111" height="51" rx="6"/>
+  <text class="d-n" x="262" y="105" text-anchor="middle">SW-01</text>
+  <text class="d-a mono" x="262" y="121" text-anchor="middle">access switch</text>
+  </g>
+  <g id="rr-a-dev-r1">
+    <rect class="dev hl" x="396.5" y="84.5" width="111" height="51" rx="6"/>
+  <text class="d-n" x="452" y="105" text-anchor="middle">gateway</text>
+  <text class="d-a mono" x="452" y="121" text-anchor="middle">R1 · 10.10.10.1</text>
+  </g>
+  <g id="rr-a-dev-edge">
+    <rect class="dev hl" x="564.5" y="84.5" width="111" height="51" rx="6"/>
+  <text class="d-n" x="620" y="105" text-anchor="middle">edge</text>
+  <text class="d-a mono" x="620" y="121" text-anchor="middle">203.0.113.10</text>
+  </g>
+  <circle class="cap" cx="181.0" cy="110.0" r="9"/>
+  <text class="cap-l" x="181" y="114" text-anchor="middle">A</text>
+  <circle class="cap" cx="536.0" cy="110.0" r="9"/>
+  <text class="cap-l" x="536" y="114" text-anchor="middle">B</text>
+  <g class="anim s2-4">
+    <text class="d-r" x="262" y="156" text-anchor="middle">reads dst MAC · rewrites nothing</text>
+  </g>
+  <g class="anim s3-4">
+    <text class="d-r" x="452" y="156" text-anchor="middle">reads dst IP · new frame, TTL −1</text>
+  </g>
+  <g class="anim s1-4">
+    <text class="row-l" x="40" y="206">A · captured on WS-014, VLAN 10</text>
+    <rect class="cell" x="40.5" y="214.5" width="79" height="35" rx="3"/>
+    <text class="f-v mono" x="80.0" y="236" text-anchor="middle">…53:01</text>
+    <rect class="cell" x="120.5" y="214.5" width="79" height="35" rx="3"/>
+    <text class="f-v mono" x="160.0" y="236" text-anchor="middle">…53:0e</text>
+    <rect class="cell" x="200.5" y="214.5" width="39" height="35" rx="3"/>
+    <text class="f-v mono" x="220.0" y="236" text-anchor="middle">64</text>
+    <rect class="cell" x="240.5" y="214.5" width="59" height="35" rx="3"/>
+    <text class="f-v mono" x="270.0" y="236" text-anchor="middle">49a2</text>
+    <rect class="cell" x="300.5" y="214.5" width="195" height="35" rx="3"/>
+    <text class="f-v mono" x="398.0" y="236" text-anchor="middle">10.10.10.14 → 203.0.113.10</text>
+    <rect class="cell" x="496.5" y="214.5" width="99" height="35" rx="3"/>
+    <text class="f-v mono" x="546.0" y="236" text-anchor="middle">52418 → 443</text>
+    <rect class="cell" x="596.5" y="214.5" width="83" height="35" rx="3"/>
+    <text class="f-v mono" x="638.0" y="236" text-anchor="middle">2419087713</text>
+  </g>
+  <g class="anim s3-4">
+    <text class="row-l" x="40" y="296">B · captured on the DMZ side of the gateway</text>
+    <rect class="cell-c" x="40.5" y="304.5" width="79" height="35" rx="3"/>
+    <text class="f-va mono" x="80.0" y="326" text-anchor="middle">…53:50</text>
+    <rect class="cell-c" x="120.5" y="304.5" width="79" height="35" rx="3"/>
+    <text class="f-va mono" x="160.0" y="326" text-anchor="middle">…53:02</text>
+    <rect class="cell-c" x="200.5" y="304.5" width="39" height="35" rx="3"/>
+    <text class="f-va mono" x="220.0" y="326" text-anchor="middle">63</text>
+    <rect class="cell-c" x="240.5" y="304.5" width="59" height="35" rx="3"/>
+    <text class="f-va mono" x="270.0" y="326" text-anchor="middle">4aa2</text>
+    <rect class="cell" x="300.5" y="304.5" width="195" height="35" rx="3"/>
+    <text class="f-v mono" x="398.0" y="326" text-anchor="middle">10.10.10.14 → 203.0.113.10</text>
+    <rect class="cell" x="496.5" y="304.5" width="99" height="35" rx="3"/>
+    <text class="f-v mono" x="546.0" y="326" text-anchor="middle">52418 → 443</text>
+    <rect class="cell" x="596.5" y="304.5" width="83" height="35" rx="3"/>
+    <text class="f-v mono" x="638.0" y="326" text-anchor="middle">2419087713</text>
+  </g>
+  <text class="f-h" x="80" y="267" text-anchor="middle">dst MAC</text>
+  <text class="f-h" x="160" y="267" text-anchor="middle">src MAC</text>
+  <text class="f-h" x="220" y="267" text-anchor="middle">TTL</text>
+  <text class="f-h" x="270" y="267" text-anchor="middle">checksum</text>
+  <text class="f-h" x="398" y="267" text-anchor="middle">src → dst IP</text>
+  <text class="f-h" x="546" y="267" text-anchor="middle">ports</text>
+  <text class="f-h" x="638" y="267" text-anchor="middle">seq</text>
+  <g class="anim s4-4">
+    <path class="rule-a" d="M43.5 354 v6 H196.5 v-6"/>
+    <text class="grp-a" x="120.0" y="376" text-anchor="middle">both rebuilt</text>
+    <path class="rule-a" d="M203.5 354 v6 H296.5 v-6"/>
+    <text class="grp-a" x="250.0" y="376" text-anchor="middle">the two that move</text>
+    <path class="rule" d="M303.5 354 v6 H676.5 v-6"/>
+    <text class="grp" x="490.0" y="376" text-anchor="middle">untouched end to end</text>
+  </g>
+  <circle class="tok anim m1" cx="156" cy="110.0" r="5"/>
+  <circle class="tok anim m2" cx="318" cy="110.0" r="5"/>
+  <circle class="tok anim m3" cx="508" cy="110.0" r="5"/>
+  <g id="rr-a-status">
+    <rect class="bar" x="40.5" y="406.5" width="639" height="39" rx="8"/>
+    <circle class="pip" cx="62" cy="426" r="9"/><text class="pip-n" x="62" y="430" text-anchor="middle">1</text>
+    <g class="anim s1-4"><circle class="pip-fill" cx="62" cy="426" r="9"/><text class="pip-nd" x="62" y="430" text-anchor="middle">1</text></g>
+    <circle class="pip" cx="90" cy="426" r="9"/><text class="pip-n" x="90" y="430" text-anchor="middle">2</text>
+    <g class="anim s2-4"><circle class="pip-fill" cx="90" cy="426" r="9"/><text class="pip-nd" x="90" y="430" text-anchor="middle">2</text></g>
+    <circle class="pip" cx="118" cy="426" r="9"/><text class="pip-n" x="118" y="430" text-anchor="middle">3</text>
+    <g class="anim s3-4"><circle class="pip-fill" cx="118" cy="426" r="9"/><text class="pip-nd" x="118" y="430" text-anchor="middle">3</text></g>
+    <circle class="pip" cx="146" cy="426" r="9"/><text class="pip-n" x="146" y="430" text-anchor="middle">4</text>
+    <g class="anim s4-4"><circle class="pip-fill" cx="146" cy="426" r="9"/><text class="pip-nd" x="146" y="430" text-anchor="middle">4</text></g>
+    <text class="summary st" x="170" y="431"><tspan class="st-b">A → B</tspan>: both MACs rebuilt · <tspan class="st-b">2</tspan> IP fields move · the rest arrive as sent</text>
+    <text class="status st anim s1-1x" x="170" y="431"><tspan class="st-b">Capture A.</tspan> WS-014 addresses the frame to its gateway, ttl 64.</text>
+    <text class="status st anim s2-2x" x="170" y="431"><tspan class="st-b">The switch.</tspan> It reads the destination MAC and forwards. Nothing changes.</text>
+    <text class="status st anim s3-3x" x="170" y="431"><tspan class="st-b">The router.</tspan> New frame, new MACs; ttl 63 and a new checksum. Capture B.</text>
+    <text class="status st anim s4-4x" x="170" y="431"><tspan class="st-b">Compare.</tspan> Addresses, ports and sequence survive untouched.</text>
+  </g>
+</svg>

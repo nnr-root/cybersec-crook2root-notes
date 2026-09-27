@@ -1,0 +1,360 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 584" width="720" height="584"
+     role="group" aria-labelledby="eo-i-title eo-i-desc" data-c2r-asset="encapsulation-overhead">
+  <title id="eo-i-title">Encapsulation to scale: 100 bytes of payload, 158 in the frame, 178 on the wire</title>
+  <desc id="eo-i-desc">Five rows, drawn to scale, with the 100-byte payload in the same place in each. Row 1, data: the payload alone, 100 bytes. Row 2, segment: a 20-byte TCP header in front, 120 bytes. Row 3, packet: a 20-byte IPv4 header in front of that, 140 bytes. Row 4, frame: a 14-byte Ethernet header in front and a 4-byte frame check sequence behind, 158 bytes. Row 5, on the wire: 8 bytes of preamble and start-of-frame delimiter before, and 12 bytes of interframe gap after, 178 bytes of time on the medium. 58 bytes of headers and trailer carry 100 bytes of data: 58 per cent overhead, in the lean case.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .node        { cursor: pointer; outline: none; transition: opacity 160ms ease; }
+    .node .hl    { transition: stroke 160ms ease, fill-opacity 160ms ease; }
+    .detail-card { opacity: 0; pointer-events: none; transition: opacity 160ms ease; }
+    .card   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-accent, #E8B04C); stroke-opacity: 0.45; stroke-width: 1; }
+    .notch  { fill: var(--c2r-surface, #1B2026); }
+    .k      { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; }
+    .v      { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; }
+    .g      { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .g-hl   { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 500; }
+    .c-t    { fill: var(--c2r-text, #E6E8EE); font-size: 14px; font-weight: 600; }
+    .c-m    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .rule-l { stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .idle   { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; }
+    @media (prefers-reduced-motion: reduce) { .node, .node .hl, .detail-card { transition: none; } }
+    .blk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .blk-h   { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .blk-w   { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .new     { fill: none; stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.5; }
+    .b-l     { fill: var(--c2r-text, #E6E8EE); font-size: 11.5px; font-weight: 500; }
+    .b-n     { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .r-n     { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 600; }
+    .r-q     { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .r-t     { fill: var(--c2r-text-soft, #C9CED6); font-size: 11.5px; }
+    .guide   { stroke: var(--c2r-line, #2F3440); stroke-width: 1; stroke-dasharray: 2 4; }
+    .lead    { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .read    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .read-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+    .node:hover .hl,
+    svg:not(:has(.node:hover)) .node:focus .hl,
+    svg[data-active="pre"] #eo-i-node-pre .hl,
+    svg[data-active="eth"] #eo-i-node-eth .hl,
+    svg[data-active="ip"] #eo-i-node-ip .hl,
+    svg[data-active="tcp"] #eo-i-node-tcp .hl,
+    svg[data-active="data"] #eo-i-node-data .hl,
+    svg[data-active="fcs"] #eo-i-node-fcs .hl,
+    svg[data-active="ifg"] #eo-i-node-ifg .hl { stroke: var(--c2r-accent, #E8B04C); }
+    svg:has(.node:hover) .node:not(:hover),
+    svg:not(:has(.node:hover)):has(.node:focus) .node:not(:focus),
+    svg[data-active] .node { opacity: 0.55; }
+    svg[data-active="pre"] #eo-i-node-pre, svg[data-active="eth"] #eo-i-node-eth, svg[data-active="ip"] #eo-i-node-ip, svg[data-active="tcp"] #eo-i-node-tcp, svg[data-active="data"] #eo-i-node-data, svg[data-active="fcs"] #eo-i-node-fcs, svg[data-active="ifg"] #eo-i-node-ifg { opacity: 1; }
+    svg:has(#eo-i-node-pre:hover) #eo-i-detail-pre,
+    svg:not(:has(.node:hover)):has(#eo-i-node-pre:focus) #eo-i-detail-pre,
+    svg[data-active="pre"] #eo-i-detail-pre,
+    svg:has(#eo-i-node-eth:hover) #eo-i-detail-eth,
+    svg:not(:has(.node:hover)):has(#eo-i-node-eth:focus) #eo-i-detail-eth,
+    svg[data-active="eth"] #eo-i-detail-eth,
+    svg:has(#eo-i-node-ip:hover) #eo-i-detail-ip,
+    svg:not(:has(.node:hover)):has(#eo-i-node-ip:focus) #eo-i-detail-ip,
+    svg[data-active="ip"] #eo-i-detail-ip,
+    svg:has(#eo-i-node-tcp:hover) #eo-i-detail-tcp,
+    svg:not(:has(.node:hover)):has(#eo-i-node-tcp:focus) #eo-i-detail-tcp,
+    svg[data-active="tcp"] #eo-i-detail-tcp,
+    svg:has(#eo-i-node-data:hover) #eo-i-detail-data,
+    svg:not(:has(.node:hover)):has(#eo-i-node-data:focus) #eo-i-detail-data,
+    svg[data-active="data"] #eo-i-detail-data,
+    svg:has(#eo-i-node-fcs:hover) #eo-i-detail-fcs,
+    svg:not(:has(.node:hover)):has(#eo-i-node-fcs:focus) #eo-i-detail-fcs,
+    svg[data-active="fcs"] #eo-i-detail-fcs,
+    svg:has(#eo-i-node-ifg:hover) #eo-i-detail-ifg,
+    svg:not(:has(.node:hover)):has(#eo-i-node-ifg:focus) #eo-i-detail-ifg,
+    svg[data-active="ifg"] #eo-i-detail-ifg { opacity: 1; }
+    #eo-i-idle { transition: opacity 160ms ease; }
+    svg:has(.node:hover) #eo-i-idle, svg:has(.node:focus) #eo-i-idle, svg[data-active] #eo-i-idle { opacity: 0; }
+    
+  ]]></style>
+  <rect class="bg" width="720" height="584" rx="8"/>
+  <text class="title" x="40" y="42">Encapsulation, to scale <tspan class="sub" dx="8">one byte is the same width in every row</tspan></text>
+  <g>
+    <text class="r-n" x="40" y="115">data</text>
+    <text class="r-t mono" x="40" y="129">100 B</text>
+    <g>
+      <g id="eo-i-b1-data">
+        <rect class="blk hl" x="336.4" y="100.5" width="295.6" height="33" rx="3"/>
+        <text class="b-l" x="484.2" y="115" text-anchor="middle">payload</text>
+        <text class="b-n mono" x="484.2" y="128" text-anchor="middle">100</text>
+      </g>
+    </g>
+    <text class="r-q" x="680" y="96" text-anchor="end">the program's bytes</text>
+  </g>
+  <g>
+    <text class="r-n" x="40" y="163">segment</text>
+    <text class="r-t mono" x="40" y="177">120 B</text>
+    <g>
+      <g id="eo-i-b2-tcp">
+        <rect class="blk-h hl" x="277.1" y="148.5" width="58.3" height="33" rx="3"/>
+        <text class="b-l" x="306.2" y="163" text-anchor="middle">TCP</text>
+        <text class="b-n mono" x="306.2" y="176" text-anchor="middle">20</text>
+        <rect class="new" x="277.3" y="148.75" width="57.8" height="32.5" rx="3"/>
+      </g>
+      <g id="eo-i-b2-data">
+        <rect class="blk hl" x="336.4" y="148.5" width="295.6" height="33" rx="3"/>
+        <text class="b-l" x="484.2" y="163" text-anchor="middle">payload</text>
+        <text class="b-n mono" x="484.2" y="176" text-anchor="middle">100</text>
+      </g>
+    </g>
+    <text class="r-q" x="680" y="144" text-anchor="end">+ TCP header</text>
+  </g>
+  <g>
+    <text class="r-n" x="40" y="211">packet</text>
+    <text class="r-t mono" x="40" y="225">140 B</text>
+    <g>
+      <g id="eo-i-b3-ip">
+        <rect class="blk-h hl" x="217.8" y="196.5" width="58.3" height="33" rx="3"/>
+        <text class="b-l" x="246.9" y="211" text-anchor="middle">IPv4</text>
+        <text class="b-n mono" x="246.9" y="224" text-anchor="middle">20</text>
+        <rect class="new" x="218.0" y="196.75" width="57.8" height="32.5" rx="3"/>
+      </g>
+      <g id="eo-i-b3-tcp">
+        <rect class="blk-h hl" x="277.1" y="196.5" width="58.3" height="33" rx="3"/>
+        <text class="b-l" x="306.2" y="211" text-anchor="middle">TCP</text>
+        <text class="b-n mono" x="306.2" y="224" text-anchor="middle">20</text>
+      </g>
+      <g id="eo-i-b3-data">
+        <rect class="blk hl" x="336.4" y="196.5" width="295.6" height="33" rx="3"/>
+        <text class="b-l" x="484.2" y="211" text-anchor="middle">payload</text>
+        <text class="b-n mono" x="484.2" y="224" text-anchor="middle">100</text>
+      </g>
+    </g>
+    <text class="r-q" x="680" y="192" text-anchor="end">+ IPv4 header</text>
+  </g>
+  <g>
+    <text class="r-n" x="40" y="259">frame</text>
+    <text class="r-t mono" x="40" y="273">158 B</text>
+    <g>
+      <g id="eo-i-b4-eth">
+        <rect class="blk-h hl" x="176.2" y="244.5" width="40.5" height="33" rx="3"/>
+        <text class="b-l" x="196.5" y="259" text-anchor="middle">Eth</text>
+        <text class="b-n mono" x="196.5" y="272" text-anchor="middle">14</text>
+        <rect class="new" x="176.5" y="244.75" width="40.0" height="32.5" rx="3"/>
+      </g>
+      <g id="eo-i-b4-ip">
+        <rect class="blk-h hl" x="217.8" y="244.5" width="58.3" height="33" rx="3"/>
+        <text class="b-l" x="246.9" y="259" text-anchor="middle">IPv4</text>
+        <text class="b-n mono" x="246.9" y="272" text-anchor="middle">20</text>
+      </g>
+      <g id="eo-i-b4-tcp">
+        <rect class="blk-h hl" x="277.1" y="244.5" width="58.3" height="33" rx="3"/>
+        <text class="b-l" x="306.2" y="259" text-anchor="middle">TCP</text>
+        <text class="b-n mono" x="306.2" y="272" text-anchor="middle">20</text>
+      </g>
+      <g id="eo-i-b4-data">
+        <rect class="blk hl" x="336.4" y="244.5" width="295.6" height="33" rx="3"/>
+        <text class="b-l" x="484.2" y="259" text-anchor="middle">payload</text>
+        <text class="b-n mono" x="484.2" y="272" text-anchor="middle">100</text>
+      </g>
+      <g id="eo-i-b4-fcs">
+        <rect class="blk-h hl" x="633.0" y="244.5" width="10.9" height="33" rx="3"/>
+        <text class="b-n mono" x="638.5" y="266" text-anchor="middle">4</text>
+        <rect class="new" x="633.3" y="244.75" width="10.4" height="32.5" rx="3"/>
+      </g>
+    </g>
+    <text class="r-q" x="680" y="240" text-anchor="end">+ Ethernet header and FCS</text>
+  </g>
+  <g>
+    <text class="r-n" x="40" y="307">on the wire</text>
+    <text class="r-t mono" x="40" y="321">178 B</text>
+    <g id="eo-i-row5">
+      <g id="eo-i-node-pre" class="node" tabindex="0" aria-label="Preamble + SFD, 8 bytes · physical" aria-describedby="eo-i-detail-pre">
+        <rect class="blk-w hl" x="152.5" y="292.5" width="22.7" height="33" rx="3"/>
+        <text class="b-n mono" x="163.9" y="314" text-anchor="middle">8</text>
+        <rect class="new" x="152.8" y="292.75" width="22.2" height="32.5" rx="3"/>
+      </g>
+      <g id="eo-i-node-eth" class="node" tabindex="0" aria-label="Ethernet header, 14 bytes · link" aria-describedby="eo-i-detail-eth">
+        <rect class="blk-h hl" x="176.2" y="292.5" width="40.5" height="33" rx="3"/>
+        <text class="b-l" x="196.5" y="307" text-anchor="middle">Eth</text>
+        <text class="b-n mono" x="196.5" y="320" text-anchor="middle">14</text>
+      </g>
+      <g id="eo-i-node-ip" class="node" tabindex="0" aria-label="IPv4 header, 20 bytes · internet" aria-describedby="eo-i-detail-ip">
+        <rect class="blk-h hl" x="217.8" y="292.5" width="58.3" height="33" rx="3"/>
+        <text class="b-l" x="246.9" y="307" text-anchor="middle">IPv4</text>
+        <text class="b-n mono" x="246.9" y="320" text-anchor="middle">20</text>
+      </g>
+      <g id="eo-i-node-tcp" class="node" tabindex="0" aria-label="TCP header, 20 bytes · transport" aria-describedby="eo-i-detail-tcp">
+        <rect class="blk-h hl" x="277.1" y="292.5" width="58.3" height="33" rx="3"/>
+        <text class="b-l" x="306.2" y="307" text-anchor="middle">TCP</text>
+        <text class="b-n mono" x="306.2" y="320" text-anchor="middle">20</text>
+      </g>
+      <g id="eo-i-node-data" class="node" tabindex="0" aria-label="Payload, 100 bytes · application" aria-describedby="eo-i-detail-data">
+        <rect class="blk hl" x="336.4" y="292.5" width="295.6" height="33" rx="3"/>
+        <text class="b-l" x="484.2" y="307" text-anchor="middle">payload</text>
+        <text class="b-n mono" x="484.2" y="320" text-anchor="middle">100</text>
+      </g>
+      <g id="eo-i-node-fcs" class="node" tabindex="0" aria-label="Frame check sequence, 4 bytes · link" aria-describedby="eo-i-detail-fcs">
+        <rect class="blk-h hl" x="633.0" y="292.5" width="10.9" height="33" rx="3"/>
+        <text class="b-n mono" x="638.5" y="314" text-anchor="middle">4</text>
+      </g>
+      <g id="eo-i-node-ifg" class="node" tabindex="0" aria-label="Interframe gap, 12 bytes of idle" aria-describedby="eo-i-detail-ifg">
+        <rect class="blk-w hl" x="644.9" y="292.5" width="34.6" height="33" rx="3"/>
+        <text class="b-l" x="662.2" y="307" text-anchor="middle">gap</text>
+        <text class="b-n mono" x="662.2" y="320" text-anchor="middle">12</text>
+        <rect class="new" x="645.2" y="292.75" width="34.1" height="32.5" rx="3"/>
+      </g>
+    </g>
+    <text class="r-q" x="680" y="288" text-anchor="end">+ preamble, SFD and gap</text>
+  </g>
+  <g>
+    <text class="read" x="40" y="360"><tspan class="read-a">58 per cent overhead: </tspan>58 bytes of headers and trailer to carry 100, in the lean case.</text>
+    <text class="read" x="40" y="380">Timestamps make a real TCP header 32 bytes; a VLAN tag adds 4 more. Small messages pay the most.</text>
+  </g>
+  <text id="eo-i-idle" class="idle" x="360" y="493" text-anchor="middle">Hover a block in the last row, or Tab to it, to read what it carries and how long it lives.</text>
+  <g id="eo-i-cards">
+    <g id="eo-i-detail-pre" class="detail-card">
+      <rect class="card" x="40.5" y="414.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M154.865 415.5 L163.865 405.5 L172.865 415.5 Z"/>
+      <path class="card" d="M154.865 414.5 L163.865 405.5 L172.865 414.5" fill="none"/>
+      <text class="c-t" x="62" y="446">Preamble + SFD</text>
+      <text class="c-m mono" x="658" y="446" text-anchor="end">8 bytes · physical</text>
+      <line class="rule-l" x1="62" y1="462.5" x2="658" y2="462.5"/>
+      <text class="k" x="62" y="490">carries</text>
+      <text class="v mono" x="190" y="490">a fixed bit pattern</text>
+      <text class="g" x="390" y="490">clock sync, then “a frame starts”</text>
+      <text class="k" x="62" y="515">seen by</text>
+      <text class="v mono" x="190" y="515">no capture tool</text>
+      <text class="g" x="390" y="515">the NIC strips it</text>
+      <text class="k" x="62" y="540">with the gap</text>
+      <text class="v mono" x="190" y="540">20 bytes per frame</text>
+      <text class="g-hl" x="390" y="540">time on the medium, not data</text>
+    </g>
+    <g id="eo-i-detail-eth" class="detail-card">
+      <rect class="card" x="40.5" y="414.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M187.494 415.5 L196.494 405.5 L205.494 415.5 Z"/>
+      <path class="card" d="M187.494 414.5 L196.494 405.5 L205.494 414.5" fill="none"/>
+      <text class="c-t" x="62" y="446">Ethernet header</text>
+      <text class="c-m mono" x="658" y="446" text-anchor="end">14 bytes · link</text>
+      <line class="rule-l" x1="62" y1="462.5" x2="658" y2="462.5"/>
+      <text class="k" x="62" y="490">carries</text>
+      <text class="v mono" x="190" y="490">dst, src, ethertype</text>
+      <text class="g" x="390" y="490">00:00:5e:00:53:01 ← :0e</text>
+      <text class="k" x="62" y="515">demux key</text>
+      <text class="v mono" x="190" y="515">ethertype 0x0800</text>
+      <text class="g-hl" x="390" y="515">“an IPv4 header follows”</text>
+      <text class="k" x="62" y="540">lifetime</text>
+      <text class="v mono" x="190" y="540">one link</text>
+      <text class="g-hl" x="390" y="540">rebuilt at every hop</text>
+    </g>
+    <g id="eo-i-detail-ip" class="detail-card">
+      <rect class="card" x="40.5" y="414.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M237.921 415.5 L246.921 405.5 L255.921 415.5 Z"/>
+      <path class="card" d="M237.921 414.5 L246.921 405.5 L255.921 414.5" fill="none"/>
+      <text class="c-t" x="62" y="446">IPv4 header</text>
+      <text class="c-m mono" x="658" y="446" text-anchor="end">20 bytes · internet</text>
+      <line class="rule-l" x1="62" y1="462.5" x2="658" y2="462.5"/>
+      <text class="k" x="62" y="490">carries</text>
+      <text class="v mono" x="190" y="490">addresses, TTL</text>
+      <text class="g" x="390" y="490">10.10.10.14 → 203.0.113.20, ttl 64</text>
+      <text class="k" x="62" y="515">demux key</text>
+      <text class="v mono" x="190" y="515">protocol 6</text>
+      <text class="g-hl" x="390" y="515">“a TCP header follows”</text>
+      <text class="k" x="62" y="540">lifetime</text>
+      <text class="v mono" x="190" y="540">end to end</text>
+      <text class="g" x="390" y="540">TTL and checksum change per hop</text>
+    </g>
+    <g id="eo-i-detail-tcp" class="detail-card">
+      <rect class="card" x="40.5" y="414.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M297.247 415.5 L306.247 405.5 L315.247 415.5 Z"/>
+      <path class="card" d="M297.247 414.5 L306.247 405.5 L315.247 414.5" fill="none"/>
+      <text class="c-t" x="62" y="446">TCP header</text>
+      <text class="c-m mono" x="658" y="446" text-anchor="end">20 bytes · transport</text>
+      <line class="rule-l" x1="62" y1="462.5" x2="658" y2="462.5"/>
+      <text class="k" x="62" y="490">carries</text>
+      <text class="v mono" x="190" y="490">ports, seq, flags</text>
+      <text class="g" x="390" y="490">52418 → 443</text>
+      <text class="k" x="62" y="515">demux key</text>
+      <text class="v mono" x="190" y="515">destination port 443</text>
+      <text class="g-hl" x="390" y="515">which program receives it</text>
+      <text class="k" x="62" y="540">lifetime</text>
+      <text class="v mono" x="190" y="540">end to end</text>
+      <text class="g" x="390" y="540">routers never touch it</text>
+    </g>
+    <g id="eo-i-detail-data" class="detail-card">
+      <rect class="card" x="40.5" y="414.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M475.225 415.5 L484.225 405.5 L493.225 415.5 Z"/>
+      <path class="card" d="M475.225 414.5 L484.225 405.5 L493.225 414.5" fill="none"/>
+      <text class="c-t" x="62" y="446">Payload</text>
+      <text class="c-m mono" x="658" y="446" text-anchor="end">100 bytes · application</text>
+      <line class="rule-l" x1="62" y1="462.5" x2="658" y2="462.5"/>
+      <text class="k" x="62" y="490">carries</text>
+      <text class="v mono" x="190" y="490">the program's bytes</text>
+      <text class="g-hl" x="390" y="490">the only part anyone wanted</text>
+      <text class="k" x="62" y="515">share</text>
+      <text class="v mono" x="190" y="515">56% of the wire time</text>
+      <text class="g" x="390" y="515">100 of 178 bytes</text>
+      <text class="k" x="62" y="540">if smaller</text>
+      <text class="v mono" x="190" y="540">the overhead stays</text>
+      <text class="g" x="390" y="540">headers do not shrink with it</text>
+    </g>
+    <g id="eo-i-detail-fcs" class="detail-card">
+      <rect class="card" x="40.5" y="414.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M629.472 415.5 L638.472 405.5 L647.472 415.5 Z"/>
+      <path class="card" d="M629.472 414.5 L638.472 405.5 L647.472 414.5" fill="none"/>
+      <text class="c-t" x="62" y="446">Frame check sequence</text>
+      <text class="c-m mono" x="658" y="446" text-anchor="end">4 bytes · link</text>
+      <line class="rule-l" x1="62" y1="462.5" x2="658" y2="462.5"/>
+      <text class="k" x="62" y="490">carries</text>
+      <text class="v mono" x="190" y="490">a CRC-32</text>
+      <text class="g" x="390" y="490">over header and payload</text>
+      <text class="k" x="62" y="515">on mismatch</text>
+      <text class="v mono" x="190" y="515">silent discard</text>
+      <text class="g-hl" x="390" y="515">detects, never corrects</text>
+      <text class="k" x="62" y="540">seen by</text>
+      <text class="v mono" x="190" y="540">no capture tool</text>
+      <text class="g" x="390" y="540">checked, then dropped by the NIC</text>
+    </g>
+    <g id="eo-i-detail-ifg" class="detail-card">
+      <rect class="card" x="40.5" y="414.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M653.202 415.5 L662.202 405.5 L671.202 415.5 Z"/>
+      <path class="card" d="M653.202 414.5 L662.202 405.5 L671.202 414.5" fill="none"/>
+      <text class="c-t" x="62" y="446">Interframe gap</text>
+      <text class="c-m mono" x="658" y="446" text-anchor="end">12 bytes of idle</text>
+      <line class="rule-l" x1="62" y1="462.5" x2="658" y2="462.5"/>
+      <text class="k" x="62" y="490">carries</text>
+      <text class="v mono" x="190" y="490">nothing</text>
+      <text class="g" x="390" y="490">enforced silence between frames</text>
+      <text class="k" x="62" y="515">costs</text>
+      <text class="v mono" x="190" y="515">time on the medium</text>
+      <text class="g-hl" x="390" y="515">the same for every frame</text>
+      <text class="k" x="62" y="540">so</text>
+      <text class="v mono" x="190" y="540">tiny frames are expensive</text>
+      <text class="g" x="390" y="540">the gap does not shrink either</text>
+    </g>
+  </g>
+</svg>

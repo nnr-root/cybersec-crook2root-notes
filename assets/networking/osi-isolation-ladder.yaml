@@ -1,0 +1,51 @@
+# Sidecar for assets/networking/osi-isolation-ladder.svg
+# Schema: docs/templates/Crook2Root Style Bible.md → "Asset sidecars"
+# Written by osi-isolation-ladder.py: edit the generator, not this file.
+
+slug: osi-isolation-ladder
+title: "Layer isolation: work upward and stop at the first failure"
+tier: 2
+kind: diagram
+treatment: animated (note) + interactive (website)
+archetype: B
+status: draft
+created: 2026-09-27
+author: Claude (Crook2Root design system)
+files:
+  - path: assets/networking/osi-isolation-ladder.svg
+    variant: animated
+    viewbox: 0 0 720 524
+  - path: assets/networking/osi-isolation-ladder.interactive.svg
+    variant: interactive
+    viewbox: 0 0 720 646
+  - path: assets/networking/osi-isolation-ladder.py
+    variant: source
+
+style:
+  tokens: docs/templates/c2r-tokens.css
+  shared: docs/scripts/c2rkit.py
+  territory_default: foundations
+  accent_only: true
+  glow: false
+  narrow_variant: "not needed: drawn at 720 px, the note column"
+  emphasis: "the first failing step, and the proved band beneath it"
+  resting_frame: "all six steps with results: 1-4 proved, 5 failed, 6 not run"
+
+used_in:
+  - note: Networking/Network Foundations/The OSI Model.md
+
+accessibility:
+  animated:
+    title_id: oil-a-title
+    desc_id: oil-a-desc
+  interactive:
+    title_id: oil-i-title
+    desc_id: oil-i-desc
+    fields: "the six steps, keyboard focusable, each with a detail card"
+
+facts:
+  source: "the note's isolation procedure and its 'failure mode that teaches the most'"
+  rule: walk upward; the first failure bounds the fault from below
+  verified: "The generator finds the first failing step and asserts steps 1-4 are proved, step 5 is the fault and step 6 is untested."
+
+regenerate: "python3 assets/networking/osi-isolation-ladder.py && python3 docs/scripts/svg-lint.py assets/networking/osi-isolation-ladder.svg assets/networking/osi-isolation-ladder.interactive.svg"

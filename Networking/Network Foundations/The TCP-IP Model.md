@@ -6,6 +6,7 @@ tags:
   - cyber/networking/osi
   - type/concept
   - difficulty/easy
+visual-verified: 2026-09-27
 Domain:
   - "[[Network Foundations]]"
 Color: "#42D4F4"
@@ -49,37 +50,7 @@ The collapse at the top is not an oversimplification — it reflects reality. In
 
 The single most important structural property of the suite is that it is narrow in the middle and wide at both ends. Many link technologies exist below; many applications exist above; and between them there is essentially one network protocol.
 
-```mermaid
-flowchart TB
-    subgraph Applications
-        HTTP["HTTP"]
-        DNS["DNS"]
-        SSH["SSH"]
-        SMTP["SMTP"]
-    end
-    subgraph Transport
-        TCP["TCP"]
-        UDP["UDP"]
-    end
-    IP["IP — the narrow waist"]
-    subgraph Links
-        ETH["Ethernet"]
-        WIFI["802.11"]
-        PPP["PPP"]
-        LTE["Cellular"]
-    end
-    HTTP --> TCP
-    DNS --> UDP
-    DNS --> TCP
-    SSH --> TCP
-    SMTP --> TCP
-    TCP --> IP
-    UDP --> IP
-    IP --> ETH
-    IP --> WIFI
-    IP --> PPP
-    IP --> LTE
-```
+![[tcpip-hourglass.svg|Left, the seven OSI layers. Right, the four TCP/IP layers and the OSI layers each one covers: Application covers 7, 6 and 5; Transport covers 4; Internet covers 3; Link covers 2 and 1. In between, the protocols of each layer drawn as an hourglass, each band as wide as the protocols it holds: HTTP, DNS, SSH and SMTP at the top, TCP and UDP below them, IP alone in the middle, and Ethernet, 802.11, PPP and cellular at the bottom.]]
 
 The waist is why the Internet scaled. A new application does not need permission from link technologies, and a new link technology does not need to know about applications; both only have to speak IP. Anything that must be changed *at the waist* — the move to IPv6 is the canonical example — is extraordinarily slow precisely because everything depends on it.
 

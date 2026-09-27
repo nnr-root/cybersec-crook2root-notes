@@ -6,6 +6,7 @@ tags:
   - cyber/networking/osi
   - type/concept
   - difficulty/easy
+visual-verified: 2026-09-27
 Domain:
   - "[[Network Foundations]]"
 Color: "#42D4F4"
@@ -51,6 +52,8 @@ So the opening question has an answer, and it is worth adding up before going fu
  ----
   178  bytes of time on the medium
 ```
+
+![[encapsulation-overhead.svg|The same sum drawn to scale, with the 100-byte payload in the same place in every row. Data, 100 bytes. Segment: a 20-byte TCP header in front, 120. Packet: a 20-byte IPv4 header in front of that, 140. Frame: a 14-byte Ethernet header in front and a 4-byte FCS behind, 158. On the wire: 8 bytes of preamble and SFD before and 12 bytes of interframe gap after, 178.]]
 
 Fifty-eight per cent overhead, and that is the *lean* case — a real TCP header usually carries timestamps and runs to 32 bytes, and a VLAN tag adds 4 more. The ratio is why protocol designers care about small messages, why a chatty application performs badly on a link that looked fast enough, and why an attack made of many tiny packets costs a network far more than its payload volume suggests.
 

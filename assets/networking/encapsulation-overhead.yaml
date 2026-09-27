@@ -1,0 +1,51 @@
+# Sidecar for assets/networking/encapsulation-overhead.svg
+# Schema: docs/templates/Crook2Root Style Bible.md → "Asset sidecars"
+# Written by encapsulation-overhead.py: edit the generator, not this file.
+
+slug: encapsulation-overhead
+title: "Encapsulation to scale: 100 bytes of payload, 158 in the frame, 178 on the wire"
+tier: 2
+kind: diagram
+treatment: animated (note) + interactive (website)
+archetype: A
+status: draft
+created: 2026-09-27
+author: Claude (Crook2Root design system)
+files:
+  - path: assets/networking/encapsulation-overhead.svg
+    variant: animated
+    viewbox: 0 0 720 464
+  - path: assets/networking/encapsulation-overhead.interactive.svg
+    variant: interactive
+    viewbox: 0 0 720 584
+  - path: assets/networking/encapsulation-overhead.py
+    variant: source
+
+style:
+  tokens: docs/templates/c2r-tokens.css
+  shared: docs/scripts/c2rkit.py
+  territory_default: foundations
+  accent_only: true
+  glow: false
+  narrow_variant: "not needed: drawn at 720 px, the note column"
+  emphasis: "the header each layer adds, outlined in the row where it appears"
+  resting_frame: "all five rows, with the overhead reading"
+
+used_in:
+  - note: "Networking/Network Foundations/Encapsulation & Protocol Data Units.md"
+
+accessibility:
+  animated:
+    title_id: eo-a-title
+    desc_id: eo-a-desc
+  interactive:
+    title_id: eo-i-title
+    desc_id: eo-i-desc
+    fields: "the seven blocks of the last row, keyboard focusable"
+
+facts:
+  source: "the note's byte sum and its SYN capture from WS-014"
+  to_scale: 2.966 px per byte in every row; the payload never moves
+  verified: "The generator sums each row and asserts 100, 120, 140, 158 and 178 bytes, and 58 per cent overhead for the frame."
+
+regenerate: "python3 assets/networking/encapsulation-overhead.py && python3 docs/scripts/svg-lint.py assets/networking/encapsulation-overhead.svg assets/networking/encapsulation-overhead.interactive.svg"
