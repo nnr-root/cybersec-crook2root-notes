@@ -1,0 +1,51 @@
+# Sidecar for assets/cryptography/aes-padding-layout.svg
+# Schema: docs/templates/Crook2Root Style Bible.md → "Asset sidecars"
+# Written by aes-padding-layout.py: edit the generator, not this file.
+
+slug: aes-padding-layout
+title: "27 bytes in, 32 bytes of ciphertext out, in a 48-byte file"
+tier: 2
+kind: diagram
+treatment: static (note) + interactive (website)
+archetype: A
+status: draft
+created: 2026-09-28
+author: Claude (Crook2Root design system)
+files:
+  - path: assets/cryptography/aes-padding-layout.svg
+    variant: static
+    viewbox: 0 0 720 414
+  - path: assets/cryptography/aes-padding-layout.interactive.svg
+    variant: interactive
+    viewbox: 0 0 720 592
+  - path: assets/cryptography/aes-padding-layout.py
+    variant: source
+
+style:
+  tokens: docs/templates/c2r-tokens.css
+  shared: docs/scripts/c2rkit.py
+  territory_default: foundations
+  accent_only: true
+  glow: false
+  narrow_variant: "not needed: drawn at 720 px, the note column"
+  emphasis: the five 0x05 padding bytes and the 16-byte salt header in front of the ciphertext
+  resting_frame: both padded blocks and the file layout to scale (static asset)
+
+used_in:
+  - note: Cryptography/Symmetric Encryption/AES and Block Ciphers.md
+
+accessibility:
+  static:
+    title_id: apl-s-title
+    desc_id: apl-s-desc
+  interactive:
+    title_id: apl-i-title
+    desc_id: apl-i-desc
+    fields: "both plaintext blocks and the four file segments, keyboard focusable"
+
+facts:
+  source: "the note's openssl enc session and xxd dump of msg.enc"
+  model: "AES 16-byte blocks; PKCS#7 appends N bytes of value N; openssl enc prepends Salted__ + 8-byte salt"
+  verified: "The generator pads the 27-byte message with PKCS#7 and asserts 5 bytes of 0x05, two blocks, the Salted__ magic from the dump, and a 48-byte file."
+
+regenerate: "python3 assets/cryptography/aes-padding-layout.py && python3 docs/scripts/svg-lint.py assets/cryptography/aes-padding-layout.svg assets/cryptography/aes-padding-layout.interactive.svg"

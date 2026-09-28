@@ -1,0 +1,429 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 612" width="720" height="612"
+     role="group" aria-labelledby="ebm-i-title ebm-i-desc" data-c2r-asset="ecb-cbc-blocks">
+  <title id="ebm-i-title">The same block twice: identical under ECB, hidden under CBC, and one flipped bit steers one plaintext byte</title>
+  <desc id="ebm-i-desc">Two panels of real ciphertext from the note. In the first, the same 16-byte plaintext block is encrypted twice. Under ECB both ciphertext blocks are 1438c8f442ce85508d6b1f6826988551, byte for byte identical, so the repetition in the plaintext shows through. Under CBC the first block is the same value because the demonstration used an all-zero IV, but the second block is 3b6a96f512b493efd1b55b9c59171566, different, because it was XORed with the first ciphertext block before encryption. In the second panel, one bit is flipped in CBC ciphertext block 1: decrypting turns plaintext block 1 into sixteen bytes of garbage, and changes plaintext block 2 in exactly one byte, at position 5, where the hyphen 0x2d becomes the comma 0x2c — a single-bit change an attacker chooses.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .node        { cursor: pointer; outline: none; transition: opacity 160ms ease; }
+    .node .hl    { transition: stroke 160ms ease, fill-opacity 160ms ease; }
+    .detail-card { opacity: 0; pointer-events: none; transition: opacity 160ms ease; }
+    .card   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-accent, #E8B04C); stroke-opacity: 0.45; stroke-width: 1; }
+    .notch  { fill: var(--c2r-surface, #1B2026); }
+    .k      { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; }
+    .v      { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; }
+    .g      { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .g-hl   { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 500; }
+    .c-t    { fill: var(--c2r-text, #E6E8EE); font-size: 14px; font-weight: 600; }
+    .c-m    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .rule-l { stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .idle   { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; }
+    @media (prefers-reduced-motion: reduce) { .node, .node .hl, .detail-card { transition: none; } }
+    .cell    { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .cell-a  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.18; stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; }
+    .cell-g  { fill: var(--c2r-line, #2F3440); fill-opacity: 0.5; stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .eq      { fill: none; stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; }
+    .hit     { fill: transparent; }
+    .rl      { fill: var(--c2r-text-soft, #C9CED6); font-size: 12px; font-weight: 600; }
+    .rq      { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .bv      { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .bv-a    { fill: var(--c2r-accent, #E8B04C); font-size: 11px; font-weight: 600; }
+    .gv      { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .tag     { fill: var(--c2r-accent, #E8B04C); font-size: 11.5px; font-weight: 600; }
+    .tagm    { fill: var(--c2r-muted, #9BA3AF); font-size: 11.5px; }
+    .hd      { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 600; }
+    .as      { fill: var(--c2r-text-soft, #C9CED6); font-size: 12px; }
+    .as-a    { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .read    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .read-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+    .node:hover .hl,
+    svg:not(:has(.node:hover)) .node:focus .hl,
+    svg[data-active="ecb2"] #ebm-i-node-ecb2 .hl,
+    svg[data-active="ecb1"] #ebm-i-node-ecb1 .hl,
+    svg[data-active="cbc1"] #ebm-i-node-cbc1 .hl,
+    svg[data-active="cbc2"] #ebm-i-node-cbc2 .hl,
+    svg[data-active="g1"] #ebm-i-node-g1 .hl,
+    svg[data-active="g2"] #ebm-i-node-g2 .hl { stroke: var(--c2r-accent, #E8B04C); }
+    svg:has(.node:hover) .node:not(:hover),
+    svg:not(:has(.node:hover)):has(.node:focus) .node:not(:focus),
+    svg[data-active] .node { opacity: 0.55; }
+    svg[data-active="ecb2"] #ebm-i-node-ecb2, svg[data-active="ecb1"] #ebm-i-node-ecb1, svg[data-active="cbc1"] #ebm-i-node-cbc1, svg[data-active="cbc2"] #ebm-i-node-cbc2, svg[data-active="g1"] #ebm-i-node-g1, svg[data-active="g2"] #ebm-i-node-g2 { opacity: 1; }
+    svg:has(#ebm-i-node-ecb2:hover) #ebm-i-detail-ecb2,
+    svg:not(:has(.node:hover)):has(#ebm-i-node-ecb2:focus) #ebm-i-detail-ecb2,
+    svg[data-active="ecb2"] #ebm-i-detail-ecb2,
+    svg:has(#ebm-i-node-ecb1:hover) #ebm-i-detail-ecb1,
+    svg:not(:has(.node:hover)):has(#ebm-i-node-ecb1:focus) #ebm-i-detail-ecb1,
+    svg[data-active="ecb1"] #ebm-i-detail-ecb1,
+    svg:has(#ebm-i-node-cbc1:hover) #ebm-i-detail-cbc1,
+    svg:not(:has(.node:hover)):has(#ebm-i-node-cbc1:focus) #ebm-i-detail-cbc1,
+    svg[data-active="cbc1"] #ebm-i-detail-cbc1,
+    svg:has(#ebm-i-node-cbc2:hover) #ebm-i-detail-cbc2,
+    svg:not(:has(.node:hover)):has(#ebm-i-node-cbc2:focus) #ebm-i-detail-cbc2,
+    svg[data-active="cbc2"] #ebm-i-detail-cbc2,
+    svg:has(#ebm-i-node-g1:hover) #ebm-i-detail-g1,
+    svg:not(:has(.node:hover)):has(#ebm-i-node-g1:focus) #ebm-i-detail-g1,
+    svg[data-active="g1"] #ebm-i-detail-g1,
+    svg:has(#ebm-i-node-g2:hover) #ebm-i-detail-g2,
+    svg:not(:has(.node:hover)):has(#ebm-i-node-g2:focus) #ebm-i-detail-g2,
+    svg[data-active="g2"] #ebm-i-detail-g2 { opacity: 1; }
+    #ebm-i-idle { transition: opacity 160ms ease; }
+    svg:has(.node:hover) #ebm-i-idle, svg:has(.node:focus) #ebm-i-idle, svg[data-active] #ebm-i-idle { opacity: 0; }
+    
+  ]]></style>
+  <rect class="bg" width="720" height="612" rx="8"/>
+  <text class="title" x="40" y="42">Equality survives ECB; chaining hides it <tspan class="sub" dx="8">real ciphertext from the note</tspan></text>
+  <text class="hd" x="40" y="82">The same plaintext block, encrypted twice</text>
+  <g id="ebm-i-node-ecb1" class="node" tabindex="0" aria-label="ECB block 1, 1438c8f442ce8550…" aria-describedby="ebm-i-detail-ecb1">
+    <rect class="hit" x="40" y="94" width="590" height="30"/>
+  <text class="rl" x="40" y="115">ECB block 1</text>
+    <rect class="cell" x="119.0" y="99" width="27" height="24" rx="2"/>
+    <text class="bv mono" x="132.5" y="115" text-anchor="middle">14</text>
+    <rect class="cell" x="148.0" y="99" width="27" height="24" rx="2"/>
+    <text class="bv mono" x="161.5" y="115" text-anchor="middle">38</text>
+    <rect class="cell" x="177.0" y="99" width="27" height="24" rx="2"/>
+    <text class="bv mono" x="190.5" y="115" text-anchor="middle">c8</text>
+    <rect class="cell" x="206.0" y="99" width="27" height="24" rx="2"/>
+    <text class="bv mono" x="219.5" y="115" text-anchor="middle">f4</text>
+    <rect class="cell" x="235.0" y="99" width="27" height="24" rx="2"/>
+    <text class="bv mono" x="248.5" y="115" text-anchor="middle">42</text>
+    <rect class="cell" x="264.0" y="99" width="27" height="24" rx="2"/>
+    <text class="bv mono" x="277.5" y="115" text-anchor="middle">ce</text>
+    <rect class="cell" x="293.0" y="99" width="27" height="24" rx="2"/>
+    <text class="bv mono" x="306.5" y="115" text-anchor="middle">85</text>
+    <rect class="cell" x="322.0" y="99" width="27" height="24" rx="2"/>
+    <text class="bv mono" x="335.5" y="115" text-anchor="middle">50</text>
+    <rect class="cell" x="351.0" y="99" width="27" height="24" rx="2"/>
+    <text class="bv mono" x="364.5" y="115" text-anchor="middle">8d</text>
+    <rect class="cell" x="380.0" y="99" width="27" height="24" rx="2"/>
+    <text class="bv mono" x="393.5" y="115" text-anchor="middle">6b</text>
+    <rect class="cell" x="409.0" y="99" width="27" height="24" rx="2"/>
+    <text class="bv mono" x="422.5" y="115" text-anchor="middle">1f</text>
+    <rect class="cell" x="438.0" y="99" width="27" height="24" rx="2"/>
+    <text class="bv mono" x="451.5" y="115" text-anchor="middle">68</text>
+    <rect class="cell" x="467.0" y="99" width="27" height="24" rx="2"/>
+    <text class="bv mono" x="480.5" y="115" text-anchor="middle">26</text>
+    <rect class="cell" x="496.0" y="99" width="27" height="24" rx="2"/>
+    <text class="bv mono" x="509.5" y="115" text-anchor="middle">98</text>
+    <rect class="cell" x="525.0" y="99" width="27" height="24" rx="2"/>
+    <text class="bv mono" x="538.5" y="115" text-anchor="middle">85</text>
+    <rect class="cell" x="554.0" y="99" width="27" height="24" rx="2"/>
+    <text class="bv mono" x="567.5" y="115" text-anchor="middle">51</text>
+  </g>
+  <g id="ebm-i-node-ecb2" class="node" tabindex="0" aria-label="ECB block 2, = block 1" aria-describedby="ebm-i-detail-ecb2">
+    <rect class="hit" x="40" y="128" width="590" height="30"/>
+  <text class="rl" x="40" y="149">ECB block 2</text>
+    <rect class="cell-a" x="119.0" y="133" width="27" height="24" rx="2"/>
+    <text class="bv-a mono" x="132.5" y="149" text-anchor="middle">14</text>
+    <rect class="cell-a" x="148.0" y="133" width="27" height="24" rx="2"/>
+    <text class="bv-a mono" x="161.5" y="149" text-anchor="middle">38</text>
+    <rect class="cell-a" x="177.0" y="133" width="27" height="24" rx="2"/>
+    <text class="bv-a mono" x="190.5" y="149" text-anchor="middle">c8</text>
+    <rect class="cell-a" x="206.0" y="133" width="27" height="24" rx="2"/>
+    <text class="bv-a mono" x="219.5" y="149" text-anchor="middle">f4</text>
+    <rect class="cell-a" x="235.0" y="133" width="27" height="24" rx="2"/>
+    <text class="bv-a mono" x="248.5" y="149" text-anchor="middle">42</text>
+    <rect class="cell-a" x="264.0" y="133" width="27" height="24" rx="2"/>
+    <text class="bv-a mono" x="277.5" y="149" text-anchor="middle">ce</text>
+    <rect class="cell-a" x="293.0" y="133" width="27" height="24" rx="2"/>
+    <text class="bv-a mono" x="306.5" y="149" text-anchor="middle">85</text>
+    <rect class="cell-a" x="322.0" y="133" width="27" height="24" rx="2"/>
+    <text class="bv-a mono" x="335.5" y="149" text-anchor="middle">50</text>
+    <rect class="cell-a" x="351.0" y="133" width="27" height="24" rx="2"/>
+    <text class="bv-a mono" x="364.5" y="149" text-anchor="middle">8d</text>
+    <rect class="cell-a" x="380.0" y="133" width="27" height="24" rx="2"/>
+    <text class="bv-a mono" x="393.5" y="149" text-anchor="middle">6b</text>
+    <rect class="cell-a" x="409.0" y="133" width="27" height="24" rx="2"/>
+    <text class="bv-a mono" x="422.5" y="149" text-anchor="middle">1f</text>
+    <rect class="cell-a" x="438.0" y="133" width="27" height="24" rx="2"/>
+    <text class="bv-a mono" x="451.5" y="149" text-anchor="middle">68</text>
+    <rect class="cell-a" x="467.0" y="133" width="27" height="24" rx="2"/>
+    <text class="bv-a mono" x="480.5" y="149" text-anchor="middle">26</text>
+    <rect class="cell-a" x="496.0" y="133" width="27" height="24" rx="2"/>
+    <text class="bv-a mono" x="509.5" y="149" text-anchor="middle">98</text>
+    <rect class="cell-a" x="525.0" y="133" width="27" height="24" rx="2"/>
+    <text class="bv-a mono" x="538.5" y="149" text-anchor="middle">85</text>
+    <rect class="cell-a" x="554.0" y="133" width="27" height="24" rx="2"/>
+    <text class="bv-a mono" x="567.5" y="149" text-anchor="middle">51</text>
+  <text class="tag" x="638" y="149">identical</text>
+  </g>
+  <path class="eq" d="M112 102 v34 M112 99 h5 M112 136 h5"/>
+  <g id="ebm-i-node-cbc1" class="node" tabindex="0" aria-label="CBC block 1, = ECB here" aria-describedby="ebm-i-detail-cbc1">
+    <rect class="hit" x="40" y="176" width="590" height="30"/>
+  <text class="rl" x="40" y="197">CBC block 1</text>
+    <rect class="cell" x="119.0" y="181" width="27" height="24" rx="2"/>
+    <text class="bv mono" x="132.5" y="197" text-anchor="middle">14</text>
+    <rect class="cell" x="148.0" y="181" width="27" height="24" rx="2"/>
+    <text class="bv mono" x="161.5" y="197" text-anchor="middle">38</text>
+    <rect class="cell" x="177.0" y="181" width="27" height="24" rx="2"/>
+    <text class="bv mono" x="190.5" y="197" text-anchor="middle">c8</text>
+    <rect class="cell" x="206.0" y="181" width="27" height="24" rx="2"/>
+    <text class="bv mono" x="219.5" y="197" text-anchor="middle">f4</text>
+    <rect class="cell" x="235.0" y="181" width="27" height="24" rx="2"/>
+    <text class="bv mono" x="248.5" y="197" text-anchor="middle">42</text>
+    <rect class="cell" x="264.0" y="181" width="27" height="24" rx="2"/>
+    <text class="bv mono" x="277.5" y="197" text-anchor="middle">ce</text>
+    <rect class="cell" x="293.0" y="181" width="27" height="24" rx="2"/>
+    <text class="bv mono" x="306.5" y="197" text-anchor="middle">85</text>
+    <rect class="cell" x="322.0" y="181" width="27" height="24" rx="2"/>
+    <text class="bv mono" x="335.5" y="197" text-anchor="middle">50</text>
+    <rect class="cell" x="351.0" y="181" width="27" height="24" rx="2"/>
+    <text class="bv mono" x="364.5" y="197" text-anchor="middle">8d</text>
+    <rect class="cell" x="380.0" y="181" width="27" height="24" rx="2"/>
+    <text class="bv mono" x="393.5" y="197" text-anchor="middle">6b</text>
+    <rect class="cell" x="409.0" y="181" width="27" height="24" rx="2"/>
+    <text class="bv mono" x="422.5" y="197" text-anchor="middle">1f</text>
+    <rect class="cell" x="438.0" y="181" width="27" height="24" rx="2"/>
+    <text class="bv mono" x="451.5" y="197" text-anchor="middle">68</text>
+    <rect class="cell" x="467.0" y="181" width="27" height="24" rx="2"/>
+    <text class="bv mono" x="480.5" y="197" text-anchor="middle">26</text>
+    <rect class="cell" x="496.0" y="181" width="27" height="24" rx="2"/>
+    <text class="bv mono" x="509.5" y="197" text-anchor="middle">98</text>
+    <rect class="cell" x="525.0" y="181" width="27" height="24" rx="2"/>
+    <text class="bv mono" x="538.5" y="197" text-anchor="middle">85</text>
+    <rect class="cell" x="554.0" y="181" width="27" height="24" rx="2"/>
+    <text class="bv mono" x="567.5" y="197" text-anchor="middle">51</text>
+  <text class="rq" x="638" y="197">= ECB (zero IV)</text>
+  </g>
+  <g id="ebm-i-node-cbc2" class="node" tabindex="0" aria-label="CBC block 2, 3b6a96f512b493ef…" aria-describedby="ebm-i-detail-cbc2">
+    <rect class="hit" x="40" y="210" width="590" height="30"/>
+  <text class="rl" x="40" y="231">CBC block 2</text>
+    <rect class="cell-a" x="119.0" y="215" width="27" height="24" rx="2"/>
+    <text class="bv-a mono" x="132.5" y="231" text-anchor="middle">3b</text>
+    <rect class="cell-a" x="148.0" y="215" width="27" height="24" rx="2"/>
+    <text class="bv-a mono" x="161.5" y="231" text-anchor="middle">6a</text>
+    <rect class="cell-a" x="177.0" y="215" width="27" height="24" rx="2"/>
+    <text class="bv-a mono" x="190.5" y="231" text-anchor="middle">96</text>
+    <rect class="cell-a" x="206.0" y="215" width="27" height="24" rx="2"/>
+    <text class="bv-a mono" x="219.5" y="231" text-anchor="middle">f5</text>
+    <rect class="cell-a" x="235.0" y="215" width="27" height="24" rx="2"/>
+    <text class="bv-a mono" x="248.5" y="231" text-anchor="middle">12</text>
+    <rect class="cell-a" x="264.0" y="215" width="27" height="24" rx="2"/>
+    <text class="bv-a mono" x="277.5" y="231" text-anchor="middle">b4</text>
+    <rect class="cell-a" x="293.0" y="215" width="27" height="24" rx="2"/>
+    <text class="bv-a mono" x="306.5" y="231" text-anchor="middle">93</text>
+    <rect class="cell-a" x="322.0" y="215" width="27" height="24" rx="2"/>
+    <text class="bv-a mono" x="335.5" y="231" text-anchor="middle">ef</text>
+    <rect class="cell-a" x="351.0" y="215" width="27" height="24" rx="2"/>
+    <text class="bv-a mono" x="364.5" y="231" text-anchor="middle">d1</text>
+    <rect class="cell-a" x="380.0" y="215" width="27" height="24" rx="2"/>
+    <text class="bv-a mono" x="393.5" y="231" text-anchor="middle">b5</text>
+    <rect class="cell-a" x="409.0" y="215" width="27" height="24" rx="2"/>
+    <text class="bv-a mono" x="422.5" y="231" text-anchor="middle">5b</text>
+    <rect class="cell-a" x="438.0" y="215" width="27" height="24" rx="2"/>
+    <text class="bv-a mono" x="451.5" y="231" text-anchor="middle">9c</text>
+    <rect class="cell-a" x="467.0" y="215" width="27" height="24" rx="2"/>
+    <text class="bv-a mono" x="480.5" y="231" text-anchor="middle">59</text>
+    <rect class="cell-a" x="496.0" y="215" width="27" height="24" rx="2"/>
+    <text class="bv-a mono" x="509.5" y="231" text-anchor="middle">17</text>
+    <rect class="cell-a" x="525.0" y="215" width="27" height="24" rx="2"/>
+    <text class="bv-a mono" x="538.5" y="231" text-anchor="middle">15</text>
+    <rect class="cell-a" x="554.0" y="215" width="27" height="24" rx="2"/>
+    <text class="bv-a mono" x="567.5" y="231" text-anchor="middle">66</text>
+  <text class="tag" x="638" y="231">chained</text>
+  </g>
+  <text class="hd" x="40" y="270">One bit flipped in CBC ciphertext block 1, then decrypted</text>
+  <g id="ebm-i-node-g1" class="node" tabindex="0" aria-label="flipped block 1, 16 bytes of garbage" aria-describedby="ebm-i-detail-g1">
+    <rect class="hit" x="40" y="280" width="542" height="30"/>
+  <text class="rl" x="40" y="301">plaintext 1</text>
+    <rect class="cell-g" x="119.0" y="285" width="27" height="24" rx="2"/>
+    <text class="gv mono" x="132.5" y="301" text-anchor="middle">08</text>
+    <rect class="cell-g" x="148.0" y="285" width="27" height="24" rx="2"/>
+    <text class="gv mono" x="161.5" y="301" text-anchor="middle">94</text>
+    <rect class="cell-g" x="177.0" y="285" width="27" height="24" rx="2"/>
+    <text class="gv mono" x="190.5" y="301" text-anchor="middle">5a</text>
+    <rect class="cell-g" x="206.0" y="285" width="27" height="24" rx="2"/>
+    <text class="gv mono" x="219.5" y="301" text-anchor="middle">39</text>
+    <rect class="cell-g" x="235.0" y="285" width="27" height="24" rx="2"/>
+    <text class="gv mono" x="248.5" y="301" text-anchor="middle">af</text>
+    <rect class="cell-g" x="264.0" y="285" width="27" height="24" rx="2"/>
+    <text class="gv mono" x="277.5" y="301" text-anchor="middle">de</text>
+    <rect class="cell-g" x="293.0" y="285" width="27" height="24" rx="2"/>
+    <text class="gv mono" x="306.5" y="301" text-anchor="middle">8b</text>
+    <rect class="cell-g" x="322.0" y="285" width="27" height="24" rx="2"/>
+    <text class="gv mono" x="335.5" y="301" text-anchor="middle">3f</text>
+    <rect class="cell-g" x="351.0" y="285" width="27" height="24" rx="2"/>
+    <text class="gv mono" x="364.5" y="301" text-anchor="middle">ed</text>
+    <rect class="cell-g" x="380.0" y="285" width="27" height="24" rx="2"/>
+    <text class="gv mono" x="393.5" y="301" text-anchor="middle">a4</text>
+    <rect class="cell-g" x="409.0" y="285" width="27" height="24" rx="2"/>
+    <text class="gv mono" x="422.5" y="301" text-anchor="middle">c5</text>
+    <rect class="cell-g" x="438.0" y="285" width="27" height="24" rx="2"/>
+    <text class="gv mono" x="451.5" y="301" text-anchor="middle">d2</text>
+    <rect class="cell-g" x="467.0" y="285" width="27" height="24" rx="2"/>
+    <text class="gv mono" x="480.5" y="301" text-anchor="middle">da</text>
+    <rect class="cell-g" x="496.0" y="285" width="27" height="24" rx="2"/>
+    <text class="gv mono" x="509.5" y="301" text-anchor="middle">44</text>
+    <rect class="cell-g" x="525.0" y="285" width="27" height="24" rx="2"/>
+    <text class="gv mono" x="538.5" y="301" text-anchor="middle">1e</text>
+    <rect class="cell-g" x="554.0" y="285" width="27" height="24" rx="2"/>
+    <text class="gv mono" x="567.5" y="301" text-anchor="middle">99</text>
+  <text class="rq" x="590" y="301">garbage</text>
+  </g>
+  <g id="ebm-i-node-g2" class="node" tabindex="0" aria-label="steered block 2, one byte changed" aria-describedby="ebm-i-detail-g2">
+    <rect class="hit" x="40" y="318" width="542" height="30"/>
+  <text class="rl" x="40" y="339">plaintext 2</text>
+    <rect class="cell" x="119.0" y="323" width="27" height="24" rx="2"/>
+    <text class="as mono" x="132.5" y="339" text-anchor="middle">B</text>
+    <rect class="cell" x="148.0" y="323" width="27" height="24" rx="2"/>
+    <text class="as mono" x="161.5" y="339" text-anchor="middle">L</text>
+    <rect class="cell" x="177.0" y="323" width="27" height="24" rx="2"/>
+    <text class="as mono" x="190.5" y="339" text-anchor="middle">O</text>
+    <rect class="cell" x="206.0" y="323" width="27" height="24" rx="2"/>
+    <text class="as mono" x="219.5" y="339" text-anchor="middle">C</text>
+    <rect class="cell" x="235.0" y="323" width="27" height="24" rx="2"/>
+    <text class="as mono" x="248.5" y="339" text-anchor="middle">K</text>
+    <rect class="cell-a" x="264.0" y="323" width="27" height="24" rx="2"/>
+    <text class="as-a mono" x="277.5" y="339" text-anchor="middle">,</text>
+    <rect class="cell" x="293.0" y="323" width="27" height="24" rx="2"/>
+    <text class="as mono" x="306.5" y="339" text-anchor="middle">T</text>
+    <rect class="cell" x="322.0" y="323" width="27" height="24" rx="2"/>
+    <text class="as mono" x="335.5" y="339" text-anchor="middle">W</text>
+    <rect class="cell" x="351.0" y="323" width="27" height="24" rx="2"/>
+    <text class="as mono" x="364.5" y="339" text-anchor="middle">O</text>
+    <rect class="cell" x="380.0" y="323" width="27" height="24" rx="2"/>
+    <text class="as mono" x="393.5" y="339" text-anchor="middle">-</text>
+    <rect class="cell" x="409.0" y="323" width="27" height="24" rx="2"/>
+    <text class="as mono" x="422.5" y="339" text-anchor="middle">1</text>
+    <rect class="cell" x="438.0" y="323" width="27" height="24" rx="2"/>
+    <text class="as mono" x="451.5" y="339" text-anchor="middle">6</text>
+    <rect class="cell" x="467.0" y="323" width="27" height="24" rx="2"/>
+    <text class="as mono" x="480.5" y="339" text-anchor="middle">B</text>
+    <rect class="cell" x="496.0" y="323" width="27" height="24" rx="2"/>
+    <text class="as mono" x="509.5" y="339" text-anchor="middle">Y</text>
+    <rect class="cell" x="525.0" y="323" width="27" height="24" rx="2"/>
+    <text class="as mono" x="538.5" y="339" text-anchor="middle">T</text>
+    <rect class="cell" x="554.0" y="323" width="27" height="24" rx="2"/>
+    <text class="as mono" x="567.5" y="339" text-anchor="middle">E</text>
+  <text class="tag" x="590" y="339">- → ,</text>
+  </g>
+  <text class="rq mono" x="277.5" y="366" text-anchor="middle">0x2d→0x2c</text>
+  <text class="read" x="40" y="388"><tspan class="read-a">ECB reveals equality; CBC hides it but does not protect it. </tspan>The flip that</text>
+  <text class="read" x="40" y="408">wrecks block 1 edits block 2 to the bit — confidentiality without integrity.</text>
+  <text id="ebm-i-idle" class="idle" x="360" y="521" text-anchor="middle">Hover a block, or Tab to it, to see what it shows.</text>
+  <g id="ebm-i-cards">
+    <g id="ebm-i-detail-ecb2" class="detail-card">
+      <rect class="card" x="40.5" y="442.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M225 443.5 L234 433.5 L243 443.5 Z"/>
+      <path class="card" d="M225 442.5 L234 433.5 L243 442.5" fill="none"/>
+      <text class="c-t" x="62" y="474">ECB block 2</text>
+      <text class="c-m mono" x="658" y="474" text-anchor="end">= block 1</text>
+      <line class="rule-l" x1="62" y1="490.5" x2="658" y2="490.5"/>
+      <text class="k" x="62" y="518">value</text>
+      <text class="v mono" x="190" y="518">1438c8f442ce8550…</text>
+      <text class="g-hl" x="390" y="518">identical to block 1</text>
+      <text class="k" x="62" y="543">means</text>
+      <text class="v mono" x="190" y="543">equal plaintext</text>
+      <text class="g-hl" x="390" y="543">equal ciphertext, every time</text>
+      <text class="k" x="62" y="568">the penguin</text>
+      <text class="v mono" x="190" y="568">is this</text>
+      <text class="g" x="390" y="568">large flat areas repeat</text>
+    </g>
+    <g id="ebm-i-detail-ecb1" class="detail-card">
+      <rect class="card" x="40.5" y="442.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M225 443.5 L234 433.5 L243 443.5 Z"/>
+      <path class="card" d="M225 442.5 L234 433.5 L243 442.5" fill="none"/>
+      <text class="c-t" x="62" y="474">ECB block 1</text>
+      <text class="c-m mono" x="658" y="474" text-anchor="end">1438c8f442ce8550…</text>
+      <line class="rule-l" x1="62" y1="490.5" x2="658" y2="490.5"/>
+      <text class="k" x="62" y="518">mode</text>
+      <text class="v mono" x="190" y="518">each block alone</text>
+      <text class="g" x="390" y="518">deterministic permutation</text>
+      <text class="k" x="62" y="543">no IV</text>
+      <text class="v mono" x="190" y="543">same key, same output</text>
+      <text class="g-hl" x="390" y="543">nothing varies it</text>
+    </g>
+    <g id="ebm-i-detail-cbc1" class="detail-card">
+      <rect class="card" x="40.5" y="442.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M225 443.5 L234 433.5 L243 443.5 Z"/>
+      <path class="card" d="M225 442.5 L234 433.5 L243 442.5" fill="none"/>
+      <text class="c-t" x="62" y="474">CBC block 1</text>
+      <text class="c-m mono" x="658" y="474" text-anchor="end">= ECB here</text>
+      <line class="rule-l" x1="62" y1="490.5" x2="658" y2="490.5"/>
+      <text class="k" x="62" y="518">why equal</text>
+      <text class="v mono" x="190" y="518">zero IV in the demo</text>
+      <text class="g-hl" x="390" y="518">only for side-by-side comparison</text>
+      <text class="k" x="62" y="543">real CBC</text>
+      <text class="v mono" x="190" y="543">random IV</text>
+      <text class="g" x="390" y="543">block 1 would differ too</text>
+    </g>
+    <g id="ebm-i-detail-cbc2" class="detail-card">
+      <rect class="card" x="40.5" y="442.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M225 443.5 L234 433.5 L243 443.5 Z"/>
+      <path class="card" d="M225 442.5 L234 433.5 L243 442.5" fill="none"/>
+      <text class="c-t" x="62" y="474">CBC block 2</text>
+      <text class="c-m mono" x="658" y="474" text-anchor="end">3b6a96f512b493ef…</text>
+      <line class="rule-l" x1="62" y1="490.5" x2="658" y2="490.5"/>
+      <text class="k" x="62" y="518">differs</text>
+      <text class="v mono" x="190" y="518">from block 1</text>
+      <text class="g-hl" x="390" y="518">though the plaintext was the same</text>
+      <text class="k" x="62" y="543">because</text>
+      <text class="v mono" x="190" y="543">XOR previous ciphertext</text>
+      <text class="g" x="390" y="543">before encrypting</text>
+      <text class="k" x="62" y="568">IV rule</text>
+      <text class="v mono" x="190" y="568">unpredictable, fresh</text>
+      <text class="g" x="390" y="568">non-secret, per message</text>
+    </g>
+    <g id="ebm-i-detail-g1" class="detail-card">
+      <rect class="card" x="40.5" y="442.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M225 443.5 L234 433.5 L243 443.5 Z"/>
+      <path class="card" d="M225 442.5 L234 433.5 L243 442.5" fill="none"/>
+      <text class="c-t" x="62" y="474">flipped block 1</text>
+      <text class="c-m mono" x="658" y="474" text-anchor="end">16 bytes of garbage</text>
+      <line class="rule-l" x1="62" y1="490.5" x2="658" y2="490.5"/>
+      <text class="k" x="62" y="518">cost</text>
+      <text class="v mono" x="190" y="518">block 1 destroyed</text>
+      <text class="g-hl" x="390" y="518">the attacker does not care</text>
+      <text class="k" x="62" y="543">why</text>
+      <text class="v mono" x="190" y="543">AES output is chaotic</text>
+      <text class="g" x="390" y="543">one bit in scrambles the whole block</text>
+    </g>
+    <g id="ebm-i-detail-g2" class="detail-card">
+      <rect class="card" x="40.5" y="442.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M269 443.5 L278 433.5 L287 443.5 Z"/>
+      <path class="card" d="M269 442.5 L278 433.5 L287 442.5" fill="none"/>
+      <text class="c-t" x="62" y="474">steered block 2</text>
+      <text class="c-m mono" x="658" y="474" text-anchor="end">one byte changed</text>
+      <line class="rule-l" x1="62" y1="490.5" x2="658" y2="490.5"/>
+      <text class="k" x="62" y="518">position 5</text>
+      <text class="v mono" x="190" y="518">- → ,</text>
+      <text class="g-hl" x="390" y="518">0x2d XOR 0x01 = 0x2c</text>
+      <text class="k" x="62" y="543">mechanism</text>
+      <text class="v mono" x="190" y="543">block 2 = D(c2) XOR c1</text>
+      <text class="g-hl" x="390" y="543">the flip in c1 lands here</text>
+      <text class="k" x="62" y="568">real attack</text>
+      <text class="v mono" x="190" y="568">amount=10 → amount=90</text>
+      <text class="g" x="390" y="568">targeted, predictable</text>
+    </g>
+  </g>
+</svg>

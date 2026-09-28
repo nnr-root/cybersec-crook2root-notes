@@ -1,0 +1,307 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 592" width="720" height="592"
+     role="group" aria-labelledby="apl-i-title apl-i-desc" data-c2r-asset="aes-padding-layout">
+  <title id="apl-i-title">27 bytes in, 32 bytes of ciphertext out, in a 48-byte file</title>
+  <desc id="apl-i-desc">The 27-byte message 'transfer 1000 to account 42' split into AES's 16-byte blocks. The first block holds 'transfer 1000 to' exactly. The second holds the remaining 11 bytes followed by 5 PKCS#7 padding bytes of value 0x05, which tell the decryptor how many bytes to strip. Below, the 48-byte msg.enc that openssl writes, to scale: the eight ASCII bytes Salted__ at offset 0, the eight-byte salt 8b 19 97 60 c0 9c b6 2a at offset 8, then two sixteen-byte ciphertext blocks at offsets 0x10 and 0x20, one per plaintext block. The ciphertext proper starts at offset 16.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .node        { cursor: pointer; outline: none; transition: opacity 160ms ease; }
+    .node .hl    { transition: stroke 160ms ease, fill-opacity 160ms ease; }
+    .detail-card { opacity: 0; pointer-events: none; transition: opacity 160ms ease; }
+    .card   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-accent, #E8B04C); stroke-opacity: 0.45; stroke-width: 1; }
+    .notch  { fill: var(--c2r-surface, #1B2026); }
+    .k      { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; }
+    .v      { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; }
+    .g      { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .g-hl   { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 500; }
+    .c-t    { fill: var(--c2r-text, #E6E8EE); font-size: 14px; font-weight: 600; }
+    .c-m    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .rule-l { stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .idle   { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; }
+    @media (prefers-reduced-motion: reduce) { .node, .node .hl, .detail-card { transition: none; } }
+    .ch      { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .pad     { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.16; stroke: var(--c2r-accent, #E8B04C); stroke-width: 1; }
+    .blk     { fill: none; stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1.5; }
+    .seg     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .seg-h   { fill: var(--c2r-line, #2F3440); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .seg-c   { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.1; stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; }
+    .link    { stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; stroke-dasharray: 3 3; fill: none; }
+    .hit     { fill: transparent; }
+    .cv      { fill: var(--c2r-text, #E6E8EE); font-size: 12px; }
+    .cv-p    { fill: var(--c2r-accent, #E8B04C); font-size: 10.5px; font-weight: 600; }
+    .rl      { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 600; }
+    .rq      { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .sl      { fill: var(--c2r-text, #E6E8EE); font-size: 12px; font-weight: 600; }
+    .sv      { fill: var(--c2r-text-soft, #C9CED6); font-size: 10.5px; }
+    .off     { fill: var(--c2r-muted, #9BA3AF); font-size: 10px; }
+    .read    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .read-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+    .node:hover .hl,
+    svg:not(:has(.node:hover)) .node:focus .hl,
+    svg[data-active="p1"] #apl-i-node-p1 .hl,
+    svg[data-active="p2"] #apl-i-node-p2 .hl,
+    svg[data-active="hdr"] #apl-i-node-hdr .hl,
+    svg[data-active="salt"] #apl-i-node-salt .hl,
+    svg[data-active="c1"] #apl-i-node-c1 .hl,
+    svg[data-active="c2"] #apl-i-node-c2 .hl { stroke: var(--c2r-accent, #E8B04C); }
+    svg:has(.node:hover) .node:not(:hover),
+    svg:not(:has(.node:hover)):has(.node:focus) .node:not(:focus),
+    svg[data-active] .node { opacity: 0.55; }
+    svg[data-active="p1"] #apl-i-node-p1, svg[data-active="p2"] #apl-i-node-p2, svg[data-active="hdr"] #apl-i-node-hdr, svg[data-active="salt"] #apl-i-node-salt, svg[data-active="c1"] #apl-i-node-c1, svg[data-active="c2"] #apl-i-node-c2 { opacity: 1; }
+    svg:has(#apl-i-node-p1:hover) #apl-i-detail-p1,
+    svg:not(:has(.node:hover)):has(#apl-i-node-p1:focus) #apl-i-detail-p1,
+    svg[data-active="p1"] #apl-i-detail-p1,
+    svg:has(#apl-i-node-p2:hover) #apl-i-detail-p2,
+    svg:not(:has(.node:hover)):has(#apl-i-node-p2:focus) #apl-i-detail-p2,
+    svg[data-active="p2"] #apl-i-detail-p2,
+    svg:has(#apl-i-node-hdr:hover) #apl-i-detail-hdr,
+    svg:not(:has(.node:hover)):has(#apl-i-node-hdr:focus) #apl-i-detail-hdr,
+    svg[data-active="hdr"] #apl-i-detail-hdr,
+    svg:has(#apl-i-node-salt:hover) #apl-i-detail-salt,
+    svg:not(:has(.node:hover)):has(#apl-i-node-salt:focus) #apl-i-detail-salt,
+    svg[data-active="salt"] #apl-i-detail-salt,
+    svg:has(#apl-i-node-c1:hover) #apl-i-detail-c1,
+    svg:not(:has(.node:hover)):has(#apl-i-node-c1:focus) #apl-i-detail-c1,
+    svg[data-active="c1"] #apl-i-detail-c1,
+    svg:has(#apl-i-node-c2:hover) #apl-i-detail-c2,
+    svg:not(:has(.node:hover)):has(#apl-i-node-c2:focus) #apl-i-detail-c2,
+    svg[data-active="c2"] #apl-i-detail-c2 { opacity: 1; }
+    #apl-i-idle { transition: opacity 160ms ease; }
+    svg:has(.node:hover) #apl-i-idle, svg:has(.node:focus) #apl-i-idle, svg[data-active] #apl-i-idle { opacity: 0; }
+    
+  ]]></style>
+  <rect class="bg" width="720" height="592" rx="8"/>
+  <text class="title" x="40" y="42">Why 27 bytes become 32 <tspan class="sub" dx="8">AES-256-CBC · 16-byte blocks · PKCS#7 · openssl enc</tspan></text>
+  <text class="rl" x="40" y="82">the plaintext, padded to two blocks</text>
+  <text class="rq" x="680" y="82" text-anchor="end">27 bytes + 5 × 0x05</text>
+  <g id="apl-i-node-p1" class="node" tabindex="0" aria-label="block 1, transfer 1000 to" aria-describedby="apl-i-detail-p1">
+    <rect class="hit" x="84.0" y="96" width="280.0" height="64"/>
+    <rect class="ch" x="85.0" y="113" width="15.5" height="24" rx="2"/>
+    <text class="cv mono" x="92.8" y="129" text-anchor="middle">t</text>
+    <rect class="ch" x="102.5" y="113" width="15.5" height="24" rx="2"/>
+    <text class="cv mono" x="110.2" y="129" text-anchor="middle">r</text>
+    <rect class="ch" x="120.0" y="113" width="15.5" height="24" rx="2"/>
+    <text class="cv mono" x="127.8" y="129" text-anchor="middle">a</text>
+    <rect class="ch" x="137.5" y="113" width="15.5" height="24" rx="2"/>
+    <text class="cv mono" x="145.2" y="129" text-anchor="middle">n</text>
+    <rect class="ch" x="155.0" y="113" width="15.5" height="24" rx="2"/>
+    <text class="cv mono" x="162.8" y="129" text-anchor="middle">s</text>
+    <rect class="ch" x="172.5" y="113" width="15.5" height="24" rx="2"/>
+    <text class="cv mono" x="180.2" y="129" text-anchor="middle">f</text>
+    <rect class="ch" x="190.0" y="113" width="15.5" height="24" rx="2"/>
+    <text class="cv mono" x="197.8" y="129" text-anchor="middle">e</text>
+    <rect class="ch" x="207.5" y="113" width="15.5" height="24" rx="2"/>
+    <text class="cv mono" x="215.2" y="129" text-anchor="middle">r</text>
+    <rect class="ch" x="225.0" y="113" width="15.5" height="24" rx="2"/>
+    <text class="cv mono" x="232.8" y="129" text-anchor="middle">·</text>
+    <rect class="ch" x="242.5" y="113" width="15.5" height="24" rx="2"/>
+    <text class="cv mono" x="250.2" y="129" text-anchor="middle">1</text>
+    <rect class="ch" x="260.0" y="113" width="15.5" height="24" rx="2"/>
+    <text class="cv mono" x="267.8" y="129" text-anchor="middle">0</text>
+    <rect class="ch" x="277.5" y="113" width="15.5" height="24" rx="2"/>
+    <text class="cv mono" x="285.2" y="129" text-anchor="middle">0</text>
+    <rect class="ch" x="295.0" y="113" width="15.5" height="24" rx="2"/>
+    <text class="cv mono" x="302.8" y="129" text-anchor="middle">0</text>
+    <rect class="ch" x="312.5" y="113" width="15.5" height="24" rx="2"/>
+    <text class="cv mono" x="320.2" y="129" text-anchor="middle">·</text>
+    <rect class="ch" x="330.0" y="113" width="15.5" height="24" rx="2"/>
+    <text class="cv mono" x="337.8" y="129" text-anchor="middle">t</text>
+    <rect class="ch" x="347.5" y="113" width="15.5" height="24" rx="2"/>
+    <text class="cv mono" x="355.2" y="129" text-anchor="middle">o</text>
+    <rect class="blk" x="84.5" y="109.5" width="279.0" height="30" rx="4"/>
+  <text class="rq" x="224" y="156" text-anchor="middle">block 1 · 16 bytes</text>
+  </g>
+  <g id="apl-i-node-p2" class="node" tabindex="0" aria-label="block 2, 11 bytes + padding" aria-describedby="apl-i-detail-p2">
+    <rect class="hit" x="376.0" y="96" width="280.0" height="64"/>
+    <rect class="ch" x="377.0" y="113" width="15.5" height="24" rx="2"/>
+    <text class="cv mono" x="384.8" y="129" text-anchor="middle">·</text>
+    <rect class="ch" x="394.5" y="113" width="15.5" height="24" rx="2"/>
+    <text class="cv mono" x="402.2" y="129" text-anchor="middle">a</text>
+    <rect class="ch" x="412.0" y="113" width="15.5" height="24" rx="2"/>
+    <text class="cv mono" x="419.8" y="129" text-anchor="middle">c</text>
+    <rect class="ch" x="429.5" y="113" width="15.5" height="24" rx="2"/>
+    <text class="cv mono" x="437.2" y="129" text-anchor="middle">c</text>
+    <rect class="ch" x="447.0" y="113" width="15.5" height="24" rx="2"/>
+    <text class="cv mono" x="454.8" y="129" text-anchor="middle">o</text>
+    <rect class="ch" x="464.5" y="113" width="15.5" height="24" rx="2"/>
+    <text class="cv mono" x="472.2" y="129" text-anchor="middle">u</text>
+    <rect class="ch" x="482.0" y="113" width="15.5" height="24" rx="2"/>
+    <text class="cv mono" x="489.8" y="129" text-anchor="middle">n</text>
+    <rect class="ch" x="499.5" y="113" width="15.5" height="24" rx="2"/>
+    <text class="cv mono" x="507.2" y="129" text-anchor="middle">t</text>
+    <rect class="ch" x="517.0" y="113" width="15.5" height="24" rx="2"/>
+    <text class="cv mono" x="524.8" y="129" text-anchor="middle">·</text>
+    <rect class="ch" x="534.5" y="113" width="15.5" height="24" rx="2"/>
+    <text class="cv mono" x="542.2" y="129" text-anchor="middle">4</text>
+    <rect class="ch" x="552.0" y="113" width="15.5" height="24" rx="2"/>
+    <text class="cv mono" x="559.8" y="129" text-anchor="middle">2</text>
+    <rect class="pad" x="569.5" y="113" width="15.5" height="24" rx="2"/>
+    <text class="cv-p mono" x="577.2" y="129" text-anchor="middle">05</text>
+    <rect class="pad" x="587.0" y="113" width="15.5" height="24" rx="2"/>
+    <text class="cv-p mono" x="594.8" y="129" text-anchor="middle">05</text>
+    <rect class="pad" x="604.5" y="113" width="15.5" height="24" rx="2"/>
+    <text class="cv-p mono" x="612.2" y="129" text-anchor="middle">05</text>
+    <rect class="pad" x="622.0" y="113" width="15.5" height="24" rx="2"/>
+    <text class="cv-p mono" x="629.8" y="129" text-anchor="middle">05</text>
+    <rect class="pad" x="639.5" y="113" width="15.5" height="24" rx="2"/>
+    <text class="cv-p mono" x="647.2" y="129" text-anchor="middle">05</text>
+    <rect class="blk" x="376.5" y="109.5" width="279.0" height="30" rx="4"/>
+  <text class="rq" x="516" y="156" text-anchor="middle">block 2 · 16 bytes · 5 padding</text>
+  </g>
+  <text class="rl" x="40" y="242">msg.enc on disk</text>
+  <text class="rq" x="680" y="242" text-anchor="end">48 bytes · to scale</text>
+  <g id="apl-i-node-hdr" class="node" tabindex="0" aria-label="Salted__, 8 bytes" aria-describedby="apl-i-detail-hdr">
+    <rect class="hit" x="84.0" y="256" width="95.3" height="88"/>
+    <rect class="seg-h" x="85.0" y="272.5" width="93.3" height="40" rx="3"/>
+    <text class="sl" x="131.7" y="289" text-anchor="middle">Salted__</text>
+    <text class="sv mono" x="131.7" y="304" text-anchor="middle">magic</text>
+    <text class="off mono" x="86.0" y="328">0x00</text>
+  </g>
+  <g id="apl-i-node-salt" class="node" tabindex="0" aria-label="salt, 8b 19 97 60 c0 9c b6 2a" aria-describedby="apl-i-detail-salt">
+    <rect class="hit" x="179.3" y="256" width="95.3" height="88"/>
+    <rect class="seg" x="180.3" y="272.5" width="93.3" height="40" rx="3"/>
+    <text class="sl" x="227.0" y="289" text-anchor="middle">salt</text>
+    <text class="sv mono" x="227.0" y="304" text-anchor="middle">8b199760…</text>
+    <text class="off mono" x="181.3" y="328">0x08</text>
+  </g>
+  <g id="apl-i-node-c1" class="node" tabindex="0" aria-label="ciphertext block 1, offset 0x10" aria-describedby="apl-i-detail-c1">
+    <rect class="hit" x="274.7" y="256" width="190.7" height="88"/>
+    <rect class="seg-c" x="275.7" y="272.5" width="188.7" height="40" rx="3"/>
+    <text class="sl" x="370.0" y="289" text-anchor="middle">ciphertext block 1</text>
+    <text class="sv mono" x="370.0" y="304" text-anchor="middle">89 b3 e2 aa …</text>
+    <text class="off mono" x="276.7" y="328">0x10</text>
+  </g>
+  <g id="apl-i-node-c2" class="node" tabindex="0" aria-label="ciphertext block 2, offset 0x20" aria-describedby="apl-i-detail-c2">
+    <rect class="hit" x="465.3" y="256" width="190.7" height="88"/>
+    <rect class="seg-c" x="466.3" y="272.5" width="188.7" height="40" rx="3"/>
+    <text class="sl" x="560.7" y="289" text-anchor="middle">ciphertext block 2</text>
+    <text class="sv mono" x="560.7" y="304" text-anchor="middle">bytes 0x20–0x2f</text>
+    <text class="off mono" x="467.3" y="328">0x20</text>
+  </g>
+  <text class="off mono" x="656" y="328" text-anchor="end">0x30</text>
+  <path class="link" d="M224.0 164 C224.0 212 370.0 202 370.0 268"/>
+  <path class="link" d="M516.0 164 C516.0 212 560.7 202 560.7 268"/>
+  <text class="read" x="40" y="368"><tspan class="read-a">A block cipher cannot emit a partial block. </tspan>The last byte of the decrypted data says how many</text>
+  <text class="read" x="40" y="388">bytes to strip — here 0x05 — and the salt header puts the ciphertext at offset 16.</text>
+  <text id="apl-i-idle" class="idle" x="360" y="501" text-anchor="middle">Hover a block or a file segment, or Tab to it.</text>
+  <g id="apl-i-cards">
+    <g id="apl-i-detail-p1" class="detail-card">
+      <rect class="card" x="40.5" y="422.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M215 423.5 L224 413.5 L233 423.5 Z"/>
+      <path class="card" d="M215 422.5 L224 413.5 L233 422.5" fill="none"/>
+      <text class="c-t" x="62" y="454">block 1</text>
+      <text class="c-m mono" x="658" y="454" text-anchor="end">transfer 1000 to</text>
+      <line class="rule-l" x1="62" y1="470.5" x2="658" y2="470.5"/>
+      <text class="k" x="62" y="498">bytes</text>
+      <text class="v mono" x="190" y="498">16</text>
+      <text class="g" x="390" y="498">exactly one AES block</text>
+      <text class="k" x="62" y="523">encrypts to</text>
+      <text class="v mono" x="190" y="523">ciphertext block 1</text>
+      <text class="g-hl" x="390" y="523">at file offset 0x10</text>
+    </g>
+    <g id="apl-i-detail-p2" class="detail-card">
+      <rect class="card" x="40.5" y="422.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M507 423.5 L516 413.5 L525 423.5 Z"/>
+      <path class="card" d="M507 422.5 L516 413.5 L525 422.5" fill="none"/>
+      <text class="c-t" x="62" y="454">block 2</text>
+      <text class="c-m mono" x="658" y="454" text-anchor="end">11 bytes + padding</text>
+      <line class="rule-l" x1="62" y1="470.5" x2="658" y2="470.5"/>
+      <text class="k" x="62" y="498">data</text>
+      <text class="v mono" x="190" y="498"> account 42</text>
+      <text class="g" x="390" y="498">the remaining 11 bytes</text>
+      <text class="k" x="62" y="523">PKCS#7</text>
+      <text class="v mono" x="190" y="523">5 × 0x05</text>
+      <text class="g-hl" x="390" y="523">each pad byte states the pad length</text>
+      <text class="k" x="62" y="548">if exact</text>
+      <text class="v mono" x="190" y="548">a full block of 0x10</text>
+      <text class="g" x="390" y="548">padding is always present</text>
+    </g>
+    <g id="apl-i-detail-hdr" class="detail-card">
+      <rect class="card" x="40.5" y="422.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M123 423.5 L132 413.5 L141 423.5 Z"/>
+      <path class="card" d="M123 422.5 L132 413.5 L141 422.5" fill="none"/>
+      <text class="c-t" x="62" y="454">Salted__</text>
+      <text class="c-m mono" x="658" y="454" text-anchor="end">8 bytes</text>
+      <line class="rule-l" x1="62" y1="470.5" x2="658" y2="470.5"/>
+      <text class="k" x="62" y="498">ascii</text>
+      <text class="v mono" x="190" y="498">53 61 6c 74 65 64 5f 5f</text>
+      <text class="g" x="390" y="498">openssl enc's file magic</text>
+      <text class="k" x="62" y="523">tells you</text>
+      <text class="v mono" x="190" y="523">openssl produced this</text>
+      <text class="g-hl" x="390" y="523">and a salt follows</text>
+    </g>
+    <g id="apl-i-detail-salt" class="detail-card">
+      <rect class="card" x="40.5" y="422.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M218 423.5 L227 413.5 L236 423.5 Z"/>
+      <path class="card" d="M218 422.5 L227 413.5 L236 422.5" fill="none"/>
+      <text class="c-t" x="62" y="454">salt</text>
+      <text class="c-m mono" x="658" y="454" text-anchor="end">8b 19 97 60 c0 9c b6 2a</text>
+      <line class="rule-l" x1="62" y1="470.5" x2="658" y2="470.5"/>
+      <text class="k" x="62" y="498">length</text>
+      <text class="v mono" x="190" y="498">8 bytes, random</text>
+      <text class="g" x="390" y="498">fresh on every encryption</text>
+      <text class="k" x="62" y="523">role</text>
+      <text class="v mono" x="190" y="523">input to PBKDF2</text>
+      <text class="g-hl" x="390" y="523">same password, different key</text>
+    </g>
+    <g id="apl-i-detail-c1" class="detail-card">
+      <rect class="card" x="40.5" y="422.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M361 423.5 L370 413.5 L379 423.5 Z"/>
+      <path class="card" d="M361 422.5 L370 413.5 L379 422.5" fill="none"/>
+      <text class="c-t" x="62" y="454">ciphertext block 1</text>
+      <text class="c-m mono" x="658" y="454" text-anchor="end">offset 0x10</text>
+      <line class="rule-l" x1="62" y1="470.5" x2="658" y2="470.5"/>
+      <text class="k" x="62" y="498">starts</text>
+      <text class="v mono" x="190" y="498">89 b3 e2 aa 52 08 99 21</text>
+      <text class="g" x="390" y="498">the dump's second line</text>
+      <text class="k" x="62" y="523">from</text>
+      <text class="v mono" x="190" y="523">plaintext block 1</text>
+      <text class="g-hl" x="390" y="523">chained through CBC</text>
+    </g>
+    <g id="apl-i-detail-c2" class="detail-card">
+      <rect class="card" x="40.5" y="422.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M552 423.5 L561 413.5 L570 423.5 Z"/>
+      <path class="card" d="M552 422.5 L561 413.5 L570 422.5" fill="none"/>
+      <text class="c-t" x="62" y="454">ciphertext block 2</text>
+      <text class="c-m mono" x="658" y="454" text-anchor="end">offset 0x20</text>
+      <line class="rule-l" x1="62" y1="470.5" x2="658" y2="470.5"/>
+      <text class="k" x="62" y="498">holds</text>
+      <text class="v mono" x="190" y="498">the padded final block</text>
+      <text class="g-hl" x="390" y="498">11 data + 5 padding bytes</text>
+      <text class="k" x="62" y="523">ends</text>
+      <text class="v mono" x="190" y="523">at 0x2f</text>
+      <text class="g" x="390" y="523">file size 48 bytes</text>
+    </g>
+  </g>
+</svg>

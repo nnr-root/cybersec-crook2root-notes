@@ -1,0 +1,51 @@
+# Sidecar for assets/cryptography/ecb-cbc-blocks.svg
+# Schema: docs/templates/Crook2Root Style Bible.md → "Asset sidecars"
+# Written by ecb-cbc-blocks.py: edit the generator, not this file.
+
+slug: ecb-cbc-blocks
+title: "The same block twice: identical under ECB, hidden under CBC, and one flipped bit steers one plaintext byte"
+tier: 2
+kind: diagram
+treatment: static (note) + interactive (website)
+archetype: A
+status: draft
+created: 2026-09-28
+author: Claude (Crook2Root design system)
+files:
+  - path: assets/cryptography/ecb-cbc-blocks.svg
+    variant: static
+    viewbox: 0 0 720 434
+  - path: assets/cryptography/ecb-cbc-blocks.interactive.svg
+    variant: interactive
+    viewbox: 0 0 720 612
+  - path: assets/cryptography/ecb-cbc-blocks.py
+    variant: source
+
+style:
+  tokens: docs/templates/c2r-tokens.css
+  shared: docs/scripts/c2rkit.py
+  territory_default: foundations
+  accent_only: true
+  glow: false
+  narrow_variant: "not needed: drawn at 720 px, the note column"
+  emphasis: the two identical ECB blocks and the single steered byte in the flipped-CBC block 2
+  resting_frame: "both panels, four hex blocks and the flip result (static asset)"
+
+used_in:
+  - note: Cryptography/Symmetric Encryption/Block Cipher Modes.md
+
+accessibility:
+  static:
+    title_id: ebm-s-title
+    desc_id: ebm-s-desc
+  interactive:
+    title_id: ebm-i-title
+    desc_id: ebm-i-desc
+    fields: "the ECB and CBC blocks and the two flip-result blocks, keyboard focusable"
+
+facts:
+  source: "the note's ecb-vs-cbc.py and cbc-flip.py output"
+  model: ECB encrypts each block alone; CBC chains via XOR with the previous ciphertext; a flip in c1 XORs into plaintext block 2
+  verified: "The generator asserts ECB block1 == block2, CBC block1 == ECB while block2 differs, and that the flipped decryption changes plaintext block 2 in exactly one byte at position 5, 0x2d to 0x2c, one bit."
+
+regenerate: "python3 assets/cryptography/ecb-cbc-blocks.py && python3 docs/scripts/svg-lint.py assets/cryptography/ecb-cbc-blocks.svg assets/cryptography/ecb-cbc-blocks.interactive.svg"

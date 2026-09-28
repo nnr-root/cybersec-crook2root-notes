@@ -9,6 +9,7 @@ tags:
 Domain:
   - "[[Symmetric Encryption]]"
 Color: "#FFE119"
+visual-verified: 2026-09-28
 verified: 2026-09-05
 ---
 
@@ -43,10 +44,13 @@ That is not overhead to shrug at, it is the whole nature of a block cipher. AES 
 
 **AES** (Advanced Encryption Standard, originally Rijndael) operates on **128-bit (16-byte) blocks** with a key of 128, 192 or 256 bits. It is a *substitution-permutation network*: each round substitutes bytes through a fixed lookup table (the S-box, providing confusion), then shifts and mixes them across the block (providing diffusion), then XORs in a round key derived from the main key. More rounds mean more mixing, and the key size sets the count:
 
-```shell-session
-analyst@lab:~$ python3 -c "print('AES-128: 10 rounds   AES-192: 12 rounds   AES-256: 14 rounds')"
-AES-128: 10 rounds   AES-192: 12 rounds   AES-256: 14 rounds
-```
+| Variant | Key size | Rounds |
+|:--|:--|:--|
+| AES-128 | 128 bits (16 bytes) | 10 |
+| AES-192 | 192 bits (24 bytes) | 12 |
+| AES-256 | 256 bits (32 bytes) | 14 |
+
+The block size is 128 bits in every variant; only the key and the number of rounds change.
 
 AES-256 is not "twice as strong" as AES-128 in any linear sense — both are far beyond brute force — but its larger key gives a wider margin against future advances, which is why it is the common default for data at rest. After more than two decades of intense analysis, AES has no practical break; every real-world AES failure is a failure of how it was *used*, not of the cipher.
 
@@ -64,7 +68,10 @@ analyst@lab:~$ openssl enc -d -aes-256-cbc -pbkdf2 -in msg.enc -pass pass:hunter
 transfer 1000 to account 42
 ```
 
-Three things in that output matter. The ciphertext begins `Salted__` followed by eight random bytes — openssl's salt header, which lets the same password produce different ciphertext each time. `-pbkdf2` tells openssl to stretch the password into a key with a proper key-derivation function rather than a fast hash (the reason for that is the whole **Salting and KDFs** note). And the ciphertext is 32 bytes for a 27-byte message: it was padded up to a whole number of 16-byte blocks, because a block cipher cannot encrypt a partial block — which is the limitation **One Block Is Not Enough** turns into the next note.
+Three things in that output matter. The ciphertext begins `Salted__` followed by eight random bytes — openssl's salt header, which lets the same password produce different ciphertext each time. `-pbkdf2` tells openssl to stretch the password into a key with a proper key-derivation function rather than a fast hash (the reason for that is the whole **Salting and KDFs** note). And the ciphertext is 32 bytes for a 27-byte message: it was padded up to a whole number of 16-byte blocks, because a block cipher cannot encrypt a partial block — which is the limitation **One Block Is Not Enough** turns into the next note. That answers the cold open: 32 bytes of ciphertext, inside a 48-byte file once the 16-byte salt header is counted. The padding is PKCS#7 — the 11 bytes left over after the first block are followed by five bytes of value `0x05`, so the decryptor reads the last byte, learns that five bytes are padding, and strips exactly those.
+
+![[aes-padding-layout.svg|The 27-byte message transfer 1000 to account 42 split into AES's 16-byte blocks. The first block holds transfer 1000 to exactly. The second holds the remaining 11 bytes, space account 42, followed by five padding bytes of value 05. Below, the 48-byte msg.enc file that openssl writes: the 8 ASCII bytes Salted__ at offset 0, the 8-byte salt 8b 19 97 60 c0 9c b6 2a at offset 8, then two 16-byte ciphertext blocks at offsets 0x10 and 0x20, one for each plaintext block. The ciphertext proper starts at offset 16.]]
+*A block cipher's output is always a whole number of blocks: 27 bytes become two blocks with five bytes of PKCS#7 padding, and openssl's salt header adds 16 more in front.*
 
 ## One Block Is Not Enough
 

@@ -9,6 +9,7 @@ tags:
 Domain:
   - "[[Symmetric Encryption]]"
 Color: "#FFE119"
+visual-verified: 2026-09-28
 verified: 2026-09-05
 ---
 
@@ -41,7 +42,7 @@ CBC block1: 1438c8f442ce85508d6b1f6826988551
 CBC block2: 3b6a96f512b493efd1b55b9c59171566  <- different: chaining hid it
 ```
 
-The two plaintext blocks were identical, and under ECB their ciphertext blocks are byte-for-byte identical too. AES was not broken — it did exactly what a deterministic permutation must — but the *equality of the plaintext blocks survived into the ciphertext*. Any structure in the plaintext that repeats on 16-byte boundaries is therefore visible in the ciphertext.
+The two plaintext blocks were identical, and under ECB their ciphertext blocks are byte-for-byte identical too. (The CBC run uses an all-zero IV so that its first block lines up with ECB's for comparison — which is why the two `block1` lines match. A real CBC encryption uses a random IV, and its first block would differ as well.) AES was not broken — it did exactly what a deterministic permutation must — but the *equality of the plaintext blocks survived into the ciphertext*. Any structure in the plaintext that repeats on 16-byte boundaries is therefore visible in the ciphertext.
 
 This is the real content of the famous "ECB penguin" image: an encrypted bitmap under ECB still shows the penguin, because the image's large areas of one colour are repeating blocks that encrypt to repeating ciphertext. You do not need the picture to see the flaw — the two identical hex lines above *are* the flaw. ECB reveals equality, and equality is structure, and structure is plaintext.
 
@@ -63,6 +64,9 @@ one flipped ciphertext bit in block 1 ->
 ```
 
 One flipped ciphertext bit turned block 1 into garbage but changed exactly one character of block 2 — the `-` became `,`, a single-bit difference. An attacker who knows the plaintext structure can therefore make *targeted, predictable* edits to later blocks (change an `amount=10` to `amount=90`) by sacrificing an earlier block they do not care about. CBC gives confidentiality and nothing else: it does not detect that the ciphertext was altered. This is why encryption without a separate integrity check is considered broken, and why the final mode fixes exactly this.
+
+![[ecb-cbc-blocks.svg|Two panels of real ciphertext from the note. Top: the same 16-byte plaintext block twice. Under ECB both ciphertext blocks are 1438c8f442ce85508d6b1f6826988551, byte for byte identical, so the repetition shows through. Under CBC the first block is the same value, because the demonstration used a zero IV, but the second is 3b6a96f512b493efd1b55b9c59171566, because it was chained to the first. Bottom: one bit flipped in CBC ciphertext block 1. Decryption turns plaintext block 1 into sixteen bytes of garbage, and changes exactly one byte of plaintext block 2, at position 5, where the hyphen becomes a comma — 0x2d to 0x2c, a single bit.]]
+*ECB leaks equality because each block is encrypted alone; CBC hides it by chaining, and the same chaining is what lets one ciphertext bit steer one plaintext bit in the next block.*
 
 **The deliberate break:** a correctly encrypted message reads as a safe message — the attacker cannot read it, so it cannot have been interfered with in any useful way.
 
