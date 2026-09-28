@@ -1,0 +1,51 @@
+# Sidecar for assets/os-internals/macho-header-fields.svg
+# Schema: docs/templates/Crook2Root Style Bible.md → "Asset sidecars"
+# Written by macho-header-fields.py: edit the generator, not this file.
+
+slug: macho-header-fields
+title: "The 32-byte Mach-O header of /bin/ls (arm64e), byte by byte and field by field"
+tier: 2
+kind: diagram
+treatment: static (note) + interactive (website)
+archetype: A
+status: draft
+created: 2026-09-28
+author: Claude (Crook2Root design system)
+files:
+  - path: assets/os-internals/macho-header-fields.svg
+    variant: static
+    viewbox: 0 0 720 420
+  - path: assets/os-internals/macho-header-fields.interactive.svg
+    variant: interactive
+    viewbox: 0 0 720 598
+  - path: assets/os-internals/macho-header-fields.py
+    variant: source
+
+style:
+  tokens: docs/templates/c2r-tokens.css
+  shared: docs/scripts/c2rkit.py
+  territory_default: foundations
+  accent_only: true
+  glow: false
+  narrow_variant: "not needed: drawn at 720 px, the note column"
+  emphasis: "the little-endian magic, the PAC bit in cpusubtype's top byte, and the flag bits"
+  resting_frame: both byte rows with every field decoded (static asset)
+
+used_in:
+  - note: OS Internals/macOS/macOS Binaries and Logging.md
+
+accessibility:
+  static:
+    title_id: mhf-s-title
+    desc_id: mhf-s-desc
+  interactive:
+    title_id: mhf-i-title
+    desc_id: mhf-i-desc
+    fields: "the eight header fields, keyboard focusable"
+
+facts:
+  source: "the note's otool -arch arm64e -h row and xxd -l 32 dump"
+  model: "mach_header_64: eight little-endian uint32 fields (<mach-o/loader.h>)"
+  verified: "The generator packs the otool values into the header structure, re-renders it in xxd format and asserts it equals the note's dump; it asserts cputype = CPU_ARCH_ABI64 | CPU_TYPE_ARM, caps << 24 = CPU_SUBTYPE_PTRAUTH_ABI, and that flags 0x00200085 is exactly NOUNDEFS, DYLDLINK, TWOLEVEL and PIE."
+
+regenerate: "python3 assets/os-internals/macho-header-fields.py && python3 docs/scripts/svg-lint.py assets/os-internals/macho-header-fields.svg assets/os-internals/macho-header-fields.interactive.svg"

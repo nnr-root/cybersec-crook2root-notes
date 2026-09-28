@@ -138,11 +138,12 @@ nettop -m tcp -L 1 -P -n -J bytes_in,bytes_out,state 2>/dev/null | sed -n '1,30p
 Expected listener:
 
 ```text
-COMMAND PID USER FD TYPE DEVICE SIZE/OFF NODE NAME
-sshd    812 root  3u IPv6 ...       0t0  TCP *:22 (LISTEN)
+COMMAND PID USER   FD   TYPE             DEVICE SIZE/OFF NODE NAME
+launchd   1 root   11u  IPv6 0x3f1c2a7e0b5d9a11      0t0  TCP *:22 (LISTEN)
+launchd   1 root   13u  IPv4 0x8a0d5e3c7b2f4c61      0t0  TCP *:22 (LISTEN)
 ```
 
-An IPv6 wildcard listener may also accept IPv4 depending on socket options. A listening socket does not prove external reachability; host policy, interface binding, upstream filtering, NAT, and service authentication still apply.
+The SSH listener belongs to `launchd`, PID 1, not to `sshd`. Remote Login is socket-activated: `launchd` owns the listening sockets on port 22 and starts an `sshd` for each incoming connection, so between connections no `sshd` exists at all. A listener attributed to `launchd` is therefore expected rather than suspicious — attribute the service through `launchctl print system/com.openssh.sshd`, not through the socket's owner. The two rows also show separate IPv6 and IPv4 wildcard sockets; elsewhere, an IPv6 wildcard listener may accept IPv4 as well, depending on socket options. A listening socket does not prove external reachability; host policy, interface binding, upstream filtering, NAT, and service authentication still apply.
 
 ### Packet Capture
 
@@ -151,15 +152,15 @@ An IPv6 wildcard listener may also accept IPv4 depending on socket options. A li
 ```bash
 sudo tcpdump -D
 sudo tcpdump -ni en0 -c 20 'arp or icmp or icmp6'
-sudo tcpdump -ni en0 -c 30 'tcp port 443' -w ~/macos-net-lab.pcap
-tcpdump -nn -tttt -r ~/macos-net-lab.pcap | sed -n '1,30p'
+sudo tcpdump -ni en0 -c 30 'tcp port 443' -w ~/macos-net-capture.pcap
+tcpdump -nn -tttt -r ~/macos-net-capture.pcap | sed -n '1,30p'
 ```
 
 Expected TCP metadata:
 
 ```text
-2026-07-31 14:10:21.123456 IP 192.0.2.25.53144 > 198.51.100.20.443: Flags [S], seq 1832, win 65535, options [mss 1460,sackOK,TS val 42 ecr 0], length 0
-2026-07-31 14:10:21.143991 IP 198.51.100.20.443 > 192.0.2.25.53144: Flags [S.], seq 991, ack 1833, win 65535, length 0
+2026-07-31 14:10:21.123456 IP 192.0.2.25.53144 > 198.51.100.20.443: Flags [S], seq 1832064491, win 65535, options [mss 1460,nop,wscale 6,nop,nop,TS val 3187404112 ecr 0,sackOK,eol], length 0
+2026-07-31 14:10:21.143991 IP 198.51.100.20.443 > 192.0.2.25.53144: Flags [S.], seq 991207735, ack 1832064492, win 65535, options [mss 1460,sackOK,TS val 2449120 ecr 3187404112,nop,wscale 7], length 0
 ```
 
 Capture points matter. A tunnel interface such as `utun4` may show inner traffic while a physical interface shows encrypted outer transport. `lo0` shows local IPC over IP. `pktap` can include process metadata when supported. Document interface, filter, snap length, timestamps, and system clock source.
@@ -189,7 +190,7 @@ State Table                          Total             Rate
   searches                        1458291            4.1/s
 ```
 
-`pf` evaluates network tuples and state; it is not principally an application-identity firewall. Rule order, `quick`, interface direction, address family, fragments, state, and anchors determine behavior. Validate custom rules with `pfctl -vnf` against a lab file before loading anything.
+`pf` evaluates network tuples and state; it is not principally an application-identity firewall. Rule order, `quick`, interface direction, address family, fragments, state, and anchors determine behavior. Validate custom rules with `pfctl -vnf` against a candidate rules file before loading anything.
 
 ### Application Firewall
 

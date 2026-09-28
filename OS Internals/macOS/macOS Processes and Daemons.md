@@ -75,8 +75,8 @@ launchctl manageruid
 Expected PID 1 evidence:
 
 ```text
- PID PPID USER STATE STARTED                     COMMAND
-   1    0 root Ss    Thu Jul 31 09:14:02 2026    /sbin/launchd
+ PID PPID USER STAT STARTED                      COMMAND
+   1    0 root Ss   Fri Jul 31 09:14:02 2026     /sbin/launchd
 system = {
     type = system
     handle = 0
@@ -104,19 +104,19 @@ A job plist normally contains `Label`, `Program` or `ProgramArguments`, and opti
 Use `plutil` to validate a definition before drawing conclusions:
 
 ```bash
-plutil -lint ~/Library/LaunchAgents/com.example.lab.plist
-plutil -p ~/Library/LaunchAgents/com.example.lab.plist
-launchctl print gui/$(id -u)/com.example.lab
+plutil -lint ~/Library/LaunchAgents/com.example.heartbeat.plist
+plutil -p ~/Library/LaunchAgents/com.example.heartbeat.plist
+launchctl print gui/$(id -u)/com.example.heartbeat
 ```
 
 Typical service state:
 
 ```text
-gui/501/com.example.lab = {
+gui/501/com.example.heartbeat = {
     active count = 1
-    path = /Users/analyst/Library/LaunchAgents/com.example.lab.plist
+    path = /Users/analyst/Library/LaunchAgents/com.example.heartbeat.plist
     state = running
-    program = /usr/bin/logger
+    program = /bin/sleep
     pid = 4912
     last exit code = 0
 }
@@ -126,9 +126,9 @@ Modern lifecycle verbs are explicit:
 
 ```bash
 launchctl bootstrap gui/$(id -u) /path/to/job.plist
-launchctl kickstart -k gui/$(id -u)/com.example.lab
-launchctl kill TERM gui/$(id -u)/com.example.lab
-launchctl bootout gui/$(id -u)/com.example.lab
+launchctl kickstart -k gui/$(id -u)/com.example.heartbeat
+launchctl kill TERM gui/$(id -u)/com.example.heartbeat
+launchctl bootout gui/$(id -u)/com.example.heartbeat
 ```
 
 Legacy `load` and `unload` commands obscure domain semantics. In a production incident, do not boot out a job before preserving its plist, executable, process tree, open files, code signature, hash, and current `launchctl print` state.
@@ -138,9 +138,9 @@ The launched environment is intentionally sparse. Job definitions should use abs
 ### Process Observation
 
 ```bash
-pgrep -alf 'target-name'
+pgrep -lf 'target-name'
 ps -axo pid,ppid,uid,gid,state,start,time,command
-proc_pidpath 4912 2>/dev/null || true
+ps -p 4912 -o comm=
 lsof -nP -p 4912
 sample 4912 3 1
 sudo fs_usage -w -f filesystem 4912
@@ -197,8 +197,8 @@ final class ListenerDelegate: NSObject, NSXPCListenerDelegate {
                   shouldAcceptNewConnection connection: NSXPCConnection) -> Bool {
         // Validate the peer's audit token and signing requirement here.
         // Expose only a narrow protocol; validate every path and argument again.
-        connection.exportedInterface = NSXPCInterface(with: LabProtocol.self)
-        connection.exportedObject = LabService()
+        connection.exportedInterface = NSXPCInterface(with: HelperProtocol.self)
+        connection.exportedObject = HelperService()
         connection.resume()
         return true
     }

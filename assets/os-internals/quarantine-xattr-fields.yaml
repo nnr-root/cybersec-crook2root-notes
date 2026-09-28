@@ -1,0 +1,51 @@
+# Sidecar for assets/os-internals/quarantine-xattr-fields.svg
+# Schema: docs/templates/Crook2Root Style Bible.md → "Asset sidecars"
+# Written by quarantine-xattr-fields.py: edit the generator, not this file.
+
+slug: quarantine-xattr-fields
+title: "The quarantine attribute, field by field, joined to its QuarantineEventsV2 row"
+tier: 2
+kind: diagram
+treatment: static (note) + interactive (website)
+archetype: A
+status: draft
+created: 2026-09-28
+author: Claude (Crook2Root design system)
+files:
+  - path: assets/os-internals/quarantine-xattr-fields.svg
+    variant: static
+    viewbox: 0 0 720 428
+  - path: assets/os-internals/quarantine-xattr-fields.interactive.svg
+    variant: interactive
+    viewbox: 0 0 720 606
+  - path: assets/os-internals/quarantine-xattr-fields.py
+    variant: source
+
+style:
+  tokens: docs/templates/c2r-tokens.css
+  shared: docs/scripts/c2rkit.py
+  territory_default: foundations
+  accent_only: true
+  glow: false
+  narrow_variant: "not needed: drawn at 720 px, the note column"
+  emphasis: the timestamp and UUID fields and the epoch conversion that joins them to the row
+  resting_frame: "the attribute's four fields and the joined database row (static asset)"
+
+used_in:
+  - note: OS Internals/macOS/macOS Security Mechanisms.md
+
+accessibility:
+  static:
+    title_id: qxf-s-title
+    desc_id: qxf-s-desc
+  interactive:
+    title_id: qxf-i-title
+    desc_id: qxf-i-desc
+    fields: "the four attribute fields and the database row, keyboard focusable"
+
+facts:
+  source: "the note's xattr -p output and QuarantineEventsV2 query result"
+  model: flags;hex Unix time;agent;event UUID — the UUID keys LSQuarantineEvent
+  verified: "The generator asserts the UUIDs and agents match, that 807191906 + 978307200 = 0x6a6c8de2 = 1785499106, that this is 2026-07-31 11:58:26 UTC as the note states, and that the APFS note carries the identical attribute."
+
+regenerate: "python3 assets/os-internals/quarantine-xattr-fields.py && python3 docs/scripts/svg-lint.py assets/os-internals/quarantine-xattr-fields.svg assets/os-internals/quarantine-xattr-fields.interactive.svg"

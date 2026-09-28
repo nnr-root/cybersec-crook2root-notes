@@ -1,0 +1,201 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 378" width="720" height="378"
+     role="img" aria-labelledby="pgs-s-title pgs-s-desc" data-c2r-asset="arm64-16k-address-split">
+  <title id="pgs-s-title">How the page size splits a virtual address: four 9-bit levels at 4 KiB, three 11-bit levels at 16 KiB</title>
+  <desc id="pgs-s-desc">A 48-bit virtual address drawn twice, bit 47 on the left and bit 0 on the right. With 4 KiB pages the offset is 12 bits, each page-table page holds 512 eight-byte entries, so each level resolves 9 bits, and four levels — bits 47 to 39, 38 to 30, 29 to 21 and 20 to 12 — sit above the offset for 48 bits. With the 16384-byte pages the note's vm_stat reports, the offset is 14 bits and each table holds 2048 entries, so each level resolves 11 bits: three levels, bits 46 to 36, 35 to 25 and 24 to 14, cover a 47-bit address, and bit 47 is a one-bit level 0 that a 47-bit address space leaves unused. The walk takes one step fewer, and every page-aligned address ends in fourteen zero bits instead of twelve.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .idx     { fill: var(--c2r-text-soft, #C9CED6); fill-opacity: 0.18; stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .idx2    { fill: var(--c2r-text-soft, #C9CED6); fill-opacity: 0.32; stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .off     { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.16; stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; }
+    .top     { fill: none; stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; stroke-dasharray: 3 2; }
+    .bitl    { stroke: var(--c2r-line, #2F3440); stroke-width: 0.75; }
+    .hit     { fill: transparent; }
+    .rt      { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 600; }
+    .rq      { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .fl      { fill: var(--c2r-text, #E6E8EE); font-size: 11.5px; font-weight: 600; }
+    .fl-a    { fill: var(--c2r-accent, #E8B04C); font-size: 11.5px; font-weight: 600; }
+    .fb      { fill: var(--c2r-muted, #9BA3AF); font-size: 10px; }
+    .bn      { fill: var(--c2r-muted, #9BA3AF); font-size: 9.5px; }
+    .read    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .read-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+  ]]></style>
+  <rect class="bg" width="720" height="378" rx="8"/>
+  <text class="title" x="40" y="42">The page size decides the split <tspan class="sub" dx="8">48-bit virtual address · vm_stat: page size of 16384 bytes</tspan></text>
+  <text class="rt" x="52" y="84">4 KiB pages</text>
+  <text class="rq" x="676" y="84" text-anchor="end">4 levels × 512 entries</text>
+  <g id="pgs-s-f-k4-idx">
+    <rect class="hit" x="52.0" y="96" width="117.0" height="80"/>
+    <rect class="idx hl" x="52.5" y="110.5" width="116.0" height="28"/>
+    <line class="bitl" x1="156.0" y1="115" x2="156.0" y2="133"/>
+    <line class="bitl" x1="143.0" y1="115" x2="143.0" y2="133"/>
+    <line class="bitl" x1="130.0" y1="115" x2="130.0" y2="133"/>
+    <line class="bitl" x1="117.0" y1="115" x2="117.0" y2="133"/>
+    <line class="bitl" x1="104.0" y1="115" x2="104.0" y2="133"/>
+    <line class="bitl" x1="91.0" y1="115" x2="91.0" y2="133"/>
+    <line class="bitl" x1="78.0" y1="115" x2="78.0" y2="133"/>
+    <line class="bitl" x1="65.0" y1="115" x2="65.0" y2="133"/>
+    <text class="fl" x="110.5" y="155" text-anchor="middle">L0 · 9 bits</text>
+    <text class="fb mono" x="110.5" y="169" text-anchor="middle">47–39</text>
+    <rect class="hit" x="169.0" y="96" width="117.0" height="80"/>
+    <rect class="idx2 hl" x="169.5" y="110.5" width="116.0" height="28"/>
+    <line class="bitl" x1="273.0" y1="115" x2="273.0" y2="133"/>
+    <line class="bitl" x1="260.0" y1="115" x2="260.0" y2="133"/>
+    <line class="bitl" x1="247.0" y1="115" x2="247.0" y2="133"/>
+    <line class="bitl" x1="234.0" y1="115" x2="234.0" y2="133"/>
+    <line class="bitl" x1="221.0" y1="115" x2="221.0" y2="133"/>
+    <line class="bitl" x1="208.0" y1="115" x2="208.0" y2="133"/>
+    <line class="bitl" x1="195.0" y1="115" x2="195.0" y2="133"/>
+    <line class="bitl" x1="182.0" y1="115" x2="182.0" y2="133"/>
+    <text class="fl" x="227.5" y="155" text-anchor="middle">L1 · 9 bits</text>
+    <text class="fb mono" x="227.5" y="169" text-anchor="middle">38–30</text>
+    <rect class="hit" x="286.0" y="96" width="117.0" height="80"/>
+    <rect class="idx hl" x="286.5" y="110.5" width="116.0" height="28"/>
+    <line class="bitl" x1="390.0" y1="115" x2="390.0" y2="133"/>
+    <line class="bitl" x1="377.0" y1="115" x2="377.0" y2="133"/>
+    <line class="bitl" x1="364.0" y1="115" x2="364.0" y2="133"/>
+    <line class="bitl" x1="351.0" y1="115" x2="351.0" y2="133"/>
+    <line class="bitl" x1="338.0" y1="115" x2="338.0" y2="133"/>
+    <line class="bitl" x1="325.0" y1="115" x2="325.0" y2="133"/>
+    <line class="bitl" x1="312.0" y1="115" x2="312.0" y2="133"/>
+    <line class="bitl" x1="299.0" y1="115" x2="299.0" y2="133"/>
+    <text class="fl" x="344.5" y="155" text-anchor="middle">L2 · 9 bits</text>
+    <text class="fb mono" x="344.5" y="169" text-anchor="middle">29–21</text>
+    <rect class="hit" x="403.0" y="96" width="117.0" height="80"/>
+    <rect class="idx2 hl" x="403.5" y="110.5" width="116.0" height="28"/>
+    <line class="bitl" x1="507.0" y1="115" x2="507.0" y2="133"/>
+    <line class="bitl" x1="494.0" y1="115" x2="494.0" y2="133"/>
+    <line class="bitl" x1="481.0" y1="115" x2="481.0" y2="133"/>
+    <line class="bitl" x1="468.0" y1="115" x2="468.0" y2="133"/>
+    <line class="bitl" x1="455.0" y1="115" x2="455.0" y2="133"/>
+    <line class="bitl" x1="442.0" y1="115" x2="442.0" y2="133"/>
+    <line class="bitl" x1="429.0" y1="115" x2="429.0" y2="133"/>
+    <line class="bitl" x1="416.0" y1="115" x2="416.0" y2="133"/>
+    <text class="fl" x="461.5" y="155" text-anchor="middle">L3 · 9 bits</text>
+    <text class="fb mono" x="461.5" y="169" text-anchor="middle">20–12</text>
+  </g>
+  <g id="pgs-s-f-k4-off">
+    <rect class="hit" x="520.0" y="96" width="156.0" height="80"/>
+    <rect class="off hl" x="520.5" y="110.5" width="155.0" height="28"/>
+    <line class="bitl" x1="663.0" y1="115" x2="663.0" y2="133"/>
+    <line class="bitl" x1="650.0" y1="115" x2="650.0" y2="133"/>
+    <line class="bitl" x1="637.0" y1="115" x2="637.0" y2="133"/>
+    <line class="bitl" x1="624.0" y1="115" x2="624.0" y2="133"/>
+    <line class="bitl" x1="611.0" y1="115" x2="611.0" y2="133"/>
+    <line class="bitl" x1="598.0" y1="115" x2="598.0" y2="133"/>
+    <line class="bitl" x1="585.0" y1="115" x2="585.0" y2="133"/>
+    <line class="bitl" x1="572.0" y1="115" x2="572.0" y2="133"/>
+    <line class="bitl" x1="559.0" y1="115" x2="559.0" y2="133"/>
+    <line class="bitl" x1="546.0" y1="115" x2="546.0" y2="133"/>
+    <line class="bitl" x1="533.0" y1="115" x2="533.0" y2="133"/>
+    <text class="fl-a" x="598.0" y="155" text-anchor="middle">offset · 12 bits</text>
+    <text class="fb mono" x="598.0" y="169" text-anchor="middle">11–0</text>
+  </g>
+  <text class="bn mono" x="58.5" y="104" text-anchor="middle">47</text>
+  <text class="bn mono" x="669.5" y="104" text-anchor="middle">0</text>
+  <text class="rt" x="52" y="206">16 KiB pages · Apple Silicon</text>
+  <text class="rq" x="676" y="206" text-anchor="end">3 levels × 2048 entries</text>
+  <g id="pgs-s-f-k16-top">
+    <rect class="hit" x="52.0" y="218" width="13.0" height="80"/>
+    <rect class="top hl" x="52.5" y="232.5" width="12.0" height="28"/>
+    <text class="fb" x="67.0" y="226">← bit 47: a 1-bit L0, unused in a 47-bit space</text>
+  </g>
+  <g id="pgs-s-f-k16-idx">
+    <rect class="hit" x="65.0" y="218" width="143.0" height="80"/>
+    <rect class="idx2 hl" x="65.5" y="232.5" width="142.0" height="28"/>
+    <line class="bitl" x1="195.0" y1="237" x2="195.0" y2="255"/>
+    <line class="bitl" x1="182.0" y1="237" x2="182.0" y2="255"/>
+    <line class="bitl" x1="169.0" y1="237" x2="169.0" y2="255"/>
+    <line class="bitl" x1="156.0" y1="237" x2="156.0" y2="255"/>
+    <line class="bitl" x1="143.0" y1="237" x2="143.0" y2="255"/>
+    <line class="bitl" x1="130.0" y1="237" x2="130.0" y2="255"/>
+    <line class="bitl" x1="117.0" y1="237" x2="117.0" y2="255"/>
+    <line class="bitl" x1="104.0" y1="237" x2="104.0" y2="255"/>
+    <line class="bitl" x1="91.0" y1="237" x2="91.0" y2="255"/>
+    <line class="bitl" x1="78.0" y1="237" x2="78.0" y2="255"/>
+    <text class="fl" x="136.5" y="277" text-anchor="middle">L1 · 11 bits</text>
+    <text class="fb mono" x="136.5" y="291" text-anchor="middle">46–36</text>
+    <rect class="hit" x="208.0" y="218" width="143.0" height="80"/>
+    <rect class="idx hl" x="208.5" y="232.5" width="142.0" height="28"/>
+    <line class="bitl" x1="338.0" y1="237" x2="338.0" y2="255"/>
+    <line class="bitl" x1="325.0" y1="237" x2="325.0" y2="255"/>
+    <line class="bitl" x1="312.0" y1="237" x2="312.0" y2="255"/>
+    <line class="bitl" x1="299.0" y1="237" x2="299.0" y2="255"/>
+    <line class="bitl" x1="286.0" y1="237" x2="286.0" y2="255"/>
+    <line class="bitl" x1="273.0" y1="237" x2="273.0" y2="255"/>
+    <line class="bitl" x1="260.0" y1="237" x2="260.0" y2="255"/>
+    <line class="bitl" x1="247.0" y1="237" x2="247.0" y2="255"/>
+    <line class="bitl" x1="234.0" y1="237" x2="234.0" y2="255"/>
+    <line class="bitl" x1="221.0" y1="237" x2="221.0" y2="255"/>
+    <text class="fl" x="279.5" y="277" text-anchor="middle">L2 · 11 bits</text>
+    <text class="fb mono" x="279.5" y="291" text-anchor="middle">35–25</text>
+    <rect class="hit" x="351.0" y="218" width="143.0" height="80"/>
+    <rect class="idx2 hl" x="351.5" y="232.5" width="142.0" height="28"/>
+    <line class="bitl" x1="481.0" y1="237" x2="481.0" y2="255"/>
+    <line class="bitl" x1="468.0" y1="237" x2="468.0" y2="255"/>
+    <line class="bitl" x1="455.0" y1="237" x2="455.0" y2="255"/>
+    <line class="bitl" x1="442.0" y1="237" x2="442.0" y2="255"/>
+    <line class="bitl" x1="429.0" y1="237" x2="429.0" y2="255"/>
+    <line class="bitl" x1="416.0" y1="237" x2="416.0" y2="255"/>
+    <line class="bitl" x1="403.0" y1="237" x2="403.0" y2="255"/>
+    <line class="bitl" x1="390.0" y1="237" x2="390.0" y2="255"/>
+    <line class="bitl" x1="377.0" y1="237" x2="377.0" y2="255"/>
+    <line class="bitl" x1="364.0" y1="237" x2="364.0" y2="255"/>
+    <text class="fl" x="422.5" y="277" text-anchor="middle">L3 · 11 bits</text>
+    <text class="fb mono" x="422.5" y="291" text-anchor="middle">24–14</text>
+  </g>
+  <g id="pgs-s-f-k16-off">
+    <rect class="hit" x="494.0" y="218" width="182.0" height="80"/>
+    <rect class="off hl" x="494.5" y="232.5" width="181.0" height="28"/>
+    <line class="bitl" x1="663.0" y1="237" x2="663.0" y2="255"/>
+    <line class="bitl" x1="650.0" y1="237" x2="650.0" y2="255"/>
+    <line class="bitl" x1="637.0" y1="237" x2="637.0" y2="255"/>
+    <line class="bitl" x1="624.0" y1="237" x2="624.0" y2="255"/>
+    <line class="bitl" x1="611.0" y1="237" x2="611.0" y2="255"/>
+    <line class="bitl" x1="598.0" y1="237" x2="598.0" y2="255"/>
+    <line class="bitl" x1="585.0" y1="237" x2="585.0" y2="255"/>
+    <line class="bitl" x1="572.0" y1="237" x2="572.0" y2="255"/>
+    <line class="bitl" x1="559.0" y1="237" x2="559.0" y2="255"/>
+    <line class="bitl" x1="546.0" y1="237" x2="546.0" y2="255"/>
+    <line class="bitl" x1="533.0" y1="237" x2="533.0" y2="255"/>
+    <line class="bitl" x1="520.0" y1="237" x2="520.0" y2="255"/>
+    <line class="bitl" x1="507.0" y1="237" x2="507.0" y2="255"/>
+    <text class="fl-a" x="585.0" y="277" text-anchor="middle">offset · 14 bits</text>
+    <text class="fb mono" x="585.0" y="291" text-anchor="middle">13–0</text>
+  </g>
+  <text class="bn mono" x="58.5" y="226" text-anchor="middle">47</text>
+  <text class="bn mono" x="669.5" y="226" text-anchor="middle">0</text>
+  <text class="read" x="40" y="332"><tspan class="read-a">A bigger page moves bits from the table walk into the offset: </tspan>one step fewer per</text>
+  <text class="read" x="40" y="352">TLB miss, and every mapping and guard page comes in 16 KiB units.</text>
+</svg>

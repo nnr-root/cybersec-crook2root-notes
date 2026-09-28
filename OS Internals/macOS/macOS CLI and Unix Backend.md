@@ -30,6 +30,8 @@ macOS Darwin & XNU Kernel -> macOS CLI & Unix Backend -> macOS APFS & File Syste
 
 A **terminal emulator** is the window that displays a text session. A **shell** is the program inside that session that reads commands; modern macOS uses Zsh by default. A **command** resolves to a shell keyword, function, alias, built-in, script, or executable. An **argument** is one value passed to that command. The **working directory** is the process's current location in the filesystem. An **environment variable** is inherited process configuration; `PATH` is the ordered list of directories searched for executable names. **Standard input**, **standard output**, and **standard error** are streams numbered 0, 1, and 2. An **exit status** of zero conventionally means success; a nonzero value describes failure or a special result.
 
+Zsh answers the cold open in a fixed order. Aliases are expanded while the line is still being parsed; then a reserved word, a shell function and a built-in are each tried in turn; only when none matches does Zsh search `PATH`, left to right, taking the first executable it finds. `type -a name` prints every match in exactly that order, which is why a function or alias named `ls` silently wins over `/bin/ls`, and why `/opt/homebrew/bin` sitting first in `PATH` below lets a Homebrew tool shadow the system one of the same name.
+
 Use this mental model for every shell line: Zsh first parses and expands the text, resolves the command, constructs an argument vector and redirections, launches or runs the command, then records its exit status. Quoting errors therefore happen before the target utility starts, while utility errors happen after it receives arguments. Distinguishing those phases is the foundation of reliable administration and incident collection.
 
 The default interactive shell is `/bin/zsh`. Login shells read `/etc/zprofile` and then `~/.zprofile`; interactive shells read `/etc/zshrc` and `~/.zshrc`. Environment setup belongs in `.zprofile`, while aliases and interactive behavior normally belong in `.zshrc`. This distinction matters when a command works in Terminal but fails in a LaunchAgent: background jobs do not inherit the same interactive startup files or `PATH`.
@@ -58,7 +60,7 @@ Zsh arrays are one-indexed by default, glob qualifiers can select files by metad
 
 ```bash
 # Safe inventory pattern: no changes, explicit paths, timestamped output.
-case_dir="$PWD/macos-lab-$(date +%Y%m%d-%H%M%S)"
+case_dir="$PWD/macos-case-$(date +%Y%m%d-%H%M%S)"
 mkdir -p "$case_dir"
 /usr/bin/sw_vers > "$case_dir/sw_vers.txt"
 /usr/sbin/system_profiler SPHardwareDataType > "$case_dir/hardware.txt"
@@ -131,12 +133,12 @@ Expected APFS excerpt:
 APFS Container (1 found)
 |
 +-- Container disk3 7A1F...
-    Capacity Ceiling (Size): 494.4 GB
+    Size (Capacity Ceiling):      494384795648 B (494.4 GB)
     +-> Volume disk3s1 Macintosh HD
     +-> Volume disk3s5 Macintosh HD - Data
 ```
 
-Commands such as `diskutil eraseDisk`, `apfs deleteVolume`, and `repairVolume` are intentionally excluded from the lab because they can destroy evidence or data.
+Commands such as `diskutil eraseDisk`, `apfs deleteVolume`, and `repairVolume` are deliberately left out of this map because they can destroy evidence or data.
 
 ### Preferences, Property Lists & Profiles
 
@@ -169,7 +171,7 @@ Hardware-port names, service names, and BSD interfaces are different namespaces:
 
 ```bash
 ps aux
-pgrep -alf 'process-name'
+pgrep -lf 'process-name'
 lsof -nP -iTCP -sTCP:LISTEN
 lsof -p 1234
 mdfind 'kMDItemFSName == "*.mobileconfig"c'
@@ -288,7 +290,7 @@ Start with context rather than repeating commands: record architecture, macOS bu
 
 The userland differs in ways that change outcomes **quietly rather than loudly**. BSD tool flags diverge from their GNU equivalents, the default shell is zsh with different globbing and word-splitting rules, Homebrew installs to different prefixes per architecture and may shadow system tools for some users and not others, and System Integrity Protection places directories beyond the reach of root itself. A command copied from a Linux runbook does not error — it succeeds, differently.
 
-**How you'd spot it:** when a familiar command behaves oddly, establish which implementation you actually invoked before debugging the behaviour: `which` and `--version` settle whether you are holding the BSD tool or a Homebrew GNU one, and that single check explains most of these surprises. And read a permission denial while running as root as SIP rather than as permissions — no amount of `chmod` or `sudo` resolves it, and continuing to try obscures the real answer.
+**How you'd spot it:** when a familiar command behaves oddly, establish which implementation you actually invoked before debugging the behaviour: `type -a` shows which file will run, and `--version` settles its lineage — a GNU tool prints a version banner, while the BSD one rejects the flag as illegal. That single check explains most of these surprises. And read a permission denial while running as root as SIP rather than as permissions — no amount of `chmod` or `sudo` resolves it, and continuing to try obscures the real answer.
 
 ## Cybersecurity Implications
 

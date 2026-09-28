@@ -9,6 +9,7 @@ tags:
 Domain:
   - "[[macOS]]"
 Color: "#FFA500"
+visual-verified: 2026-09-28
 verified: 2026-09-05
 ---
 
@@ -83,7 +84,7 @@ vm_stat
 Expected output on Apple Silicon resembles:
 
 ```text
-Darwin lab-mac 24.5.0 Darwin Kernel Version 24.5.0 ... arm64
+Darwin analyst-mac 24.5.0 Darwin Kernel Version 24.5.0 ... arm64
 kern.osrelease: 24.5.0
 hw.optional.arm64: 1
 USER   PID   TT   %CPU STAT PRI     STIME     UTIME COMMAND
@@ -94,7 +95,14 @@ Pages active:                           296104.
 Pages wired down:                       121887.
 ```
 
-The 16 KiB page size commonly seen on Apple Silicon changes exploit assumptions originally developed around 4 KiB Intel pages. `vmmap` also reveals shared-cache mappings, guard pages, stacks, heaps, and code-signature-backed executable regions.
+Every `vm_stat` count is in pages, and the header says how big a page is. 18,421 free pages of 16,384 bytes is 301,809,664 bytes, about 288 MiB; read with the 4 KiB page size an Intel habit supplies, the same line would claim 72 MiB. The same applies to the active (296,104 pages, about 4.5 GiB) and wired (121,887 pages, about 1.9 GiB) lines.
+
+The 16 KiB page size commonly seen on Apple Silicon also changes how the MMU splits an address, and with it exploit assumptions originally developed around 4 KiB Intel pages. A 16 KiB page needs a 14-bit offset, and one 16 KiB page-table page holds 2,048 eight-byte entries, so each level of the walk resolves 11 bits: three levels plus the offset cover a 47-bit address. The 4 KiB granule needs four 9-bit levels plus a 12-bit offset for 48 bits. Page-aligned addresses end in fourteen zero bits rather than twelve, and every mapping, guard page and protection change happens in 16 KiB units — a guard page is four times wider, and a single protection change covers four times as much memory.
+
+![[arm64-16k-address-split.svg|A 48-bit virtual address drawn twice, bit 47 on the left to bit 0 on the right. With 4 KiB pages it splits into four 9-bit table indexes, bits 47 to 39, 38 to 30, 29 to 21 and 20 to 12, above a 12-bit page offset. With 16 KiB pages it splits into three 11-bit indexes, bits 46 to 36, 35 to 25 and 24 to 14, above a 14-bit page offset, with bit 47 left over as a one-bit level that a 47-bit address space does not use. Each 16 KiB table holds 2,048 entries, so the walk takes one fewer step and the page offset absorbs two more bits.]]
+*The page size is not a tuning detail: it decides how many bits the offset takes, how many entries a table holds, and how many steps a translation walk needs.*
+
+`vmmap` also reveals shared-cache mappings, guard pages, stacks, heaps, and code-signature-backed executable regions.
 
 ## Zones, Drivers & Apple Silicon Trust
 
@@ -132,7 +140,7 @@ log show --last 24h --predicate 'eventMessage CONTAINS[c] "panic"' --style compa
 ls -lt /Library/Logs/DiagnosticReports/*panic* 2>/dev/null | head
 ```
 
-Do not disable SIP or load an unsigned extension merely to make a lab easier. A safe lab uses built-in observability and a disposable test account.
+Disabling SIP or loading an unsigned extension to make observation easier changes the very security posture under study; the built-in observability used throughout this note needs neither.
 
 **The deliberate break:** XNU is commonly introduced as a BSD kernel, so the mental model imported with it is Unix — processes, uids, signals, file descriptors.
 

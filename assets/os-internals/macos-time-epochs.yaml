@@ -1,0 +1,51 @@
+# Sidecar for assets/os-internals/macos-time-epochs.svg
+# Schema: docs/templates/Crook2Root Style Bible.md → "Asset sidecars"
+# Written by macos-time-epochs.py: edit the generator, not this file.
+
+slug: macos-time-epochs
+title: "One instant, four numbers: the epochs macOS evidence counts from, on one time axis"
+tier: 2
+kind: diagram
+treatment: static (note) + interactive (website)
+archetype: B
+status: draft
+created: 2026-09-28
+author: Claude (Crook2Root design system)
+files:
+  - path: assets/os-internals/macos-time-epochs.svg
+    variant: static
+    viewbox: 0 0 720 416
+  - path: assets/os-internals/macos-time-epochs.interactive.svg
+    variant: interactive
+    viewbox: 0 0 720 594
+  - path: assets/os-internals/macos-time-epochs.py
+    variant: source
+
+style:
+  tokens: docs/templates/c2r-tokens.css
+  shared: docs/scripts/c2rkit.py
+  territory_default: foundations
+  accent_only: true
+  glow: false
+  narrow_variant: "not needed: drawn at 720 px, the note column"
+  emphasis: "four bars from four origins ending on one instant, and the dashed wrong-epoch bar"
+  resting_frame: "the axis, all four epoch bars and the trap (static asset)"
+
+used_in:
+  - note: "OS Internals/macOS/macOS Observability Incident Response & Forensics.md"
+
+accessibility:
+  static:
+    title_id: mte-s-title
+    desc_id: mte-s-desc
+  interactive:
+    title_id: mte-i-title
+    desc_id: mte-i-desc
+    fields: "the four epoch bars and the wrong-epoch bar, keyboard focusable"
+
+facts:
+  source: "the note's four date -u -r conversions and their output"
+  model: "Unix 1970, Cocoa 2001, HFS+ 1904, Chromium/WebKit 1601 (microseconds)"
+  verified: "The generator derives each epoch offset from the calendar, asserts all four conversions equal 2026-07-31 12:30:11 UTC (a Friday), and that the Cocoa value read as Unix time is 1995-07-31 12:30:11."
+
+regenerate: "python3 assets/os-internals/macos-time-epochs.py && python3 docs/scripts/svg-lint.py assets/os-internals/macos-time-epochs.svg assets/os-internals/macos-time-epochs.interactive.svg"

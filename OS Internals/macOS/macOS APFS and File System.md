@@ -9,6 +9,7 @@ tags:
 Domain:
   - "[[macOS]]"
 Color: "#FFA500"
+visual-verified: 2026-09-28
 verified: 2026-09-05
 ---
 
@@ -22,7 +23,7 @@ macOS Darwin & XNU Kernel -> macOS CLI & Unix Backend -> macOS APFS & File Syste
 
 ## From Physical Store to Namespace
 
-> *Two APFS volumes on one 500 GB disk each report 400 GB free. Are they lying?*
+> *Two APFS volumes on one 500 GB disk each report 258.8 GB free. Between them that is more free space than the disk holds. Is one of them lying?*
 >
 > Hold your answer — the section below is the response.
 
@@ -52,25 +53,47 @@ flowchart TB
 Inspect the layers without changing them:
 
 ```bash
-diskutil list
+diskutil list disk3
 diskutil apfs list
-diskutil info /
-mount | grep ' on / '
-df -h /
+diskutil info / | grep -E 'Volume Name|Container Free Space'
+diskutil info /System/Volumes/Data | grep -E 'Volume Name|Container Free Space'
 ```
 
-Typical output identifies a synthesized container and volume group:
+The output identifies a synthesized container, its volumes, and the pool they share:
 
 ```text
 /dev/disk3 (synthesized):
-   0: APFS Container Scheme                  +494.4 GB disk3
-   1: APFS Volume Macintosh HD                15.4 GB disk3s1
-   5: APFS Volume Macintosh HD - Data        210.8 GB disk3s5
+   #:                       TYPE NAME                    SIZE       IDENTIFIER
+   0:      APFS Container Scheme -                      +494.4 GB   disk3
+                                 Physical Store disk0s2
+   1:                APFS Volume Macintosh HD            15.4 GB    disk3s1
+   2:              APFS Snapshot com.apple.os.update-... 15.4 GB    disk3s1s1
+   3:                APFS Volume Preboot                 6.2 GB     disk3s2
+   4:                APFS Volume Recovery                1.0 GB     disk3s3
+   5:                APFS Volume Macintosh HD - Data     210.8 GB   disk3s5
+   6:                APFS Volume VM                      2.1 GB     disk3s6
 
-APFS Volume Group 8D4B...
-  APFS Volume Disk (Role): disk3s1 (System)
-  APFS Volume Disk (Role): disk3s5 (Data)
++-- Container disk3 7A1F...
+    APFS Container Reference:     disk3
+    Size (Capacity Ceiling):      494384795648 B (494.4 GB)
+    Capacity In Use By Volumes:   235553148928 B (235.6 GB) (47.6% used)
+    Capacity Not Allocated:       258831646720 B (258.8 GB) (52.4% free)
+    |
+    +-> Volume disk3s1 5E2C...
+    |   APFS Volume Disk (Role):   disk3s1 (System)
+    +-> Volume disk3s5 8D4B...
+        APFS Volume Disk (Role):   disk3s5 (Data)
+
+   Volume Name:               Macintosh HD
+   Container Free Space:      258.8 GB (258831646720 Bytes) (exactly 505530560 512-Byte-Units)
+   Volume Name:               Macintosh HD - Data
+   Container Free Space:      258.8 GB (258831646720 Bytes) (exactly 505530560 512-Byte-Units)
 ```
+
+Read it as one pool. The five volumes consume 235.6 GB between them (their rounded rows sum to 235.5 GB); the snapshot row repeats the System volume's 15.4 GB because the booted system *is* that sealed snapshot, not a second copy of it. Everything else — 258.8 GB — is **Capacity Not Allocated**, and that single figure is what every volume reports as its free space. Neither volume is lying: the same 258.8 GB is offered to all five, so adding two volumes' free space counts it twice, and whichever volume writes first consumes it for all of them.
+
+![[apfs-shared-pool.svg|The 494.4 GB APFS container drawn as one bar to scale. On the left, the System volume takes 15.4 GB; Preboot, Recovery and VM together take 9.3 GB; the Data volume takes 210.8 GB. The remaining 258.8 GB on the right is unallocated. Above the bar, both Macintosh HD and Macintosh HD - Data report 258.8 GB free, and both of their free-space brackets point at the same unallocated segment: the free space exists once and is shared by every volume in the container.]]
+*APFS volumes do not own free space; they draw from the container's one unallocated pool, which is why every volume reports the same figure.*
 
 APFS uses **copy-on-write (CoW)** metadata. Instead of overwriting an active metadata block, APFS writes a new version and atomically advances references. A transaction checkpoint represents a consistent filesystem state. This design reduces corruption risk during sudden power loss, though it is not a substitute for backup.
 
@@ -86,11 +109,11 @@ Files are represented by object identifiers and metadata records in B-trees. Rel
 An APFS clone initially shares physical extents with its source. Modified blocks diverge through CoW, so a large file can be duplicated instantly with little immediate space cost. Logical sizes therefore do not equal unique physical consumption.
 
 ```bash
-mkdir -p ~/macos-apfs-lab
-mkfile 100m ~/macos-apfs-lab/original.bin
-cp -c ~/macos-apfs-lab/original.bin ~/macos-apfs-lab/clone.bin
-ls -lh ~/macos-apfs-lab
-du -sh ~/macos-apfs-lab
+mkdir -p ~/apfs-clones
+mkfile 100m ~/apfs-clones/original.bin
+cp -c ~/apfs-clones/original.bin ~/apfs-clones/clone.bin
+ls -lh ~/apfs-clones
+du -sh ~/apfs-clones
 ```
 
 Expected behavior:
@@ -98,10 +121,10 @@ Expected behavior:
 ```text
 -rw-r--r--  1 analyst staff 100M ... clone.bin
 -rw-r--r--  1 analyst staff 100M ... original.bin
-100M    /Users/analyst/macos-apfs-lab
+200M    /Users/analyst/apfs-clones
 ```
 
-Both files report 100 MB logically while shared extents keep initial physical use near one copy. Editing `clone.bin` allocates only changed blocks.
+Both files report 100 MB logically, and `du` reports 200M — yet the container lost only about 100 MB. `du` sums each file's allocated blocks, and each clone honestly reports the blocks it references; nothing in that per-file view says the two sets of blocks are the same physical extents. The accurate measure is container-level: compare **Capacity Not Allocated** in `diskutil apfs list` before and after the `cp -c`. Editing `clone.bin` then allocates only the changed blocks.
 
 ### Snapshots
 
@@ -203,7 +226,7 @@ mdls ~/Downloads/example.dmg | sed -n '1,40p'
 Expected quarantine evidence resembles:
 
 ```text
-com.apple.quarantine: 0083;66a1f182;Safari;5A7D...
+com.apple.quarantine: 0083;6a6c8de2;Safari;5A7D1C2E-9B40-4E51-A3C6-2F8D7E91B044
 kMDItemWhereFroms = (
     "https://downloads.example.invalid/example.dmg"
 )
@@ -228,8 +251,8 @@ Never infer execution merely because a plist exists. Verify whether its label is
 APFS reports several different notions of space: a file's logical length, blocks allocated to that file, unique physical blocks after clone sharing, purgeable container space, and capacity shared among volumes. Sparse files, compression, clones, snapshots, and delayed deletion make a single `du` or `df` value incomplete. Investigations should preserve both file-level and container-level accounting.
 
 ```bash
-stat -f 'logical=%z bytes blocks=%b block_size=%k' ~/macos-apfs-lab/original.bin
-du -A -h ~/macos-apfs-lab/original.bin
+stat -f 'logical=%z bytes blocks=%b block_size=%k' ~/apfs-clones/original.bin
+du -A -h ~/apfs-clones/original.bin
 diskutil apfs list | grep -E 'Capacity|Purgeable|Free Space'
 ```
 

@@ -1,0 +1,195 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 526" width="720" height="526"
+     role="group" aria-labelledby="asp-i-title asp-i-desc" data-c2r-asset="apfs-shared-pool">
+  <title id="asp-i-title">One APFS container, one free pool: both volumes report the same 258.8 GB</title>
+  <desc id="asp-i-desc">The 494.4 GB APFS container from the note's diskutil output, drawn as one bar to scale. From the left, the sealed System volume Macintosh HD consumes 15.4 GB; Preboot, Recovery and VM together consume 9.3 GB; the Data volume consumes 210.8 GB. The remaining 258.8 GB is capacity not allocated to any volume. Above the bar, Macintosh HD and Macintosh HD - Data each report 258.8 GB of free space, and both of their brackets span the same unallocated segment. Added together the two figures would exceed the whole container; they are one pool counted once and offered to every volume, and whichever volume writes first consumes it for all of them.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .node        { cursor: pointer; outline: none; transition: opacity 160ms ease; }
+    .node .hl    { transition: stroke 160ms ease, fill-opacity 160ms ease; }
+    .detail-card { opacity: 0; pointer-events: none; transition: opacity 160ms ease; }
+    .card   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-accent, #E8B04C); stroke-opacity: 0.45; stroke-width: 1; }
+    .notch  { fill: var(--c2r-surface, #1B2026); }
+    .k      { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; }
+    .v      { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; }
+    .g      { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .g-hl   { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 500; }
+    .c-t    { fill: var(--c2r-text, #E6E8EE); font-size: 14px; font-weight: 600; }
+    .c-m    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .rule-l { stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .idle   { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; }
+    @media (prefers-reduced-motion: reduce) { .node, .node .hl, .detail-card { transition: none; } }
+    .sys     { fill: var(--c2r-line-strong, #4A5160); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .small   { fill: var(--c2r-muted, #9BA3AF); fill-opacity: 0.45; stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .data    { fill: var(--c2r-text-soft, #C9CED6); fill-opacity: 0.3; stroke: var(--c2r-text-soft, #C9CED6); stroke-width: 1; }
+    .free    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.14; stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; stroke-dasharray: 5 3; }
+    .brk     { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .drop    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1; stroke-dasharray: 3 3; fill: none; }
+    .lead    { stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; fill: none; }
+    .hit     { fill: transparent; }
+    .bl      { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .sh      { fill: var(--c2r-text, #E6E8EE); font-size: 12px; font-weight: 600; }
+    .sv      { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .fv      { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .sq      { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .read    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .read-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+    .node:hover .hl,
+    svg:not(:has(.node:hover)) .node:focus .hl,
+    svg[data-active="sys"] #asp-i-node-sys .hl,
+    svg[data-active="small"] #asp-i-node-small .hl,
+    svg[data-active="data"] #asp-i-node-data .hl,
+    svg[data-active="free"] #asp-i-node-free .hl { stroke: var(--c2r-accent, #E8B04C); }
+    svg:has(.node:hover) .node:not(:hover),
+    svg:not(:has(.node:hover)):has(.node:focus) .node:not(:focus),
+    svg[data-active] .node { opacity: 0.55; }
+    svg[data-active="sys"] #asp-i-node-sys, svg[data-active="small"] #asp-i-node-small, svg[data-active="data"] #asp-i-node-data, svg[data-active="free"] #asp-i-node-free { opacity: 1; }
+    svg:has(#asp-i-node-sys:hover) #asp-i-detail-sys,
+    svg:not(:has(.node:hover)):has(#asp-i-node-sys:focus) #asp-i-detail-sys,
+    svg[data-active="sys"] #asp-i-detail-sys,
+    svg:has(#asp-i-node-small:hover) #asp-i-detail-small,
+    svg:not(:has(.node:hover)):has(#asp-i-node-small:focus) #asp-i-detail-small,
+    svg[data-active="small"] #asp-i-detail-small,
+    svg:has(#asp-i-node-data:hover) #asp-i-detail-data,
+    svg:not(:has(.node:hover)):has(#asp-i-node-data:focus) #asp-i-detail-data,
+    svg[data-active="data"] #asp-i-detail-data,
+    svg:has(#asp-i-node-free:hover) #asp-i-detail-free,
+    svg:not(:has(.node:hover)):has(#asp-i-node-free:focus) #asp-i-detail-free,
+    svg[data-active="free"] #asp-i-detail-free { opacity: 1; }
+    #asp-i-idle { transition: opacity 160ms ease; }
+    svg:has(.node:hover) #asp-i-idle, svg:has(.node:focus) #asp-i-idle, svg[data-active] #asp-i-idle { opacity: 0; }
+    
+  ]]></style>
+  <rect class="bg" width="720" height="526" rx="8"/>
+  <text class="title" x="40" y="42">One pool, counted once <tspan class="sub" dx="8">APFS container disk3 · 494.4 GB · to scale</tspan></text>
+  <text class="bl" x="510.6" y="78" text-anchor="middle">Macintosh HD reports 258.8 GB free</text>
+  <path class="brk" d="M345.6 92 v-6 H675.5 v6"/>
+  <text class="bl" x="510.6" y="108" text-anchor="middle">Macintosh HD - Data reports 258.8 GB free</text>
+  <path class="brk" d="M345.6 122 v-6 H675.5 v6"/>
+  <path class="drop" d="M345.6 116 V150"/>
+  <path class="drop" d="M675.5 116 V150"/>
+  <text class="sq" x="44" y="88">Two free figures, one segment:</text>
+  <text class="sq" x="44" y="104">258.8 + 258.8 would exceed the 494.4 GB disk.</text>
+  <g id="asp-i-node-sys" class="node" tabindex="0" aria-label="Macintosh HD, System · 15.4 GB" aria-describedby="asp-i-detail-sys">
+    <rect class="hit" x="44.0" y="144" width="19.7" height="64"/>
+    <rect class="sys hl" x="44.5" y="150.5" width="18.7" height="52"/>
+    <path class="lead" d="M53.8 202 V246"/>
+  <text class="sq" x="44" y="262">Macintosh HD (System, sealed) · 15.4 GB</text>
+  </g>
+  <g id="asp-i-node-small" class="node" tabindex="0" aria-label="Preboot · Recovery · VM, 9.3 GB" aria-describedby="asp-i-detail-small">
+    <rect class="hit" x="63.7" y="144" width="11.9" height="64"/>
+    <rect class="small hl" x="64.2" y="150.5" width="10.9" height="52"/>
+    <path class="lead" d="M69.6 202 V220 H109.6"/>
+  <text class="sq" x="113.63" y="224">Preboot 6.2 · Recovery 1.0 · VM 2.1 = 9.3 GB</text>
+  </g>
+  <g id="asp-i-node-data" class="node" tabindex="0" aria-label="Macintosh HD - Data, Data · 210.8 GB" aria-describedby="asp-i-detail-data">
+    <rect class="hit" x="75.6" y="144" width="269.5" height="64"/>
+    <rect class="data hl" x="76.1" y="150.5" width="268.5" height="52"/>
+    <text class="sh" x="210.3" y="172" text-anchor="middle">Macintosh HD - Data</text>
+    <text class="sv mono" x="210.3" y="188" text-anchor="middle">210.8 GB</text>
+  </g>
+  <g id="asp-i-node-free" class="node" tabindex="0" aria-label="Capacity Not Allocated, 258,831,646,720 B" aria-describedby="asp-i-detail-free">
+    <rect class="hit" x="345.1" y="144" width="330.9" height="64"/>
+    <rect class="free hl" x="345.6" y="150.5" width="329.9" height="52"/>
+    <text class="fv" x="510.6" y="172" text-anchor="middle">not allocated</text>
+    <text class="fv mono" x="510.6" y="188" text-anchor="middle">258.8 GB</text>
+  </g>
+  <text class="read" x="40" y="302"><tspan class="read-a">Free space belongs to the container, not to a volume. </tspan>Every volume reports</text>
+  <text class="read" x="40" y="322">the same pool, so adding their free figures counts it twice.</text>
+  <text id="asp-i-idle" class="idle" x="360" y="435" text-anchor="middle">Hover a segment, or Tab to it, to see who owns that space.</text>
+  <g id="asp-i-cards">
+    <g id="asp-i-detail-sys" class="detail-card">
+      <rect class="card" x="40.5" y="356.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M51 357.5 L60 347.5 L69 357.5 Z"/>
+      <path class="card" d="M51 356.5 L60 347.5 L69 356.5" fill="none"/>
+      <text class="c-t" x="62" y="388">Macintosh HD</text>
+      <text class="c-m mono" x="658" y="388" text-anchor="end">System · 15.4 GB</text>
+      <line class="rule-l" x1="62" y1="404.5" x2="658" y2="404.5"/>
+      <text class="k" x="62" y="432">role</text>
+      <text class="v mono" x="190" y="432">System</text>
+      <text class="g" x="390" y="432">sealed and read-only; booted as a snapshot</text>
+      <text class="k" x="62" y="457">free</text>
+      <text class="v mono" x="190" y="457">reports 258.8 GB</text>
+      <text class="g-hl" x="390" y="457">the container's pool, not its own</text>
+    </g>
+    <g id="asp-i-detail-small" class="detail-card">
+      <rect class="card" x="40.5" y="356.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M75 357.5 L84 347.5 L93 357.5 Z"/>
+      <path class="card" d="M75 356.5 L84 347.5 L93 356.5" fill="none"/>
+      <text class="c-t" x="62" y="388">Preboot · Recovery · VM</text>
+      <text class="c-m mono" x="658" y="388" text-anchor="end">9.3 GB</text>
+      <line class="rule-l" x1="62" y1="404.5" x2="658" y2="404.5"/>
+      <text class="k" x="62" y="432">Preboot</text>
+      <text class="v mono" x="190" y="432">6.2 GB</text>
+      <text class="g" x="390" y="432">boot support, FileVault context</text>
+      <text class="k" x="62" y="457">Recovery</text>
+      <text class="v mono" x="190" y="457">1.0 GB</text>
+      <text class="g" x="390" y="457">recoveryOS</text>
+      <text class="k" x="62" y="482">VM</text>
+      <text class="v mono" x="190" y="482">2.1 GB</text>
+      <text class="g" x="390" y="482">swap and sleep image</text>
+    </g>
+    <g id="asp-i-detail-data" class="detail-card">
+      <rect class="card" x="40.5" y="356.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M201 357.5 L210 347.5 L219 357.5 Z"/>
+      <path class="card" d="M201 356.5 L210 347.5 L219 356.5" fill="none"/>
+      <text class="c-t" x="62" y="388">Macintosh HD - Data</text>
+      <text class="c-m mono" x="658" y="388" text-anchor="end">Data · 210.8 GB</text>
+      <line class="rule-l" x1="62" y1="404.5" x2="658" y2="404.5"/>
+      <text class="k" x="62" y="432">role</text>
+      <text class="v mono" x="190" y="432">Data</text>
+      <text class="g" x="390" y="432">users, apps, mutable state</text>
+      <text class="k" x="62" y="457">free</text>
+      <text class="v mono" x="190" y="457">reports 258.8 GB</text>
+      <text class="g-hl" x="390" y="457">the very same pool as System</text>
+    </g>
+    <g id="asp-i-detail-free" class="detail-card">
+      <rect class="card" x="40.5" y="356.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M502 357.5 L511 347.5 L520 357.5 Z"/>
+      <path class="card" d="M502 356.5 L511 347.5 L520 356.5" fill="none"/>
+      <text class="c-t" x="62" y="388">Capacity Not Allocated</text>
+      <text class="c-m mono" x="658" y="388" text-anchor="end">258,831,646,720 B</text>
+      <line class="rule-l" x1="62" y1="404.5" x2="658" y2="404.5"/>
+      <text class="k" x="62" y="432">size</text>
+      <text class="v mono" x="190" y="432">258.8 GB</text>
+      <text class="g" x="390" y="432">52.4% of the container</text>
+      <text class="k" x="62" y="457">owner</text>
+      <text class="v mono" x="190" y="457">the container</text>
+      <text class="g-hl" x="390" y="457">no volume holds it in reserve</text>
+      <text class="k" x="62" y="482">consumed</text>
+      <text class="v mono" x="190" y="482">first come, first served</text>
+      <text class="g-hl" x="390" y="482">any volume's write shrinks it for all</text>
+    </g>
+  </g>
+</svg>

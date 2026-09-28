@@ -1,0 +1,191 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 420" width="720" height="420"
+     role="img" aria-labelledby="mhf-s-title mhf-s-desc" data-c2r-asset="macho-header-fields">
+  <title id="mhf-s-title">The 32-byte Mach-O header of /bin/ls (arm64e), byte by byte and field by field</title>
+  <desc id="mhf-s-desc">The mach_header_64 of the arm64e slice of /bin/ls, drawn as two rows of sixteen bytes exactly as xxd prints them. Each four-byte field is little-endian, so its bytes read right to left. cf fa ed fe is the magic 0xfeedfacf, MH_MAGIC_64. 0c 00 00 01 is cputype 0x0100000C, the 64-bit ABI bit on CPU_TYPE_ARM. 02 00 00 80 is cpusubtype ARM64E, with the pointer-authentication ABI bit in the field's top byte, which otool prints separately as caps 0x80. 02 00 00 00 is filetype 2, MH_EXECUTE. 15 00 00 00 is 21 load commands and d8 07 00 00 is the 2008 bytes they occupy. 85 00 20 00 is flags 0x00200085, the four bits NOUNDEFS, DYLDLINK, TWOLEVEL and PIE. The final four bytes are reserved zeros.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .cell    { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .cell-a  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; stroke: var(--c2r-accent, #E8B04C); stroke-width: 1; }
+    .fld     { fill: none; stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1.25; }
+    .fld-a   { fill: none; stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.5; }
+    .hit     { fill: transparent; }
+    .bx      { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; }
+    .bx-a    { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+    .off     { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .brk     { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .brk-a   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .fn      { fill: var(--c2r-text-soft, #C9CED6); font-size: 11px; font-weight: 600; }
+    .fv      { fill: var(--c2r-text, #E6E8EE); font-size: 11.5px; }
+    .fv-a    { fill: var(--c2r-accent, #E8B04C); font-size: 11.5px; font-weight: 600; }
+    .fq      { fill: var(--c2r-muted, #9BA3AF); font-size: 10px; }
+    .read    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .read-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+  ]]></style>
+  <rect class="bg" width="720" height="420" rx="8"/>
+  <text class="title" x="40" y="42">32 bytes that say what the file is <tspan class="sub" dx="8">mach_header_64 · /bin/ls arm64e · little-endian</tspan></text>
+  <text class="off mono" x="40" y="116">0000</text>
+  <g id="mhf-s-f-magic">
+    <rect class="hit" x="84.0" y="92" width="138.0" height="126"/>
+    <rect class="cell-a" x="84.5" y="96.5" width="33.5" height="30"/>
+    <text class="bx-a mono" x="101.2" y="116" text-anchor="middle">cf</text>
+    <rect class="cell-a" x="119.0" y="96.5" width="33.5" height="30"/>
+    <text class="bx-a mono" x="135.8" y="116" text-anchor="middle">fa</text>
+    <rect class="cell-a" x="153.5" y="96.5" width="33.5" height="30"/>
+    <text class="bx-a mono" x="170.2" y="116" text-anchor="middle">ed</text>
+    <rect class="cell-a" x="188.0" y="96.5" width="33.5" height="30"/>
+    <text class="bx-a mono" x="204.8" y="116" text-anchor="middle">fe</text>
+    <rect class="fld-a hl" x="84.5" y="96.5" width="137.0" height="30"/>
+    <path class="brk-a" d="M88.0 134 v5 H218.0 v-5 M153.0 139 v5"/>
+    <text class="fn" x="153.0" y="158" text-anchor="middle">magic</text>
+    <text class="fv-a mono" x="153.0" y="174" text-anchor="middle">0xfeedfacf</text>
+    <text class="fq" x="153.0" y="189" text-anchor="middle">MH_MAGIC_64</text>
+  </g>
+  <g id="mhf-s-f-cputype">
+    <rect class="hit" x="222.0" y="92" width="138.0" height="126"/>
+    <rect class="cell" x="222.5" y="96.5" width="33.5" height="30"/>
+    <text class="bx mono" x="239.2" y="116" text-anchor="middle">0c</text>
+    <rect class="cell" x="257.0" y="96.5" width="33.5" height="30"/>
+    <text class="bx mono" x="273.8" y="116" text-anchor="middle">00</text>
+    <rect class="cell" x="291.5" y="96.5" width="33.5" height="30"/>
+    <text class="bx mono" x="308.2" y="116" text-anchor="middle">00</text>
+    <rect class="cell" x="326.0" y="96.5" width="33.5" height="30"/>
+    <text class="bx mono" x="342.8" y="116" text-anchor="middle">01</text>
+    <rect class="fld hl" x="222.5" y="96.5" width="137.0" height="30"/>
+    <path class="brk" d="M226.0 134 v5 H356.0 v-5 M291.0 139 v5"/>
+    <text class="fn" x="291.0" y="158" text-anchor="middle">cputype</text>
+    <text class="fv mono" x="291.0" y="174" text-anchor="middle">0x0100000C</text>
+    <text class="fq" x="291.0" y="189" text-anchor="middle">ABI64 | ARM = ARM64</text>
+  </g>
+  <g id="mhf-s-f-subtype">
+    <rect class="hit" x="360.0" y="92" width="138.0" height="126"/>
+    <rect class="cell" x="360.5" y="96.5" width="33.5" height="30"/>
+    <text class="bx mono" x="377.2" y="116" text-anchor="middle">02</text>
+    <rect class="cell" x="395.0" y="96.5" width="33.5" height="30"/>
+    <text class="bx mono" x="411.8" y="116" text-anchor="middle">00</text>
+    <rect class="cell" x="429.5" y="96.5" width="33.5" height="30"/>
+    <text class="bx mono" x="446.2" y="116" text-anchor="middle">00</text>
+    <rect class="cell-a" x="464.0" y="96.5" width="33.5" height="30"/>
+    <text class="bx-a mono" x="480.8" y="116" text-anchor="middle">80</text>
+    <rect class="fld-a hl" x="360.5" y="96.5" width="137.0" height="30"/>
+    <path class="brk-a" d="M364.0 134 v5 H494.0 v-5 M429.0 139 v5"/>
+    <text class="fn" x="429.0" y="158" text-anchor="middle">cpusubtype</text>
+    <text class="fv-a mono" x="429.0" y="174" text-anchor="middle">0x80000002</text>
+    <text class="fq" x="429.0" y="189" text-anchor="middle">ARM64E + PAC ABI</text>
+  </g>
+  <g id="mhf-s-f-filetype">
+    <rect class="hit" x="498.0" y="92" width="138.0" height="126"/>
+    <rect class="cell" x="498.5" y="96.5" width="33.5" height="30"/>
+    <text class="bx mono" x="515.2" y="116" text-anchor="middle">02</text>
+    <rect class="cell" x="533.0" y="96.5" width="33.5" height="30"/>
+    <text class="bx mono" x="549.8" y="116" text-anchor="middle">00</text>
+    <rect class="cell" x="567.5" y="96.5" width="33.5" height="30"/>
+    <text class="bx mono" x="584.2" y="116" text-anchor="middle">00</text>
+    <rect class="cell" x="602.0" y="96.5" width="33.5" height="30"/>
+    <text class="bx mono" x="618.8" y="116" text-anchor="middle">00</text>
+    <rect class="fld hl" x="498.5" y="96.5" width="137.0" height="30"/>
+    <path class="brk" d="M502.0 134 v5 H632.0 v-5 M567.0 139 v5"/>
+    <text class="fn" x="567.0" y="158" text-anchor="middle">filetype</text>
+    <text class="fv mono" x="567.0" y="174" text-anchor="middle">2</text>
+    <text class="fq" x="567.0" y="189" text-anchor="middle">MH_EXECUTE</text>
+  </g>
+  <text class="off mono" x="40" y="246">0010</text>
+  <g id="mhf-s-f-ncmds">
+    <rect class="hit" x="84.0" y="222" width="138.0" height="126"/>
+    <rect class="cell" x="84.5" y="226.5" width="33.5" height="30"/>
+    <text class="bx mono" x="101.2" y="246" text-anchor="middle">15</text>
+    <rect class="cell" x="119.0" y="226.5" width="33.5" height="30"/>
+    <text class="bx mono" x="135.8" y="246" text-anchor="middle">00</text>
+    <rect class="cell" x="153.5" y="226.5" width="33.5" height="30"/>
+    <text class="bx mono" x="170.2" y="246" text-anchor="middle">00</text>
+    <rect class="cell" x="188.0" y="226.5" width="33.5" height="30"/>
+    <text class="bx mono" x="204.8" y="246" text-anchor="middle">00</text>
+    <rect class="fld hl" x="84.5" y="226.5" width="137.0" height="30"/>
+    <path class="brk" d="M88.0 264 v5 H218.0 v-5 M153.0 269 v5"/>
+    <text class="fn" x="153.0" y="288" text-anchor="middle">ncmds</text>
+    <text class="fv mono" x="153.0" y="304" text-anchor="middle">21</text>
+    <text class="fq" x="153.0" y="319" text-anchor="middle">load commands</text>
+  </g>
+  <g id="mhf-s-f-sizeofcmds">
+    <rect class="hit" x="222.0" y="222" width="138.0" height="126"/>
+    <rect class="cell" x="222.5" y="226.5" width="33.5" height="30"/>
+    <text class="bx mono" x="239.2" y="246" text-anchor="middle">d8</text>
+    <rect class="cell" x="257.0" y="226.5" width="33.5" height="30"/>
+    <text class="bx mono" x="273.8" y="246" text-anchor="middle">07</text>
+    <rect class="cell" x="291.5" y="226.5" width="33.5" height="30"/>
+    <text class="bx mono" x="308.2" y="246" text-anchor="middle">00</text>
+    <rect class="cell" x="326.0" y="226.5" width="33.5" height="30"/>
+    <text class="bx mono" x="342.8" y="246" text-anchor="middle">00</text>
+    <rect class="fld hl" x="222.5" y="226.5" width="137.0" height="30"/>
+    <path class="brk" d="M226.0 264 v5 H356.0 v-5 M291.0 269 v5"/>
+    <text class="fn" x="291.0" y="288" text-anchor="middle">sizeofcmds</text>
+    <text class="fv mono" x="291.0" y="304" text-anchor="middle">2008</text>
+    <text class="fq" x="291.0" y="319" text-anchor="middle">bytes of commands</text>
+  </g>
+  <g id="mhf-s-f-flags">
+    <rect class="hit" x="360.0" y="222" width="138.0" height="126"/>
+    <rect class="cell-a" x="360.5" y="226.5" width="33.5" height="30"/>
+    <text class="bx-a mono" x="377.2" y="246" text-anchor="middle">85</text>
+    <rect class="cell-a" x="395.0" y="226.5" width="33.5" height="30"/>
+    <text class="bx-a mono" x="411.8" y="246" text-anchor="middle">00</text>
+    <rect class="cell-a" x="429.5" y="226.5" width="33.5" height="30"/>
+    <text class="bx-a mono" x="446.2" y="246" text-anchor="middle">20</text>
+    <rect class="cell-a" x="464.0" y="226.5" width="33.5" height="30"/>
+    <text class="bx-a mono" x="480.8" y="246" text-anchor="middle">00</text>
+    <rect class="fld-a hl" x="360.5" y="226.5" width="137.0" height="30"/>
+    <path class="brk-a" d="M364.0 264 v5 H494.0 v-5 M429.0 269 v5"/>
+    <text class="fn" x="429.0" y="288" text-anchor="middle">flags</text>
+    <text class="fv-a mono" x="429.0" y="304" text-anchor="middle">0x00200085</text>
+    <text class="fq" x="429.0" y="319" text-anchor="middle">NOUNDEFS DYLDLINK</text>
+    <text class="fq" x="429.0" y="332" text-anchor="middle">TWOLEVEL PIE</text>
+  </g>
+  <g id="mhf-s-f-reserved">
+    <rect class="hit" x="498.0" y="222" width="138.0" height="126"/>
+    <rect class="cell" x="498.5" y="226.5" width="33.5" height="30"/>
+    <text class="bx mono" x="515.2" y="246" text-anchor="middle">00</text>
+    <rect class="cell" x="533.0" y="226.5" width="33.5" height="30"/>
+    <text class="bx mono" x="549.8" y="246" text-anchor="middle">00</text>
+    <rect class="cell" x="567.5" y="226.5" width="33.5" height="30"/>
+    <text class="bx mono" x="584.2" y="246" text-anchor="middle">00</text>
+    <rect class="cell" x="602.0" y="226.5" width="33.5" height="30"/>
+    <text class="bx mono" x="618.8" y="246" text-anchor="middle">00</text>
+    <rect class="fld hl" x="498.5" y="226.5" width="137.0" height="30"/>
+    <path class="brk" d="M502.0 264 v5 H632.0 v-5 M567.0 269 v5"/>
+    <text class="fn" x="567.0" y="288" text-anchor="middle">reserved</text>
+    <text class="fv mono" x="567.0" y="304" text-anchor="middle">0</text>
+    <text class="fq" x="567.0" y="319" text-anchor="middle">padding to 32 bytes</text>
+  </g>
+  <text class="read" x="40" y="374"><tspan class="read-a">Read each field right to left: </tspan>cf fa ed fe is 0xfeedfacf, and cpusubtype's PAC bit</text>
+  <text class="read" x="40" y="394">lands in the last byte, 80. Parse it big-endian and the file stops being Mach-O.</text>
+</svg>

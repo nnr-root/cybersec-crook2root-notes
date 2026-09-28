@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 428" width="720" height="428"
+     role="img" aria-labelledby="qxf-s-title qxf-s-desc" data-c2r-asset="quarantine-xattr-fields">
+  <title id="qxf-s-title">The quarantine attribute, field by field, joined to its QuarantineEventsV2 row</title>
+  <desc id="qxf-s-desc">The com.apple.quarantine value 0083;6a6c8de2;Safari;5A7D1C2E-9B40-4E51-A3C6-2F8D7E91B044 split on its semicolons. 0083 is a hexadecimal flag word that LaunchServices and Gatekeeper update as the file is assessed. 6a6c8de2 is the download time in hexadecimal Unix seconds, 1785499106, which is 2026-07-31 11:58:26 UTC. Safari is the application that wrote the attribute. The UUID is the event identifier, and it leads down to the matching row of the LaunchServices QuarantineEventsV2 database: the same identifier, the timestamp 807191906.41874 in Cocoa seconds counted from 2001, the agent Safari, and the download URL https://downloads.example.invalid/Example.dmg. Adding the 978307200 seconds between 1970 and 2001 to the Cocoa value gives 1785499106, the attribute's own timestamp: one event recorded in two places and two epochs.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .fbox    { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .fbox-a  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; }
+    .db      { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .dbh     { fill: var(--c2r-line, #2F3440); }
+    .link    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .arh     { fill: var(--c2r-accent, #E8B04C); }
+    .hit     { fill: transparent; }
+    .fv      { fill: var(--c2r-text, #E6E8EE); font-size: 13px; }
+    .fv-a    { fill: var(--c2r-accent, #E8B04C); font-size: 13px; font-weight: 600; }
+    .semi    { fill: var(--c2r-muted, #9BA3AF); font-size: 15px; }
+    .fq      { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .fq-a    { fill: var(--c2r-text-soft, #C9CED6); font-size: 10.5px; }
+    .dt      { fill: var(--c2r-text-soft, #C9CED6); font-size: 11px; font-weight: 600; }
+    .dk      { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .dv      { fill: var(--c2r-text, #E6E8EE); font-size: 11.5px; }
+    .dv-a    { fill: var(--c2r-accent, #E8B04C); font-size: 11.5px; font-weight: 600; }
+    .eq      { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .read    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .read-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+  ]]></style>
+  <rect class="bg" width="720" height="428" rx="8"/>
+  <text class="title" x="40" y="42">One download, two records <tspan class="sub" dx="8">com.apple.quarantine · QuarantineEventsV2 · joined by UUID</tspan></text>
+  <text class="fq mono" x="44" y="80">xattr -p com.apple.quarantine ~/Downloads/Example.dmg</text>
+  <g id="qxf-s-f-flags">
+    <rect class="hit" x="44.0" y="88" width="88.0" height="94"/>
+    <rect class="fbox hl" x="44.5" y="92.5" width="87.0" height="34" rx="4"/>
+    <text class="fv mono" x="88.0" y="114" text-anchor="middle">0083</text>
+    <text class="fq-a" x="88.0" y="144" text-anchor="middle">flag word</text>
+    <text class="fq" x="88.0" y="158" text-anchor="middle">hex bit field</text>
+  </g>
+  <text class="semi mono" x="140" y="115" text-anchor="middle">;</text>
+  <g id="qxf-s-f-time">
+    <rect class="hit" x="148.0" y="88" width="88.0" height="94"/>
+    <rect class="fbox-a hl" x="148.5" y="92.5" width="87.0" height="34" rx="4"/>
+    <text class="fv-a mono" x="192.0" y="114" text-anchor="middle">6a6c8de2</text>
+    <text class="fq-a" x="192.0" y="144" text-anchor="middle">Unix s, in hex</text>
+    <text class="fq" x="192.0" y="158" text-anchor="middle">11:58:26 UTC</text>
+  </g>
+  <text class="semi mono" x="244" y="115" text-anchor="middle">;</text>
+  <g id="qxf-s-f-agent">
+    <rect class="hit" x="252.0" y="88" width="88.0" height="94"/>
+    <rect class="fbox hl" x="252.5" y="92.5" width="87.0" height="34" rx="4"/>
+    <text class="fv mono" x="296.0" y="114" text-anchor="middle">Safari</text>
+    <text class="fq-a" x="296.0" y="144" text-anchor="middle">agent</text>
+    <text class="fq" x="296.0" y="158" text-anchor="middle">wrote it</text>
+  </g>
+  <text class="semi mono" x="348" y="115" text-anchor="middle">;</text>
+  <g id="qxf-s-f-uuid">
+    <rect class="hit" x="356.0" y="88" width="322.4" height="94"/>
+    <rect class="fbox-a hl" x="356.5" y="92.5" width="321.4" height="34" rx="4"/>
+    <text class="fv-a mono" x="517.2" y="114" text-anchor="middle">5A7D1C2E-9B40-4E51-A3C6-2F8D7E91B044</text>
+    <text class="fq-a" x="517.2" y="144" text-anchor="middle">event identifier: the key into the</text>
+    <text class="fq" x="517.2" y="158" text-anchor="middle">LaunchServices quarantine database</text>
+  </g>
+  <path class="link" d="M517.2 174 V199"/>
+  <path class="arh" d="M512.2 198 L522.2 198 L517.2 205 Z"/>
+  <g id="qxf-s-f-row">
+    <rect class="hit" x="44" y="206" width="634.4" height="112"/>
+    <rect class="db hl" x="44.5" y="206.5" width="633.4" height="112" rx="5"/>
+    <rect class="dbh" x="45" y="207" width="632.4" height="24" rx="4"/>
+    <text class="dt mono" x="56" y="223">QuarantineEventsV2 · LSQuarantineEvent</text>
+    <text class="dk mono" x="56" y="254">LSQuarantineEventIdentifier</text>
+    <text class="dv-a mono" x="56" y="270">5A7D1C2E-9B40-4E51-A3C6-2F8D7E91B044</text>
+    <text class="dk mono" x="338" y="254">LSQuarantineTimeStamp</text>
+    <text class="dv-a mono" x="338" y="270">807191906.41874  (Cocoa s)</text>
+    <text class="dk mono" x="56" y="292">LSQuarantineAgentName</text>
+    <text class="dv mono" x="56" y="308">Safari</text>
+    <text class="dk mono" x="338" y="292">LSQuarantineDataURLString</text>
+    <text class="dv mono" x="338" y="308">https://downloads.example.invalid/Example.dmg</text>
+  </g>
+  <text class="eq mono" x="44" y="348">0x6a6c8de2 = 1785499106 = 807191906 + 978307200  →  2026-07-31 11:58:26 UTC</text>
+  <text class="read" x="40" y="382"><tspan class="read-a">The attribute travels with the file; the row stays on the machine. </tspan>The UUID</text>
+  <text class="read" x="40" y="402">joins them, and their timestamps agree only once each leaves its own epoch.</text>
+</svg>

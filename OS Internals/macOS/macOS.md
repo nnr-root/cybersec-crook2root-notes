@@ -29,7 +29,7 @@ Color: "#FFA500"
 ## Curriculum Outcomes
 
 - **Easy:** navigate macOS safely and recognize its major architectural boundaries.
-- **Medium:** diagnose system behavior with native commands, expected output, and repeatable authorized labs.
+- **Medium:** diagnose system behavior with native commands, expected output, and repeatable, authorized investigation.
 - **Hard:** reason across kernel, storage, identity, network, execution, trust, and evidence layers without flattening macOS into generic Unix assumptions.
 
 ---

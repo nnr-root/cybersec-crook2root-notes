@@ -9,6 +9,7 @@ tags:
 Domain:
   - "[[macOS]]"
 Color: "#FFA500"
+visual-verified: 2026-09-28
 verified: 2026-09-05
 ---
 
@@ -61,7 +62,7 @@ Start with non-executing inspection:
 target=/bin/ls
 file "$target"
 lipo -info "$target"
-otool -hv "$target"
+otool -arch arm64e -h "$target"
 otool -l "$target" | sed -n '1,120p'
 otool -L "$target"
 nm -m "$target" | sed -n '1,30p'
@@ -73,12 +74,30 @@ Expected output on a recent Apple Silicon system may resemble:
 ```text
 /bin/ls: Mach-O universal binary with 2 architectures: [x86_64] [arm64e]
 Architectures in the fat file: /bin/ls are: x86_64 arm64e
+/bin/ls (architecture arm64e):
 Mach header
-      magic  cputype cpusubtype  caps    filetype ncmds sizeofcmds flags
-0xfeedfacf 16777228          2  0x80           2    21       2008 NOUNDEFS DYLDLINK TWOLEVEL PIE
+      magic  cputype cpusubtype  caps    filetype ncmds sizeofcmds      flags
+ 0xfeedfacf 16777228          2  0x80           2    21       2008 0x00200085
 /usr/lib/libutil.dylib (compatibility version 1.0.0, current version 1.0.0)
 /usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1351.0.0)
 ```
+
+Every number in that header is a packed field, and reading them is the first skill of Mach-O analysis. `cputype` 16777228 is `0x0100000C`: the `CPU_ARCH_ABI64` bit (`0x01000000`) on top of `CPU_TYPE_ARM` (12), which is `CPU_TYPE_ARM64`. `cpusubtype` 2 is `CPU_SUBTYPE_ARM64E`, and otool splits the field's top byte out as `caps` 0x80 — the pointer-authentication ABI flag. `filetype` 2 is `MH_EXECUTE`. `flags` `0x00200085` is four bits: `MH_NOUNDEFS` (0x1), `MH_DYLDLINK` (0x4), `MH_TWOLEVEL` (0x80) and `MH_PIE` (0x200000). The header on disk is 32 little-endian bytes; thin a copy of the slice rather than the original, then dump them:
+
+```bash
+lipo /bin/ls -thin arm64e -output /tmp/ls.arm64e
+xxd -l 32 /tmp/ls.arm64e
+```
+
+```text
+00000000: cffa edfe 0c00 0001 0200 0080 0200 0000  ................
+00000010: 1500 0000 d807 0000 8500 2000 0000 0000  .......... .....
+```
+
+The magic reads `cffa edfe` because `0xfeedfacf` is stored least-significant byte first; a tool that reads it as big-endian sees `0xcffaedfe` and concludes the file is not Mach-O at all. The same byte order puts `cpusubtype`'s pointer-authentication bit in the *last* byte of its field, `80`.
+
+![[macho-header-fields.svg|The 32-byte mach_header_64 of the arm64e slice of /bin/ls, drawn as two rows of sixteen bytes exactly as xxd prints them, with each four-byte field bracketed and decoded. cf fa ed fe is the magic 0xfeedfacf, MH_MAGIC_64, stored little-endian. 0c 00 00 01 is cputype 0x0100000C, the 64-bit ABI bit on CPU_TYPE_ARM. 02 00 00 80 is cpusubtype ARM64E with the pointer-authentication bit in its top byte. 02 00 00 00 is filetype MH_EXECUTE. 15 00 00 00 is 21 load commands, d8 07 00 00 is 2008 bytes of them, 85 00 20 00 is flags 0x00200085 — NOUNDEFS, DYLDLINK, TWOLEVEL and PIE — and the last four bytes are reserved zeros.]]
+*otool prints decimal and hex; the file holds little-endian bytes. Being able to walk from one to the other is what lets you trust — or catch — a parser.*
 
 `__TEXT` normally contains executable code and read-only constants. `__DATA_CONST` contains data writable during fixups but protected afterward. `__DATA` contains mutable global state. `__LINKEDIT` holds symbol, relocation, export, and signature-related tables. Segment virtual sizes may exceed file sizes because zero-filled sections require memory but no stored bytes.
 
@@ -139,7 +158,7 @@ Expected fields:
 Executable=/Applications/Safari.app/Contents/MacOS/Safari
 Identifier=com.apple.Safari
 Format=app bundle with Mach-O universal (x86_64 arm64e)
-CodeDirectory v=20500 size=... flags=0x12000(runtime,kill)
+CodeDirectory v=20500 size=... flags=0x12000(library-validation,runtime)
 Authority=Software Signing
 TeamIdentifier=not set
 Sealed Resources version=2 rules=13 files=...
@@ -165,7 +184,7 @@ otool -L "$app/Contents/MacOS/Safari"
 vmmap "$(pgrep -x Safari | head -1)" 2>/dev/null | sed -n '1,40p'
 ```
 
-Never “prove” a path-hijack risk by placing a library into a production directory. Permission analysis, controlled copies, and an isolated unsigned lab program are sufficient for safe validation.
+Never “prove” a path-hijack risk by placing a library into a production directory. Permission analysis, controlled copies, and an isolated unsigned test program are sufficient for safe validation.
 
 ### Crash Reports as Loader Evidence
 

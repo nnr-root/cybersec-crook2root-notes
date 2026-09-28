@@ -10,6 +10,7 @@ tags:
 Domain:
   - "[[macOS]]"
 Color: "#FFA500"
+visual-verified: 2026-09-28
 verified: 2026-09-05
 ---
 
@@ -76,10 +77,34 @@ And the check is conditional. Gatekeeper evaluates a file because it carries the
 
 ### Quarantine, Gatekeeper & Notarization
 
-Applications that download files through quarantine-aware APIs attach `com.apple.quarantine`. The semicolon-delimited value commonly includes flags, timestamp, agent, and event identifier. LaunchServices and Gatekeeper use this provenance during first execution.
+Applications that download files through quarantine-aware APIs attach `com.apple.quarantine`. LaunchServices and Gatekeeper use this provenance during first execution:
 
 ```bash
 xattr -p com.apple.quarantine ~/Downloads/Example.dmg
+```
+
+```text
+0083;6a6c8de2;Safari;5A7D1C2E-9B40-4E51-A3C6-2F8D7E91B044
+```
+
+The value is four semicolon-separated fields. `0083` is a hexadecimal flag word that LaunchServices and Gatekeeper update as the file is assessed and approved, so compare it against a known download rather than decoding bits from memory. `6a6c8de2` is the download time in hexadecimal Unix seconds: `0x6a6c8de2` is 1785499106, 2026-07-31 11:58:26 UTC. `Safari` is the agent that wrote the attribute. The UUID is the event's key in the per-user LaunchServices quarantine database, which holds what the attribute has no room for — the source URL among it:
+
+```bash
+sqlite3 ~/Library/Preferences/com.apple.LaunchServices.QuarantineEventsV2 \
+  "SELECT LSQuarantineEventIdentifier, LSQuarantineTimeStamp, LSQuarantineAgentName, LSQuarantineDataURLString
+   FROM LSQuarantineEvent WHERE LSQuarantineEventIdentifier = '5A7D1C2E-9B40-4E51-A3C6-2F8D7E91B044';"
+```
+
+```text
+5A7D1C2E-9B40-4E51-A3C6-2F8D7E91B044|807191906.41874|Safari|https://downloads.example.invalid/Example.dmg
+```
+
+The database stores the same instant in **Cocoa seconds**, counted from 2001-01-01 rather than 1970: 807191906 + 978307200 = 1785499106, the attribute's timestamp exactly. Two artifacts, two epochs, one event. The pairing also shows what survives a copy: the attribute travels with the file to another Mac, while the database row stays on the machine that performed the download.
+
+![[quarantine-xattr-fields.svg|The com.apple.quarantine value 0083;6a6c8de2;Safari;5A7D1C2E-9B40-4E51-A3C6-2F8D7E91B044 split into its four fields. 0083 is a hexadecimal flag word updated as Gatekeeper assesses the file. 6a6c8de2 is hexadecimal Unix seconds, 1785499106, 2026-07-31 11:58:26 UTC. Safari is the agent that wrote it. The UUID leads down to the matching row of the LaunchServices QuarantineEventsV2 database, which holds the same identifier, the timestamp 807191906.41874 in Cocoa seconds since 2001, the agent Safari, and the download URL. Adding 978307200 to the Cocoa value gives the attribute's Unix timestamp exactly.]]
+*The attribute is the file's half of the provenance record and the database is the machine's half; the UUID joins them, and the two timestamps agree only once each is converted from its own epoch.*
+
+```bash
 mdls -name kMDItemWhereFroms -name kMDItemDownloadedDate ~/Downloads/Example.dmg
 spctl --assess --type open --context context:primary-signature -vv ~/Downloads/Example.dmg
 spctl --assess --type execute -vv /Applications/Example.app
@@ -112,7 +137,7 @@ Expected details include:
 ```text
 Identifier=com.apple.Safari
 Format=app bundle with Mach-O universal (x86_64 arm64e)
-CodeDirectory v=20500 size=... flags=0x12000(runtime,kill)
+CodeDirectory v=20500 size=... flags=0x12000(library-validation,runtime)
 TeamIdentifier=not set
 Runtime Version=...
 ```
@@ -150,7 +175,13 @@ sqlite3 "$HOME/Library/Application Support/com.apple.TCC/TCC.db" \
 log show --last 30m --predicate 'subsystem == "com.apple.TCC"' --style compact
 ```
 
-Schema changes across OS versions, so queries must be validated against a forensic copy. MDM Privacy Preferences Policy Control profiles can pre-authorize or deny selected enterprise software. A grant to Accessibility or Full Disk Access deserves stronger review because it can expose broad interaction or data surfaces.
+```text
+kTCCServiceMicrophone|com.example.meetings|2|2|1785497611
+kTCCServiceSystemPolicyDownloadsFolder|com.example.app|2|2|1785410022
+kTCCServiceCamera|com.example.app|0|3|1785302200
+```
+
+`auth_value` 2 is allowed and 0 denied. `auth_reason` 2 means the user answered a consent prompt; 3 means the user changed the setting in System Settings. `last_modified` is Unix seconds — 1785497611 is 2026-07-31 11:33:31 UTC — unlike the Cocoa seconds of the quarantine database above, so the two cannot be compared until both are converted. Schema changes across OS versions, so queries must be validated against a forensic copy. MDM Privacy Preferences Policy Control profiles can pre-authorize or deny selected enterprise software. A grant to Accessibility or Full Disk Access deserves stronger review because it can expose broad interaction or data surfaces.
 
 ### Seatbelt, App Sandbox & Profiles
 
@@ -162,7 +193,7 @@ ps -axo pid,user,command | grep -i sandbox
 sandbox-exec -p '(version 1)(deny default)(allow process*)' /usr/bin/true
 ```
 
-`sandbox-exec` is deprecated as an application design interface but remains useful for understanding policy in a controlled lab. Never infer an active profile solely from a bundle location; inspect signed entitlements and runtime behavior.
+`sandbox-exec` is deprecated as an application design interface but remains useful for understanding policy in an isolated test environment. Never infer an active profile solely from a bundle location; inspect signed entitlements and runtime behavior.
 
 ### XProtect & Endpoint Security
 

@@ -1,0 +1,235 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 594" width="720" height="594"
+     role="group" aria-labelledby="mte-i-title mte-i-desc" data-c2r-asset="macos-time-epochs">
+  <title id="mte-i-title">One instant, four numbers: the epochs macOS evidence counts from, on one time axis</title>
+  <desc id="mte-i-desc">A time axis from 1600 to 2030 drawn to scale. The instant 2026-07-31 12:30:11 UTC is a vertical line near the right edge. Four bars run to it from the epochs macOS evidence uses, each labelled with the number an artifact stores for that same instant: from 1601-01-01, 13429974611000000 microseconds, the Chromium and WebKit form; from 1904-01-01, 3868345811 seconds, the legacy HFS+ form; from 1970-01-01, 1785501011 seconds, Unix time; and from 2001-01-01, 807193811 seconds, Cocoa or Mac absolute time. The numbers differ only because the bars start in different places. A fifth, dashed bar shows the classic error: the Cocoa number measured from 1970 instead of 2001 ends in July 1995, a plausible date exactly 31 years early.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .node        { cursor: pointer; outline: none; transition: opacity 160ms ease; }
+    .node .hl    { transition: stroke 160ms ease, fill-opacity 160ms ease; }
+    .detail-card { opacity: 0; pointer-events: none; transition: opacity 160ms ease; }
+    .card   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-accent, #E8B04C); stroke-opacity: 0.45; stroke-width: 1; }
+    .notch  { fill: var(--c2r-surface, #1B2026); }
+    .k      { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; }
+    .v      { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; }
+    .g      { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .g-hl   { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 500; }
+    .c-t    { fill: var(--c2r-text, #E6E8EE); font-size: 14px; font-weight: 600; }
+    .c-m    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .rule-l { stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .idle   { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; }
+    @media (prefers-reduced-motion: reduce) { .node, .node .hl, .detail-card { transition: none; } }
+    .bar     { fill: var(--c2r-text-soft, #C9CED6); fill-opacity: 0.28; stroke: var(--c2r-text-soft, #C9CED6); stroke-width: 1; }
+    .bar-a   { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.2; stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; }
+    .ghost   { fill: none; stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1.25; stroke-dasharray: 4 3; }
+    .now     { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.5; }
+    .guide   { stroke: var(--c2r-line, #2F3440); stroke-width: 1; stroke-dasharray: 2 3; }
+    .axis    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .hit     { fill: transparent; }
+    .lab     { fill: var(--c2r-text, #E6E8EE); font-size: 11.5px; }
+    .lab-a   { fill: var(--c2r-accent, #E8B04C); font-size: 11.5px; font-weight: 600; }
+    .gl      { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .yr      { fill: var(--c2r-text-soft, #C9CED6); font-size: 10.5px; }
+    .nowl    { fill: var(--c2r-accent, #E8B04C); font-size: 11.5px; font-weight: 600; }
+    .read    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .read-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+    .node:hover .hl,
+    svg:not(:has(.node:hover)) .node:focus .hl,
+    svg[data-active="chrome"] #mte-i-node-chrome .hl,
+    svg[data-active="hfs"] #mte-i-node-hfs .hl,
+    svg[data-active="unix"] #mte-i-node-unix .hl,
+    svg[data-active="cocoa"] #mte-i-node-cocoa .hl,
+    svg[data-active="ghost"] #mte-i-node-ghost .hl { stroke: var(--c2r-accent, #E8B04C); }
+    svg:has(.node:hover) .node:not(:hover),
+    svg:not(:has(.node:hover)):has(.node:focus) .node:not(:focus),
+    svg[data-active] .node { opacity: 0.55; }
+    svg[data-active="chrome"] #mte-i-node-chrome, svg[data-active="hfs"] #mte-i-node-hfs, svg[data-active="unix"] #mte-i-node-unix, svg[data-active="cocoa"] #mte-i-node-cocoa, svg[data-active="ghost"] #mte-i-node-ghost { opacity: 1; }
+    svg:has(#mte-i-node-chrome:hover) #mte-i-detail-chrome,
+    svg:not(:has(.node:hover)):has(#mte-i-node-chrome:focus) #mte-i-detail-chrome,
+    svg[data-active="chrome"] #mte-i-detail-chrome,
+    svg:has(#mte-i-node-hfs:hover) #mte-i-detail-hfs,
+    svg:not(:has(.node:hover)):has(#mte-i-node-hfs:focus) #mte-i-detail-hfs,
+    svg[data-active="hfs"] #mte-i-detail-hfs,
+    svg:has(#mte-i-node-unix:hover) #mte-i-detail-unix,
+    svg:not(:has(.node:hover)):has(#mte-i-node-unix:focus) #mte-i-detail-unix,
+    svg[data-active="unix"] #mte-i-detail-unix,
+    svg:has(#mte-i-node-cocoa:hover) #mte-i-detail-cocoa,
+    svg:not(:has(.node:hover)):has(#mte-i-node-cocoa:focus) #mte-i-detail-cocoa,
+    svg[data-active="cocoa"] #mte-i-detail-cocoa,
+    svg:has(#mte-i-node-ghost:hover) #mte-i-detail-ghost,
+    svg:not(:has(.node:hover)):has(#mte-i-node-ghost:focus) #mte-i-detail-ghost,
+    svg[data-active="ghost"] #mte-i-detail-ghost { opacity: 1; }
+    #mte-i-idle { transition: opacity 160ms ease; }
+    svg:has(.node:hover) #mte-i-idle, svg:has(.node:focus) #mte-i-idle, svg[data-active] #mte-i-idle { opacity: 0; }
+    
+  ]]></style>
+  <rect class="bg" width="720" height="594" rx="8"/>
+  <text class="title" x="40" y="42">A timestamp is a distance from an origin <tspan class="sub" dx="8">four epochs · one instant · to scale</tspan></text>
+  <line class="now" x1="659.2" y1="80" x2="659.2" y2="312"/>
+  <text class="nowl mono" x="659.2" y="74" text-anchor="end">2026-07-31 12:30:11 UTC</text>
+  <line class="guide" x1="57.9" y1="120" x2="57.9" y2="312"/>
+  <g id="mte-i-node-chrome" class="node" tabindex="0" aria-label="Chromium/WebKit time, since 1601-01-01" aria-describedby="mte-i-detail-chrome">
+    <rect class="hit" x="56" y="86" width="603.2" height="36"/>
+    <rect class="bar hl" x="57.9" y="106.5" width="600.7" height="14" rx="2"/>
+    <text class="lab" x="653.2" y="101" text-anchor="end">Chromium/WebKit <tspan class="mono">13429974611000000</tspan> µs</text>
+  </g>
+  <line class="guide" x1="486.3" y1="160" x2="486.3" y2="312"/>
+  <g id="mte-i-node-hfs" class="node" tabindex="0" aria-label="HFS+ time, since 1904-01-01" aria-describedby="mte-i-detail-hfs">
+    <rect class="hit" x="56" y="126" width="603.2" height="36"/>
+    <rect class="bar hl" x="486.3" y="146.5" width="172.3" height="14" rx="2"/>
+    <text class="lab" x="653.2" y="141" text-anchor="end">HFS+ <tspan class="mono">3868345811</tspan> s</text>
+  </g>
+  <line class="guide" x1="579.7" y1="200" x2="579.7" y2="312"/>
+  <g id="mte-i-node-unix" class="node" tabindex="0" aria-label="Unix time, since 1970-01-01" aria-describedby="mte-i-detail-unix">
+    <rect class="hit" x="56" y="166" width="603.2" height="36"/>
+    <rect class="bar-a hl" x="579.7" y="186.5" width="79.0" height="14" rx="2"/>
+    <text class="lab-a" x="653.2" y="181" text-anchor="end">Unix <tspan class="mono">1785501011</tspan> s</text>
+  </g>
+  <line class="guide" x1="623.5" y1="240" x2="623.5" y2="312"/>
+  <g id="mte-i-node-cocoa" class="node" tabindex="0" aria-label="Cocoa time, since 2001-01-01" aria-describedby="mte-i-detail-cocoa">
+    <rect class="hit" x="56" y="206" width="603.2" height="36"/>
+    <rect class="bar-a hl" x="623.5" y="226.5" width="35.2" height="14" rx="2"/>
+    <text class="lab-a" x="653.2" y="221" text-anchor="end">Cocoa <tspan class="mono">807193811</tspan> s</text>
+  </g>
+  <g id="mte-i-node-ghost" class="node" tabindex="0" aria-label="the wrong-epoch trap, 807193811 from 1970" aria-describedby="mte-i-detail-ghost">
+    <rect class="hit" x="56" y="246" width="603.2" height="36"/>
+    <rect class="ghost hl" x="579.7" y="266.5" width="35.2" height="14" rx="2"/>
+    <text class="gl" x="611.3" y="261" text-anchor="end">Cocoa <tspan class="mono">807193811</tspan> read from 1970 → 1995-07-31</text>
+  </g>
+  <line class="axis" x1="56" y1="312" x2="664" y2="312"/>
+  <line class="tick" x1="56.0" y1="312" x2="56.0" y2="316"/>
+  <line class="tick" x1="197.4" y1="312" x2="197.4" y2="316"/>
+  <line class="tick" x1="338.8" y1="312" x2="338.8" y2="316"/>
+  <line class="tick" x1="480.2" y1="312" x2="480.2" y2="316"/>
+  <line class="tick" x1="621.6" y1="312" x2="621.6" y2="316"/>
+  <line class="tick" x1="57.4" y1="312" x2="57.4" y2="320"/>
+  <text class="yr mono" x="57.414" y="333" text-anchor="start">1601</text>
+  <line class="tick" x1="485.8" y1="312" x2="485.8" y2="320"/>
+  <text class="yr mono" x="485.842" y="333" text-anchor="middle">1904</text>
+  <line class="tick" x1="579.2" y1="312" x2="579.2" y2="320"/>
+  <text class="yr mono" x="576.163" y="333" text-anchor="end">1970</text>
+  <line class="tick" x1="623.0" y1="312" x2="623.0" y2="320"/>
+  <text class="yr mono" x="625.995" y="333" text-anchor="start">2001</text>
+  <text class="read" x="40" y="370"><tspan class="read-a">Every number above is the same moment. </tspan>Record which origin an artifact counts from</text>
+  <text class="read" x="40" y="390">before its number; the wrong origin converts cleanly to a wrong date.</text>
+  <text id="mte-i-idle" class="idle" x="360" y="503" text-anchor="middle">Hover a bar, or Tab to it, to see where that number comes from.</text>
+  <g id="mte-i-cards">
+    <g id="mte-i-detail-chrome" class="detail-card">
+      <rect class="card" x="40.5" y="424.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M349 425.5 L358 415.5 L367 425.5 Z"/>
+      <path class="card" d="M349 424.5 L358 415.5 L367 424.5" fill="none"/>
+      <text class="c-t" x="62" y="456">Chromium/WebKit time</text>
+      <text class="c-m mono" x="658" y="456" text-anchor="end">since 1601-01-01</text>
+      <line class="rule-l" x1="62" y1="472.5" x2="658" y2="472.5"/>
+      <text class="k" x="62" y="500">stores</text>
+      <text class="v mono" x="190" y="500">13429974611000000 µs</text>
+      <text class="g" x="390" y="500">for this one instant</text>
+      <text class="k" x="62" y="525">to Unix</text>
+      <text class="v mono" x="190" y="525">÷ 10⁶ − 11644473600</text>
+      <text class="g" x="390" y="525">the date -u -r arithmetic</text>
+      <text class="k" x="62" y="550">found in</text>
+      <text class="v mono" x="190" y="550">Chromium History, some app databases</text>
+      <text class="g" x="390" y="550">on a Mac under investigation</text>
+    </g>
+    <g id="mte-i-detail-hfs" class="detail-card">
+      <rect class="card" x="40.5" y="424.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M564 425.5 L573 415.5 L582 425.5 Z"/>
+      <path class="card" d="M564 424.5 L573 415.5 L582 424.5" fill="none"/>
+      <text class="c-t" x="62" y="456">HFS+ time</text>
+      <text class="c-m mono" x="658" y="456" text-anchor="end">since 1904-01-01</text>
+      <line class="rule-l" x1="62" y1="472.5" x2="658" y2="472.5"/>
+      <text class="k" x="62" y="500">stores</text>
+      <text class="v mono" x="190" y="500">3868345811 s</text>
+      <text class="g" x="390" y="500">for this one instant</text>
+      <text class="k" x="62" y="525">to Unix</text>
+      <text class="v mono" x="190" y="525">− 2082844800</text>
+      <text class="g" x="390" y="525">the date -u -r arithmetic</text>
+      <text class="k" x="62" y="550">found in</text>
+      <text class="v mono" x="190" y="550">legacy HFS+ catalog dates</text>
+      <text class="g" x="390" y="550">on a Mac under investigation</text>
+    </g>
+    <g id="mte-i-detail-unix" class="detail-card">
+      <rect class="card" x="40.5" y="424.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M610 425.5 L619 415.5 L628 425.5 Z"/>
+      <path class="card" d="M610 424.5 L619 415.5 L628 424.5" fill="none"/>
+      <text class="c-t" x="62" y="456">Unix time</text>
+      <text class="c-m mono" x="658" y="456" text-anchor="end">since 1970-01-01</text>
+      <line class="rule-l" x1="62" y1="472.5" x2="658" y2="472.5"/>
+      <text class="k" x="62" y="500">stores</text>
+      <text class="v mono" x="190" y="500">1785501011 s</text>
+      <text class="g-hl" x="390" y="500">for this one instant</text>
+      <text class="k" x="62" y="525">to Unix</text>
+      <text class="v mono" x="190" y="525">as is</text>
+      <text class="g" x="390" y="525">the date -u -r arithmetic</text>
+      <text class="k" x="62" y="550">found in</text>
+      <text class="v mono" x="190" y="550">TCC.db, quarantine xattr, most logs</text>
+      <text class="g" x="390" y="550">on a Mac under investigation</text>
+    </g>
+    <g id="mte-i-detail-cocoa" class="detail-card">
+      <rect class="card" x="40.5" y="424.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M632 425.5 L641 415.5 L650 425.5 Z"/>
+      <path class="card" d="M632 424.5 L641 415.5 L650 424.5" fill="none"/>
+      <text class="c-t" x="62" y="456">Cocoa time</text>
+      <text class="c-m mono" x="658" y="456" text-anchor="end">since 2001-01-01</text>
+      <line class="rule-l" x1="62" y1="472.5" x2="658" y2="472.5"/>
+      <text class="k" x="62" y="500">stores</text>
+      <text class="v mono" x="190" y="500">807193811 s</text>
+      <text class="g-hl" x="390" y="500">for this one instant</text>
+      <text class="k" x="62" y="525">to Unix</text>
+      <text class="v mono" x="190" y="525">+ 978307200</text>
+      <text class="g" x="390" y="525">the date -u -r arithmetic</text>
+      <text class="k" x="62" y="550">found in</text>
+      <text class="v mono" x="190" y="550">QuarantineEventsV2, KnowledgeC, plists</text>
+      <text class="g" x="390" y="550">on a Mac under investigation</text>
+    </g>
+    <g id="mte-i-detail-ghost" class="detail-card">
+      <rect class="card" x="40.5" y="424.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M588 425.5 L597 415.5 L606 425.5 Z"/>
+      <path class="card" d="M588 424.5 L597 415.5 L606 424.5" fill="none"/>
+      <text class="c-t" x="62" y="456">the wrong-epoch trap</text>
+      <text class="c-m mono" x="658" y="456" text-anchor="end">807193811 from 1970</text>
+      <line class="rule-l" x1="62" y1="472.5" x2="658" y2="472.5"/>
+      <text class="k" x="62" y="500">lands on</text>
+      <text class="v mono" x="190" y="500">1995-07-31 12:30:11</text>
+      <text class="g-hl" x="390" y="500">a real, plausible date</text>
+      <text class="k" x="62" y="525">error</text>
+      <text class="v mono" x="190" y="525">978307200 s</text>
+      <text class="g-hl" x="390" y="525">exactly 31 years early</text>
+      <text class="k" x="62" y="550">guard</text>
+      <text class="v mono" x="190" y="550">record the origin</text>
+      <text class="g" x="390" y="550">with every extracted value</text>
+    </g>
+  </g>
+</svg>

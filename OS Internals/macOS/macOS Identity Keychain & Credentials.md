@@ -71,13 +71,14 @@ Expected output:
 ```text
 analyst
 uid=501(analyst) gid=20(staff) groups=20(staff),12(everyone),80(admin),701(com.apple.sharepoint.group.1)
+staff everyone admin com.apple.sharepoint.group.1
 UniqueID: 501
 PrimaryGroupID: 20
 NFSHomeDirectory: /Users/analyst
 UserShell: /bin/zsh
 ```
 
-UID membership and administrator-group membership are different from an active root process. `sudo` evaluates policy, credentials, timestamp state, and command rules. Authorization Services can present an authentication dialog for a named right without granting a general root shell.
+Administrator-group membership — `80(admin)` above — is not the same as an active root process. `sudo` evaluates policy, credentials, timestamp state, and command rules. Authorization Services can present an authentication dialog for a named right without granting a general root shell.
 
 > [!tip] The analogy, and where it breaks
 > A safe whose contents each carry a note saying which staff members may open them, kept inside a building that separately controls who may approach the safe. The analogy breaks because the safe's own key can be derived from a login password, so a change in how the user authenticates can silently change what the safe will release.

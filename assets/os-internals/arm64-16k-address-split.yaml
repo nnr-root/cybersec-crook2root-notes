@@ -1,0 +1,51 @@
+# Sidecar for assets/os-internals/arm64-16k-address-split.svg
+# Schema: docs/templates/Crook2Root Style Bible.md → "Asset sidecars"
+# Written by arm64-16k-address-split.py: edit the generator, not this file.
+
+slug: arm64-16k-address-split
+title: "How the page size splits a virtual address: four 9-bit levels at 4 KiB, three 11-bit levels at 16 KiB"
+tier: 2
+kind: diagram
+treatment: static (note) + interactive (website)
+archetype: A
+status: draft
+created: 2026-09-28
+author: Claude (Crook2Root design system)
+files:
+  - path: assets/os-internals/arm64-16k-address-split.svg
+    variant: static
+    viewbox: 0 0 720 378
+  - path: assets/os-internals/arm64-16k-address-split.interactive.svg
+    variant: interactive
+    viewbox: 0 0 720 556
+  - path: assets/os-internals/arm64-16k-address-split.py
+    variant: source
+
+style:
+  tokens: docs/templates/c2r-tokens.css
+  shared: docs/scripts/c2rkit.py
+  territory_default: foundations
+  accent_only: true
+  glow: false
+  narrow_variant: "not needed: drawn at 720 px, the note column"
+  emphasis: the page offset widening from 12 to 14 bits and the walk shrinking from four levels to three
+  resting_frame: both 48-bit splits with every field labelled (static asset)
+
+used_in:
+  - note: OS Internals/macOS/macOS Darwin and XNU Kernel.md
+
+accessibility:
+  static:
+    title_id: pgs-s-title
+    desc_id: pgs-s-desc
+  interactive:
+    title_id: pgs-i-title
+    desc_id: pgs-i-desc
+    fields: "every index and offset field of both splits, keyboard focusable"
+
+facts:
+  source: "the note's vm_stat page size and page counts"
+  model: offset = log2(page); entries per table = page / 8; levels added until the width is covered
+  verified: "The generator derives both splits from the page size, asserts 12 + 4 × 9 = 48 and 14 + 3 × 11 = 47 with bit 47 left as a one-bit level 0, and checks the note's vm_stat conversion of 18,421 pages to 288 MiB (72 MiB if misread)."
+
+regenerate: "python3 assets/os-internals/arm64-16k-address-split.py && python3 docs/scripts/svg-lint.py assets/os-internals/arm64-16k-address-split.svg assets/os-internals/arm64-16k-address-split.interactive.svg"

@@ -10,6 +10,7 @@ tags:
 Domain:
   - "[[macOS]]"
 Color: "#FFA500"
+visual-verified: 2026-09-28
 verified: 2026-09-05
 ---
 
@@ -56,15 +57,15 @@ flowchart TB
     HYP --> PRES["Hash, preserve, document provenance"]
 ```
 
-Time normalization is foundational. Record UTC and local time, timezone, uptime, sleep/wake evidence, and clock synchronization. APFS metadata may carry high-resolution timestamps; databases may use Unix, Cocoa, WebKit, or custom epochs; Unified Logging queries display according to command options. Never merge timestamps before documenting conversion.
+Time normalization is foundational. Record UTC and local time, timezone, uptime, sleep/wake evidence, and clock synchronization. APFS metadata may carry high-resolution timestamps; databases may use Unix, Cocoa, Chromium/WebKit, HFS+, or custom epochs; Unified Logging queries display according to command options. Never merge timestamps before documenting conversion.
 
 ```bash
 date -u '+%Y-%m-%dT%H:%M:%SZ'
 date '+%Y-%m-%dT%H:%M:%S%z %Z'
-systemsetup -gettimezone 2>/dev/null
+sudo systemsetup -gettimezone
 uptime
 pmset -g log | tail -20
-systemsetup -getusingnetworktime 2>/dev/null
+sudo systemsetup -getusingnetworktime
 ```
 
 Expected context:
@@ -76,6 +77,27 @@ Time Zone: Europe/Istanbul
 15:30  up 4 days,  3:21, 2 users, load averages: 2.01 1.88 1.74
 Network Time: On
 ```
+
+The same instant reaches an investigator as different numbers, because each artifact counts from its own epoch. Here is the collection time above, 2026-07-31T12:30:11Z, as four forms macOS evidence uses, each converted back:
+
+```bash
+date -u -r 1785501011                                      # Unix seconds: TCC.db, quarantine xattr
+date -u -r $((807193811 + 978307200))                      # Cocoa seconds since 2001: QuarantineEventsV2, KnowledgeC
+date -u -r $((3868345811 - 2082844800))                    # seconds since 1904: legacy HFS+ catalog dates
+date -u -r $((13429974611000000 / 1000000 - 11644473600))  # microseconds since 1601: Chromium History
+```
+
+```text
+Fri Jul 31 12:30:11 UTC 2026
+Fri Jul 31 12:30:11 UTC 2026
+Fri Jul 31 12:30:11 UTC 2026
+Fri Jul 31 12:30:11 UTC 2026
+```
+
+Four numbers, one moment. The dangerous mistake is not an error but a clean conversion in the wrong epoch: read as Unix seconds, the Cocoa value 807193811 becomes 1995-07-31 12:30:11 — a plausible date exactly 31 years early, and nothing about it looks wrong.
+
+![[macos-time-epochs.svg|A time axis from 1601 to 2026 drawn to scale, with the four epochs macOS evidence counts from marked on it: 1601-01-01 for Chromium and WebKit microseconds, 1904-01-01 for HFS+, 1970-01-01 for Unix, and 2001-01-01 for Cocoa. Each epoch has a bar running to the same instant, 2026-07-31 12:30:11 UTC, labelled with the number that artifact stores for it: 13429974611000000 microseconds, 3868345811 seconds, 1785501011 seconds and 807193811 seconds. The bars' different lengths are the numbers' different sizes; they all end at the same moment.]]
+*A timestamp is a distance from an origin. Record the origin before the number, or the number means nothing.*
 
 > [!tip] The analogy, and where it breaks
 > Reconstructing an event from several partial records — the door log, the CCTV, and a delivery manifest — none of which alone tells the story. The analogy breaks because some of these records are privacy-protected by the system itself, so an investigator may need explicit authorisation to read evidence that exists on a machine they already control.
@@ -202,8 +224,10 @@ OpenBSM audit records can provide selected security-relevant events where audit 
 
 ```bash
 sudo praudit -l /var/audit/current 2>/dev/null | sed -n '1,40p'
-sudo audit -s 2>/dev/null
+sudo grep -E '^(flags|naflags|expire-after)' /etc/security/audit_control
 ```
+
+Apple deprecated OpenBSM in macOS 11 in favour of Endpoint Security, so the audit trail on a current Mac holds only what its `audit_control` classes still capture; record that configuration with the trail rather than assuming a default.
 
 Endpoint Security products may record process execution, fork, exit, file operations, authentication, mount, and other events with code identity. Product retention, muting, cache policy, sensor health, and clock alignment must be documented. Absence of an EDR event can mean no activity, no subscribed event, muted path/process, dropped telemetry, expired retention, or unhealthy sensor.
 
