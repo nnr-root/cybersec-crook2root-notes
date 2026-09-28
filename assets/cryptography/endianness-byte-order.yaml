@@ -1,0 +1,51 @@
+# Sidecar for assets/cryptography/endianness-byte-order.svg
+# Schema: docs/templates/Crook2Root Style Bible.md → "Asset sidecars"
+# Written by endianness-byte-order.py: edit the generator, not this file.
+
+slug: endianness-byte-order
+title: "0x41424344 in memory: big-endian 41 42 43 44, little-endian 44 43 42 41"
+tier: 2
+kind: diagram
+treatment: static (note) + interactive (website)
+archetype: A
+status: draft
+created: 2026-09-28
+author: Claude (Crook2Root design system)
+files:
+  - path: assets/cryptography/endianness-byte-order.svg
+    variant: static
+    viewbox: 0 0 720 444
+  - path: assets/cryptography/endianness-byte-order.interactive.svg
+    variant: interactive
+    viewbox: 0 0 720 622
+  - path: assets/cryptography/endianness-byte-order.py
+    variant: source
+
+style:
+  tokens: docs/templates/c2r-tokens.css
+  shared: docs/scripts/c2rkit.py
+  territory_default: foundations
+  accent_only: true
+  glow: false
+  narrow_variant: "not needed: drawn at 720 px, the note column"
+  emphasis: the crossing wires into the little-endian row and its DCBA text column
+  resting_frame: "the value, both memory layouts and the address example (static asset)"
+
+used_in:
+  - note: "Cryptography/Encoding & Obfuscation/Hexadecimal and Binary.md"
+
+accessibility:
+  static:
+    title_id: ebo-s-title
+    desc_id: ebo-s-desc
+  interactive:
+    title_id: ebo-i-title
+    desc_id: ebo-i-desc
+    fields: "the value, both byte orders and the address example, keyboard focusable"
+
+facts:
+  source: "the note's struct.pack session and the deliberate break's address example"
+  model: big-endian stores the most significant byte first; little-endian the least
+  verified: "The generator packs 0x41424344 both ways and asserts the note's BE/LE output, that the little-endian bytes read DCBA, and that 0x08048ab0 packs to b0 8a 04 08."
+
+regenerate: "python3 assets/cryptography/endianness-byte-order.py && python3 docs/scripts/svg-lint.py assets/cryptography/endianness-byte-order.svg assets/cryptography/endianness-byte-order.interactive.svg"

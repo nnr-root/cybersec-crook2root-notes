@@ -1,0 +1,264 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 554" width="720" height="554"
+     role="img" aria-labelledby="xsi-s-title xsi-s-desc" data-c2r-asset="xor-self-inverse">
+  <title id="xsi-s-title">XOR is its own inverse: SECRET ⊕ 0x2a = 796f69786f7e, and ⊕ 0x2a again gives SECRET</title>
+  <desc id="xsi-s-desc">The word SECRET encrypted and decrypted with the single key byte 0x2a. Top, a table of five rows: the plaintext bytes 53 45 43 52 45 54; the key byte 2a under every one; the ciphertext 79 6f 69 78 6f 7e; the key byte again; and the plaintext SECRET recovered. Below, the first column at bit level: S is 01010011; XOR 00101010 gives 01111001, the byte 0x79; XOR 00101010 again gives 01010011, S. The three one-bits of the key mark exactly the positions that flip, and the same three flip back — flipping a bit twice leaves it unchanged, which is why one operation and one key both encrypt and decrypt.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .cell    { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .cell-c  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; stroke: var(--c2r-accent, #E8B04C); stroke-width: 1; }
+    .col     { fill: none; stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.5; stroke-dasharray: 4 3; }
+    .bit     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .bit-k   { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.2; stroke: var(--c2r-accent, #E8B04C); stroke-width: 1; }
+    .band    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.1; stroke: var(--c2r-accent, #E8B04C); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hit     { fill: transparent; }
+    .rl      { fill: var(--c2r-text-soft, #C9CED6); font-size: 12px; font-weight: 600; }
+    .rq      { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .hx      { fill: var(--c2r-text, #E6E8EE); font-size: 13.5px; }
+    .hx-c    { fill: var(--c2r-accent, #E8B04C); font-size: 13.5px; font-weight: 600; }
+    .as      { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .b1      { fill: var(--c2r-text, #E6E8EE); font-size: 13px; }
+    .b0      { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; }
+    .bk      { fill: var(--c2r-accent, #E8B04C); font-size: 13px; font-weight: 600; }
+    .zt      { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 600; }
+    .read    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .read-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+  ]]></style>
+  <rect class="bg" width="720" height="554" rx="8"/>
+  <text class="title" x="40" y="42">The same key, twice, is no key at all <tspan class="sub" dx="8">single-byte XOR · key 0x2a</tspan></text>
+  <rect class="col" x="146.5" y="89.5" width="78" height="174" rx="5"/>
+  <g id="xsi-s-f-p">
+    <rect class="hit" x="40" y="92" width="590" height="34"/>
+  <text class="rl" x="40" y="113">plaintext</text>
+    <rect class="cell" x="150.5" y="96.5" width="70" height="26" rx="3"/>
+    <text class="hx mono" x="172" y="114" text-anchor="middle">53</text>
+    <text class="as mono" x="200" y="114" text-anchor="middle">S</text>
+    <rect class="cell" x="230.5" y="96.5" width="70" height="26" rx="3"/>
+    <text class="hx mono" x="252" y="114" text-anchor="middle">45</text>
+    <text class="as mono" x="280" y="114" text-anchor="middle">E</text>
+    <rect class="cell" x="310.5" y="96.5" width="70" height="26" rx="3"/>
+    <text class="hx mono" x="332" y="114" text-anchor="middle">43</text>
+    <text class="as mono" x="360" y="114" text-anchor="middle">C</text>
+    <rect class="cell" x="390.5" y="96.5" width="70" height="26" rx="3"/>
+    <text class="hx mono" x="412" y="114" text-anchor="middle">52</text>
+    <text class="as mono" x="440" y="114" text-anchor="middle">R</text>
+    <rect class="cell" x="470.5" y="96.5" width="70" height="26" rx="3"/>
+    <text class="hx mono" x="492" y="114" text-anchor="middle">45</text>
+    <text class="as mono" x="520" y="114" text-anchor="middle">E</text>
+    <rect class="cell" x="550.5" y="96.5" width="70" height="26" rx="3"/>
+    <text class="hx mono" x="572" y="114" text-anchor="middle">54</text>
+    <text class="as mono" x="600" y="114" text-anchor="middle">T</text>
+  </g>
+  <g id="xsi-s-f-k1">
+    <rect class="hit" x="40" y="126" width="590" height="34"/>
+  <text class="rl" x="40" y="147">⊕ key</text>
+    <rect class="cell" x="150.5" y="130.5" width="70" height="26" rx="3"/>
+    <text class="hx mono" x="172" y="148" text-anchor="middle">2a</text>
+    <rect class="cell" x="230.5" y="130.5" width="70" height="26" rx="3"/>
+    <text class="hx mono" x="252" y="148" text-anchor="middle">2a</text>
+    <rect class="cell" x="310.5" y="130.5" width="70" height="26" rx="3"/>
+    <text class="hx mono" x="332" y="148" text-anchor="middle">2a</text>
+    <rect class="cell" x="390.5" y="130.5" width="70" height="26" rx="3"/>
+    <text class="hx mono" x="412" y="148" text-anchor="middle">2a</text>
+    <rect class="cell" x="470.5" y="130.5" width="70" height="26" rx="3"/>
+    <text class="hx mono" x="492" y="148" text-anchor="middle">2a</text>
+    <rect class="cell" x="550.5" y="130.5" width="70" height="26" rx="3"/>
+    <text class="hx mono" x="572" y="148" text-anchor="middle">2a</text>
+  </g>
+  <g id="xsi-s-f-c">
+    <rect class="hit" x="40" y="160" width="590" height="34"/>
+  <text class="rl" x="40" y="181">= ciphertext</text>
+    <rect class="cell-c" x="150.5" y="164.5" width="70" height="26" rx="3"/>
+    <text class="hx-c mono" x="172" y="182" text-anchor="middle">79</text>
+    <text class="as mono" x="200" y="182" text-anchor="middle">y</text>
+    <rect class="cell-c" x="230.5" y="164.5" width="70" height="26" rx="3"/>
+    <text class="hx-c mono" x="252" y="182" text-anchor="middle">6f</text>
+    <text class="as mono" x="280" y="182" text-anchor="middle">o</text>
+    <rect class="cell-c" x="310.5" y="164.5" width="70" height="26" rx="3"/>
+    <text class="hx-c mono" x="332" y="182" text-anchor="middle">69</text>
+    <text class="as mono" x="360" y="182" text-anchor="middle">i</text>
+    <rect class="cell-c" x="390.5" y="164.5" width="70" height="26" rx="3"/>
+    <text class="hx-c mono" x="412" y="182" text-anchor="middle">78</text>
+    <text class="as mono" x="440" y="182" text-anchor="middle">x</text>
+    <rect class="cell-c" x="470.5" y="164.5" width="70" height="26" rx="3"/>
+    <text class="hx-c mono" x="492" y="182" text-anchor="middle">6f</text>
+    <text class="as mono" x="520" y="182" text-anchor="middle">o</text>
+    <rect class="cell-c" x="550.5" y="164.5" width="70" height="26" rx="3"/>
+    <text class="hx-c mono" x="572" y="182" text-anchor="middle">7e</text>
+    <text class="as mono" x="600" y="182" text-anchor="middle">~</text>
+  </g>
+  <g id="xsi-s-f-k2">
+    <rect class="hit" x="40" y="194" width="590" height="34"/>
+  <text class="rl" x="40" y="215">⊕ key</text>
+    <rect class="cell" x="150.5" y="198.5" width="70" height="26" rx="3"/>
+    <text class="hx mono" x="172" y="216" text-anchor="middle">2a</text>
+    <rect class="cell" x="230.5" y="198.5" width="70" height="26" rx="3"/>
+    <text class="hx mono" x="252" y="216" text-anchor="middle">2a</text>
+    <rect class="cell" x="310.5" y="198.5" width="70" height="26" rx="3"/>
+    <text class="hx mono" x="332" y="216" text-anchor="middle">2a</text>
+    <rect class="cell" x="390.5" y="198.5" width="70" height="26" rx="3"/>
+    <text class="hx mono" x="412" y="216" text-anchor="middle">2a</text>
+    <rect class="cell" x="470.5" y="198.5" width="70" height="26" rx="3"/>
+    <text class="hx mono" x="492" y="216" text-anchor="middle">2a</text>
+    <rect class="cell" x="550.5" y="198.5" width="70" height="26" rx="3"/>
+    <text class="hx mono" x="572" y="216" text-anchor="middle">2a</text>
+  </g>
+  <g id="xsi-s-f-back">
+    <rect class="hit" x="40" y="228" width="590" height="34"/>
+  <text class="rl" x="40" y="249">= plaintext</text>
+    <rect class="cell" x="150.5" y="232.5" width="70" height="26" rx="3"/>
+    <text class="hx mono" x="172" y="250" text-anchor="middle">53</text>
+    <text class="as mono" x="200" y="250" text-anchor="middle">S</text>
+    <rect class="cell" x="230.5" y="232.5" width="70" height="26" rx="3"/>
+    <text class="hx mono" x="252" y="250" text-anchor="middle">45</text>
+    <text class="as mono" x="280" y="250" text-anchor="middle">E</text>
+    <rect class="cell" x="310.5" y="232.5" width="70" height="26" rx="3"/>
+    <text class="hx mono" x="332" y="250" text-anchor="middle">43</text>
+    <text class="as mono" x="360" y="250" text-anchor="middle">C</text>
+    <rect class="cell" x="390.5" y="232.5" width="70" height="26" rx="3"/>
+    <text class="hx mono" x="412" y="250" text-anchor="middle">52</text>
+    <text class="as mono" x="440" y="250" text-anchor="middle">R</text>
+    <rect class="cell" x="470.5" y="232.5" width="70" height="26" rx="3"/>
+    <text class="hx mono" x="492" y="250" text-anchor="middle">45</text>
+    <text class="as mono" x="520" y="250" text-anchor="middle">E</text>
+    <rect class="cell" x="550.5" y="232.5" width="70" height="26" rx="3"/>
+    <text class="hx mono" x="572" y="250" text-anchor="middle">54</text>
+    <text class="as mono" x="600" y="250" text-anchor="middle">T</text>
+  </g>
+  <text class="zt" x="40" y="304">the first column, bit by bit</text>
+  <rect class="band" x="211" y="322" width="28" height="152" rx="4"/>
+  <rect class="band" x="271" y="322" width="28" height="152" rx="4"/>
+  <rect class="band" x="331" y="322" width="28" height="152" rx="4"/>
+  <g id="xsi-s-z-p">
+  <text class="rl mono" x="40" y="341">S</text>
+    <rect class="bit" x="152.5" y="326.5" width="25" height="22" rx="2"/>
+    <text class="b0 mono" x="165.0" y="342" text-anchor="middle">0</text>
+    <rect class="bit" x="182.5" y="326.5" width="25" height="22" rx="2"/>
+    <text class="b1 mono" x="195.0" y="342" text-anchor="middle">1</text>
+    <rect class="bit" x="212.5" y="326.5" width="25" height="22" rx="2"/>
+    <text class="b0 mono" x="225.0" y="342" text-anchor="middle">0</text>
+    <rect class="bit" x="242.5" y="326.5" width="25" height="22" rx="2"/>
+    <text class="b1 mono" x="255.0" y="342" text-anchor="middle">1</text>
+    <rect class="bit" x="272.5" y="326.5" width="25" height="22" rx="2"/>
+    <text class="b0 mono" x="285.0" y="342" text-anchor="middle">0</text>
+    <rect class="bit" x="302.5" y="326.5" width="25" height="22" rx="2"/>
+    <text class="b0 mono" x="315.0" y="342" text-anchor="middle">0</text>
+    <rect class="bit" x="332.5" y="326.5" width="25" height="22" rx="2"/>
+    <text class="b1 mono" x="345.0" y="342" text-anchor="middle">1</text>
+    <rect class="bit" x="362.5" y="326.5" width="25" height="22" rx="2"/>
+    <text class="b1 mono" x="375.0" y="342" text-anchor="middle">1</text>
+  </g>
+  <g id="xsi-s-z-k1">
+  <text class="rl mono" x="40" y="371">⊕ 0x2a</text>
+    <rect class="bit" x="152.5" y="356.5" width="25" height="22" rx="2"/>
+    <text class="b0 mono" x="165.0" y="372" text-anchor="middle">0</text>
+    <rect class="bit" x="182.5" y="356.5" width="25" height="22" rx="2"/>
+    <text class="b0 mono" x="195.0" y="372" text-anchor="middle">0</text>
+    <rect class="bit-k" x="212.5" y="356.5" width="25" height="22" rx="2"/>
+    <text class="bk mono" x="225.0" y="372" text-anchor="middle">1</text>
+    <rect class="bit" x="242.5" y="356.5" width="25" height="22" rx="2"/>
+    <text class="b0 mono" x="255.0" y="372" text-anchor="middle">0</text>
+    <rect class="bit-k" x="272.5" y="356.5" width="25" height="22" rx="2"/>
+    <text class="bk mono" x="285.0" y="372" text-anchor="middle">1</text>
+    <rect class="bit" x="302.5" y="356.5" width="25" height="22" rx="2"/>
+    <text class="b0 mono" x="315.0" y="372" text-anchor="middle">0</text>
+    <rect class="bit-k" x="332.5" y="356.5" width="25" height="22" rx="2"/>
+    <text class="bk mono" x="345.0" y="372" text-anchor="middle">1</text>
+    <rect class="bit" x="362.5" y="356.5" width="25" height="22" rx="2"/>
+    <text class="b0 mono" x="375.0" y="372" text-anchor="middle">0</text>
+  </g>
+  <g id="xsi-s-z-c">
+  <text class="rl mono" x="40" y="401">= 0x79</text>
+    <rect class="bit" x="152.5" y="386.5" width="25" height="22" rx="2"/>
+    <text class="b0 mono" x="165.0" y="402" text-anchor="middle">0</text>
+    <rect class="bit" x="182.5" y="386.5" width="25" height="22" rx="2"/>
+    <text class="b1 mono" x="195.0" y="402" text-anchor="middle">1</text>
+    <rect class="bit" x="212.5" y="386.5" width="25" height="22" rx="2"/>
+    <text class="b1 mono" x="225.0" y="402" text-anchor="middle">1</text>
+    <rect class="bit" x="242.5" y="386.5" width="25" height="22" rx="2"/>
+    <text class="b1 mono" x="255.0" y="402" text-anchor="middle">1</text>
+    <rect class="bit" x="272.5" y="386.5" width="25" height="22" rx="2"/>
+    <text class="b1 mono" x="285.0" y="402" text-anchor="middle">1</text>
+    <rect class="bit" x="302.5" y="386.5" width="25" height="22" rx="2"/>
+    <text class="b0 mono" x="315.0" y="402" text-anchor="middle">0</text>
+    <rect class="bit" x="332.5" y="386.5" width="25" height="22" rx="2"/>
+    <text class="b0 mono" x="345.0" y="402" text-anchor="middle">0</text>
+    <rect class="bit" x="362.5" y="386.5" width="25" height="22" rx="2"/>
+    <text class="b1 mono" x="375.0" y="402" text-anchor="middle">1</text>
+  </g>
+  <g id="xsi-s-z-k2">
+  <text class="rl mono" x="40" y="431">⊕ 0x2a</text>
+    <rect class="bit" x="152.5" y="416.5" width="25" height="22" rx="2"/>
+    <text class="b0 mono" x="165.0" y="432" text-anchor="middle">0</text>
+    <rect class="bit" x="182.5" y="416.5" width="25" height="22" rx="2"/>
+    <text class="b0 mono" x="195.0" y="432" text-anchor="middle">0</text>
+    <rect class="bit-k" x="212.5" y="416.5" width="25" height="22" rx="2"/>
+    <text class="bk mono" x="225.0" y="432" text-anchor="middle">1</text>
+    <rect class="bit" x="242.5" y="416.5" width="25" height="22" rx="2"/>
+    <text class="b0 mono" x="255.0" y="432" text-anchor="middle">0</text>
+    <rect class="bit-k" x="272.5" y="416.5" width="25" height="22" rx="2"/>
+    <text class="bk mono" x="285.0" y="432" text-anchor="middle">1</text>
+    <rect class="bit" x="302.5" y="416.5" width="25" height="22" rx="2"/>
+    <text class="b0 mono" x="315.0" y="432" text-anchor="middle">0</text>
+    <rect class="bit-k" x="332.5" y="416.5" width="25" height="22" rx="2"/>
+    <text class="bk mono" x="345.0" y="432" text-anchor="middle">1</text>
+    <rect class="bit" x="362.5" y="416.5" width="25" height="22" rx="2"/>
+    <text class="b0 mono" x="375.0" y="432" text-anchor="middle">0</text>
+  </g>
+  <g id="xsi-s-z-back">
+  <text class="rl mono" x="40" y="461">= S</text>
+    <rect class="bit" x="152.5" y="446.5" width="25" height="22" rx="2"/>
+    <text class="b0 mono" x="165.0" y="462" text-anchor="middle">0</text>
+    <rect class="bit" x="182.5" y="446.5" width="25" height="22" rx="2"/>
+    <text class="b1 mono" x="195.0" y="462" text-anchor="middle">1</text>
+    <rect class="bit" x="212.5" y="446.5" width="25" height="22" rx="2"/>
+    <text class="b0 mono" x="225.0" y="462" text-anchor="middle">0</text>
+    <rect class="bit" x="242.5" y="446.5" width="25" height="22" rx="2"/>
+    <text class="b1 mono" x="255.0" y="462" text-anchor="middle">1</text>
+    <rect class="bit" x="272.5" y="446.5" width="25" height="22" rx="2"/>
+    <text class="b0 mono" x="285.0" y="462" text-anchor="middle">0</text>
+    <rect class="bit" x="302.5" y="446.5" width="25" height="22" rx="2"/>
+    <text class="b0 mono" x="315.0" y="462" text-anchor="middle">0</text>
+    <rect class="bit" x="332.5" y="446.5" width="25" height="22" rx="2"/>
+    <text class="b1 mono" x="345.0" y="462" text-anchor="middle">1</text>
+    <rect class="bit" x="362.5" y="446.5" width="25" height="22" rx="2"/>
+    <text class="b1 mono" x="375.0" y="462" text-anchor="middle">1</text>
+  </g>
+  <text class="rq" x="416" y="364">The key's 1-bits — positions</text>
+  <text class="rq" x="416" y="380">5, 3, 1 — flip on the way in</text>
+  <text class="rq" x="416" y="396">and flip back on the way out.</text>
+  <text class="rq" x="416" y="424">Every 0 in the key leaves its bit alone.</text>
+  <text class="read" x="40" y="508"><tspan class="read-a">XOR is neither strong nor weak; the key is everything. </tspan>One byte of key over a</text>
+  <text class="read" x="40" y="528">whole message is 256 guesses — the next section tries all of them.</text>
+</svg>

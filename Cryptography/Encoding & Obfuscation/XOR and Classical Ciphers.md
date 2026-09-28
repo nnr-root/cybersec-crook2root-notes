@@ -9,6 +9,7 @@ tags:
 Domain:
   - "[[Encoding & Obfuscation]]"
 Color: "#FFE119"
+visual-verified: 2026-09-28
 verified: 2026-09-05
 ---
 
@@ -45,6 +46,9 @@ print('back  :', bytes(x^k for x in c).decode())"
 cipher: 796f69786f7e
 back  : SECRET
 ```
+
+![[xor-self-inverse.svg|The word SECRET encrypted and decrypted with the single key byte 0x2a. Top, a table: the plaintext bytes 53 45 43 52 45 54, each XORed with 2a, give the ciphertext 79 6f 69 78 6f 7e; XORing the ciphertext with 2a again gives SECRET back. Below, the first column at bit level: S, 01010011, XOR 00101010 gives 01111001, the byte 0x79; XOR 00101010 again flips exactly the same three bits back, giving 01010011, S. The key's 1-bits mark the positions that flip, and flipping twice is no flip at all.]]
+*XOR with a key flips exactly the bits where the key is 1. Doing it twice flips them back, which is why one operation both encrypts and decrypts.*
 
 This reversibility is why XOR appears inside AES, inside stream ciphers, inside the one-time pad — and also inside every amateur "encryption" scheme. XOR itself is neither secure nor insecure; what matters entirely is the *key*: how long it is, whether it repeats, and whether it is ever reused. This note is about what happens when the key is weak, because that is what you will meet in CTFs, malware and audits.
 
@@ -114,9 +118,7 @@ XOR with a key that is **truly random, at least as long as the message, and neve
 
 ## The One Property That Would Make XOR Unbreakable
 
-XOR is not inherently weak. If the key is **truly random, at least as long as the message, and never reused**, XOR *is* the one-time pad — provably unbreakable, because every possible plaintext of that length is an equally valid decryption and the ciphertext gives no way to prefer one. Every attack in this note exploited a violation of that rule: a one-byte key (far shorter than the message), or a short key repeated (reused key positions).
-
-That is the bridge to real cryptography. The reason stream ciphers exist (the sibling **Stream Ciphers** note) is to generate a long, non-repeating, key-derived stream to XOR against the message — an attempt to approximate the one-time pad's "never reuse the keystream" property with a short key. And the reason "never reuse a nonce/keystream" is repeated so insistently in real systems is that key reuse is precisely the flaw this note breaks by hand: reuse turns an unbreakable operation into a scoring exercise.
+The three conditions from the deliberate break — a key that is **truly random, at least as long as the message, and never reused** — are the whole difference between the toys broken above and the one-time pad. That is the bridge to real cryptography. The reason stream ciphers exist (the sibling **Stream Ciphers** note) is to generate a long, non-repeating, key-derived stream to XOR against the message — an attempt to approximate the one-time pad's "never reuse the keystream" property with a short key. And the reason "never reuse a nonce/keystream" is repeated so insistently in real systems is that key reuse is precisely the flaw this note breaks by hand: reuse turns an unbreakable operation into a scoring exercise.
 
 > [!warning] Authorized use
 > The breaks here run against ciphertext you generate yourself. Recovering plaintext from other parties' data without authorization is unlawful regardless of how weak the cipher is.

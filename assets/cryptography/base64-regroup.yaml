@@ -1,0 +1,51 @@
+# Sidecar for assets/cryptography/base64-regroup.svg
+# Schema: docs/templates/Crook2Root Style Bible.md → "Asset sidecars"
+# Written by base64-regroup.py: edit the generator, not this file.
+
+slug: base64-regroup
+title: "Base64 at bit level: ABC becomes QUJD, and A becomes QQ== with two padding characters"
+tier: 2
+kind: diagram
+treatment: static (note) + interactive (website)
+archetype: A
+status: draft
+created: 2026-09-28
+author: Claude (Crook2Root design system)
+files:
+  - path: assets/cryptography/base64-regroup.svg
+    variant: static
+    viewbox: 0 0 720 510
+  - path: assets/cryptography/base64-regroup.interactive.svg
+    variant: interactive
+    viewbox: 0 0 720 688
+  - path: assets/cryptography/base64-regroup.py
+    variant: source
+
+style:
+  tokens: docs/templates/c2r-tokens.css
+  shared: docs/scripts/c2rkit.py
+  territory_default: foundations
+  accent_only: true
+  glow: false
+  narrow_variant: "not needed: drawn at 720 px, the note column"
+  emphasis: "the six-bit cuts crossing byte boundaries, and the padding for the missing groups"
+  resting_frame: "both worked blocks, bits to characters (static asset)"
+
+used_in:
+  - note: "Cryptography/Encoding & Obfuscation/Base64 and the Base Family.md"
+
+accessibility:
+  static:
+    title_id: brg-s-title
+    desc_id: brg-s-desc
+  interactive:
+    title_id: brg-i-title
+    desc_id: brg-i-desc
+    fields: "the bytes, six-bit groups and padding of both blocks, keyboard focusable"
+
+facts:
+  source: "the note's padding table (A, AB, ABC)"
+  model: "RFC 4648 Base64: 24-bit blocks cut into 6-bit alphabet indexes; '=' per missing group"
+  verified: "The generator implements the regrouping and asserts it matches the note's table and Python's base64 module for A, AB and ABC, with ABC → 16, 20, 9, 3 → QUJD and A → 16, 16 → QQ==."
+
+regenerate: "python3 assets/cryptography/base64-regroup.py && python3 docs/scripts/svg-lint.py assets/cryptography/base64-regroup.svg assets/cryptography/base64-regroup.interactive.svg"

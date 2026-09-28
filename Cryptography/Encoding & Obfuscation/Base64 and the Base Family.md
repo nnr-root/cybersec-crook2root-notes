@@ -9,6 +9,7 @@ tags:
 Domain:
   - "[[Encoding & Obfuscation]]"
 Color: "#FFE119"
+visual-verified: 2026-09-28
 verified: 2026-09-05
 ---
 
@@ -42,7 +43,7 @@ flowchart LR
 
 **The deliberate break:** Base64 output *looks* like ciphertext — mixed case, digits, trailing `=` — so the reasonable assumption is that it hides something. It hides nothing. There is no key, no secret, and no decision: the same input always produces the same output, and anyone can reverse it without knowing anything you know.
 
-There is a second surprise in the other direction. An encoding sounds like it should compress, and this one *expands*: every 3 bytes become 4 characters, so a Base64 blob is always about **33% larger** than what it encodes. If you ever see Base64 described as saving space, that is the tell that whoever wrote it does not know what it does.
+There is a second surprise in the other direction. An encoding sounds like it should compress, and this one *expands*: every 3 bytes become 4 characters, so a Base64 blob is always about **33% larger** than what it encodes. If you ever see Base64 described as saving space, that is the tell that whoever wrote it does not know what it does. The cold open's 300 KB file (307,200 bytes) is 102,400 three-byte blocks, and each becomes four characters: exactly 400 KB of Base64. Most tools add a little more, because GNU `base64` wraps its output with a newline every 76 characters by default — about another 1.3%.
 
 ## The Encoding, Worked
 
@@ -70,12 +71,15 @@ ABC  -> QUJD
 
 One input byte leaves two `=`; two input bytes leave one `=`; three input bytes leave none. This is why trailing `=` characters are the single most recognisable sign of Base64 — and why their *absence* does not rule it out, since an input that is a multiple of three needs no padding. The `=` is not part of the data; it is bookkeeping the decoder uses to know how many real bytes the final block held.
 
+![[base64-regroup.svg|Two worked Base64 blocks at bit level. Top, ABC: the three bytes 0x41, 0x42 and 0x43 laid end to end as 24 bits, re-cut into four 6-bit groups with values 16, 20, 9 and 3, which index the alphabet as Q, U, J and D, giving QUJD. Bottom, the single byte A: its 8 bits plus four zero bits of fill make two 6-bit groups, 16 and 16, giving QQ, and the two groups that had no input become the padding characters, QQ==.]]
+*Base64 never looks at byte boundaries after the first step: it re-cuts the bit stream into sixes, and padding records how much of the last cut was real.*
+
 **How you'd spot it:** identify an encoding by its **alphabet and its length**, before trying to decode anything.
 
 - **Base64** — mixed case plus digits, `+` and `/`, length a multiple of 4, often ending `=` or `==`. Mixed case is the fastest discriminator.
 - **Base64url** — the same, but `-` and `_` replace `+` and `/`, and padding is frequently stripped. Seeing it means the blob travelled in a URL or a JWT.
 - **Hex** — only `0-9a-f`, always an even length, no case mixing. A string that is *all* lowercase hex is not Base64 no matter how random it looks.
-- **Base32** — uppercase `A-Z` and `2-7` only, padded to a multiple of 8. No lowercase, no `0`, `1` or `8`.
+- **Base32** — uppercase `A-Z` and `2-7` only, padded to a multiple of 8. No lowercase, and no `0`, `1`, `8` or `9`.
 
 Get in the habit of reading the character set first. It costs a second and it tells you which decode to reach for, which is the whole skill in the layered-blob problems this branch ends with.
 
@@ -92,7 +96,7 @@ analyst@lab:~$ echo -n "hello" | xxd -p
 68656c6c6f
 ```
 
-Same input, three encodings. **Base64** uses mixed case plus `+/` and usually ends in `=`. **Base32** uses only uppercase `A–Z` and `2–7` — no lowercase, no digits below 2 — which makes it look "shouty" and is used where case is unreliable (some DNS and TOTP contexts). **Hex** (base 16) uses only `0–9a–f`, so it is the most restricted alphabet and the longest output. **Base58**, common in cryptocurrency addresses, is Base64 with the visually ambiguous characters (`0`, `O`, `I`, `l`, `+`, `/`) removed so an address can be read aloud or copied by hand without error.
+Same input, three encodings. **Base64** uses mixed case plus `+/` and usually ends in `=`. **Base32** uses only uppercase `A–Z` and `2–7` — no lowercase, no digits outside 2–7 — which makes it look "shouty" and is used where case is unreliable (some DNS and TOTP contexts). **Hex** (base 16) uses only `0–9a–f`, so it is the most restricted alphabet and the longest output. **Base58**, common in cryptocurrency addresses, uses Base64's alphabet with the visually ambiguous characters (`0`, `O`, `I`, `l`) and the symbols `+` and `/` removed, so an address can be read aloud or copied by hand without error. Because 58 is not a power of two, it cannot regroup bits the way Base64 does; it converts the whole input as one large number by repeated division, which is why its output length does not follow Base64's neat three-in, four-out rule.
 
 The recognition heuristic: only `0-9a-f` is hex; uppercase-and-digits-2-7 is base32; mixed case with `+/=` is base64; mixed case without the ambiguous characters is base58.
 

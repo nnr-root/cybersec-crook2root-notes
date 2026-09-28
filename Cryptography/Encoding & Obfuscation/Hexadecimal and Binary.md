@@ -9,6 +9,7 @@ tags:
 Domain:
   - "[[Encoding & Obfuscation]]"
 Color: "#FFE119"
+visual-verified: 2026-09-28
 verified: 2026-09-05
 ---
 
@@ -99,7 +100,10 @@ BE 41424344
 LE 44434241
 ```
 
-**Big-endian** stores the most significant byte first — the order humans write numbers in — so `0x41424344` becomes `41 42 43 44`. **Little-endian**, which x86 and ARM use, stores the least significant byte first, so the same value becomes `44 43 42 41`, apparently backwards. A hash printed as `0x41424344` sitting in a little-endian memory dump appears as `44 43 42 41`, and reading it left to right without accounting for endianness gives the wrong value. Network protocols standardised on big-endian ("network byte order") precisely so machines of different conventions could agree on the wire.
+**Big-endian** stores the most significant byte first — the order humans write numbers in — so `0x41424344` becomes `41 42 43 44`. **Little-endian**, which x86 uses and ARM runs in on every mainstream operating system, stores the least significant byte first, so the same value becomes `44 43 42 41`, apparently backwards. An address or length of `0x41424344` in a little-endian memory dump therefore appears as `44 43 42 41` — and because those four bytes happen to be ASCII letters, the dump's text column even reads `DCBA`, which makes the reversal look like data rather than byte order. A hash digest is different: it is a string of bytes rather than one number, so it is never reordered and reads the same on every machine. Network protocols standardised on big-endian ("network byte order") precisely so machines of different conventions could agree on the wire.
+
+![[endianness-byte-order.svg|The 32-bit value 0x41424344 at the top, its four bytes ordered from most significant, 41, to least significant, 44. Lines carry each byte down into two four-byte memory layouts at offsets +0 to +3. Big-endian stores them in written order, 41 42 43 44, which xxd's text column shows as ABCD. Little-endian stores them reversed, 44 43 42 41, and the lines cross; the same text column now reads DCBA. Beneath, the address 0x08048ab0 from the note sits in a little-endian dump as b0 8a 04 08.]]
+*Byte order applies to numbers, not to byte strings: the integer's bytes reverse in memory, while a string, a magic number or a hash digest does not.*
 
 ## Where This Shows Up in Security
 

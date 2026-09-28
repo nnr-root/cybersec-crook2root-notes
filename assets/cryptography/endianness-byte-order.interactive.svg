@@ -1,0 +1,225 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 622" width="720" height="622"
+     role="group" aria-labelledby="ebo-i-title ebo-i-desc" data-c2r-asset="endianness-byte-order">
+  <title id="ebo-i-title">0x41424344 in memory: big-endian 41 42 43 44, little-endian 44 43 42 41</title>
+  <desc id="ebo-i-desc">The 32-bit value 0x41424344 at the top, its four bytes ordered from the most significant, 41, to the least significant, 44. Lines carry each byte down into two four-byte memory layouts at offsets +0 to +3. Big-endian stores them in written order, 41 42 43 44, and xxd's text column shows ABCD. Little-endian, used by x86 and by ARM as mainstream systems run it, stores them reversed, 44 43 42 41; the lines cross, and the same text column now reads DCBA — a reversal that looks like data. Beneath, the address 0x08048ab0 from the note sits in a little-endian dump as b0 8a 04 08.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .node        { cursor: pointer; outline: none; transition: opacity 160ms ease; }
+    .node .hl    { transition: stroke 160ms ease, fill-opacity 160ms ease; }
+    .detail-card { opacity: 0; pointer-events: none; transition: opacity 160ms ease; }
+    .card   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-accent, #E8B04C); stroke-opacity: 0.45; stroke-width: 1; }
+    .notch  { fill: var(--c2r-surface, #1B2026); }
+    .k      { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; }
+    .v      { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; }
+    .g      { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .g-hl   { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 500; }
+    .c-t    { fill: var(--c2r-text, #E6E8EE); font-size: 14px; font-weight: 600; }
+    .c-m    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .rule-l { stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .idle   { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; }
+    @media (prefers-reduced-motion: reduce) { .node, .node .hl, .detail-card { transition: none; } }
+    .byte    { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .byte-a  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.16; stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; }
+    .wire    { stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; fill: none; }
+    .wire-a  { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .hit     { fill: transparent; }
+    .bv      { fill: var(--c2r-text, #E6E8EE); font-size: 15px; }
+    .bv-a    { fill: var(--c2r-accent, #E8B04C); font-size: 15px; font-weight: 600; }
+    .off     { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .rt      { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 600; }
+    .rq      { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .dump    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12px; }
+    .asc     { fill: var(--c2r-text, #E6E8EE); font-size: 12px; font-weight: 600; }
+    .asc-a   { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .read    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .read-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+    .node:hover .hl,
+    svg:not(:has(.node:hover)) .node:focus .hl,
+    svg[data-active="value"] #ebo-i-node-value .hl,
+    svg[data-active="be"] #ebo-i-node-be .hl,
+    svg[data-active="le"] #ebo-i-node-le .hl,
+    svg[data-active="addr"] #ebo-i-node-addr .hl { stroke: var(--c2r-accent, #E8B04C); }
+    svg:has(.node:hover) .node:not(:hover),
+    svg:not(:has(.node:hover)):has(.node:focus) .node:not(:focus),
+    svg[data-active] .node { opacity: 0.55; }
+    svg[data-active="value"] #ebo-i-node-value, svg[data-active="be"] #ebo-i-node-be, svg[data-active="le"] #ebo-i-node-le, svg[data-active="addr"] #ebo-i-node-addr { opacity: 1; }
+    svg:has(#ebo-i-node-value:hover) #ebo-i-detail-value,
+    svg:not(:has(.node:hover)):has(#ebo-i-node-value:focus) #ebo-i-detail-value,
+    svg[data-active="value"] #ebo-i-detail-value,
+    svg:has(#ebo-i-node-be:hover) #ebo-i-detail-be,
+    svg:not(:has(.node:hover)):has(#ebo-i-node-be:focus) #ebo-i-detail-be,
+    svg[data-active="be"] #ebo-i-detail-be,
+    svg:has(#ebo-i-node-le:hover) #ebo-i-detail-le,
+    svg:not(:has(.node:hover)):has(#ebo-i-node-le:focus) #ebo-i-detail-le,
+    svg[data-active="le"] #ebo-i-detail-le,
+    svg:has(#ebo-i-node-addr:hover) #ebo-i-detail-addr,
+    svg:not(:has(.node:hover)):has(#ebo-i-node-addr:focus) #ebo-i-detail-addr,
+    svg[data-active="addr"] #ebo-i-detail-addr { opacity: 1; }
+    #ebo-i-idle { transition: opacity 160ms ease; }
+    svg:has(.node:hover) #ebo-i-idle, svg:has(.node:focus) #ebo-i-idle, svg[data-active] #ebo-i-idle { opacity: 0; }
+    
+  ]]></style>
+  <rect class="bg" width="720" height="622" rx="8"/>
+  <text class="title" x="40" y="42">One number, two byte orders <tspan class="sub" dx="8">0x41424344 · 4 bytes · big- vs little-endian</tspan></text>
+  <g id="ebo-i-node-value" class="node" tabindex="0" aria-label="the value, 0x41424344" aria-describedby="ebo-i-detail-value">
+    <rect class="hit" x="234.0" y="68" width="252" height="92"/>
+  <text class="rt" x="360" y="86" text-anchor="middle">the value 0x41424344</text>
+    <rect class="byte" x="246.5" y="112.5" width="53" height="36" rx="4"/>
+    <text class="bv mono" x="273.0" y="136" text-anchor="middle">41</text>
+    <text class="rq" x="273.0" y="105" text-anchor="middle">most significant</text>
+    <rect class="byte" x="304.5" y="112.5" width="53" height="36" rx="4"/>
+    <text class="bv mono" x="331.0" y="136" text-anchor="middle">42</text>
+    <rect class="byte" x="362.5" y="112.5" width="53" height="36" rx="4"/>
+    <text class="bv mono" x="389.0" y="136" text-anchor="middle">43</text>
+    <rect class="byte-a" x="420.5" y="112.5" width="53" height="36" rx="4"/>
+    <text class="bv-a mono" x="447.0" y="136" text-anchor="middle">44</text>
+    <text class="rq" x="447.0" y="105" text-anchor="middle">least significant</text>
+  </g>
+  <path class="wire" d="M273.0 152 C273.0 198 89.0 178 89.0 218"/>
+  <path class="wire" d="M273.0 152 C273.0 198 631.0 178 631.0 218"/>
+  <path class="wire" d="M331.0 152 C331.0 198 147.0 178 147.0 218"/>
+  <path class="wire" d="M331.0 152 C331.0 198 573.0 178 573.0 218"/>
+  <path class="wire" d="M389.0 152 C389.0 198 205.0 178 205.0 218"/>
+  <path class="wire" d="M389.0 152 C389.0 198 515.0 178 515.0 218"/>
+  <path class="wire" d="M447.0 152 C447.0 198 263.0 178 263.0 218"/>
+  <path class="wire-a" d="M447.0 152 C447.0 198 457.0 178 457.0 218"/>
+  <g id="ebo-i-node-be" class="node" tabindex="0" aria-label="big-endian, 41 42 43 44" aria-describedby="ebo-i-detail-be">
+    <rect class="hit" x="52" y="218" width="248" height="120"/>
+    <text class="off mono" x="89.0" y="230" text-anchor="middle">+0</text>
+    <rect class="byte" x="62.5" y="236.5" width="53" height="36" rx="4"/>
+    <text class="bv mono" x="89.0" y="260" text-anchor="middle">41</text>
+    <text class="off mono" x="147.0" y="230" text-anchor="middle">+1</text>
+    <rect class="byte" x="120.5" y="236.5" width="53" height="36" rx="4"/>
+    <text class="bv mono" x="147.0" y="260" text-anchor="middle">42</text>
+    <text class="off mono" x="205.0" y="230" text-anchor="middle">+2</text>
+    <rect class="byte" x="178.5" y="236.5" width="53" height="36" rx="4"/>
+    <text class="bv mono" x="205.0" y="260" text-anchor="middle">43</text>
+    <text class="off mono" x="263.0" y="230" text-anchor="middle">+3</text>
+    <rect class="byte-a" x="236.5" y="236.5" width="53" height="36" rx="4"/>
+    <text class="bv-a mono" x="263.0" y="260" text-anchor="middle">44</text>
+  <text class="rt" x="60" y="294">big-endian</text>
+  <text class="rq" x="292" y="294" text-anchor="end">network byte order</text>
+    <text class="dump mono" x="60" y="316">xxd: 4142 4344  <tspan class="asc">ABCD</tspan></text>
+  </g>
+  <g id="ebo-i-node-le" class="node" tabindex="0" aria-label="little-endian, 44 43 42 41" aria-describedby="ebo-i-detail-le">
+    <rect class="hit" x="420" y="218" width="248" height="120"/>
+    <text class="off mono" x="457.0" y="230" text-anchor="middle">+0</text>
+    <rect class="byte-a" x="430.5" y="236.5" width="53" height="36" rx="4"/>
+    <text class="bv-a mono" x="457.0" y="260" text-anchor="middle">44</text>
+    <text class="off mono" x="515.0" y="230" text-anchor="middle">+1</text>
+    <rect class="byte" x="488.5" y="236.5" width="53" height="36" rx="4"/>
+    <text class="bv mono" x="515.0" y="260" text-anchor="middle">43</text>
+    <text class="off mono" x="573.0" y="230" text-anchor="middle">+2</text>
+    <rect class="byte" x="546.5" y="236.5" width="53" height="36" rx="4"/>
+    <text class="bv mono" x="573.0" y="260" text-anchor="middle">42</text>
+    <text class="off mono" x="631.0" y="230" text-anchor="middle">+3</text>
+    <rect class="byte" x="604.5" y="236.5" width="53" height="36" rx="4"/>
+    <text class="bv mono" x="631.0" y="260" text-anchor="middle">41</text>
+  <text class="rt" x="428" y="294">little-endian</text>
+  <text class="rq" x="660" y="294" text-anchor="end">x86, ARM as run</text>
+    <text class="dump mono" x="428" y="316">xxd: 4443 4241  <tspan class="asc-a">DCBA</tspan></text>
+  </g>
+  <g id="ebo-i-node-addr" class="node" tabindex="0" aria-label="an address in a dump, 0x08048ab0" aria-describedby="ebo-i-detail-addr">
+    <rect class="hit" x="40" y="342" width="640" height="24"/>
+    <text class="dump" x="360.0" y="358" text-anchor="middle">an address works the same way: <tspan class="asc mono">0x08048ab0</tspan> sits in a little-endian dump as <tspan class="asc-a mono">b0 8a 04 08</tspan></text>
+  </g>
+  <text class="read" x="40" y="398"><tspan class="read-a">Numbers reverse; byte strings do not. </tspan>Addresses and lengths flip in a little-endian dump,</text>
+  <text class="read" x="40" y="418">while strings, magic numbers and hash digests read in the order they were written.</text>
+  <text id="ebo-i-idle" class="idle" x="360" y="531" text-anchor="middle">Hover a row, or Tab to it, to see where each byte lands.</text>
+  <g id="ebo-i-cards">
+    <g id="ebo-i-detail-value" class="detail-card">
+      <rect class="card" x="40.5" y="452.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M351 453.5 L360 443.5 L369 453.5 Z"/>
+      <path class="card" d="M351 452.5 L360 443.5 L369 452.5" fill="none"/>
+      <text class="c-t" x="62" y="484">the value</text>
+      <text class="c-m mono" x="658" y="484" text-anchor="end">0x41424344</text>
+      <line class="rule-l" x1="62" y1="500.5" x2="658" y2="500.5"/>
+      <text class="k" x="62" y="528">bytes</text>
+      <text class="v mono" x="190" y="528">41 42 43 44</text>
+      <text class="g" x="390" y="528">written most significant first</text>
+      <text class="k" x="62" y="553">least significant</text>
+      <text class="v mono" x="190" y="553">44</text>
+      <text class="g-hl" x="390" y="553">the byte that moves</text>
+    </g>
+    <g id="ebo-i-detail-be" class="detail-card">
+      <rect class="card" x="40.5" y="452.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M167 453.5 L176 443.5 L185 453.5 Z"/>
+      <path class="card" d="M167 452.5 L176 443.5 L185 452.5" fill="none"/>
+      <text class="c-t" x="62" y="484">big-endian</text>
+      <text class="c-m mono" x="658" y="484" text-anchor="end">41 42 43 44</text>
+      <line class="rule-l" x1="62" y1="500.5" x2="658" y2="500.5"/>
+      <text class="k" x="62" y="528">offset +0</text>
+      <text class="v mono" x="190" y="528">41</text>
+      <text class="g" x="390" y="528">the most significant byte</text>
+      <text class="k" x="62" y="553">reads as</text>
+      <text class="v mono" x="190" y="553">written order</text>
+      <text class="g" x="390" y="553">how humans write numbers</text>
+      <text class="k" x="62" y="578">used by</text>
+      <text class="v mono" x="190" y="578">network protocols</text>
+      <text class="g-hl" x="390" y="578">"network byte order"</text>
+    </g>
+    <g id="ebo-i-detail-le" class="detail-card">
+      <rect class="card" x="40.5" y="452.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M535 453.5 L544 443.5 L553 453.5 Z"/>
+      <path class="card" d="M535 452.5 L544 443.5 L553 452.5" fill="none"/>
+      <text class="c-t" x="62" y="484">little-endian</text>
+      <text class="c-m mono" x="658" y="484" text-anchor="end">44 43 42 41</text>
+      <line class="rule-l" x1="62" y1="500.5" x2="658" y2="500.5"/>
+      <text class="k" x="62" y="528">offset +0</text>
+      <text class="v mono" x="190" y="528">44</text>
+      <text class="g-hl" x="390" y="528">the least significant byte</text>
+      <text class="k" x="62" y="553">text column</text>
+      <text class="v mono" x="190" y="553">DCBA</text>
+      <text class="g-hl" x="390" y="553">a reversal that looks like data</text>
+      <text class="k" x="62" y="578">used by</text>
+      <text class="v mono" x="190" y="578">x86, ARM as run</text>
+      <text class="g" x="390" y="578">almost every dump you read</text>
+    </g>
+    <g id="ebo-i-detail-addr" class="detail-card">
+      <rect class="card" x="40.5" y="452.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M351 453.5 L360 443.5 L369 453.5 Z"/>
+      <path class="card" d="M351 452.5 L360 443.5 L369 452.5" fill="none"/>
+      <text class="c-t" x="62" y="484">an address in a dump</text>
+      <text class="c-m mono" x="658" y="484" text-anchor="end">0x08048ab0</text>
+      <line class="rule-l" x1="62" y1="500.5" x2="658" y2="500.5"/>
+      <text class="k" x="62" y="528">stored</text>
+      <text class="v mono" x="190" y="528">b0 8a 04 08</text>
+      <text class="g-hl" x="390" y="528">least significant byte first</text>
+      <text class="k" x="62" y="553">misread</text>
+      <text class="v mono" x="190" y="553">0xb08a0408</text>
+      <text class="g-hl" x="390" y="553">plausible, and wrong</text>
+    </g>
+  </g>
+</svg>

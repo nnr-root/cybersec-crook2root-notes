@@ -1,0 +1,51 @@
+# Sidecar for assets/cryptography/xor-self-inverse.svg
+# Schema: docs/templates/Crook2Root Style Bible.md → "Asset sidecars"
+# Written by xor-self-inverse.py: edit the generator, not this file.
+
+slug: xor-self-inverse
+title: "XOR is its own inverse: SECRET ⊕ 0x2a = 796f69786f7e, and ⊕ 0x2a again gives SECRET"
+tier: 2
+kind: diagram
+treatment: static (note) + interactive (website)
+archetype: A
+status: draft
+created: 2026-09-28
+author: Claude (Crook2Root design system)
+files:
+  - path: assets/cryptography/xor-self-inverse.svg
+    variant: static
+    viewbox: 0 0 720 554
+  - path: assets/cryptography/xor-self-inverse.interactive.svg
+    variant: interactive
+    viewbox: 0 0 720 732
+  - path: assets/cryptography/xor-self-inverse.py
+    variant: source
+
+style:
+  tokens: docs/templates/c2r-tokens.css
+  shared: docs/scripts/c2rkit.py
+  territory_default: foundations
+  accent_only: true
+  glow: false
+  narrow_variant: "not needed: drawn at 720 px, the note column"
+  emphasis: the three key bits flipping in and flipping back in the zoomed column
+  resting_frame: "the byte table and the first column's bits (static asset)"
+
+used_in:
+  - note: "Cryptography/Encoding & Obfuscation/XOR and Classical Ciphers.md"
+
+accessibility:
+  static:
+    title_id: xsi-s-title
+    desc_id: xsi-s-desc
+  interactive:
+    title_id: xsi-i-title
+    desc_id: xsi-i-desc
+    fields: "the five table rows, keyboard focusable"
+
+facts:
+  source: "the note's Python XOR session (plaintext, key, printed ciphertext and result)"
+  model: c = p ⊕ k and c ⊕ k = p; bits flip exactly where the key is 1
+  verified: "The generator XORs SECRET with 0x2a, asserts it gives the note's 796f69786f7e and back, and that the flipped positions equal the key's three one-bits."
+
+regenerate: "python3 assets/cryptography/xor-self-inverse.py && python3 docs/scripts/svg-lint.py assets/cryptography/xor-self-inverse.svg assets/cryptography/xor-self-inverse.interactive.svg"
