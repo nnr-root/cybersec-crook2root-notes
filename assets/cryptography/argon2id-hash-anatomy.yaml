@@ -1,0 +1,51 @@
+# Sidecar for assets/cryptography/argon2id-hash-anatomy.svg
+# Schema: docs/templates/Crook2Root Style Bible.md → "Asset sidecars"
+# Written by argon2id-hash-anatomy.py: edit the generator, not this file.
+
+slug: argon2id-hash-anatomy
+title: "One stored Argon2id string: algorithm, cost parameters, salt and hash, split at the $ signs"
+tier: 2
+kind: diagram
+treatment: static (note) + interactive (website)
+archetype: A
+status: draft
+created: 2026-09-28
+author: Claude (Crook2Root design system)
+files:
+  - path: assets/cryptography/argon2id-hash-anatomy.svg
+    variant: static
+    viewbox: 0 0 720 380
+  - path: assets/cryptography/argon2id-hash-anatomy.interactive.svg
+    variant: interactive
+    viewbox: 0 0 720 558
+  - path: assets/cryptography/argon2id-hash-anatomy.py
+    variant: source
+
+style:
+  tokens: docs/templates/c2r-tokens.css
+  shared: docs/scripts/c2rkit.py
+  territory_default: foundations
+  accent_only: true
+  glow: false
+  narrow_variant: "not needed: drawn at 720 px, the note column"
+  emphasis: "the m, t and p cost fields and the hash, all carried in the stored value"
+  resting_frame: every field of the string with its decode (static asset)
+
+used_in:
+  - note: "Cryptography/Hashing & Passwords/Salting and KDFs.md"
+
+accessibility:
+  static:
+    title_id: a2h-s-title
+    desc_id: a2h-s-desc
+  interactive:
+    title_id: a2h-i-title
+    desc_id: a2h-i-desc
+    fields: "the variant, version, three cost parameters, salt and hash, keyboard focusable"
+
+facts:
+  source: "the note's argon2-cffi PasswordHasher().hash output"
+  model: "PHC string format: $id$v=version$m=,t=,p=$salt$hash, salt and hash in unpadded Base64"
+  verified: "The generator splits and decodes the string and asserts argon2id, v=19 (0x13), m=65536 KiB = 64 MiB, t=3, p=4, a 16-byte salt from 22 characters and a 32-byte hash from 43; with argon2-cffi installed it also verifies the note's password."
+
+regenerate: "python3 assets/cryptography/argon2id-hash-anatomy.py && python3 docs/scripts/svg-lint.py assets/cryptography/argon2id-hash-anatomy.svg assets/cryptography/argon2id-hash-anatomy.interactive.svg"

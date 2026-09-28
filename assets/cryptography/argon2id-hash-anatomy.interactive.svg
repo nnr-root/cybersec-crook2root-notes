@@ -1,0 +1,268 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 558" width="720" height="558"
+     role="group" aria-labelledby="a2h-i-title a2h-i-desc" data-c2r-asset="argon2id-hash-anatomy">
+  <title id="a2h-i-title">One stored Argon2id string: algorithm, cost parameters, salt and hash, split at the $ signs</title>
+  <desc id="a2h-i-desc">The Argon2id string from the note, split at its dollar signs. The fields are the variant, argon2id; the version, v=19, which is 0x13; the cost parameters m=65536, t=3 and p=4, meaning 65536 KiB — 64 MiB — of memory for every hash, 3 passes over it and 4 parallel lanes; the salt KF/eu1j8V/HNwV4g/FsFug, 22 Base64 characters without padding that decode to 16 random bytes; and the hash, 43 characters that decode to 32 bytes. Everything a verifier needs apart from the password is in the one string, which is why the cost can be raised later without knowing anyone's password.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .node        { cursor: pointer; outline: none; transition: opacity 160ms ease; }
+    .node .hl    { transition: stroke 160ms ease, fill-opacity 160ms ease; }
+    .detail-card { opacity: 0; pointer-events: none; transition: opacity 160ms ease; }
+    .card   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-accent, #E8B04C); stroke-opacity: 0.45; stroke-width: 1; }
+    .notch  { fill: var(--c2r-surface, #1B2026); }
+    .k      { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; }
+    .v      { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; }
+    .g      { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .g-hl   { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 500; }
+    .c-t    { fill: var(--c2r-text, #E6E8EE); font-size: 14px; font-weight: 600; }
+    .c-m    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .rule-l { stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .idle   { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; }
+    @media (prefers-reduced-motion: reduce) { .node, .node .hl, .detail-card { transition: none; } }
+    .fbox    { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .fbox-a  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; }
+    .hit     { fill: transparent; }
+    .fv      { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; }
+    .fv-a    { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+    .sep     { fill: var(--c2r-muted, #9BA3AF); font-size: 15px; }
+    .fq      { fill: var(--c2r-text-soft, #C9CED6); font-size: 10.5px; }
+    .fq2     { fill: var(--c2r-muted, #9BA3AF); font-size: 10px; }
+    .rl      { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .read    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .read-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+    .node:hover .hl,
+    svg:not(:has(.node:hover)) .node:focus .hl,
+    svg[data-active="variant"] #a2h-i-node-variant .hl,
+    svg[data-active="version"] #a2h-i-node-version .hl,
+    svg[data-active="m"] #a2h-i-node-m .hl,
+    svg[data-active="t"] #a2h-i-node-t .hl,
+    svg[data-active="p"] #a2h-i-node-p .hl,
+    svg[data-active="salt"] #a2h-i-node-salt .hl,
+    svg[data-active="hash"] #a2h-i-node-hash .hl { stroke: var(--c2r-accent, #E8B04C); }
+    svg:has(.node:hover) .node:not(:hover),
+    svg:not(:has(.node:hover)):has(.node:focus) .node:not(:focus),
+    svg[data-active] .node { opacity: 0.55; }
+    svg[data-active="variant"] #a2h-i-node-variant, svg[data-active="version"] #a2h-i-node-version, svg[data-active="m"] #a2h-i-node-m, svg[data-active="t"] #a2h-i-node-t, svg[data-active="p"] #a2h-i-node-p, svg[data-active="salt"] #a2h-i-node-salt, svg[data-active="hash"] #a2h-i-node-hash { opacity: 1; }
+    svg:has(#a2h-i-node-variant:hover) #a2h-i-detail-variant,
+    svg:not(:has(.node:hover)):has(#a2h-i-node-variant:focus) #a2h-i-detail-variant,
+    svg[data-active="variant"] #a2h-i-detail-variant,
+    svg:has(#a2h-i-node-version:hover) #a2h-i-detail-version,
+    svg:not(:has(.node:hover)):has(#a2h-i-node-version:focus) #a2h-i-detail-version,
+    svg[data-active="version"] #a2h-i-detail-version,
+    svg:has(#a2h-i-node-m:hover) #a2h-i-detail-m,
+    svg:not(:has(.node:hover)):has(#a2h-i-node-m:focus) #a2h-i-detail-m,
+    svg[data-active="m"] #a2h-i-detail-m,
+    svg:has(#a2h-i-node-t:hover) #a2h-i-detail-t,
+    svg:not(:has(.node:hover)):has(#a2h-i-node-t:focus) #a2h-i-detail-t,
+    svg[data-active="t"] #a2h-i-detail-t,
+    svg:has(#a2h-i-node-p:hover) #a2h-i-detail-p,
+    svg:not(:has(.node:hover)):has(#a2h-i-node-p:focus) #a2h-i-detail-p,
+    svg[data-active="p"] #a2h-i-detail-p,
+    svg:has(#a2h-i-node-salt:hover) #a2h-i-detail-salt,
+    svg:not(:has(.node:hover)):has(#a2h-i-node-salt:focus) #a2h-i-detail-salt,
+    svg[data-active="salt"] #a2h-i-detail-salt,
+    svg:has(#a2h-i-node-hash:hover) #a2h-i-detail-hash,
+    svg:not(:has(.node:hover)):has(#a2h-i-node-hash:focus) #a2h-i-detail-hash,
+    svg[data-active="hash"] #a2h-i-detail-hash { opacity: 1; }
+    #a2h-i-idle { transition: opacity 160ms ease; }
+    svg:has(.node:hover) #a2h-i-idle, svg:has(.node:focus) #a2h-i-idle, svg[data-active] #a2h-i-idle { opacity: 0; }
+    
+  ]]></style>
+  <rect class="bg" width="720" height="558" rx="8"/>
+  <text class="title" x="40" y="42">Everything but the password, in one string <tspan class="sub" dx="8">Argon2id · PHC string format</tspan></text>
+  <text class="rl mono" x="40" y="98">$argon2id$v=19$m=65536,t=3,p=4$ … — who, which version, and how expensive</text>
+  <g id="a2h-i-node-variant" class="node" tabindex="0" aria-label="variant, argon2id" aria-describedby="a2h-i-detail-variant">
+    <rect class="hit" x="40.0" y="108" width="84.8" height="76"/>
+    <rect class="fbox hl" x="40.5" y="112.5" width="83.8" height="32" rx="4"/>
+    <text class="fv mono" x="82.4" y="133" text-anchor="middle">argon2id</text>
+    <text class="fq" x="82.4" y="161" text-anchor="middle">the algorithm</text>
+    <text class="fq2" x="82.4" y="174" text-anchor="middle">Argon2 hybrid</text>
+  </g>
+  <text class="sep mono" x="133.8" y="134" text-anchor="middle">$</text>
+  <g id="a2h-i-node-version" class="node" tabindex="0" aria-label="version, v=19" aria-describedby="a2h-i-detail-version">
+    <rect class="hit" x="142.8" y="108" width="76.0" height="76"/>
+    <rect class="fbox hl" x="143.3" y="112.5" width="75.0" height="32" rx="4"/>
+    <text class="fv mono" x="180.8" y="133" text-anchor="middle">v=19</text>
+    <text class="fq" x="180.8" y="161" text-anchor="middle">version 0x13</text>
+    <text class="fq2" x="180.8" y="174" text-anchor="middle">Argon2 1.3</text>
+  </g>
+  <text class="sep mono" x="227.8" y="134" text-anchor="middle">$</text>
+  <g id="a2h-i-node-m" class="node" tabindex="0" aria-label="memory cost, m=65536" aria-describedby="a2h-i-detail-m">
+    <rect class="hit" x="236.8" y="108" width="76.7" height="76"/>
+    <rect class="fbox-a hl" x="237.3" y="112.5" width="75.7" height="32" rx="4"/>
+    <text class="fv-a mono" x="275.1" y="133" text-anchor="middle">m=65536</text>
+    <text class="fq" x="275.1" y="161" text-anchor="middle">KiB of memory</text>
+    <text class="fq2" x="275.1" y="174" text-anchor="middle">64 MiB per guess</text>
+  </g>
+  <text class="sep mono" x="322.5" y="134" text-anchor="middle">,</text>
+  <g id="a2h-i-node-t" class="node" tabindex="0" aria-label="time cost, t=3" aria-describedby="a2h-i-detail-t">
+    <rect class="hit" x="331.5" y="108" width="76.0" height="76"/>
+    <rect class="fbox-a hl" x="332.0" y="112.5" width="75.0" height="32" rx="4"/>
+    <text class="fv-a mono" x="369.5" y="133" text-anchor="middle">t=3</text>
+    <text class="fq" x="369.5" y="161" text-anchor="middle">passes over</text>
+    <text class="fq2" x="369.5" y="174" text-anchor="middle">that memory</text>
+  </g>
+  <text class="sep mono" x="416.5" y="134" text-anchor="middle">,</text>
+  <g id="a2h-i-node-p" class="node" tabindex="0" aria-label="parallelism, p=4" aria-describedby="a2h-i-detail-p">
+    <rect class="hit" x="425.5" y="108" width="76.0" height="76"/>
+    <rect class="fbox-a hl" x="426.0" y="112.5" width="75.0" height="32" rx="4"/>
+    <text class="fv-a mono" x="463.5" y="133" text-anchor="middle">p=4</text>
+    <text class="fq" x="463.5" y="161" text-anchor="middle">parallel</text>
+    <text class="fq2" x="463.5" y="174" text-anchor="middle">lanes</text>
+  </g>
+  <text class="rl mono" x="40" y="218">… $salt$hash — what was mixed in, and what came out</text>
+  <g id="a2h-i-node-salt" class="node" tabindex="0" aria-label="salt, KF/eu1j8V/HNwV4g/FsFug" aria-describedby="a2h-i-detail-salt">
+    <rect class="hit" x="40.0" y="228" width="198.2" height="76"/>
+    <rect class="fbox hl" x="40.5" y="232.5" width="197.2" height="32" rx="4"/>
+    <text class="fv mono" x="139.1" y="253" text-anchor="middle">KF/eu1j8V/HNwV4g/FsFug</text>
+    <text class="fq" x="139.1" y="281" text-anchor="middle">salt · 16 bytes</text>
+    <text class="fq2" x="139.1" y="294" text-anchor="middle">Base64, no = padding</text>
+  </g>
+  <text class="sep mono" x="247.2" y="254" text-anchor="middle">$</text>
+  <g id="a2h-i-node-hash" class="node" tabindex="0" aria-label="hash, Cv/71inyLcN7…" aria-describedby="a2h-i-detail-hash">
+    <rect class="hit" x="256.2" y="228" width="368.3" height="76"/>
+    <rect class="fbox-a hl" x="256.7" y="232.5" width="367.3" height="32" rx="4"/>
+    <text class="fv-a mono" x="440.4" y="253" text-anchor="middle">Cv/71inyLcN7axap0nnc/a5b6uBvSVe3M/sB7X7RYQQ</text>
+    <text class="fq" x="440.4" y="281" text-anchor="middle">hash · 32 bytes</text>
+    <text class="fq2" x="440.4" y="294" text-anchor="middle">Base64, no = padding</text>
+  </g>
+  <text class="read" x="40" y="334"><tspan class="read-a">The cost travels with the hash. </tspan>Verification reads m, t and p back out of the string,</text>
+  <text class="read" x="40" y="354">so old hashes keep working and new ones can be made slower as hardware gets faster.</text>
+  <text id="a2h-i-idle" class="idle" x="360" y="467" text-anchor="middle">Hover a field, or Tab to it, to see what it records.</text>
+  <g id="a2h-i-cards">
+    <g id="a2h-i-detail-variant" class="detail-card">
+      <rect class="card" x="40.5" y="388.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M73 389.5 L82 379.5 L91 389.5 Z"/>
+      <path class="card" d="M73 388.5 L82 379.5 L91 388.5" fill="none"/>
+      <text class="c-t" x="62" y="420">variant</text>
+      <text class="c-m mono" x="658" y="420" text-anchor="end">argon2id</text>
+      <line class="rule-l" x1="62" y1="436.5" x2="658" y2="436.5"/>
+      <text class="k" x="62" y="464">is</text>
+      <text class="v mono" x="190" y="464">Argon2 hybrid</text>
+      <text class="g" x="390" y="464">Argon2i-style, then Argon2d-style addressing</text>
+      <text class="k" x="62" y="489">choice</text>
+      <text class="v mono" x="190" y="489">the recommended default</text>
+      <text class="g-hl" x="390" y="489">for password storage</text>
+    </g>
+    <g id="a2h-i-detail-version" class="detail-card">
+      <rect class="card" x="40.5" y="388.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M172 389.5 L181 379.5 L190 389.5 Z"/>
+      <path class="card" d="M172 388.5 L181 379.5 L190 388.5" fill="none"/>
+      <text class="c-t" x="62" y="420">version</text>
+      <text class="c-m mono" x="658" y="420" text-anchor="end">v=19</text>
+      <line class="rule-l" x1="62" y1="436.5" x2="658" y2="436.5"/>
+      <text class="k" x="62" y="464">value</text>
+      <text class="v mono" x="190" y="464">19 = 0x13</text>
+      <text class="g" x="390" y="464">Argon2 version 1.3</text>
+      <text class="k" x="62" y="489">why stored</text>
+      <text class="v mono" x="190" y="489">so verifiers pick the right rules</text>
+    </g>
+    <g id="a2h-i-detail-m" class="detail-card">
+      <rect class="card" x="40.5" y="388.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M266 389.5 L275 379.5 L284 389.5 Z"/>
+      <path class="card" d="M266 388.5 L275 379.5 L284 388.5" fill="none"/>
+      <text class="c-t" x="62" y="420">memory cost</text>
+      <text class="c-m mono" x="658" y="420" text-anchor="end">m=65536</text>
+      <line class="rule-l" x1="62" y1="436.5" x2="658" y2="436.5"/>
+      <text class="k" x="62" y="464">unit</text>
+      <text class="v mono" x="190" y="464">KiB</text>
+      <text class="g-hl" x="390" y="464">65536 KiB = 64 MiB</text>
+      <text class="k" x="62" y="489">per guess</text>
+      <text class="v mono" x="190" y="489">64 MiB of RAM</text>
+      <text class="g-hl" x="390" y="489">what starves GPU and ASIC cores</text>
+    </g>
+    <g id="a2h-i-detail-t" class="detail-card">
+      <rect class="card" x="40.5" y="388.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M361 389.5 L370 379.5 L379 389.5 Z"/>
+      <path class="card" d="M361 388.5 L370 379.5 L379 388.5" fill="none"/>
+      <text class="c-t" x="62" y="420">time cost</text>
+      <text class="c-m mono" x="658" y="420" text-anchor="end">t=3</text>
+      <line class="rule-l" x1="62" y1="436.5" x2="658" y2="436.5"/>
+      <text class="k" x="62" y="464">means</text>
+      <text class="v mono" x="190" y="464">3 passes</text>
+      <text class="g-hl" x="390" y="464">over the whole memory block</text>
+      <text class="k" x="62" y="489">tune</text>
+      <text class="v mono" x="190" y="489">raise t</text>
+      <text class="g" x="390" y="489">to make each hash slower</text>
+    </g>
+    <g id="a2h-i-detail-p" class="detail-card">
+      <rect class="card" x="40.5" y="388.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M455 389.5 L464 379.5 L473 389.5 Z"/>
+      <path class="card" d="M455 388.5 L464 379.5 L473 388.5" fill="none"/>
+      <text class="c-t" x="62" y="420">parallelism</text>
+      <text class="c-m mono" x="658" y="420" text-anchor="end">p=4</text>
+      <line class="rule-l" x1="62" y1="436.5" x2="658" y2="436.5"/>
+      <text class="k" x="62" y="464">means</text>
+      <text class="v mono" x="190" y="464">4 lanes</text>
+      <text class="g" x="390" y="464">computed in parallel</text>
+      <text class="k" x="62" y="489">note</text>
+      <text class="v mono" x="190" y="489">part of the result</text>
+      <text class="g-hl" x="390" y="489">change it and the hash changes</text>
+    </g>
+    <g id="a2h-i-detail-salt" class="detail-card">
+      <rect class="card" x="40.5" y="388.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M130 389.5 L139 379.5 L148 389.5 Z"/>
+      <path class="card" d="M130 388.5 L139 379.5 L148 388.5" fill="none"/>
+      <text class="c-t" x="62" y="420">salt</text>
+      <text class="c-m mono" x="658" y="420" text-anchor="end">KF/eu1j8V/HNwV4g/FsFug</text>
+      <line class="rule-l" x1="62" y1="436.5" x2="658" y2="436.5"/>
+      <text class="k" x="62" y="464">decodes to</text>
+      <text class="v mono" x="190" y="464">16 random bytes</text>
+      <text class="g-hl" x="390" y="464">new for every hash</text>
+      <text class="k" x="62" y="489">encoding</text>
+      <text class="v mono" x="190" y="489">Base64, 22 chars</text>
+      <text class="g" x="390" y="489">trailing = stripped</text>
+      <text class="k" x="62" y="514">secret?</text>
+      <text class="v mono" x="190" y="514">no</text>
+      <text class="g" x="390" y="514">it only has to be unique</text>
+    </g>
+    <g id="a2h-i-detail-hash" class="detail-card">
+      <rect class="card" x="40.5" y="388.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M431 389.5 L440 379.5 L449 389.5 Z"/>
+      <path class="card" d="M431 388.5 L440 379.5 L449 388.5" fill="none"/>
+      <text class="c-t" x="62" y="420">hash</text>
+      <text class="c-m mono" x="658" y="420" text-anchor="end">Cv/71inyLcN7…</text>
+      <line class="rule-l" x1="62" y1="436.5" x2="658" y2="436.5"/>
+      <text class="k" x="62" y="464">decodes to</text>
+      <text class="v mono" x="190" y="464">32 bytes</text>
+      <text class="g-hl" x="390" y="464">the actual output</text>
+      <text class="k" x="62" y="489">encoding</text>
+      <text class="v mono" x="190" y="489">Base64, 43 chars</text>
+      <text class="g" x="390" y="489">trailing = stripped</text>
+      <text class="k" x="62" y="514">verify</text>
+      <text class="v mono" x="190" y="514">recompute and compare</text>
+      <text class="g" x="390" y="514">with m, t, p and salt from this string</text>
+    </g>
+  </g>
+</svg>

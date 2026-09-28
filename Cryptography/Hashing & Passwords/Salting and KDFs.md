@@ -9,6 +9,7 @@ tags:
 Domain:
   - "[[Hashing & Passwords]]"
 Color: "#FFE119"
+visual-verified: 2026-09-28
 verified: 2026-09-05
 ---
 
@@ -52,7 +53,7 @@ for u in ['alice','bob']:
     salt=os.urandom(8)
     print(u, 'salt', salt.hex(), '->', hashlib.sha256(salt+b'password123').hexdigest()[:24])"
 alice salt c24c89905431849b -> 3b201ff957046b0d293478bd
-bob   salt 17a65e2aac745130 -> 265f9bb88073dc32e1e864a1
+bob salt 17a65e2aac745130 -> 265f9bb88073dc32e1e864a1
 ```
 
 Same password, different salts, different hashes. This kills the rainbow table outright: a precomputed table would have to be rebuilt for every distinct salt, which defeats the whole point of precomputation. The attacker is forced back to attacking each password individually — which is where the second fix makes that individual attack painful. A salt must be **random and unique per password**; a single shared salt for the whole database only forces one table rebuild, and no salt at all is the broken case above.
@@ -77,6 +78,18 @@ A **key-derivation function** (also called a password-hashing function) is a has
 - **Argon2** — the current standard (winner of the Password Hashing Competition). It is tunable in *time*, *memory* and *parallelism*, and its memory-hardness is the key modern property: it forces each guess to use a large block of RAM, which is what neutralises GPU and ASIC attackers, since those get their speed from massive parallelism with little memory per core.
 - **scrypt** — the earlier memory-hard function, still solid; also forces high memory use per guess.
 - **bcrypt** — older and not memory-hard, but battle-tested and still acceptable; its `cost` factor sets the number of iterations. A bcrypt hash records its cost inline (`$2b$12$...` means cost 12), so it is self-describing.
+
+Argon2id's output shows what "self-describing" means in practice. Hashing a password with the Python `argon2-cffi` library's defaults:
+
+```shell-session
+analyst@lab:~$ python3 -c "from argon2 import PasswordHasher; print(PasswordHasher().hash('password123'))"
+$argon2id$v=19$m=65536,t=3,p=4$KF/eu1j8V/HNwV4g/FsFug$Cv/71inyLcN7axap0nnc/a5b6uBvSVe3M/sB7X7RYQQ
+```
+
+Read it between the `$` signs. `argon2id` names the variant; `v=19` is version `0x13`; `m=65536` is the memory cost in KiB, so every single guess must fill 64 MiB of RAM; `t=3` is three passes over that memory; `p=4` is four parallel lanes. Then come the 16-byte salt and the 32-byte hash, each in Base64 without `=` padding — 22 and 43 characters. Run the command again and both the salt and the hash change, which is the salt doing its job; verification reads the parameters back out of the string, so the one stored value is everything a login check needs.
+
+![[argon2id-hash-anatomy.svg|The argon2id string from the example split at its dollar signs. The fields are the variant argon2id; the version v=19, which is 0x13; the parameters m=65536, t=3 and p=4, meaning 64 MiB of memory per hash, three passes and four lanes; the salt KF/eu1j8V/HNwV4g/FsFug, which decodes from 22 Base64 characters to 16 bytes; and the hash, 43 Base64 characters that decode to 32 bytes. Everything a verifier needs apart from the password is in the one string.]]
+*The stored value carries the algorithm, its cost and its salt with the hash, which is why cost can be raised later without knowing anyone's password.*
 
 The common thread is a *tunable cost* baked into the stored hash, so the whole database can be upgraded to a higher cost over time without knowing anyone's password. Plain SHA-256, SHA-1 or MD5 — however many times iterated by hand — are not substitutes, because they are not memory-hard and their raw speed is the problem.
 

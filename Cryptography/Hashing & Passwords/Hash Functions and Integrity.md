@@ -9,6 +9,7 @@ tags:
 Domain:
   - "[[Hashing & Passwords]]"
 Color: "#FFE119"
+visual-verified: 2026-09-28
 verified: 2026-09-05
 ---
 
@@ -40,16 +41,19 @@ It is wrong, and the demonstration below is unambiguous: flip a single bit of in
 
 ## Determinism and the Avalanche Effect
 
-Two properties are visible in a single pair of commands. The same input always hashes the same, and a one-character change produces a completely unrelated digest:
+Two properties are visible in a single pair of commands. The same input always hashes the same, and a one-bit change produces a completely unrelated digest:
 
 ```shell-session
 analyst@lab:~$ printf 'The quick brown fox' | sha256sum
 5cac4f980fedc3d3f1f99b4be3472c9b30d56523e632d151237ec9309048bda9  -
-analyst@lab:~$ printf 'The quick brown fux' | sha256sum
-b13b70f1c7c1bab3fa5fba7e1093c37ac5c42e46c8d76c3b80355db7e6d7cdb2  -
+analyst@lab:~$ printf 'The quick brown Fox' | sha256sum
+ea3eaaae54f48bfc48401c8a6b715712bbc3ff3a080baac65949425a59567a24  -
 ```
 
-Changing one letter — `fox` to `fux` — changed essentially every bit of the digest. This is the **avalanche effect**: a good hash spreads any input change across the whole output, so digests give no hint of how similar their inputs were. It is what makes a hash usable for integrity — you cannot make a small, undetectable edit — and it is why you cannot "work towards" a target digest by getting gradually closer.
+The inputs differ in exactly one bit: `f` is `0x66` and `F` is `0x46`, the 0x20 case bit from the **Hexadecimal & Binary** note. The digests differ in 134 of their 256 bits — about half, which is the cold open's answer and exactly what an unrelated pair of random values would show. This is the **avalanche effect**: a good hash spreads any input change across the whole output, so digests give no hint of how similar their inputs were. It is what makes a hash usable for integrity — you cannot make a small, undetectable edit — and it is why you cannot "work towards" a target digest by getting gradually closer.
+
+![[avalanche-bits.svg|The two SHA-256 digests from the example, each drawn as a 16 by 16 grid of its 256 bits. The inputs differ in a single bit, lowercase f against uppercase F. Beneath, a third grid marks every bit position where the two digests disagree: 134 of the 256, spread across the whole grid with no region left untouched and no pattern pointing back to the one input bit that changed.]]
+*One input bit moved; 134 output bits moved, scattered everywhere. A hash tells you that something changed, never what or where.*
 
 Digest size depends on the algorithm, and it is why algorithm choice matters:
 

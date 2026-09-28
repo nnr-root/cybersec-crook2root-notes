@@ -1,0 +1,51 @@
+# Sidecar for assets/cryptography/avalanche-bits.svg
+# Schema: docs/templates/Crook2Root Style Bible.md → "Asset sidecars"
+# Written by avalanche-bits.py: edit the generator, not this file.
+
+slug: avalanche-bits
+title: "One input bit flipped, 134 of 256 SHA-256 output bits changed"
+tier: 2
+kind: diagram
+treatment: static (note) + interactive (website)
+archetype: A
+status: draft
+created: 2026-09-28
+author: Claude (Crook2Root design system)
+files:
+  - path: assets/cryptography/avalanche-bits.svg
+    variant: static
+    viewbox: 0 0 720 474
+  - path: assets/cryptography/avalanche-bits.interactive.svg
+    variant: interactive
+    viewbox: 0 0 720 652
+  - path: assets/cryptography/avalanche-bits.py
+    variant: source
+
+style:
+  tokens: docs/templates/c2r-tokens.css
+  shared: docs/scripts/c2rkit.py
+  territory_default: foundations
+  accent_only: true
+  glow: false
+  narrow_variant: "not needed: drawn at 720 px, the note column"
+  emphasis: "the difference grid: 134 changed bits scattered across all 256"
+  resting_frame: "both digest grids, the difference grid and the one-bit input change (static asset)"
+
+used_in:
+  - note: "Cryptography/Hashing & Passwords/Hash Functions and Integrity.md"
+
+accessibility:
+  static:
+    title_id: avb-s-title
+    desc_id: avb-s-desc
+  interactive:
+    title_id: avb-i-title
+    desc_id: avb-i-desc
+    fields: "both digest grids, the difference grid and the input change, keyboard focusable"
+
+facts:
+  source: "the note's two sha256sum commands and their printed digests"
+  model: "SHA-256: 256-bit digest; avalanche — a one-bit input change flips about half the output bits"
+  verified: "The generator recomputes both digests with hashlib, asserts the inputs differ in one bit (0x20) and that the digests differ in 134 of 256 bits, as the note states."
+
+regenerate: "python3 assets/cryptography/avalanche-bits.py && python3 docs/scripts/svg-lint.py assets/cryptography/avalanche-bits.svg assets/cryptography/avalanche-bits.interactive.svg"
