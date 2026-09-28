@@ -1,0 +1,373 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 628" width="720" height="628"
+     role="group" aria-labelledby="lds-i-title lds-i-desc" data-c2r-asset="layered-decode-sizes">
+  <title id="lds-i-title">Peeling the blob: 48 Base64 characters to 36 hex to 18 bytes of text</title>
+  <desc id="lds-i-desc">The blob from the note peeled in two steps, each layer drawn to scale, one cell per character. The outer layer is 48 characters of Base64 — mixed case and digits, a multiple of four long. Decoding it gives 36 characters of hex, three quarters of the length and only 0 to 9 and a to f. Reversing the hex gives 18 bytes of plain text, half again: 'two layers, peeled'. Base64 grows data by four-thirds and hex by exactly two, so each layer's alphabet and length together say which decode comes next.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .node        { cursor: pointer; outline: none; transition: opacity 160ms ease; }
+    .node .hl    { transition: stroke 160ms ease, fill-opacity 160ms ease; }
+    .detail-card { opacity: 0; pointer-events: none; transition: opacity 160ms ease; }
+    .card   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-accent, #E8B04C); stroke-opacity: 0.45; stroke-width: 1; }
+    .notch  { fill: var(--c2r-surface, #1B2026); }
+    .k      { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; }
+    .v      { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; }
+    .g      { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .g-hl   { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 500; }
+    .c-t    { fill: var(--c2r-text, #E6E8EE); font-size: 14px; font-weight: 600; }
+    .c-m    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .rule-l { stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .idle   { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; }
+    @media (prefers-reduced-motion: reduce) { .node, .node .hl, .detail-card { transition: none; } }
+    .c       { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line, #2F3440); stroke-width: 0.75; }
+    .c-a     { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.16; stroke: var(--c2r-accent, #E8B04C); stroke-width: 0.75; }
+    .frame   { fill: none; stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1.25; }
+    .frame-a { fill: none; stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.5; }
+    .arw     { stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1.25; fill: none; }
+    .arh     { fill: var(--c2r-muted, #9BA3AF); }
+    .hit     { fill: transparent; }
+    .ch      { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .ch-a    { fill: var(--c2r-accent, #E8B04C); font-size: 11px; font-weight: 600; }
+    .ln      { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 600; }
+    .ln-a    { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+    .lq      { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .st      { fill: var(--c2r-text-soft, #C9CED6); font-size: 11px; }
+    .read    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .read-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+    .node:hover .hl,
+    svg:not(:has(.node:hover)) .node:focus .hl,
+    svg[data-active="b64"] #lds-i-node-b64 .hl,
+    svg[data-active="hex"] #lds-i-node-hex .hl,
+    svg[data-active="plain"] #lds-i-node-plain .hl { stroke: var(--c2r-accent, #E8B04C); }
+    svg:has(.node:hover) .node:not(:hover),
+    svg:not(:has(.node:hover)):has(.node:focus) .node:not(:focus),
+    svg[data-active] .node { opacity: 0.55; }
+    svg[data-active="b64"] #lds-i-node-b64, svg[data-active="hex"] #lds-i-node-hex, svg[data-active="plain"] #lds-i-node-plain { opacity: 1; }
+    svg:has(#lds-i-node-b64:hover) #lds-i-detail-b64,
+    svg:not(:has(.node:hover)):has(#lds-i-node-b64:focus) #lds-i-detail-b64,
+    svg[data-active="b64"] #lds-i-detail-b64,
+    svg:has(#lds-i-node-hex:hover) #lds-i-detail-hex,
+    svg:not(:has(.node:hover)):has(#lds-i-node-hex:focus) #lds-i-detail-hex,
+    svg[data-active="hex"] #lds-i-detail-hex,
+    svg:has(#lds-i-node-plain:hover) #lds-i-detail-plain,
+    svg:not(:has(.node:hover)):has(#lds-i-node-plain:focus) #lds-i-detail-plain,
+    svg[data-active="plain"] #lds-i-detail-plain { opacity: 1; }
+    #lds-i-idle { transition: opacity 160ms ease; }
+    svg:has(.node:hover) #lds-i-idle, svg:has(.node:focus) #lds-i-idle, svg[data-active] #lds-i-idle { opacity: 0; }
+    
+  ]]></style>
+  <rect class="bg" width="720" height="628" rx="8"/>
+  <text class="title" x="40" y="42">Two layers, two fingerprints <tspan class="sub" dx="8">alphabet and length · to scale</tspan></text>
+  <g id="lds-i-node-b64" class="node" tabindex="0" aria-label="outer layer, Base64 · 48 chars" aria-describedby="lds-i-detail-b64">
+    <rect class="hit" x="40" y="86" width="640" height="56"/>
+    <text class="ln" x="40" y="102">Base64 · 48 characters</text>
+    <text class="lq" x="680" y="102" text-anchor="end">A–Z a–z 0–9 + /  ·  length a multiple of 4</text>
+    <rect class="c" x="40.5" y="112.5" width="12" height="26" rx="1.5"/>
+    <text class="ch mono" x="46.5" y="129" text-anchor="middle">N</text>
+    <rect class="c" x="53.5" y="112.5" width="12" height="26" rx="1.5"/>
+    <text class="ch mono" x="59.5" y="129" text-anchor="middle">z</text>
+    <rect class="c" x="66.5" y="112.5" width="12" height="26" rx="1.5"/>
+    <text class="ch mono" x="72.5" y="129" text-anchor="middle">Q</text>
+    <rect class="c" x="79.5" y="112.5" width="12" height="26" rx="1.5"/>
+    <text class="ch mono" x="85.5" y="129" text-anchor="middle">3</text>
+    <rect class="c" x="92.5" y="112.5" width="12" height="26" rx="1.5"/>
+    <text class="ch mono" x="98.5" y="129" text-anchor="middle">N</text>
+    <rect class="c" x="105.5" y="112.5" width="12" height="26" rx="1.5"/>
+    <text class="ch mono" x="111.5" y="129" text-anchor="middle">z</text>
+    <rect class="c" x="118.5" y="112.5" width="12" height="26" rx="1.5"/>
+    <text class="ch mono" x="124.5" y="129" text-anchor="middle">Z</text>
+    <rect class="c" x="131.5" y="112.5" width="12" height="26" rx="1.5"/>
+    <text class="ch mono" x="137.5" y="129" text-anchor="middle">m</text>
+    <rect class="c" x="144.5" y="112.5" width="12" height="26" rx="1.5"/>
+    <text class="ch mono" x="150.5" y="129" text-anchor="middle">M</text>
+    <rect class="c" x="157.5" y="112.5" width="12" height="26" rx="1.5"/>
+    <text class="ch mono" x="163.5" y="129" text-anchor="middle">j</text>
+    <rect class="c" x="170.5" y="112.5" width="12" height="26" rx="1.5"/>
+    <text class="ch mono" x="176.5" y="129" text-anchor="middle">A</text>
+    <rect class="c" x="183.5" y="112.5" width="12" height="26" rx="1.5"/>
+    <text class="ch mono" x="189.5" y="129" text-anchor="middle">2</text>
+    <rect class="c" x="196.5" y="112.5" width="12" height="26" rx="1.5"/>
+    <text class="ch mono" x="202.5" y="129" text-anchor="middle">Y</text>
+    <rect class="c" x="209.5" y="112.5" width="12" height="26" rx="1.5"/>
+    <text class="ch mono" x="215.5" y="129" text-anchor="middle">z</text>
+    <rect class="c" x="222.5" y="112.5" width="12" height="26" rx="1.5"/>
+    <text class="ch mono" x="228.5" y="129" text-anchor="middle">Y</text>
+    <rect class="c" x="235.5" y="112.5" width="12" height="26" rx="1.5"/>
+    <text class="ch mono" x="241.5" y="129" text-anchor="middle">x</text>
+    <rect class="c" x="248.5" y="112.5" width="12" height="26" rx="1.5"/>
+    <text class="ch mono" x="254.5" y="129" text-anchor="middle">N</text>
+    <rect class="c" x="261.5" y="112.5" width="12" height="26" rx="1.5"/>
+    <text class="ch mono" x="267.5" y="129" text-anchor="middle">z</text>
+    <rect class="c" x="274.5" y="112.5" width="12" height="26" rx="1.5"/>
+    <text class="ch mono" x="280.5" y="129" text-anchor="middle">k</text>
+    <rect class="c" x="287.5" y="112.5" width="12" height="26" rx="1.5"/>
+    <text class="ch mono" x="293.5" y="129" text-anchor="middle">2</text>
+    <rect class="c" x="300.5" y="112.5" width="12" height="26" rx="1.5"/>
+    <text class="ch mono" x="306.5" y="129" text-anchor="middle">N</text>
+    <rect class="c" x="313.5" y="112.5" width="12" height="26" rx="1.5"/>
+    <text class="ch mono" x="319.5" y="129" text-anchor="middle">T</text>
+    <rect class="c" x="326.5" y="112.5" width="12" height="26" rx="1.5"/>
+    <text class="ch mono" x="332.5" y="129" text-anchor="middle">c</text>
+    <rect class="c" x="339.5" y="112.5" width="12" height="26" rx="1.5"/>
+    <text class="ch mono" x="345.5" y="129" text-anchor="middle">y</text>
+    <rect class="c" x="352.5" y="112.5" width="12" height="26" rx="1.5"/>
+    <text class="ch mono" x="358.5" y="129" text-anchor="middle">N</text>
+    <rect class="c" x="365.5" y="112.5" width="12" height="26" rx="1.5"/>
+    <text class="ch mono" x="371.5" y="129" text-anchor="middle">z</text>
+    <rect class="c" x="378.5" y="112.5" width="12" height="26" rx="1.5"/>
+    <text class="ch mono" x="384.5" y="129" text-anchor="middle">M</text>
+    <rect class="c" x="391.5" y="112.5" width="12" height="26" rx="1.5"/>
+    <text class="ch mono" x="397.5" y="129" text-anchor="middle">y</text>
+    <rect class="c" x="404.5" y="112.5" width="12" height="26" rx="1.5"/>
+    <text class="ch mono" x="410.5" y="129" text-anchor="middle">Y</text>
+    <rect class="c" x="417.5" y="112.5" width="12" height="26" rx="1.5"/>
+    <text class="ch mono" x="423.5" y="129" text-anchor="middle">z</text>
+    <rect class="c" x="430.5" y="112.5" width="12" height="26" rx="1.5"/>
+    <text class="ch mono" x="436.5" y="129" text-anchor="middle">I</text>
+    <rect class="c" x="443.5" y="112.5" width="12" height="26" rx="1.5"/>
+    <text class="ch mono" x="449.5" y="129" text-anchor="middle">w</text>
+    <rect class="c" x="456.5" y="112.5" width="12" height="26" rx="1.5"/>
+    <text class="ch mono" x="462.5" y="129" text-anchor="middle">N</text>
+    <rect class="c" x="469.5" y="112.5" width="12" height="26" rx="1.5"/>
+    <text class="ch mono" x="475.5" y="129" text-anchor="middle">z</text>
+    <rect class="c" x="482.5" y="112.5" width="12" height="26" rx="1.5"/>
+    <text class="ch mono" x="488.5" y="129" text-anchor="middle">A</text>
+    <rect class="c" x="495.5" y="112.5" width="12" height="26" rx="1.5"/>
+    <text class="ch mono" x="501.5" y="129" text-anchor="middle">2</text>
+    <rect class="c" x="508.5" y="112.5" width="12" height="26" rx="1.5"/>
+    <text class="ch mono" x="514.5" y="129" text-anchor="middle">N</text>
+    <rect class="c" x="521.5" y="112.5" width="12" height="26" rx="1.5"/>
+    <text class="ch mono" x="527.5" y="129" text-anchor="middle">T</text>
+    <rect class="c" x="534.5" y="112.5" width="12" height="26" rx="1.5"/>
+    <text class="ch mono" x="540.5" y="129" text-anchor="middle">Y</text>
+    <rect class="c" x="547.5" y="112.5" width="12" height="26" rx="1.5"/>
+    <text class="ch mono" x="553.5" y="129" text-anchor="middle">1</text>
+    <rect class="c" x="560.5" y="112.5" width="12" height="26" rx="1.5"/>
+    <text class="ch mono" x="566.5" y="129" text-anchor="middle">N</text>
+    <rect class="c" x="573.5" y="112.5" width="12" height="26" rx="1.5"/>
+    <text class="ch mono" x="579.5" y="129" text-anchor="middle">m</text>
+    <rect class="c" x="586.5" y="112.5" width="12" height="26" rx="1.5"/>
+    <text class="ch mono" x="592.5" y="129" text-anchor="middle">M</text>
+    <rect class="c" x="599.5" y="112.5" width="12" height="26" rx="1.5"/>
+    <text class="ch mono" x="605.5" y="129" text-anchor="middle">2</text>
+    <rect class="c" x="612.5" y="112.5" width="12" height="26" rx="1.5"/>
+    <text class="ch mono" x="618.5" y="129" text-anchor="middle">N</text>
+    <rect class="c" x="625.5" y="112.5" width="12" height="26" rx="1.5"/>
+    <text class="ch mono" x="631.5" y="129" text-anchor="middle">T</text>
+    <rect class="c" x="638.5" y="112.5" width="12" height="26" rx="1.5"/>
+    <text class="ch mono" x="644.5" y="129" text-anchor="middle">Y</text>
+    <rect class="c" x="651.5" y="112.5" width="12" height="26" rx="1.5"/>
+    <text class="ch mono" x="657.5" y="129" text-anchor="middle">0</text>
+    <rect class="frame" x="39.5" y="111.5" width="625" height="27" rx="3"/>
+  </g>
+  <path class="arw" d="M60 146 V186"/>
+  <path class="arh" d="M56 185 L64 185 L60 192 Z"/>
+  <text class="st mono" x="72" y="173">base64 -d  ·  × 3/4</text>
+  <g id="lds-i-node-hex" class="node" tabindex="0" aria-label="middle layer, hex · 36 chars" aria-describedby="lds-i-detail-hex">
+    <rect class="hit" x="40" y="196" width="640" height="56"/>
+    <text class="ln" x="40" y="212">hex · 36 characters</text>
+    <text class="lq" x="680" y="212" text-anchor="end">only 0–9 a–f  ·  even length</text>
+    <rect class="c" x="40.5" y="222.5" width="12" height="26" rx="1.5"/>
+    <text class="ch mono" x="46.5" y="239" text-anchor="middle">7</text>
+    <rect class="c" x="53.5" y="222.5" width="12" height="26" rx="1.5"/>
+    <text class="ch mono" x="59.5" y="239" text-anchor="middle">4</text>
+    <rect class="c" x="66.5" y="222.5" width="12" height="26" rx="1.5"/>
+    <text class="ch mono" x="72.5" y="239" text-anchor="middle">7</text>
+    <rect class="c" x="79.5" y="222.5" width="12" height="26" rx="1.5"/>
+    <text class="ch mono" x="85.5" y="239" text-anchor="middle">7</text>
+    <rect class="c" x="92.5" y="222.5" width="12" height="26" rx="1.5"/>
+    <text class="ch mono" x="98.5" y="239" text-anchor="middle">6</text>
+    <rect class="c" x="105.5" y="222.5" width="12" height="26" rx="1.5"/>
+    <text class="ch mono" x="111.5" y="239" text-anchor="middle">f</text>
+    <rect class="c" x="118.5" y="222.5" width="12" height="26" rx="1.5"/>
+    <text class="ch mono" x="124.5" y="239" text-anchor="middle">2</text>
+    <rect class="c" x="131.5" y="222.5" width="12" height="26" rx="1.5"/>
+    <text class="ch mono" x="137.5" y="239" text-anchor="middle">0</text>
+    <rect class="c" x="144.5" y="222.5" width="12" height="26" rx="1.5"/>
+    <text class="ch mono" x="150.5" y="239" text-anchor="middle">6</text>
+    <rect class="c" x="157.5" y="222.5" width="12" height="26" rx="1.5"/>
+    <text class="ch mono" x="163.5" y="239" text-anchor="middle">c</text>
+    <rect class="c" x="170.5" y="222.5" width="12" height="26" rx="1.5"/>
+    <text class="ch mono" x="176.5" y="239" text-anchor="middle">6</text>
+    <rect class="c" x="183.5" y="222.5" width="12" height="26" rx="1.5"/>
+    <text class="ch mono" x="189.5" y="239" text-anchor="middle">1</text>
+    <rect class="c" x="196.5" y="222.5" width="12" height="26" rx="1.5"/>
+    <text class="ch mono" x="202.5" y="239" text-anchor="middle">7</text>
+    <rect class="c" x="209.5" y="222.5" width="12" height="26" rx="1.5"/>
+    <text class="ch mono" x="215.5" y="239" text-anchor="middle">9</text>
+    <rect class="c" x="222.5" y="222.5" width="12" height="26" rx="1.5"/>
+    <text class="ch mono" x="228.5" y="239" text-anchor="middle">6</text>
+    <rect class="c" x="235.5" y="222.5" width="12" height="26" rx="1.5"/>
+    <text class="ch mono" x="241.5" y="239" text-anchor="middle">5</text>
+    <rect class="c" x="248.5" y="222.5" width="12" height="26" rx="1.5"/>
+    <text class="ch mono" x="254.5" y="239" text-anchor="middle">7</text>
+    <rect class="c" x="261.5" y="222.5" width="12" height="26" rx="1.5"/>
+    <text class="ch mono" x="267.5" y="239" text-anchor="middle">2</text>
+    <rect class="c" x="274.5" y="222.5" width="12" height="26" rx="1.5"/>
+    <text class="ch mono" x="280.5" y="239" text-anchor="middle">7</text>
+    <rect class="c" x="287.5" y="222.5" width="12" height="26" rx="1.5"/>
+    <text class="ch mono" x="293.5" y="239" text-anchor="middle">3</text>
+    <rect class="c" x="300.5" y="222.5" width="12" height="26" rx="1.5"/>
+    <text class="ch mono" x="306.5" y="239" text-anchor="middle">2</text>
+    <rect class="c" x="313.5" y="222.5" width="12" height="26" rx="1.5"/>
+    <text class="ch mono" x="319.5" y="239" text-anchor="middle">c</text>
+    <rect class="c" x="326.5" y="222.5" width="12" height="26" rx="1.5"/>
+    <text class="ch mono" x="332.5" y="239" text-anchor="middle">2</text>
+    <rect class="c" x="339.5" y="222.5" width="12" height="26" rx="1.5"/>
+    <text class="ch mono" x="345.5" y="239" text-anchor="middle">0</text>
+    <rect class="c" x="352.5" y="222.5" width="12" height="26" rx="1.5"/>
+    <text class="ch mono" x="358.5" y="239" text-anchor="middle">7</text>
+    <rect class="c" x="365.5" y="222.5" width="12" height="26" rx="1.5"/>
+    <text class="ch mono" x="371.5" y="239" text-anchor="middle">0</text>
+    <rect class="c" x="378.5" y="222.5" width="12" height="26" rx="1.5"/>
+    <text class="ch mono" x="384.5" y="239" text-anchor="middle">6</text>
+    <rect class="c" x="391.5" y="222.5" width="12" height="26" rx="1.5"/>
+    <text class="ch mono" x="397.5" y="239" text-anchor="middle">5</text>
+    <rect class="c" x="404.5" y="222.5" width="12" height="26" rx="1.5"/>
+    <text class="ch mono" x="410.5" y="239" text-anchor="middle">6</text>
+    <rect class="c" x="417.5" y="222.5" width="12" height="26" rx="1.5"/>
+    <text class="ch mono" x="423.5" y="239" text-anchor="middle">5</text>
+    <rect class="c" x="430.5" y="222.5" width="12" height="26" rx="1.5"/>
+    <text class="ch mono" x="436.5" y="239" text-anchor="middle">6</text>
+    <rect class="c" x="443.5" y="222.5" width="12" height="26" rx="1.5"/>
+    <text class="ch mono" x="449.5" y="239" text-anchor="middle">c</text>
+    <rect class="c" x="456.5" y="222.5" width="12" height="26" rx="1.5"/>
+    <text class="ch mono" x="462.5" y="239" text-anchor="middle">6</text>
+    <rect class="c" x="469.5" y="222.5" width="12" height="26" rx="1.5"/>
+    <text class="ch mono" x="475.5" y="239" text-anchor="middle">5</text>
+    <rect class="c" x="482.5" y="222.5" width="12" height="26" rx="1.5"/>
+    <text class="ch mono" x="488.5" y="239" text-anchor="middle">6</text>
+    <rect class="c" x="495.5" y="222.5" width="12" height="26" rx="1.5"/>
+    <text class="ch mono" x="501.5" y="239" text-anchor="middle">4</text>
+    <rect class="frame" x="39.5" y="221.5" width="469" height="27" rx="3"/>
+  </g>
+  <path class="arw" d="M60 256 V296"/>
+  <path class="arh" d="M56 295 L64 295 L60 302 Z"/>
+  <text class="st mono" x="72" y="283">xxd -r -p  ·  × 1/2</text>
+  <g id="lds-i-node-plain" class="node" tabindex="0" aria-label="the payload, two layers, peeled" aria-describedby="lds-i-detail-plain">
+    <rect class="hit" x="40" y="306" width="640" height="56"/>
+    <text class="ln-a" x="40" y="322">plain text · 18 bytes</text>
+    <text class="lq" x="680" y="322" text-anchor="end">readable — nothing left to peel</text>
+    <rect class="c-a" x="40.5" y="332.5" width="12" height="26" rx="1.5"/>
+    <text class="ch-a mono" x="46.5" y="349" text-anchor="middle">t</text>
+    <rect class="c-a" x="53.5" y="332.5" width="12" height="26" rx="1.5"/>
+    <text class="ch-a mono" x="59.5" y="349" text-anchor="middle">w</text>
+    <rect class="c-a" x="66.5" y="332.5" width="12" height="26" rx="1.5"/>
+    <text class="ch-a mono" x="72.5" y="349" text-anchor="middle">o</text>
+    <rect class="c-a" x="79.5" y="332.5" width="12" height="26" rx="1.5"/>
+    <text class="ch-a mono" x="85.5" y="349" text-anchor="middle">·</text>
+    <rect class="c-a" x="92.5" y="332.5" width="12" height="26" rx="1.5"/>
+    <text class="ch-a mono" x="98.5" y="349" text-anchor="middle">l</text>
+    <rect class="c-a" x="105.5" y="332.5" width="12" height="26" rx="1.5"/>
+    <text class="ch-a mono" x="111.5" y="349" text-anchor="middle">a</text>
+    <rect class="c-a" x="118.5" y="332.5" width="12" height="26" rx="1.5"/>
+    <text class="ch-a mono" x="124.5" y="349" text-anchor="middle">y</text>
+    <rect class="c-a" x="131.5" y="332.5" width="12" height="26" rx="1.5"/>
+    <text class="ch-a mono" x="137.5" y="349" text-anchor="middle">e</text>
+    <rect class="c-a" x="144.5" y="332.5" width="12" height="26" rx="1.5"/>
+    <text class="ch-a mono" x="150.5" y="349" text-anchor="middle">r</text>
+    <rect class="c-a" x="157.5" y="332.5" width="12" height="26" rx="1.5"/>
+    <text class="ch-a mono" x="163.5" y="349" text-anchor="middle">s</text>
+    <rect class="c-a" x="170.5" y="332.5" width="12" height="26" rx="1.5"/>
+    <text class="ch-a mono" x="176.5" y="349" text-anchor="middle">,</text>
+    <rect class="c-a" x="183.5" y="332.5" width="12" height="26" rx="1.5"/>
+    <text class="ch-a mono" x="189.5" y="349" text-anchor="middle">·</text>
+    <rect class="c-a" x="196.5" y="332.5" width="12" height="26" rx="1.5"/>
+    <text class="ch-a mono" x="202.5" y="349" text-anchor="middle">p</text>
+    <rect class="c-a" x="209.5" y="332.5" width="12" height="26" rx="1.5"/>
+    <text class="ch-a mono" x="215.5" y="349" text-anchor="middle">e</text>
+    <rect class="c-a" x="222.5" y="332.5" width="12" height="26" rx="1.5"/>
+    <text class="ch-a mono" x="228.5" y="349" text-anchor="middle">e</text>
+    <rect class="c-a" x="235.5" y="332.5" width="12" height="26" rx="1.5"/>
+    <text class="ch-a mono" x="241.5" y="349" text-anchor="middle">l</text>
+    <rect class="c-a" x="248.5" y="332.5" width="12" height="26" rx="1.5"/>
+    <text class="ch-a mono" x="254.5" y="349" text-anchor="middle">e</text>
+    <rect class="c-a" x="261.5" y="332.5" width="12" height="26" rx="1.5"/>
+    <text class="ch-a mono" x="267.5" y="349" text-anchor="middle">d</text>
+    <rect class="frame-a" x="39.5" y="331.5" width="235" height="27" rx="3"/>
+  </g>
+  <text class="read" x="40" y="404"><tspan class="read-a">Read the layer before you decode it. </tspan>The alphabet names the encoding; the length ratio confirms it.</text>
+  <text class="read" x="40" y="424">A decode that yields another recognisable alphabet means there is another layer.</text>
+  <text id="lds-i-idle" class="idle" x="360" y="537" text-anchor="middle">Hover a layer, or Tab to it, to see how it gives itself away.</text>
+  <g id="lds-i-cards">
+    <g id="lds-i-detail-b64" class="detail-card">
+      <rect class="card" x="40.5" y="458.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M191 459.5 L200 449.5 L209 459.5 Z"/>
+      <path class="card" d="M191 458.5 L200 449.5 L209 458.5" fill="none"/>
+      <text class="c-t" x="62" y="490">outer layer</text>
+      <text class="c-m mono" x="658" y="490" text-anchor="end">Base64 · 48 chars</text>
+      <line class="rule-l" x1="62" y1="506.5" x2="658" y2="506.5"/>
+      <text class="k" x="62" y="534">alphabet</text>
+      <text class="v mono" x="190" y="534">A–Z a–z 0–9 + /</text>
+      <text class="g-hl" x="390" y="534">mixed case is the fast tell</text>
+      <text class="k" x="62" y="559">length</text>
+      <text class="v mono" x="190" y="559">48 = 4 × 12</text>
+      <text class="g" x="390" y="559">no = padding needed</text>
+      <text class="k" x="62" y="584">decode</text>
+      <text class="v mono" x="190" y="584">base64 -d</text>
+      <text class="g" x="390" y="584">→ 36 characters</text>
+    </g>
+    <g id="lds-i-detail-hex" class="detail-card">
+      <rect class="card" x="40.5" y="458.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M151 459.5 L160 449.5 L169 459.5 Z"/>
+      <path class="card" d="M151 458.5 L160 449.5 L169 458.5" fill="none"/>
+      <text class="c-t" x="62" y="490">middle layer</text>
+      <text class="c-m mono" x="658" y="490" text-anchor="end">hex · 36 chars</text>
+      <line class="rule-l" x1="62" y1="506.5" x2="658" y2="506.5"/>
+      <text class="k" x="62" y="534">alphabet</text>
+      <text class="v mono" x="190" y="534">0–9 a–f only</text>
+      <text class="g-hl" x="390" y="534">no uppercase: read it as hex</text>
+      <text class="k" x="62" y="559">length</text>
+      <text class="v mono" x="190" y="559">36, even</text>
+      <text class="g" x="390" y="559">two characters per byte</text>
+      <text class="k" x="62" y="584">decode</text>
+      <text class="v mono" x="190" y="584">xxd -r -p</text>
+      <text class="g" x="390" y="584">→ 18 bytes</text>
+    </g>
+    <g id="lds-i-detail-plain" class="detail-card">
+      <rect class="card" x="40.5" y="458.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M101 459.5 L110 449.5 L119 459.5 Z"/>
+      <path class="card" d="M101 458.5 L110 449.5 L119 458.5" fill="none"/>
+      <text class="c-t" x="62" y="490">the payload</text>
+      <text class="c-m mono" x="658" y="490" text-anchor="end">two layers, peeled</text>
+      <line class="rule-l" x1="62" y1="506.5" x2="658" y2="506.5"/>
+      <text class="k" x="62" y="534">bytes</text>
+      <text class="v mono" x="190" y="534">18</text>
+      <text class="g-hl" x="390" y="534">readable ASCII</text>
+      <text class="k" x="62" y="559">CyberChef</text>
+      <text class="v mono" x="190" y="559">From Base64 → From Hex</text>
+      <text class="g" x="390" y="559">or one click of Magic</text>
+    </g>
+  </g>
+</svg>

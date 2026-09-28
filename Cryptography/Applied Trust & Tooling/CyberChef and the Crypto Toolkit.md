@@ -10,6 +10,7 @@ tags:
 Domain:
   - "[[Applied Trust & Tooling]]"
 Color: "#FFE119"
+visual-verified: 2026-09-28
 verified: 2026-09-05
 ---
 
@@ -39,15 +40,18 @@ The rule of thumb: reach for CyberChef when you do not yet know what you are loo
 The everyday applied-crypto task is a blob wrapped in several encodings — common in CTFs, and in malware that stacks encodings to slow analysis. You peel one identifiable layer at a time. Here is a blob that is Base64 wrapping hex:
 
 ```shell-session
-analyst@lab:~$ echo "the challenge blob: $BLOB"
-the challenge blob: NDM3MjZmNmY2YjMyNTI2ZjZmNzQ3Yjc3NjU2YzZjNWY2NDZmNmU2NTdk
+analyst@lab:~$ echo "the blob: $BLOB"
+the blob: NzQ3NzZmMjA2YzYxNzk2NTcyNzMyYzIwNzA2NTY1NmM2NTY0
 analyst@lab:~$ echo "$BLOB" | base64 -d
-43726f6f6b32526f6f747b77656c6c5f646f6e657d
+74776f206c61796572732c207065656c6564
 analyst@lab:~$ echo "$BLOB" | base64 -d | xxd -r -p
-Crook2Root{well_done}
+two layers, peeled
 ```
 
-Read the method, because it is the whole skill. The blob is mixed-case with `=`-free length — a Base64 tell (the **Base64** note), so decode it. That yields a string of only `0-9a-f` — a hex tell (the **Hexadecimal & Binary** note), so reverse it with `xxd -r -p`. That yields the flag. Each step was chosen by *recognising the alphabet* of the current layer, exactly the recognition skills the encoding branch built. In CyberChef the same solve is the recipe "From Base64 → From Hex", or a single click of "Magic," which detects the chain automatically — the visual counterpart to the pipe above.
+Read the method, because it is the whole skill. The blob is mixed-case digits and letters, 48 characters — a multiple of four with no `=` — a Base64 tell (the **Base64** note), so decode it. That yields 36 characters of only `0-9a-f` — a hex tell (the **Hexadecimal & Binary** note), so reverse it with `xxd -r -p`. That yields 18 bytes of plain text. Each layer also has a size signature: hex doubles the byte count, Base64 multiplies it by four-thirds, so peeling runs 48 → 36 → 18.
+
+![[layered-decode-sizes.svg|The blob from the example peeled in two steps, each layer drawn to scale by length. The outer layer is 48 characters of Base64. Decoding it gives 36 characters of hex, three quarters of the length. Reversing the hex gives 18 bytes of plain text, half again: two layers, peeled. The ratios are the tells: Base64 grows data by four-thirds and hex by exactly two, so a layer's length and alphabet together say which decode comes next.]]
+*Each encoding leaves two fingerprints — its alphabet and its growth ratio — and reading both tells you which layer to peel next.* Each step was chosen by *recognising the alphabet* of the current layer, exactly the recognition skills the encoding branch built. In CyberChef the same solve is the recipe "From Base64 → From Hex", or a single click of "Magic," which detects the chain automatically — the visual counterpart to the pipe above.
 
 ## Worked Example: Identify Before You Crack
 
@@ -60,7 +64,7 @@ analyst@lab:~$ python3 identify.py
   $2b$12$abcdefghijklmnopq...   -> bcrypt
 ```
 
-Thirty-two hex characters is MD5 or NTLM; sixty-four is SHA-256; a `$2b$` prefix is bcrypt (and self-describes its cost). That identification decides everything downstream — the **Password Cracking** note showed that an MD5 falls in milliseconds while a bcrypt hash costs a second per guess, so knowing which you hold tells you whether a crack is worth attempting and which tool to point at it. The workflow is always **identify → choose strategy → crack**, and skipping the first step wastes the other two.
+Thirty-two hex characters is MD5 or NTLM; sixty-four is SHA-256; a `$2b$` prefix is bcrypt (and self-describes its cost). That identification decides everything downstream — the **Salting & KDFs** note measured over a million SHA-256 guesses a second against four bcrypt guesses at cost 12, so knowing which you hold tells you whether a crack is worth attempting and which tool to point at it. The workflow is always **identify → choose strategy → crack**, and skipping the first step wastes the other two.
 
 ## openssl: The One Tool That Does Most of It
 
@@ -96,7 +100,7 @@ The toolkit, mapped to the job and to where each is covered in depth:
 The two failure modes to avoid are the mirror of each other: grinding away on the command line when a blob needs the exploratory, see-every-step view CyberChef gives; or clicking through a GUI when the task is a thousand files that a one-line pipe would handle. Match the tool to whether you are *investigating* or *repeating*, and the applied work in this domain becomes fast.
 
 > [!warning] Authorized use
-> The cracking tools here are for hashes you are authorized to test — your own, a lab's, or an in-scope engagement's. Data pasted into the public CyberChef site leaves your machine; use the offline download for anything sensitive.
+> The cracking tools here are for hashes you are authorized to test — your own, a test system's, or an in-scope engagement's. Data pasted into the public CyberChef site leaves your machine; use the offline download for anything sensitive.
 
 ## Summary
 

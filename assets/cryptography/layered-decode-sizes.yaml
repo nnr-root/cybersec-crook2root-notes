@@ -1,0 +1,51 @@
+# Sidecar for assets/cryptography/layered-decode-sizes.svg
+# Schema: docs/templates/Crook2Root Style Bible.md → "Asset sidecars"
+# Written by layered-decode-sizes.py: edit the generator, not this file.
+
+slug: layered-decode-sizes
+title: "Peeling the blob: 48 Base64 characters to 36 hex to 18 bytes of text"
+tier: 2
+kind: diagram
+treatment: static (note) + interactive (website)
+archetype: B
+status: draft
+created: 2026-09-28
+author: Claude (Crook2Root design system)
+files:
+  - path: assets/cryptography/layered-decode-sizes.svg
+    variant: static
+    viewbox: 0 0 720 450
+  - path: assets/cryptography/layered-decode-sizes.interactive.svg
+    variant: interactive
+    viewbox: 0 0 720 628
+  - path: assets/cryptography/layered-decode-sizes.py
+    variant: source
+
+style:
+  tokens: docs/templates/c2r-tokens.css
+  shared: docs/scripts/c2rkit.py
+  territory_default: foundations
+  accent_only: true
+  glow: false
+  narrow_variant: "not needed: drawn at 720 px, the note column"
+  emphasis: "the shrinking rows — 48, 36, 18 — and each layer's alphabet tell"
+  resting_frame: all three layers to scale with the decode steps between them (static asset)
+
+used_in:
+  - note: "Cryptography/Applied Trust & Tooling/CyberChef and the Crypto Toolkit.md"
+
+accessibility:
+  static:
+    title_id: lds-s-title
+    desc_id: lds-s-desc
+  interactive:
+    title_id: lds-i-title
+    desc_id: lds-i-desc
+    fields: "the Base64, hex and plain-text layers, keyboard focusable"
+
+facts:
+  source: "the note's layered-blob shell session"
+  model: "Base64 expands by 4/3, hex by 2; each alphabet identifies its layer"
+  verified: "The generator decodes both layers with the standard library and asserts each matches the note's output, the alphabets, and the 48 → 36 → 18 lengths."
+
+regenerate: "python3 assets/cryptography/layered-decode-sizes.py && python3 docs/scripts/svg-lint.py assets/cryptography/layered-decode-sizes.svg assets/cryptography/layered-decode-sizes.interactive.svg"

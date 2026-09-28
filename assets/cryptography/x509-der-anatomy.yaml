@@ -1,0 +1,51 @@
+# Sidecar for assets/cryptography/x509-der-anatomy.svg
+# Schema: docs/templates/Crook2Root Style Bible.md → "Asset sidecars"
+# Written by x509-der-anatomy.py: edit the generator, not this file.
+
+slug: x509-der-anatomy
+title: "The example certificate's 420 DER bytes, field by field, to scale"
+tier: 2
+kind: diagram
+treatment: static (note) + interactive (website)
+archetype: A
+status: draft
+created: 2026-09-28
+author: Claude (Crook2Root design system)
+files:
+  - path: assets/cryptography/x509-der-anatomy.svg
+    variant: static
+    viewbox: 0 0 720 454
+  - path: assets/cryptography/x509-der-anatomy.interactive.svg
+    variant: interactive
+    viewbox: 0 0 720 632
+  - path: assets/cryptography/x509-der-anatomy.py
+    variant: source
+
+style:
+  tokens: docs/templates/c2r-tokens.css
+  shared: docs/scripts/c2rkit.py
+  territory_default: foundations
+  accent_only: true
+  glow: false
+  narrow_variant: "not needed: drawn at 720 px, the note column"
+  emphasis: "the tbsCertificate span the CA signs, and the signature that covers it"
+  resting_frame: all DER fields to scale with their decoded values (static asset)
+
+used_in:
+  - note: "Cryptography/Applied Trust & Tooling/TLS and PKI.md"
+
+accessibility:
+  static:
+    title_id: xda-s-title
+    desc_id: xda-s-desc
+  interactive:
+    title_id: xda-i-title
+    desc_id: xda-i-desc
+    fields: "the tbsCertificate fields and the signature, keyboard focusable"
+
+facts:
+  source: "the note's PEM certificate and its openssl output"
+  model: "RFC 5280: Certificate = SEQUENCE { tbsCertificate, signatureAlgorithm, signatureValue }"
+  verified: "The generator walks the DER itself and asserts 420 bytes, the eight tbs fields, the issuer and subject the note prints, a 365-day validity, the SAN and the encoded OIDs for P-256 and ecdsa-with-SHA256."
+
+regenerate: "python3 assets/cryptography/x509-der-anatomy.py && python3 docs/scripts/svg-lint.py assets/cryptography/x509-der-anatomy.svg assets/cryptography/x509-der-anatomy.interactive.svg"

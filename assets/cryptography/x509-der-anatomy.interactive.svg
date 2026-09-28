@@ -1,0 +1,348 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 632" width="720" height="632"
+     role="group" aria-labelledby="xda-i-title xda-i-desc" data-c2r-asset="x509-der-anatomy">
+  <title id="xda-i-title">The example certificate's 420 DER bytes, field by field, to scale</title>
+  <desc id="xda-i-desc">The 420 DER bytes of the note's certificate drawn as one bar to scale. After a 4-byte outer header come 330 bytes of tbsCertificate — the part the CA signs: its own header, the version, a 20-byte serial number, the signature algorithm, the issuer Crook2Root Demo Root CA, the validity window of 365 days, the subject demo.example.test, a 91-byte P-256 public key and 98 bytes of extensions including the subjectAltName. The final 86 bytes are the CA's signature: the algorithm ecdsa-with-SHA256 again and the signature value, computed over exactly the tbsCertificate bytes. Change any of those bytes and the signature no longer verifies.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .node        { cursor: pointer; outline: none; transition: opacity 160ms ease; }
+    .node .hl    { transition: stroke 160ms ease, fill-opacity 160ms ease; }
+    .detail-card { opacity: 0; pointer-events: none; transition: opacity 160ms ease; }
+    .card   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-accent, #E8B04C); stroke-opacity: 0.45; stroke-width: 1; }
+    .notch  { fill: var(--c2r-surface, #1B2026); }
+    .k      { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; }
+    .v      { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; }
+    .g      { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .g-hl   { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 500; }
+    .c-t    { fill: var(--c2r-text, #E6E8EE); font-size: 14px; font-weight: 600; }
+    .c-m    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .rule-l { stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .idle   { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; }
+    @media (prefers-reduced-motion: reduce) { .node, .node .hl, .detail-card { transition: none; } }
+    .sg      { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .sg-h    { fill: var(--c2r-line, #2F3440); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .sg-a    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.16; stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; }
+    .brk     { stroke: var(--c2r-text-soft, #C9CED6); stroke-width: 1.25; fill: none; }
+    .brk-a   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.5; fill: none; }
+    .lead    { stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; fill: none; }
+    .hit     { fill: transparent; }
+    .sl      { fill: var(--c2r-text, #E6E8EE); font-size: 10px; font-weight: 600; }
+    .sl-a    { fill: var(--c2r-accent, #E8B04C); font-size: 10px; font-weight: 600; }
+    .sn      { fill: var(--c2r-muted, #9BA3AF); font-size: 9.5px; }
+    .bl      { fill: var(--c2r-text-soft, #C9CED6); font-size: 11.5px; font-weight: 600; }
+    .bl-a    { fill: var(--c2r-accent, #E8B04C); font-size: 11.5px; font-weight: 600; }
+    .tk      { fill: var(--c2r-muted, #9BA3AF); font-size: 10px; }
+    .tv      { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .tv-a    { fill: var(--c2r-accent, #E8B04C); font-size: 11px; font-weight: 600; }
+    .read    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .read-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+    .node:hover .hl,
+    svg:not(:has(.node:hover)) .node:focus .hl,
+    svg[data-active="serial"] #xda-i-node-serial .hl,
+    svg[data-active="issuer"] #xda-i-node-issuer .hl,
+    svg[data-active="validity"] #xda-i-node-validity .hl,
+    svg[data-active="subject"] #xda-i-node-subject .hl,
+    svg[data-active="spki"] #xda-i-node-spki .hl,
+    svg[data-active="ext"] #xda-i-node-ext .hl,
+    svg[data-active="sigalg"] #xda-i-node-sigalg .hl,
+    svg[data-active="sa"] #xda-i-node-sa .hl,
+    svg[data-active="sv"] #xda-i-node-sv .hl,
+    svg[data-active="version"] #xda-i-node-version .hl { stroke: var(--c2r-accent, #E8B04C); }
+    svg:has(.node:hover) .node:not(:hover),
+    svg:not(:has(.node:hover)):has(.node:focus) .node:not(:focus),
+    svg[data-active] .node { opacity: 0.55; }
+    svg[data-active="serial"] #xda-i-node-serial, svg[data-active="issuer"] #xda-i-node-issuer, svg[data-active="validity"] #xda-i-node-validity, svg[data-active="subject"] #xda-i-node-subject, svg[data-active="spki"] #xda-i-node-spki, svg[data-active="ext"] #xda-i-node-ext, svg[data-active="sigalg"] #xda-i-node-sigalg, svg[data-active="sa"] #xda-i-node-sa, svg[data-active="sv"] #xda-i-node-sv, svg[data-active="version"] #xda-i-node-version { opacity: 1; }
+    svg:has(#xda-i-node-serial:hover) #xda-i-detail-serial,
+    svg:not(:has(.node:hover)):has(#xda-i-node-serial:focus) #xda-i-detail-serial,
+    svg[data-active="serial"] #xda-i-detail-serial,
+    svg:has(#xda-i-node-issuer:hover) #xda-i-detail-issuer,
+    svg:not(:has(.node:hover)):has(#xda-i-node-issuer:focus) #xda-i-detail-issuer,
+    svg[data-active="issuer"] #xda-i-detail-issuer,
+    svg:has(#xda-i-node-validity:hover) #xda-i-detail-validity,
+    svg:not(:has(.node:hover)):has(#xda-i-node-validity:focus) #xda-i-detail-validity,
+    svg[data-active="validity"] #xda-i-detail-validity,
+    svg:has(#xda-i-node-subject:hover) #xda-i-detail-subject,
+    svg:not(:has(.node:hover)):has(#xda-i-node-subject:focus) #xda-i-detail-subject,
+    svg[data-active="subject"] #xda-i-detail-subject,
+    svg:has(#xda-i-node-spki:hover) #xda-i-detail-spki,
+    svg:not(:has(.node:hover)):has(#xda-i-node-spki:focus) #xda-i-detail-spki,
+    svg[data-active="spki"] #xda-i-detail-spki,
+    svg:has(#xda-i-node-ext:hover) #xda-i-detail-ext,
+    svg:not(:has(.node:hover)):has(#xda-i-node-ext:focus) #xda-i-detail-ext,
+    svg[data-active="ext"] #xda-i-detail-ext,
+    svg:has(#xda-i-node-sigalg:hover) #xda-i-detail-sigalg,
+    svg:not(:has(.node:hover)):has(#xda-i-node-sigalg:focus) #xda-i-detail-sigalg,
+    svg[data-active="sigalg"] #xda-i-detail-sigalg,
+    svg:has(#xda-i-node-sa:hover) #xda-i-detail-sa,
+    svg:not(:has(.node:hover)):has(#xda-i-node-sa:focus) #xda-i-detail-sa,
+    svg[data-active="sa"] #xda-i-detail-sa,
+    svg:has(#xda-i-node-sv:hover) #xda-i-detail-sv,
+    svg:not(:has(.node:hover)):has(#xda-i-node-sv:focus) #xda-i-detail-sv,
+    svg[data-active="sv"] #xda-i-detail-sv,
+    svg:has(#xda-i-node-version:hover) #xda-i-detail-version,
+    svg:not(:has(.node:hover)):has(#xda-i-node-version:focus) #xda-i-detail-version,
+    svg[data-active="version"] #xda-i-detail-version { opacity: 1; }
+    #xda-i-idle { transition: opacity 160ms ease; }
+    svg:has(.node:hover) #xda-i-idle, svg:has(.node:focus) #xda-i-idle, svg[data-active] #xda-i-idle { opacity: 0; }
+    
+  ]]></style>
+  <rect class="bg" width="720" height="632" rx="8"/>
+  <text class="title" x="40" y="42">What 420 bytes of certificate hold <tspan class="sub" dx="8">X.509 · DER · RFC 5280 · to scale</tspan></text>
+  <path class="brk" d="M47.1 114 v-6 H548.0 v6"/>
+  <text class="bl" x="297.524" y="100" text-anchor="middle">tbsCertificate · 330 bytes · what the CA signs</text>
+  <path class="brk-a" d="M550.0 224 v6 H679.0 v-6"/>
+  <text class="bl-a" x="680" y="246" text-anchor="end">the CA's signature · 86 bytes</text>
+<rect class="sg-h" x="40.5" y="150.5" width="5.1" height="44" rx="2"/>
+<rect class="sg-h" x="46.6" y="150.5" width="5.1" height="44" rx="2"/>
+  <g id="xda-i-node-version" class="node" tabindex="0" aria-label="version, v3" aria-describedby="xda-i-detail-version">
+    <rect class="hit" x="52.2" y="120" width="7.6" height="104"/>
+    <rect class="sg" x="52.7" y="150.5" width="6.6" height="44" rx="2"/>
+    <path class="lead" d="M56.0 150 V142"/>
+    <text class="sn mono" x="56.0" y="138" text-anchor="middle">v3 5</text>
+  </g>
+  <g id="xda-i-node-serial" class="node" tabindex="0" aria-label="serial number, 20 bytes" aria-describedby="xda-i-detail-serial">
+    <rect class="hit" x="59.8" y="120" width="33.5" height="104"/>
+    <rect class="sg" x="60.3" y="150.5" width="32.5" height="44" rx="2"/>
+    <path class="lead" d="M76.6 194 V200"/>
+    <text class="sn mono" x="76.6" y="210" text-anchor="middle">serial 22</text>
+  </g>
+  <g id="xda-i-node-sigalg" class="node" tabindex="0" aria-label="signature algorithm, inside tbs" aria-describedby="xda-i-detail-sigalg">
+    <rect class="hit" x="93.3" y="120" width="18.3" height="104"/>
+    <rect class="sg" x="93.8" y="150.5" width="17.3" height="44" rx="2"/>
+    <path class="lead" d="M102.5 194 V214"/>
+    <text class="sn mono" x="102.5" y="224" text-anchor="middle">alg 12</text>
+  </g>
+  <g id="xda-i-node-issuer" class="node" tabindex="0" aria-label="issuer, Crook2Root Demo Root CA" aria-describedby="xda-i-detail-issuer">
+    <rect class="hit" x="111.6" y="120" width="54.9" height="104"/>
+    <rect class="sg-a" x="112.1" y="150.5" width="53.9" height="44" rx="2"/>
+    <text class="sl-a" x="139.0" y="170" text-anchor="middle">issuer</text>
+    <text class="sn mono" x="139.0" y="184" text-anchor="middle">36 B</text>
+  </g>
+  <g id="xda-i-node-validity" class="node" tabindex="0" aria-label="validity, 365 days" aria-describedby="xda-i-detail-validity">
+    <rect class="hit" x="166.5" y="120" width="48.8" height="104"/>
+    <rect class="sg" x="167.0" y="150.5" width="47.8" height="44" rx="2"/>
+    <text class="sl" x="190.9" y="170" text-anchor="middle">validity</text>
+    <text class="sn mono" x="190.9" y="184" text-anchor="middle">32 B</text>
+  </g>
+  <g id="xda-i-node-subject" class="node" tabindex="0" aria-label="subject, demo.example.test" aria-describedby="xda-i-detail-subject">
+    <rect class="hit" x="215.2" y="120" width="45.7" height="104"/>
+    <rect class="sg-a" x="215.7" y="150.5" width="44.7" height="44" rx="2"/>
+    <text class="sl-a" x="238.1" y="170" text-anchor="middle">subject</text>
+    <text class="sn mono" x="238.1" y="184" text-anchor="middle">30 B</text>
+  </g>
+  <g id="xda-i-node-spki" class="node" tabindex="0" aria-label="subject public key, 91 bytes" aria-describedby="xda-i-detail-spki">
+    <rect class="hit" x="261.0" y="120" width="138.7" height="104"/>
+    <rect class="sg-a" x="261.5" y="150.5" width="137.7" height="44" rx="2"/>
+    <text class="sl-a" x="330.3" y="170" text-anchor="middle">public key</text>
+    <text class="sn mono" x="330.3" y="184" text-anchor="middle">91 B</text>
+  </g>
+  <g id="xda-i-node-ext" class="node" tabindex="0" aria-label="extensions, 98 bytes" aria-describedby="xda-i-detail-ext">
+    <rect class="hit" x="399.6" y="120" width="149.3" height="104"/>
+    <rect class="sg" x="400.1" y="150.5" width="148.3" height="44" rx="2"/>
+    <text class="sl" x="474.3" y="170" text-anchor="middle">extensions</text>
+    <text class="sn mono" x="474.3" y="184" text-anchor="middle">98 B</text>
+  </g>
+  <g id="xda-i-node-sa" class="node" tabindex="0" aria-label="signature algorithm, outside tbs" aria-describedby="xda-i-detail-sa">
+    <rect class="hit" x="549.0" y="120" width="18.3" height="104"/>
+    <rect class="sg" x="549.5" y="150.5" width="17.3" height="44" rx="2"/>
+    <path class="lead" d="M558.1 150 V142"/>
+    <text class="sn mono" x="558.1" y="138" text-anchor="middle">alg 12</text>
+  </g>
+  <g id="xda-i-node-sv" class="node" tabindex="0" aria-label="signature value, 74 bytes" aria-describedby="xda-i-detail-sv">
+    <rect class="hit" x="567.2" y="120" width="112.8" height="104"/>
+    <rect class="sg-a" x="567.7" y="150.5" width="111.8" height="44" rx="2"/>
+    <text class="sl-a" x="623.6" y="170" text-anchor="middle">signature</text>
+    <text class="sn mono" x="623.6" y="184" text-anchor="middle">74 B</text>
+  </g>
+  <text class="tk" x="40" y="280">issuer</text>
+  <text class="tv mono" x="40" y="295">Crook2Root Demo Root CA</text>
+  <text class="tk" x="360" y="280">subject</text>
+  <text class="tv-a mono" x="360" y="295">demo.example.test</text>
+  <text class="tk" x="40" y="314">valid</text>
+  <text class="tv mono" x="40" y="329">2026-09-28 → 2027-09-28 (365 days)</text>
+  <text class="tk" x="360" y="314">key</text>
+  <text class="tv mono" x="360" y="329">EC P-256 (id-ecPublicKey, prime256v1)</text>
+  <text class="tk" x="40" y="348">extension</text>
+  <text class="tv-a mono" x="40" y="363">subjectAltName = DNS:demo.example.test</text>
+  <text class="tk" x="360" y="348">signature</text>
+  <text class="tv-a mono" x="360" y="363">ecdsa-with-SHA256, over the tbsCertificate bytes</text>
+  <text class="read" x="40" y="408"><tspan class="read-a">Trust is a signature over bytes. </tspan>The CA signed bytes 4 to 333; alter any of them — the name,</text>
+  <text class="read" x="40" y="428">the key, the dates — and the last 86 no longer verify.</text>
+  <text id="xda-i-idle" class="idle" x="360" y="541" text-anchor="middle">Hover a field, or Tab to it, to see what a verifier does with it.</text>
+  <g id="xda-i-cards">
+    <g id="xda-i-detail-serial" class="detail-card">
+      <rect class="card" x="40.5" y="462.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M68 463.5 L77 453.5 L86 463.5 Z"/>
+      <path class="card" d="M68 462.5 L77 453.5 L86 462.5" fill="none"/>
+      <text class="c-t" x="62" y="494">serial number</text>
+      <text class="c-m mono" x="658" y="494" text-anchor="end">20 bytes</text>
+      <line class="rule-l" x1="62" y1="510.5" x2="658" y2="510.5"/>
+      <text class="k" x="62" y="538">is</text>
+      <text class="v mono" x="190" y="538">unique per CA</text>
+      <text class="g" x="390" y="538">how revocation names a certificate</text>
+      <text class="k" x="62" y="563">value</text>
+      <text class="v mono" x="190" y="563">053b0ae9ca71…</text>
+      <text class="g" x="390" y="563">chosen randomly by openssl</text>
+    </g>
+    <g id="xda-i-detail-issuer" class="detail-card">
+      <rect class="card" x="40.5" y="462.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M130 463.5 L139 453.5 L148 463.5 Z"/>
+      <path class="card" d="M130 462.5 L139 453.5 L148 462.5" fill="none"/>
+      <text class="c-t" x="62" y="494">issuer</text>
+      <text class="c-m mono" x="658" y="494" text-anchor="end">Crook2Root Demo Root CA</text>
+      <line class="rule-l" x1="62" y1="510.5" x2="658" y2="510.5"/>
+      <text class="k" x="62" y="538">is</text>
+      <text class="v mono" x="190" y="538">the CA's name</text>
+      <text class="g-hl" x="390" y="538">must match the next certificate's subject</text>
+      <text class="k" x="62" y="563">check</text>
+      <text class="v mono" x="190" y="563">chain building</text>
+      <text class="g" x="390" y="563">error 20 when it leads nowhere trusted</text>
+    </g>
+    <g id="xda-i-detail-validity" class="detail-card">
+      <rect class="card" x="40.5" y="462.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M182 463.5 L191 453.5 L200 463.5 Z"/>
+      <path class="card" d="M182 462.5 L191 453.5 L200 462.5" fill="none"/>
+      <text class="c-t" x="62" y="494">validity</text>
+      <text class="c-m mono" x="658" y="494" text-anchor="end">365 days</text>
+      <line class="rule-l" x1="62" y1="510.5" x2="658" y2="510.5"/>
+      <text class="k" x="62" y="538">notBefore</text>
+      <text class="v mono" x="190" y="538">2026-09-28 08:26:15</text>
+      <text class="g" x="390" y="538">UTC</text>
+      <text class="k" x="62" y="563">notAfter</text>
+      <text class="v mono" x="190" y="563">2027-09-28 08:26:15</text>
+      <text class="g-hl" x="390" y="563">error 10 after this</text>
+    </g>
+    <g id="xda-i-detail-subject" class="detail-card">
+      <rect class="card" x="40.5" y="462.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M229 463.5 L238 453.5 L247 463.5 Z"/>
+      <path class="card" d="M229 462.5 L238 453.5 L247 462.5" fill="none"/>
+      <text class="c-t" x="62" y="494">subject</text>
+      <text class="c-m mono" x="658" y="494" text-anchor="end">demo.example.test</text>
+      <line class="rule-l" x1="62" y1="510.5" x2="658" y2="510.5"/>
+      <text class="k" x="62" y="538">is</text>
+      <text class="v mono" x="190" y="538">the named identity</text>
+      <text class="g" x="390" y="538">the CN</text>
+      <text class="k" x="62" y="563">browsers</text>
+      <text class="v mono" x="190" y="563">match subjectAltName</text>
+      <text class="g-hl" x="390" y="563">error 62 on a mismatch</text>
+    </g>
+    <g id="xda-i-detail-spki" class="detail-card">
+      <rect class="card" x="40.5" y="462.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M321 463.5 L330 453.5 L339 463.5 Z"/>
+      <path class="card" d="M321 462.5 L330 453.5 L339 462.5" fill="none"/>
+      <text class="c-t" x="62" y="494">subject public key</text>
+      <text class="c-m mono" x="658" y="494" text-anchor="end">91 bytes</text>
+      <line class="rule-l" x1="62" y1="510.5" x2="658" y2="510.5"/>
+      <text class="k" x="62" y="538">algorithm</text>
+      <text class="v mono" x="190" y="538">EC, curve P-256</text>
+      <text class="g" x="390" y="538">id-ecPublicKey · prime256v1</text>
+      <text class="k" x="62" y="563">the point</text>
+      <text class="v mono" x="190" y="563">65 bytes, uncompressed</text>
+      <text class="g" x="390" y="563">04 ‖ x ‖ y</text>
+      <text class="k" x="62" y="588">the binding</text>
+      <text class="v mono" x="190" y="588">this key ↔ this name</text>
+      <text class="g-hl" x="390" y="588">the whole point of the certificate</text>
+    </g>
+    <g id="xda-i-detail-ext" class="detail-card">
+      <rect class="card" x="40.5" y="462.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M465 463.5 L474 453.5 L483 463.5 Z"/>
+      <path class="card" d="M465 462.5 L474 453.5 L483 462.5" fill="none"/>
+      <text class="c-t" x="62" y="494">extensions</text>
+      <text class="c-m mono" x="658" y="494" text-anchor="end">98 bytes</text>
+      <line class="rule-l" x1="62" y1="510.5" x2="658" y2="510.5"/>
+      <text class="k" x="62" y="538">subjectAltName</text>
+      <text class="v mono" x="190" y="538">DNS:demo.example.test</text>
+      <text class="g-hl" x="390" y="538">what hostnames match</text>
+      <text class="k" x="62" y="563">key identifiers</text>
+      <text class="v mono" x="190" y="563">subject and authority</text>
+      <text class="g" x="390" y="563">link this cert to its issuer's key</text>
+    </g>
+    <g id="xda-i-detail-sigalg" class="detail-card">
+      <rect class="card" x="40.5" y="462.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M93 463.5 L102 453.5 L111 463.5 Z"/>
+      <path class="card" d="M93 462.5 L102 453.5 L111 462.5" fill="none"/>
+      <text class="c-t" x="62" y="494">signature algorithm</text>
+      <text class="c-m mono" x="658" y="494" text-anchor="end">inside tbs</text>
+      <line class="rule-l" x1="62" y1="510.5" x2="658" y2="510.5"/>
+      <text class="k" x="62" y="538">is</text>
+      <text class="v mono" x="190" y="538">ecdsa-with-SHA256</text>
+      <text class="g" x="390" y="538">repeated after tbs</text>
+      <text class="k" x="62" y="563">why twice</text>
+      <text class="v mono" x="190" y="563">the signed copy</text>
+      <text class="g-hl" x="390" y="563">cannot be swapped for a weaker one</text>
+    </g>
+    <g id="xda-i-detail-sa" class="detail-card">
+      <rect class="card" x="40.5" y="462.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M549 463.5 L558 453.5 L567 463.5 Z"/>
+      <path class="card" d="M549 462.5 L558 453.5 L567 462.5" fill="none"/>
+      <text class="c-t" x="62" y="494">signature algorithm</text>
+      <text class="c-m mono" x="658" y="494" text-anchor="end">outside tbs</text>
+      <line class="rule-l" x1="62" y1="510.5" x2="658" y2="510.5"/>
+      <text class="k" x="62" y="538">must equal</text>
+      <text class="v mono" x="190" y="538">the signed copy inside</text>
+      <text class="g-hl" x="390" y="538">RFC 5280 requires it</text>
+    </g>
+    <g id="xda-i-detail-sv" class="detail-card">
+      <rect class="card" x="40.5" y="462.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M615 463.5 L624 453.5 L633 463.5 Z"/>
+      <path class="card" d="M615 462.5 L624 453.5 L633 462.5" fill="none"/>
+      <text class="c-t" x="62" y="494">signature value</text>
+      <text class="c-m mono" x="658" y="494" text-anchor="end">74 bytes</text>
+      <line class="rule-l" x1="62" y1="510.5" x2="658" y2="510.5"/>
+      <text class="k" x="62" y="538">is</text>
+      <text class="v mono" x="190" y="538">an ECDSA signature</text>
+      <text class="g" x="390" y="538">the DER pair (r, s)</text>
+      <text class="k" x="62" y="563">over</text>
+      <text class="v mono" x="190" y="563">the tbsCertificate</text>
+      <text class="g-hl" x="390" y="563">bytes 4 to 333</text>
+      <text class="k" x="62" y="588">made with</text>
+      <text class="v mono" x="190" y="588">the CA's private key</text>
+      <text class="g" x="390" y="588">ca.key, never in the certificate</text>
+    </g>
+    <g id="xda-i-detail-version" class="detail-card">
+      <rect class="card" x="40.5" y="462.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M47 463.5 L56 453.5 L65 463.5 Z"/>
+      <path class="card" d="M47 462.5 L56 453.5 L65 462.5" fill="none"/>
+      <text class="c-t" x="62" y="494">version</text>
+      <text class="c-m mono" x="658" y="494" text-anchor="end">v3</text>
+      <line class="rule-l" x1="62" y1="510.5" x2="658" y2="510.5"/>
+      <text class="k" x="62" y="538">encoded</text>
+      <text class="v mono" x="190" y="538">02</text>
+      <text class="g" x="390" y="538">0-based: 2 means v3</text>
+      <text class="k" x="62" y="563">needed for</text>
+      <text class="v mono" x="190" y="563">extensions</text>
+      <text class="g-hl" x="390" y="563">v1 certificates have none</text>
+    </g>
+  </g>
+</svg>
