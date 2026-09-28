@@ -1,0 +1,51 @@
+# Sidecar for assets/cryptography/dh-toy-group.svg
+# Schema: docs/templates/Crook2Root Style Bible.md → "Asset sidecars"
+# Written by dh-toy-group.py: edit the generator, not this file.
+
+slug: dh-toy-group
+title: "Diffie-Hellman on the powers of 5 mod 23: A = 8, B = 19, shared secret 2"
+tier: 2
+kind: diagram
+treatment: static (note) + interactive (website)
+archetype: B
+status: draft
+created: 2026-09-28
+author: Claude (Crook2Root design system)
+files:
+  - path: assets/cryptography/dh-toy-group.svg
+    variant: static
+    viewbox: 0 0 720 518
+  - path: assets/cryptography/dh-toy-group.interactive.svg
+    variant: interactive
+    viewbox: 0 0 720 696
+  - path: assets/cryptography/dh-toy-group.py
+    variant: source
+
+style:
+  tokens: docs/templates/c2r-tokens.css
+  shared: docs/scripts/c2rkit.py
+  territory_default: foundations
+  accent_only: true
+  glow: false
+  narrow_variant: "not needed: drawn at 720 px, the note column"
+  emphasis: "the three highlighted ring positions — a, b and the wrapped shared exponent — and the scrambled values around them"
+  resting_frame: the full ring and the exchange panel (static asset)
+
+used_in:
+  - note: Cryptography/Asymmetric Encryption/Diffie Hellman and ECC.md
+
+accessibility:
+  static:
+    title_id: dhg-s-title
+    desc_id: dhg-s-desc
+  interactive:
+    title_id: dhg-i-title
+    desc_id: dhg-i-desc
+    fields: "Alice's, Bob's and the shared positions, keyboard focusable"
+
+facts:
+  source: "the note's toy Diffie-Hellman session (p = 23, g = 5, a = 6, b = 15)"
+  model: "A = g^a mod p, B = g^b mod p, secret = g^(ab) mod p; exponents wrap mod p − 1"
+  verified: "The generator asserts 5 generates all 22 non-zero residues mod 23, that A = 8, B = 19 and both sides compute 2, and that 90 ≡ 2 (mod 22)."
+
+regenerate: "python3 assets/cryptography/dh-toy-group.py && python3 docs/scripts/svg-lint.py assets/cryptography/dh-toy-group.svg assets/cryptography/dh-toy-group.interactive.svg"

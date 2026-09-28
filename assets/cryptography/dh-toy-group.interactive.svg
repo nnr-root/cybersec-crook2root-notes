@@ -1,0 +1,244 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 696" width="720" height="696"
+     role="group" aria-labelledby="dhg-i-title dhg-i-desc" data-c2r-asset="dh-toy-group">
+  <title id="dhg-i-title">Diffie-Hellman on the powers of 5 mod 23: A = 8, B = 19, shared secret 2</title>
+  <desc id="dhg-i-desc">The 22 powers of the generator 5 modulo 23 arranged around a ring, exponent 0 through 21, each labelled with its value. The values jump around the ring with no order: 5 to the 1 is 5, to the 2 is 2, to the 3 is 10. Alice's private exponent 6 lands on 8, her public value; Bob's exponent 15 lands on 19, his. The shared exponent 6 times 15 is 90, which wraps to 2 because the powers repeat every 22, and exponent 2 lands on 2, the secret both compute. Reading the ring from exponent to value is one step; finding the exponent behind a value means searching the ring, which with a 2048-bit prime is infeasible.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .node        { cursor: pointer; outline: none; transition: opacity 160ms ease; }
+    .node .hl    { transition: stroke 160ms ease, fill-opacity 160ms ease; }
+    .detail-card { opacity: 0; pointer-events: none; transition: opacity 160ms ease; }
+    .card   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-accent, #E8B04C); stroke-opacity: 0.45; stroke-width: 1; }
+    .notch  { fill: var(--c2r-surface, #1B2026); }
+    .k      { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; }
+    .v      { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; }
+    .g      { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .g-hl   { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 500; }
+    .c-t    { fill: var(--c2r-text, #E6E8EE); font-size: 14px; font-weight: 600; }
+    .c-m    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .rule-l { stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .idle   { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; }
+    @media (prefers-reduced-motion: reduce) { .node, .node .hl, .detail-card { transition: none; } }
+    .ring    { fill: none; stroke: var(--c2r-line, #2F3440); stroke-width: 1.25; }
+    .dot     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .dot-a   { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.2; stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.5; }
+    .dot-s   { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.45; stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; }
+    .hit     { fill: transparent; }
+    .nv      { fill: var(--c2r-text, #E6E8EE); font-size: 12px; font-weight: 600; }
+    .nv-a    { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 700; }
+    .ke      { fill: var(--c2r-muted, #9BA3AF); font-size: 9.5px; }
+    .ke-a    { fill: var(--c2r-accent, #E8B04C); font-size: 10.5px; font-weight: 600; }
+    .ctr     { fill: var(--c2r-text-soft, #C9CED6); font-size: 11px; }
+    .ctr-b   { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .pl      { fill: var(--c2r-text, #E6E8EE); font-size: 12px; font-weight: 600; }
+    .pv      { fill: var(--c2r-text-soft, #C9CED6); font-size: 11.5px; }
+    .pv-a    { fill: var(--c2r-accent, #E8B04C); font-size: 11.5px; font-weight: 600; }
+    .pq      { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .read    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .read-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+    .node:hover .hl,
+    svg:not(:has(.node:hover)) .node:focus .hl,
+    svg[data-active="alice"] #dhg-i-node-alice .hl,
+    svg[data-active="bob"] #dhg-i-node-bob .hl,
+    svg[data-active="shared"] #dhg-i-node-shared .hl { stroke: var(--c2r-accent, #E8B04C); }
+    svg:has(.node:hover) .node:not(:hover),
+    svg:not(:has(.node:hover)):has(.node:focus) .node:not(:focus),
+    svg[data-active] .node { opacity: 0.55; }
+    svg[data-active="alice"] #dhg-i-node-alice, svg[data-active="bob"] #dhg-i-node-bob, svg[data-active="shared"] #dhg-i-node-shared { opacity: 1; }
+    svg:has(#dhg-i-node-alice:hover) #dhg-i-detail-alice,
+    svg:not(:has(.node:hover)):has(#dhg-i-node-alice:focus) #dhg-i-detail-alice,
+    svg[data-active="alice"] #dhg-i-detail-alice,
+    svg:has(#dhg-i-node-bob:hover) #dhg-i-detail-bob,
+    svg:not(:has(.node:hover)):has(#dhg-i-node-bob:focus) #dhg-i-detail-bob,
+    svg[data-active="bob"] #dhg-i-detail-bob,
+    svg:has(#dhg-i-node-shared:hover) #dhg-i-detail-shared,
+    svg:not(:has(.node:hover)):has(#dhg-i-node-shared:focus) #dhg-i-detail-shared,
+    svg[data-active="shared"] #dhg-i-detail-shared { opacity: 1; }
+    #dhg-i-idle { transition: opacity 160ms ease; }
+    svg:has(.node:hover) #dhg-i-idle, svg:has(.node:focus) #dhg-i-idle, svg[data-active] #dhg-i-idle { opacity: 0; }
+    
+  ]]></style>
+  <rect class="bg" width="720" height="696" rx="8"/>
+  <text class="title" x="40" y="42">Easy forward, a search backward <tspan class="sub" dx="8">Diffie-Hellman · p = 23, g = 5 · the note's numbers</tspan></text>
+  <circle class="ring" cx="214" cy="262" r="146"/>
+<circle class="dot" cx="214.0" cy="116.0" r="17"/>
+<text class="nv mono" x="214.0" y="120.0" text-anchor="middle">1</text>
+<text class="ke mono" x="214.0" y="89.0" text-anchor="middle">k=0</text>
+<circle class="dot" cx="255.1" cy="121.9" r="17"/>
+<text class="nv mono" x="255.1" y="125.9" text-anchor="middle">5</text>
+<text class="ke mono" x="263.6" y="96.1" text-anchor="middle">k=1</text>
+  <g id="dhg-i-node-shared" class="node" tabindex="0" aria-label="the shared secret, 2" aria-describedby="dhg-i-detail-shared">
+    <rect class="hit" x="266.9" y="113.2" width="52" height="52"/>
+    <circle class="dot-s hl" cx="292.9" cy="139.2" r="17"/>
+    <text class="nv-a mono" x="292.9" y="143.2" text-anchor="middle">2</text>
+    <text class="ke-a mono" x="316.7" y="105.2" text-anchor="middle">ab = 2</text>
+  </g>
+<circle class="dot" cx="324.3" cy="166.4" r="17"/>
+<text class="nv mono" x="324.3" y="170.4" text-anchor="middle">10</text>
+<text class="ke mono" x="347.0" y="149.7" text-anchor="middle">k=3</text>
+<circle class="dot" cx="346.8" cy="201.3" r="17"/>
+<text class="nv mono" x="346.8" y="205.3" text-anchor="middle">4</text>
+<text class="ke mono" x="374.1" y="191.9" text-anchor="middle">k=4</text>
+<circle class="dot" cx="358.5" cy="241.2" r="17"/>
+<text class="nv mono" x="358.5" y="245.2" text-anchor="middle">20</text>
+<text class="ke mono" x="388.2" y="240.0" text-anchor="middle">k=5</text>
+  <g id="dhg-i-node-alice" class="node" tabindex="0" aria-label="Alice, a = 6 → A = 8" aria-describedby="dhg-i-detail-alice">
+    <rect class="hit" x="332.5" y="256.8" width="52" height="52"/>
+    <circle class="dot-a hl" cx="358.5" cy="282.8" r="17"/>
+    <text class="nv-a mono" x="358.5" y="286.8" text-anchor="middle">8</text>
+    <text class="ke-a mono" x="402.1" y="292.0" text-anchor="middle">a = 6</text>
+  </g>
+<circle class="dot" cx="346.8" cy="322.7" r="17"/>
+<text class="nv mono" x="346.8" y="326.7" text-anchor="middle">17</text>
+<text class="ke mono" x="374.1" y="338.1" text-anchor="middle">k=7</text>
+<circle class="dot" cx="324.3" cy="357.6" r="17"/>
+<text class="nv mono" x="324.3" y="361.6" text-anchor="middle">16</text>
+<text class="ke mono" x="347.0" y="380.3" text-anchor="middle">k=8</text>
+<circle class="dot" cx="292.9" cy="384.8" r="17"/>
+<text class="nv mono" x="292.9" y="388.8" text-anchor="middle">11</text>
+<text class="ke mono" x="309.2" y="413.1" text-anchor="middle">k=9</text>
+<circle class="dot" cx="255.1" cy="402.1" r="17"/>
+<text class="nv mono" x="255.1" y="406.1" text-anchor="middle">9</text>
+<text class="ke mono" x="263.6" y="433.9" text-anchor="middle">k=10</text>
+<circle class="dot" cx="214.0" cy="408.0" r="17"/>
+<text class="nv mono" x="214.0" y="412.0" text-anchor="middle">22</text>
+<text class="ke mono" x="214.0" y="441.0" text-anchor="middle">k=11</text>
+<circle class="dot" cx="172.9" cy="402.1" r="17"/>
+<text class="nv mono" x="172.9" y="406.1" text-anchor="middle">18</text>
+<text class="ke mono" x="164.4" y="433.9" text-anchor="middle">k=12</text>
+<circle class="dot" cx="135.1" cy="384.8" r="17"/>
+<text class="nv mono" x="135.1" y="388.8" text-anchor="middle">21</text>
+<text class="ke mono" x="118.8" y="413.1" text-anchor="middle">k=13</text>
+<circle class="dot" cx="103.7" cy="357.6" r="17"/>
+<text class="nv mono" x="103.7" y="361.6" text-anchor="middle">13</text>
+<text class="ke mono" x="81.0" y="380.3" text-anchor="middle">k=14</text>
+  <g id="dhg-i-node-bob" class="node" tabindex="0" aria-label="Bob, b = 15 → B = 19" aria-describedby="dhg-i-detail-bob">
+    <rect class="hit" x="55.2" y="296.7" width="52" height="52"/>
+    <circle class="dot-a hl" cx="81.2" cy="322.7" r="17"/>
+    <text class="nv-a mono" x="81.2" y="326.7" text-anchor="middle">19</text>
+    <text class="ke-a mono" x="41.2" y="343.9" text-anchor="middle">b = 15</text>
+  </g>
+<circle class="dot" cx="69.5" cy="282.8" r="17"/>
+<text class="nv mono" x="69.5" y="286.8" text-anchor="middle">3</text>
+<text class="ke mono" x="39.8" y="290.0" text-anchor="middle">k=16</text>
+<circle class="dot" cx="69.5" cy="241.2" r="17"/>
+<text class="nv mono" x="69.5" y="245.2" text-anchor="middle">15</text>
+<text class="ke mono" x="39.8" y="240.0" text-anchor="middle">k=17</text>
+<circle class="dot" cx="81.2" cy="201.3" r="17"/>
+<text class="nv mono" x="81.2" y="205.3" text-anchor="middle">6</text>
+<text class="ke mono" x="53.9" y="191.9" text-anchor="middle">k=18</text>
+<circle class="dot" cx="103.7" cy="166.4" r="17"/>
+<text class="nv mono" x="103.7" y="170.4" text-anchor="middle">7</text>
+<text class="ke mono" x="81.0" y="149.7" text-anchor="middle">k=19</text>
+<circle class="dot" cx="135.1" cy="139.2" r="17"/>
+<text class="nv mono" x="135.1" y="143.2" text-anchor="middle">12</text>
+<text class="ke mono" x="118.8" y="116.9" text-anchor="middle">k=20</text>
+<circle class="dot" cx="172.9" cy="121.9" r="17"/>
+<text class="nv mono" x="172.9" y="125.9" text-anchor="middle">14</text>
+<text class="ke mono" x="164.4" y="96.1" text-anchor="middle">k=21</text>
+  <text class="ctr-b mono" x="214" y="254" text-anchor="middle">5^k mod 23</text>
+  <text class="ctr" x="214" y="272" text-anchor="middle">value in the circle,</text>
+  <text class="ctr" x="214" y="286" text-anchor="middle">exponent k outside</text>
+  <text class="pl" x="440" y="116">public</text>
+  <text class="pv mono" x="440" y="134">p = 23,  g = 5</text>
+  <text class="pq" x="440" y="149">everyone sees these</text>
+  <text class="pl" x="440" y="174">Alice</text>
+  <text class="pv-a mono" x="440" y="192">a = 6  →  A = 5^6 mod 23 = 8</text>
+  <text class="pq" x="440" y="207">sends A, keeps a</text>
+  <text class="pl" x="440" y="232">Bob</text>
+  <text class="pv-a mono" x="440" y="250">b = 15  →  B = 5^15 mod 23 = 19</text>
+  <text class="pq" x="440" y="265">sends B, keeps b</text>
+  <text class="pl" x="440" y="290">shared</text>
+  <text class="pv-a mono" x="440" y="308">k = 6·15 = 90 ≡ 2 (mod 22)</text>
+  <text class="pq" x="440" y="323">secret = 5^2 mod 23 = 2</text>
+  <text class="pl" x="440" y="348">eavesdropper</text>
+  <text class="pv mono" x="440" y="366">sees 23, 5, 8, 19</text>
+  <text class="pq" x="440" y="381">needs a: which k gives 8?</text>
+  <text class="read" x="40" y="472"><tspan class="read-a">The ring is scrambled on purpose. </tspan>Exponent to value is quick to compute; value to exponent</text>
+  <text class="read" x="40" y="492">means walking the ring — trivial for 22 positions, infeasible for a 2048-bit prime.</text>
+  <text id="dhg-i-idle" class="idle" x="360" y="605" text-anchor="middle">Hover a highlighted position, or Tab to it.</text>
+  <g id="dhg-i-cards">
+    <g id="dhg-i-detail-alice" class="detail-card">
+      <rect class="card" x="40.5" y="526.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M350 527.5 L359 517.5 L368 527.5 Z"/>
+      <path class="card" d="M350 526.5 L359 517.5 L368 526.5" fill="none"/>
+      <text class="c-t" x="62" y="558">Alice</text>
+      <text class="c-m mono" x="658" y="558" text-anchor="end">a = 6 → A = 8</text>
+      <line class="rule-l" x1="62" y1="574.5" x2="658" y2="574.5"/>
+      <text class="k" x="62" y="602">private</text>
+      <text class="v mono" x="190" y="602">a = 6</text>
+      <text class="g-hl" x="390" y="602">never leaves Alice</text>
+      <text class="k" x="62" y="627">public</text>
+      <text class="v mono" x="190" y="627">A = 5^6 mod 23 = 8</text>
+      <text class="g" x="390" y="627">sent in the clear</text>
+      <text class="k" x="62" y="652">computes</text>
+      <text class="v mono" x="190" y="652">B^a = 19^6 mod 23 = 2</text>
+      <text class="g" x="390" y="652">with Bob's public value</text>
+    </g>
+    <g id="dhg-i-detail-bob" class="detail-card">
+      <rect class="card" x="40.5" y="526.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M72 527.5 L81 517.5 L90 527.5 Z"/>
+      <path class="card" d="M72 526.5 L81 517.5 L90 526.5" fill="none"/>
+      <text class="c-t" x="62" y="558">Bob</text>
+      <text class="c-m mono" x="658" y="558" text-anchor="end">b = 15 → B = 19</text>
+      <line class="rule-l" x1="62" y1="574.5" x2="658" y2="574.5"/>
+      <text class="k" x="62" y="602">private</text>
+      <text class="v mono" x="190" y="602">b = 15</text>
+      <text class="g-hl" x="390" y="602">never leaves Bob</text>
+      <text class="k" x="62" y="627">public</text>
+      <text class="v mono" x="190" y="627">B = 5^15 mod 23 = 19</text>
+      <text class="g" x="390" y="627">sent in the clear</text>
+      <text class="k" x="62" y="652">computes</text>
+      <text class="v mono" x="190" y="652">A^b = 8^15 mod 23 = 2</text>
+      <text class="g" x="390" y="652">with Alice's public value</text>
+    </g>
+    <g id="dhg-i-detail-shared" class="detail-card">
+      <rect class="card" x="40.5" y="526.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M284 527.5 L293 517.5 L302 527.5 Z"/>
+      <path class="card" d="M284 526.5 L293 517.5 L302 526.5" fill="none"/>
+      <text class="c-t" x="62" y="558">the shared secret</text>
+      <text class="c-m mono" x="658" y="558" text-anchor="end">2</text>
+      <line class="rule-l" x1="62" y1="574.5" x2="658" y2="574.5"/>
+      <text class="k" x="62" y="602">exponent</text>
+      <text class="v mono" x="190" y="602">6·15 = 90</text>
+      <text class="g-hl" x="390" y="602">wraps mod 22 to 2</text>
+      <text class="k" x="62" y="627">value</text>
+      <text class="v mono" x="190" y="627">5^2 mod 23 = 2</text>
+      <text class="g-hl" x="390" y="627">both sides land here</text>
+      <text class="k" x="62" y="652">never sent</text>
+      <text class="v mono" x="190" y="652">by anyone</text>
+      <text class="g" x="390" y="652">derived, not transmitted</text>
+    </g>
+  </g>
+</svg>

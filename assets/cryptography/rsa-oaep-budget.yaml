@@ -1,0 +1,51 @@
+# Sidecar for assets/cryptography/rsa-oaep-budget.svg
+# Schema: docs/templates/Crook2Root Style Bible.md → "Asset sidecars"
+# Written by rsa-oaep-budget.py: edit the generator, not this file.
+
+slug: rsa-oaep-budget
+title: "A 2048-bit RSA block is 256 bytes; a message may use 190 of them with OAEP, 245 with PKCS#1 v1.5"
+tier: 2
+kind: diagram
+treatment: static (note) + interactive (website)
+archetype: A
+status: draft
+created: 2026-09-28
+author: Claude (Crook2Root design system)
+files:
+  - path: assets/cryptography/rsa-oaep-budget.svg
+    variant: static
+    viewbox: 0 0 720 418
+  - path: assets/cryptography/rsa-oaep-budget.interactive.svg
+    variant: interactive
+    viewbox: 0 0 720 596
+  - path: assets/cryptography/rsa-oaep-budget.py
+    variant: source
+
+style:
+  tokens: docs/templates/c2r-tokens.css
+  shared: docs/scripts/c2rkit.py
+  territory_default: foundations
+  accent_only: true
+  glow: false
+  narrow_variant: "not needed: drawn at 720 px, the note column"
+  emphasis: "the message field inside a 256-byte block: 190 bytes under OAEP-SHA-256"
+  resting_frame: both padded blocks to scale (static asset)
+
+used_in:
+  - note: Cryptography/Asymmetric Encryption/RSA.md
+
+accessibility:
+  static:
+    title_id: rob-s-title
+    desc_id: rob-s-desc
+  interactive:
+    title_id: rob-i-title
+    desc_id: rob-i-desc
+    fields: "the OAEP seed, label hash and message, and the v1.5 padding and message, keyboard focusable"
+
+facts:
+  source: "the note's 2048-bit key size and the 190/245-byte limits"
+  model: "RFC 8017: OAEP mLen ≤ k − 2hLen − 2; PKCS#1 v1.5 mLen ≤ k − 11"
+  verified: "The generator derives both layouts from RFC 8017 and asserts k = 256, 256 − 64 − 2 = 190 and 256 − 11 = 245, each summing to 256 bytes."
+
+regenerate: "python3 assets/cryptography/rsa-oaep-budget.py && python3 docs/scripts/svg-lint.py assets/cryptography/rsa-oaep-budget.svg assets/cryptography/rsa-oaep-budget.interactive.svg"

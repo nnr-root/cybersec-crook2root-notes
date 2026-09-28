@@ -1,0 +1,232 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 596" width="720" height="596"
+     role="group" aria-labelledby="rob-i-title rob-i-desc" data-c2r-asset="rsa-oaep-budget">
+  <title id="rob-i-title">A 2048-bit RSA block is 256 bytes; a message may use 190 of them with OAEP, 245 with PKCS#1 v1.5</title>
+  <desc id="rob-i-desc">A 2048-bit RSA block, 256 bytes, drawn twice to scale. With OAEP and SHA-256 it holds a zero byte, a 32-byte masked seed, then a masked data block of 223 bytes containing the 32-byte hash of the label, padding, a 01 separator and the message — at most 190 bytes, so 66 bytes of every block go to padding. With the legacy PKCS#1 v1.5 padding it holds the bytes 00 02, at least eight random non-zero padding bytes, a 00 separator and at most 245 bytes of message. Either way RSA moves one 256-byte block per operation, far too little for data, which is why it carries keys and signatures instead.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .node        { cursor: pointer; outline: none; transition: opacity 160ms ease; }
+    .node .hl    { transition: stroke 160ms ease, fill-opacity 160ms ease; }
+    .detail-card { opacity: 0; pointer-events: none; transition: opacity 160ms ease; }
+    .card   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-accent, #E8B04C); stroke-opacity: 0.45; stroke-width: 1; }
+    .notch  { fill: var(--c2r-surface, #1B2026); }
+    .k      { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; }
+    .v      { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; }
+    .g      { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .g-hl   { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 500; }
+    .c-t    { fill: var(--c2r-text, #E6E8EE); font-size: 14px; font-weight: 600; }
+    .c-m    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .rule-l { stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .idle   { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; }
+    @media (prefers-reduced-motion: reduce) { .node, .node .hl, .detail-card { transition: none; } }
+    .ovh     { fill: var(--c2r-line, #2F3440); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ovh2    { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .msg     { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.16; stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; }
+    .db      { fill: none; stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; stroke-dasharray: 4 3; }
+    .hit     { fill: transparent; }
+    .rl      { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 600; }
+    .rq      { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .sl      { fill: var(--c2r-text, #E6E8EE); font-size: 11.5px; font-weight: 600; }
+    .sl-a    { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+    .sv      { fill: var(--c2r-text-soft, #C9CED6); font-size: 10.5px; }
+    .lead    { stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; fill: none; }
+    .read    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .read-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+    .node:hover .hl,
+    svg:not(:has(.node:hover)) .node:focus .hl,
+    svg[data-active="oaep-seed"] #rob-i-node-oaep-seed .hl,
+    svg[data-active="oaep-lhash"] #rob-i-node-oaep-lhash .hl,
+    svg[data-active="oaep-msg"] #rob-i-node-oaep-msg .hl,
+    svg[data-active="v15-ps"] #rob-i-node-v15-ps .hl,
+    svg[data-active="v15-msg"] #rob-i-node-v15-msg .hl { stroke: var(--c2r-accent, #E8B04C); }
+    svg:has(.node:hover) .node:not(:hover),
+    svg:not(:has(.node:hover)):has(.node:focus) .node:not(:focus),
+    svg[data-active] .node { opacity: 0.55; }
+    svg[data-active="oaep-seed"] #rob-i-node-oaep-seed, svg[data-active="oaep-lhash"] #rob-i-node-oaep-lhash, svg[data-active="oaep-msg"] #rob-i-node-oaep-msg, svg[data-active="v15-ps"] #rob-i-node-v15-ps, svg[data-active="v15-msg"] #rob-i-node-v15-msg { opacity: 1; }
+    svg:has(#rob-i-node-oaep-seed:hover) #rob-i-detail-oaep-seed,
+    svg:not(:has(.node:hover)):has(#rob-i-node-oaep-seed:focus) #rob-i-detail-oaep-seed,
+    svg[data-active="oaep-seed"] #rob-i-detail-oaep-seed,
+    svg:has(#rob-i-node-oaep-lhash:hover) #rob-i-detail-oaep-lhash,
+    svg:not(:has(.node:hover)):has(#rob-i-node-oaep-lhash:focus) #rob-i-detail-oaep-lhash,
+    svg[data-active="oaep-lhash"] #rob-i-detail-oaep-lhash,
+    svg:has(#rob-i-node-oaep-msg:hover) #rob-i-detail-oaep-msg,
+    svg:not(:has(.node:hover)):has(#rob-i-node-oaep-msg:focus) #rob-i-detail-oaep-msg,
+    svg[data-active="oaep-msg"] #rob-i-detail-oaep-msg,
+    svg:has(#rob-i-node-v15-ps:hover) #rob-i-detail-v15-ps,
+    svg:not(:has(.node:hover)):has(#rob-i-node-v15-ps:focus) #rob-i-detail-v15-ps,
+    svg[data-active="v15-ps"] #rob-i-detail-v15-ps,
+    svg:has(#rob-i-node-v15-msg:hover) #rob-i-detail-v15-msg,
+    svg:not(:has(.node:hover)):has(#rob-i-node-v15-msg:focus) #rob-i-detail-v15-msg,
+    svg[data-active="v15-msg"] #rob-i-detail-v15-msg { opacity: 1; }
+    #rob-i-idle { transition: opacity 160ms ease; }
+    svg:has(.node:hover) #rob-i-idle, svg:has(.node:focus) #rob-i-idle, svg[data-active] #rob-i-idle { opacity: 0; }
+    
+  ]]></style>
+  <rect class="bg" width="720" height="596" rx="8"/>
+  <text class="title" x="40" y="42">One RSA operation, one 256-byte block <tspan class="sub" dx="8">2048-bit key · to scale · RFC 8017</tspan></text>
+  <text class="rl" x="40" y="90">OAEP with SHA-256</text>
+  <text class="rq" x="680" y="90" text-anchor="end">66 bytes of overhead</text>
+  <g id="rob-i-f-oaep-zero">
+    <rect class="hit" x="40.0" y="108" width="8.0" height="100"/>
+    <rect class="ovh" x="40.5" y="120.5" width="1.5" height="40" rx="2"/>
+  </g>
+  <g id="rob-i-node-oaep-seed" class="node" tabindex="0" aria-label="maskedSeed, 32 bytes" aria-describedby="rob-i-detail-oaep-seed">
+    <rect class="hit" x="42.5" y="108" width="80.0" height="100"/>
+    <rect class="ovh2" x="43.0" y="120.5" width="79.0" height="40" rx="2"/>
+    <text class="sl" x="82.5" y="138" text-anchor="middle">seed</text>
+    <text class="sv mono" x="82.5" y="153" text-anchor="middle">32 B</text>
+  </g>
+  <g id="rob-i-node-oaep-lhash" class="node" tabindex="0" aria-label="lHash, 32 bytes" aria-describedby="rob-i-detail-oaep-lhash">
+    <rect class="hit" x="122.5" y="108" width="80.0" height="100"/>
+    <rect class="ovh2" x="123.0" y="120.5" width="79.0" height="40" rx="2"/>
+    <text class="sl" x="162.5" y="138" text-anchor="middle">lHash</text>
+    <text class="sv mono" x="162.5" y="153" text-anchor="middle">32 B</text>
+  </g>
+  <g id="rob-i-f-oaep-sep">
+    <rect class="hit" x="202.5" y="108" width="8.0" height="100"/>
+    <rect class="ovh" x="203.0" y="120.5" width="1.5" height="40" rx="2"/>
+  </g>
+  <g id="rob-i-node-oaep-msg" class="node" tabindex="0" aria-label="message (OAEP), ≤ 190 bytes" aria-describedby="rob-i-detail-oaep-msg">
+    <rect class="hit" x="205.0" y="108" width="475.0" height="100"/>
+    <rect class="msg" x="205.5" y="120.5" width="474.0" height="40" rx="2"/>
+    <text class="sl-a" x="442.5" y="138" text-anchor="middle">message</text>
+    <text class="sv mono" x="442.5" y="153" text-anchor="middle">≤ 190 bytes</text>
+  </g>
+  <rect class="db" x="122.5" y="114" width="557.5" height="52" rx="4"/>
+  <text class="rq" x="126.5" y="110">maskedDB · 223 bytes</text>
+  <path class="lead" d="M41.2 160 V174"/>
+  <text class="sv mono" x="41.25" y="186" text-anchor="middle">00</text>
+  <path class="lead" d="M203.8 160 V174"/>
+  <text class="sv mono" x="203.75" y="186" text-anchor="middle">01</text>
+  <text class="rl" x="40" y="232">PKCS#1 v1.5 (legacy)</text>
+  <text class="rq" x="680" y="232" text-anchor="end">11 bytes of overhead</text>
+  <g id="rob-i-f-v15-hdr">
+    <rect class="hit" x="40.0" y="250" width="8.0" height="100"/>
+    <rect class="ovh" x="40.5" y="262.5" width="4.0" height="40" rx="2"/>
+  </g>
+  <g id="rob-i-node-v15-ps" class="node" tabindex="0" aria-label="PS (v1.5), ≥ 8 bytes" aria-describedby="rob-i-detail-v15-ps">
+    <rect class="hit" x="45.0" y="250" width="20.0" height="100"/>
+    <rect class="ovh2" x="45.5" y="262.5" width="19.0" height="40" rx="2"/>
+  </g>
+  <g id="rob-i-f-v15-sep">
+    <rect class="hit" x="65.0" y="250" width="8.0" height="100"/>
+    <rect class="ovh" x="65.5" y="262.5" width="1.5" height="40" rx="2"/>
+  </g>
+  <g id="rob-i-node-v15-msg" class="node" tabindex="0" aria-label="message (v1.5), ≤ 245 bytes" aria-describedby="rob-i-detail-v15-msg">
+    <rect class="hit" x="67.5" y="250" width="612.5" height="100"/>
+    <rect class="msg" x="68.0" y="262.5" width="611.5" height="40" rx="2"/>
+    <text class="sl-a" x="373.8" y="280" text-anchor="middle">message</text>
+    <text class="sv mono" x="373.8" y="295" text-anchor="middle">≤ 245 bytes</text>
+  </g>
+  <path class="lead" d="M53.8 302 V316"/>
+  <text class="sv mono" x="53.75" y="328" text-anchor="start">00 02 · PS ≥ 8 · 00 = 11 bytes</text>
+  <text class="read" x="40" y="372"><tspan class="read-a">190 bytes is a key, not a document. </tspan>RSA wraps a random AES key or signs a hash,</text>
+  <text class="read" x="40" y="392">and the ciphertext is always the full 256 bytes however short the message was.</text>
+  <text id="rob-i-idle" class="idle" x="360" y="505" text-anchor="middle">Hover a field, or Tab to it, to see what it costs.</text>
+  <g id="rob-i-cards">
+    <g id="rob-i-detail-oaep-seed" class="detail-card">
+      <rect class="card" x="40.5" y="426.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M73 427.5 L82 417.5 L91 427.5 Z"/>
+      <path class="card" d="M73 426.5 L82 417.5 L91 426.5" fill="none"/>
+      <text class="c-t" x="62" y="458">maskedSeed</text>
+      <text class="c-m mono" x="658" y="458" text-anchor="end">32 bytes</text>
+      <line class="rule-l" x1="62" y1="474.5" x2="658" y2="474.5"/>
+      <text class="k" x="62" y="502">is</text>
+      <text class="v mono" x="190" y="502">a fresh random seed</text>
+      <text class="g" x="390" y="502">masked by MGF1 of the data block</text>
+      <text class="k" x="62" y="527">gives</text>
+      <text class="v mono" x="190" y="527">randomised ciphertext</text>
+      <text class="g-hl" x="390" y="527">same message, different output</text>
+    </g>
+    <g id="rob-i-detail-oaep-lhash" class="detail-card">
+      <rect class="card" x="40.5" y="426.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M153 427.5 L162 417.5 L171 427.5 Z"/>
+      <path class="card" d="M153 426.5 L162 417.5 L171 426.5" fill="none"/>
+      <text class="c-t" x="62" y="458">lHash</text>
+      <text class="c-m mono" x="658" y="458" text-anchor="end">32 bytes</text>
+      <line class="rule-l" x1="62" y1="474.5" x2="658" y2="474.5"/>
+      <text class="k" x="62" y="502">is</text>
+      <text class="v mono" x="190" y="502">SHA-256 of the label</text>
+      <text class="g" x="390" y="502">usually of the empty string</text>
+      <text class="k" x="62" y="527">checked</text>
+      <text class="v mono" x="190" y="527">on decryption</text>
+      <text class="g-hl" x="390" y="527">a mismatch rejects the block</text>
+    </g>
+    <g id="rob-i-detail-oaep-msg" class="detail-card">
+      <rect class="card" x="40.5" y="426.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M433 427.5 L442 417.5 L451 427.5 Z"/>
+      <path class="card" d="M433 426.5 L442 417.5 L451 426.5" fill="none"/>
+      <text class="c-t" x="62" y="458">message (OAEP)</text>
+      <text class="c-m mono" x="658" y="458" text-anchor="end">≤ 190 bytes</text>
+      <line class="rule-l" x1="62" y1="474.5" x2="658" y2="474.5"/>
+      <text class="k" x="62" y="502">limit</text>
+      <text class="v mono" x="190" y="502">256 − 2·32 − 2</text>
+      <text class="g-hl" x="390" y="502">= 190</text>
+      <text class="k" x="62" y="527">fits</text>
+      <text class="v mono" x="190" y="527">a 32-byte AES key</text>
+      <text class="g" x="390" y="527">with room to spare</text>
+      <text class="k" x="62" y="552">not</text>
+      <text class="v mono" x="190" y="552">a file or a paragraph</text>
+      <text class="g" x="390" y="552">use hybrid encryption</text>
+    </g>
+    <g id="rob-i-detail-v15-ps" class="detail-card">
+      <rect class="card" x="40.5" y="426.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M56 427.5 L65 417.5 L74 427.5 Z"/>
+      <path class="card" d="M56 426.5 L65 417.5 L74 426.5" fill="none"/>
+      <text class="c-t" x="62" y="458">PS (v1.5)</text>
+      <text class="c-m mono" x="658" y="458" text-anchor="end">≥ 8 bytes</text>
+      <line class="rule-l" x1="62" y1="474.5" x2="658" y2="474.5"/>
+      <text class="k" x="62" y="502">is</text>
+      <text class="v mono" x="190" y="502">random non-zero bytes</text>
+      <text class="g" x="390" y="502">ended by a 00 separator</text>
+      <text class="k" x="62" y="527">history</text>
+      <text class="v mono" x="190" y="527">Bleichenbacher (1998)</text>
+      <text class="g-hl" x="390" y="527">padding checks leaked as an oracle</text>
+    </g>
+    <g id="rob-i-detail-v15-msg" class="detail-card">
+      <rect class="card" x="40.5" y="426.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M365 427.5 L374 417.5 L383 427.5 Z"/>
+      <path class="card" d="M365 426.5 L374 417.5 L383 426.5" fill="none"/>
+      <text class="c-t" x="62" y="458">message (v1.5)</text>
+      <text class="c-m mono" x="658" y="458" text-anchor="end">≤ 245 bytes</text>
+      <line class="rule-l" x1="62" y1="474.5" x2="658" y2="474.5"/>
+      <text class="k" x="62" y="502">limit</text>
+      <text class="v mono" x="190" y="502">256 − 11</text>
+      <text class="g" x="390" y="502">= 245</text>
+      <text class="k" x="62" y="527">status</text>
+      <text class="v mono" x="190" y="527">legacy</text>
+      <text class="g-hl" x="390" y="527">OAEP replaced it for encryption</text>
+    </g>
+  </g>
+</svg>

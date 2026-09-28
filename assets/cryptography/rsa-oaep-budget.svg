@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 418" width="720" height="418"
+     role="img" aria-labelledby="rob-s-title rob-s-desc" data-c2r-asset="rsa-oaep-budget">
+  <title id="rob-s-title">A 2048-bit RSA block is 256 bytes; a message may use 190 of them with OAEP, 245 with PKCS#1 v1.5</title>
+  <desc id="rob-s-desc">A 2048-bit RSA block, 256 bytes, drawn twice to scale. With OAEP and SHA-256 it holds a zero byte, a 32-byte masked seed, then a masked data block of 223 bytes containing the 32-byte hash of the label, padding, a 01 separator and the message — at most 190 bytes, so 66 bytes of every block go to padding. With the legacy PKCS#1 v1.5 padding it holds the bytes 00 02, at least eight random non-zero padding bytes, a 00 separator and at most 245 bytes of message. Either way RSA moves one 256-byte block per operation, far too little for data, which is why it carries keys and signatures instead.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .ovh     { fill: var(--c2r-line, #2F3440); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ovh2    { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .msg     { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.16; stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; }
+    .db      { fill: none; stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; stroke-dasharray: 4 3; }
+    .hit     { fill: transparent; }
+    .rl      { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 600; }
+    .rq      { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .sl      { fill: var(--c2r-text, #E6E8EE); font-size: 11.5px; font-weight: 600; }
+    .sl-a    { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+    .sv      { fill: var(--c2r-text-soft, #C9CED6); font-size: 10.5px; }
+    .lead    { stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; fill: none; }
+    .read    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .read-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+  ]]></style>
+  <rect class="bg" width="720" height="418" rx="8"/>
+  <text class="title" x="40" y="42">One RSA operation, one 256-byte block <tspan class="sub" dx="8">2048-bit key · to scale · RFC 8017</tspan></text>
+  <text class="rl" x="40" y="90">OAEP with SHA-256</text>
+  <text class="rq" x="680" y="90" text-anchor="end">66 bytes of overhead</text>
+  <g id="rob-s-f-oaep-zero">
+    <rect class="hit" x="40.0" y="108" width="8.0" height="100"/>
+    <rect class="ovh" x="40.5" y="120.5" width="1.5" height="40" rx="2"/>
+  </g>
+  <g id="rob-s-f-oaep-seed">
+    <rect class="hit" x="42.5" y="108" width="80.0" height="100"/>
+    <rect class="ovh2" x="43.0" y="120.5" width="79.0" height="40" rx="2"/>
+    <text class="sl" x="82.5" y="138" text-anchor="middle">seed</text>
+    <text class="sv mono" x="82.5" y="153" text-anchor="middle">32 B</text>
+  </g>
+  <g id="rob-s-f-oaep-lhash">
+    <rect class="hit" x="122.5" y="108" width="80.0" height="100"/>
+    <rect class="ovh2" x="123.0" y="120.5" width="79.0" height="40" rx="2"/>
+    <text class="sl" x="162.5" y="138" text-anchor="middle">lHash</text>
+    <text class="sv mono" x="162.5" y="153" text-anchor="middle">32 B</text>
+  </g>
+  <g id="rob-s-f-oaep-sep">
+    <rect class="hit" x="202.5" y="108" width="8.0" height="100"/>
+    <rect class="ovh" x="203.0" y="120.5" width="1.5" height="40" rx="2"/>
+  </g>
+  <g id="rob-s-f-oaep-msg">
+    <rect class="hit" x="205.0" y="108" width="475.0" height="100"/>
+    <rect class="msg" x="205.5" y="120.5" width="474.0" height="40" rx="2"/>
+    <text class="sl-a" x="442.5" y="138" text-anchor="middle">message</text>
+    <text class="sv mono" x="442.5" y="153" text-anchor="middle">≤ 190 bytes</text>
+  </g>
+  <rect class="db" x="122.5" y="114" width="557.5" height="52" rx="4"/>
+  <text class="rq" x="126.5" y="110">maskedDB · 223 bytes</text>
+  <path class="lead" d="M41.2 160 V174"/>
+  <text class="sv mono" x="41.25" y="186" text-anchor="middle">00</text>
+  <path class="lead" d="M203.8 160 V174"/>
+  <text class="sv mono" x="203.75" y="186" text-anchor="middle">01</text>
+  <text class="rl" x="40" y="232">PKCS#1 v1.5 (legacy)</text>
+  <text class="rq" x="680" y="232" text-anchor="end">11 bytes of overhead</text>
+  <g id="rob-s-f-v15-hdr">
+    <rect class="hit" x="40.0" y="250" width="8.0" height="100"/>
+    <rect class="ovh" x="40.5" y="262.5" width="4.0" height="40" rx="2"/>
+  </g>
+  <g id="rob-s-f-v15-ps">
+    <rect class="hit" x="45.0" y="250" width="20.0" height="100"/>
+    <rect class="ovh2" x="45.5" y="262.5" width="19.0" height="40" rx="2"/>
+  </g>
+  <g id="rob-s-f-v15-sep">
+    <rect class="hit" x="65.0" y="250" width="8.0" height="100"/>
+    <rect class="ovh" x="65.5" y="262.5" width="1.5" height="40" rx="2"/>
+  </g>
+  <g id="rob-s-f-v15-msg">
+    <rect class="hit" x="67.5" y="250" width="612.5" height="100"/>
+    <rect class="msg" x="68.0" y="262.5" width="611.5" height="40" rx="2"/>
+    <text class="sl-a" x="373.8" y="280" text-anchor="middle">message</text>
+    <text class="sv mono" x="373.8" y="295" text-anchor="middle">≤ 245 bytes</text>
+  </g>
+  <path class="lead" d="M53.8 302 V316"/>
+  <text class="sv mono" x="53.75" y="328" text-anchor="start">00 02 · PS ≥ 8 · 00 = 11 bytes</text>
+  <text class="read" x="40" y="372"><tspan class="read-a">190 bytes is a key, not a document. </tspan>RSA wraps a random AES key or signs a hash,</text>
+  <text class="read" x="40" y="392">and the ciphertext is always the full 256 bytes however short the message was.</text>
+</svg>

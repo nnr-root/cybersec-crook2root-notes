@@ -9,6 +9,7 @@ tags:
 Domain:
   - "[[Asymmetric Encryption]]"
 Color: "#FFE119"
+visual-verified: 2026-09-28
 verified: 2026-09-05
 ---
 
@@ -32,7 +33,10 @@ The trapdoor is factoring. The modulus `n` is the product of two large secret pr
 
 **The deliberate break:** everyone learns RSA as "encrypt with the public key, decrypt with the private key," so the reasonable conclusion is that RSA is what encrypts your data on the internet.
 
-It almost never is. RSA is orders of magnitude slower than AES, and it can only encrypt a message shorter than its modulus: a 2048-bit key is 256 bytes wide, and once modern OAEP padding takes its share you are left with **190 bytes** (OAEP-SHA-256) — not enough for a paragraph, let alone a file. So in practice RSA never encrypts your data at all: it encrypts a *symmetric key*, or it signs a *hash*, and AES does the actual work. Holding that correction now is what makes **TLS and PKI** legible later, because the handshake you will read there is exactly this division of labour.
+It almost never is. RSA is orders of magnitude slower than AES, and it can only encrypt a message shorter than its modulus: a 2048-bit key is 256 bytes wide, and once modern OAEP padding takes its share you are left with **190 bytes** (OAEP-SHA-256) — not enough for a paragraph, let alone a file. So in practice RSA never encrypts your data at all: it encrypts a *symmetric key*, or it signs a *hash*, and AES does the actual work. In TLS 1.3 it does only the second — RSA key transport was removed from the protocol, so an RSA certificate's key signs the handshake while an ephemeral Diffie-Hellman exchange agrees the session key. Holding that correction now is what makes **TLS and PKI** legible later, because the handshake you will read there is exactly this division of labour.
+
+![[rsa-oaep-budget.svg|A 2048-bit RSA block, 256 bytes, drawn twice to scale. With OAEP and SHA-256 it holds one zero byte, a 32-byte masked seed, and a 223-byte masked data block containing a 32-byte label hash, padding, a 01 separator and the message, which can be at most 190 bytes. With the legacy PKCS#1 v1.5 padding it holds the bytes 00 02, at least eight random non-zero padding bytes, a 00 separator and at most 245 bytes of message. Either way the message is a small part of a block that is always 256 bytes.]]
+*A 2048-bit key moves 256 bytes per operation, and padding claims 66 of them under OAEP-SHA-256 — which is why RSA carries keys and signatures, never the data itself.*
 
 ## Worked Example: RSA End to End
 
@@ -94,7 +98,7 @@ Using RSA safely is a checklist about parameters, not about the algorithm:
 - **Key size ≥ 2048 bits** (3072 for long-term); 1024-bit RSA is considered breakable by well-resourced attackers.
 - **Always pad** — OAEP for encryption, PSS for signatures. Never encrypt raw messages.
 - **Good randomness** for prime generation — the shared-prime disaster above is entirely an entropy failure.
-- **Don't encrypt bulk data with RSA.** RSA is slow and size-limited (a 2048-bit key encrypts at most ~245 bytes with OAEP). In practice RSA encrypts a random *symmetric* key, and AES encrypts the actual data — **hybrid encryption**, the pattern every real protocol uses.
+- **Don't encrypt bulk data with RSA.** RSA is slow and size-limited (a 2048-bit key encrypts at most 190 bytes with OAEP-SHA-256, or 245 with the legacy PKCS#1 v1.5 padding OAEP replaced). In practice RSA encrypts a random *symmetric* key, and AES encrypts the actual data — **hybrid encryption**, the pattern every real protocol uses.
 
 Longer term, RSA faces the quantum threat: Shor's algorithm would factor `n` efficiently on a large quantum computer, breaking RSA outright, which is why post-quantum key exchange is being standardised now. Today, though, correctly-parameterised RSA is secure, and every RSA break you will meet in a lab or an audit is a parameter failure of the kind this note factored by hand.
 

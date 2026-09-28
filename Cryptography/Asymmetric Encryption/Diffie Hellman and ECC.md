@@ -9,6 +9,7 @@ tags:
 Domain:
   - "[[Asymmetric Encryption]]"
 Color: "#FFE119"
+visual-verified: 2026-09-28
 verified: 2026-09-05
 ---
 
@@ -30,23 +31,27 @@ Symmetric encryption is fast and does the real work, but both sides need the sam
 
 ## Worked Example: Agreeing a Secret in the Open
 
-Both parties share public parameters — a large prime `p` and a base `g`. Each picks a private random number, sends a public value derived from it, and combines the other's public value with their own private number. The arithmetic makes both arrive at the same secret:
+Both parties share public parameters — a prime `p` and a base `g`. Each picks a private number, sends a public value derived from it, and combines the other's public value with their own private number. As with the RSA note's toy primes, small numbers make every value visible:
 
 ```shell-session
 analyst@lab:~$ python3 -c "
-p=0xFFFFFFFF...FFFF   # a standard 1024-bit safe prime (truncated here)
-g=2
-import secrets
-a=secrets.randbelow(p); b=secrets.randbelow(p)   # private keys (never sent)
-A=pow(g,a,p); B=pow(g,b,p)                        # public keys (exchanged openly)
-s_alice=pow(B,a,p); s_bob=pow(A,b,p)              # each combines the other's public with own private
-print('Alice secret == Bob secret ?', s_alice==s_bob)
-print('shared secret (first 16 hex):', format(s_alice,'x')[:16])"
-Alice secret == Bob secret ? True
-shared secret (first 16 hex): 9065ae1124e89107
+p, g = 23, 5                          # public: a tiny prime and a generator
+a, b = 6, 15                          # private: Alice's and Bob's exponents, never sent
+A, B = pow(g, a, p), pow(g, b, p)     # public values, exchanged openly
+print('Alice sends A =', A, '  Bob sends B =', B)
+print('Alice computes B^a mod p =', pow(B, a, p))
+print('Bob   computes A^b mod p =', pow(A, b, p))"
+Alice sends A = 8   Bob sends B = 19
+Alice computes B^a mod p = 2
+Bob   computes A^b mod p = 2
 ```
 
-The symmetry is the magic. Alice computes `Bᵃ = (gᵇ)ᵃ = g^(ab)`; Bob computes `Aᵇ = (gᵃ)ᵇ = g^(ab)`; both land on `g^(ab) mod p`, the same value, without either revealing their private number. An eavesdropper saw `g`, `p`, `A = gᵃ` and `B = gᵇ` — everything except `a` and `b` — and to compute the secret would need to recover `a` from `A`, which is the hard problem of the next task.
+Both arrive at 2 without either sending their exponent. The shared value is `5^(6·15) = 5^90 mod 23`; because 5 cycles through all 22 non-zero values mod 23 before repeating, exponents wrap every 22, and 90 mod 22 is 2 — so the secret is `5² = 25 ≡ 2`. Real deployments run exactly this arithmetic with a prime of 2048 bits or more (the RFC 3526 groups) or its elliptic-curve counterpart X25519, where the private exponents are hundreds of digits long.
+
+![[dh-toy-group.svg|The 22 powers of the generator 5 modulo 23 arranged around a ring, exponent 0 through 21, each labelled with its value. The values jump around the ring with no order: 5 to the 1 is 5, to the 2 is 2, to the 3 is 10. Alice's exponent 6 lands on 8, her public value; Bob's exponent 15 lands on 19, his; and the shared exponent 6 times 15, which is 90 and wraps to 2, lands on the value 2, the secret both compute. Reading the ring forward is one step; finding which exponent produced a given value means searching it.]]
+*Going from exponent to value is one step round the ring; going back means searching it. With 22 positions that is trivial — with 2²⁰⁴⁸ it is the discrete logarithm problem.*
+
+The symmetry is the magic. Alice computes `Bᵃ = (gᵇ)ᵃ = g^(ab)`; Bob computes `Aᵇ = (gᵃ)ᵇ = g^(ab)`; both land on `g^(ab) mod p`, the same value, without either revealing their private number. An eavesdropper saw `g`, `p`, `A = gᵃ` and `B = gᵇ` — everything except `a` and `b` — and to compute the secret would need to recover `a` from `A`, which is the hard problem of the next section.
 
 ## Why the Eavesdropper Is Stuck: Discrete Logarithms
 

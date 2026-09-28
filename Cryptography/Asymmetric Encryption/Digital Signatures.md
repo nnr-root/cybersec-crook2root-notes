@@ -9,6 +9,7 @@ tags:
 Domain:
   - "[[Asymmetric Encryption]]"
 Color: "#FFE119"
+visual-verified: 2026-09-28
 verified: 2026-09-05
 ---
 
@@ -47,7 +48,30 @@ analyst@lab:~$ openssl pkeyutl -verify -pubin -inkey pk.pem -rawin -in doc.txt -
 Signature Verified Successfully
 ```
 
-The private key `sk.pem` produced the signature `doc.sig` over the document; the public key `pk.pem` — which can be handed to anyone — confirmed it. A verifier who has only the public key and the document can check the signature but could never have created it, which is exactly the asymmetry that makes the signature meaningful.
+The private key `sk.pem` produced the signature `doc.sig` over the document; the public key `pk.pem` — which can be handed to anyone — confirmed it. The signature itself is small and fixed:
+
+```shell-session
+analyst@lab:~$ wc -c < doc.sig
+64
+analyst@lab:~$ xxd doc.sig
+00000000: b783 2e1b 7b7a 4392 26fd 0042 10d9 bbda  ....{zC.&..B....
+00000010: 5c16 c2e5 8328 2ff2 1adf c820 e505 9606  \....(/.... ....
+00000020: 0d9c a861 4748 3542 bf8a 3645 cb85 9923  ...aGH5B..6E...#
+00000030: ca9d 148f 9e17 d902 0a19 326f 5880 5a05  ..........2oX.Z.
+analyst@lab:~$ openssl pkey -pubin -in pk.pem -noout -text
+ED25519 Public-Key:
+pub:
+    23:96:5b:58:26:4e:3b:6b:39:c1:26:1f:54:49:d9:
+    e1:31:63:28:cb:74:a8:08:1a:8b:2e:86:23:57:e8:
+    5e:85
+```
+
+Every Ed25519 signature is exactly 64 bytes, whatever the message size, and every public key is 32. The signature is two halves: the first 32 bytes are **R**, an encoded curve point committing to a nonce the algorithm derives from the private key and the message; the last 32 are **S**, a scalar binding R, the public key and the message together. Verification checks one equation, `S·B = R + SHA-512(R ‖ A ‖ M)·A`, where `B` is the curve's base point and `A` the public key.
+
+![[ed25519-signature-layout.svg|The 64-byte Ed25519 signature from the example, drawn as four rows of sixteen bytes exactly as xxd prints them. The first two rows, 32 bytes, are R, the encoded curve point that commits to a per-message nonce. The last two rows are S, a 32-byte little-endian scalar smaller than the group order. Beneath, the 32-byte public key A, and the verification equation S·B = R + SHA-512(R, A, M)·A that ties the three together with the message.]]
+*A signature is not the message encrypted: it is a point and a scalar that satisfy one equation only for this message and this public key.*
+
+A verifier who has only the public key and the document can check the signature but could never have created it, which is exactly the asymmetry that makes the signature meaningful.
 
 ## Worked Example: Tampering Breaks the Signature
 
@@ -63,7 +87,7 @@ Signature Verification Failure
 
 ## Hash-then-Sign
 
-Signature schemes do not sign the whole document — they sign its **hash**. The signer computes `SHA-256(message)` and signs that 32-byte digest; the verifier hashes the message themselves and checks the signature against their computed digest. This is done for a practical reason (signing a 32-byte hash is fast regardless of a gigabyte document) and it ties signatures directly to the **Hashing** branch: a signature is only as strong as the hash under it.
+RSA-PSS and ECDSA do not sign the whole document — they sign its **hash**. The signer computes `SHA-256(message)` and signs that 32-byte digest; the verifier hashes the message themselves and checks the signature against their computed digest. Ed25519, the scheme in the worked example, folds the hashing into the algorithm instead: it runs the whole message through SHA-512 internally, twice, which is why `openssl pkeyutl` needed `-rawin` to hand it the raw document rather than a digest. This is done for a practical reason (signing a 32-byte hash is fast regardless of a gigabyte document) and it ties signatures directly to the **Hashing** branch: a signature is only as strong as the hash under it.
 
 That link is why hash collisions are so dangerous. If an attacker can find two messages with the same hash (a collision), a signature over one is *also* a valid signature over the other — the signer signed a benign contract, and the attacker attaches the signature to a malicious one with the same digest. This is precisely how forged certificates were created against MD5, and why signatures must use a collision-resistant hash (SHA-256, not MD5 or SHA-1). The signature scheme and the hash are a unit; weaken either and the whole guarantee falls.
 

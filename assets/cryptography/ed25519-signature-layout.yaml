@@ -1,0 +1,51 @@
+# Sidecar for assets/cryptography/ed25519-signature-layout.svg
+# Schema: docs/templates/Crook2Root Style Bible.md → "Asset sidecars"
+# Written by ed25519-signature-layout.py: edit the generator, not this file.
+
+slug: ed25519-signature-layout
+title: "A real Ed25519 signature: 64 bytes, R then S, verified against a 32-byte public key"
+tier: 2
+kind: diagram
+treatment: static (note) + interactive (website)
+archetype: A
+status: draft
+created: 2026-09-28
+author: Claude (Crook2Root design system)
+files:
+  - path: assets/cryptography/ed25519-signature-layout.svg
+    variant: static
+    viewbox: 0 0 720 470
+  - path: assets/cryptography/ed25519-signature-layout.interactive.svg
+    variant: interactive
+    viewbox: 0 0 720 648
+  - path: assets/cryptography/ed25519-signature-layout.py
+    variant: source
+
+style:
+  tokens: docs/templates/c2r-tokens.css
+  shared: docs/scripts/c2rkit.py
+  territory_default: foundations
+  accent_only: true
+  glow: false
+  narrow_variant: "not needed: drawn at 720 px, the note column"
+  emphasis: the R/S split of the 64 signature bytes and the one verification equation
+  resting_frame: "the signature as xxd prints it, the public key and the equation (static asset)"
+
+used_in:
+  - note: Cryptography/Asymmetric Encryption/Digital Signatures.md
+
+accessibility:
+  static:
+    title_id: esl-s-title
+    desc_id: esl-s-desc
+  interactive:
+    title_id: esl-i-title
+    desc_id: esl-i-desc
+    fields: "R, S, the public key and the verification equation, keyboard focusable"
+
+facts:
+  source: "the note's xxd doc.sig dump and openssl pkey -text public key"
+  model: "RFC 8032 Ed25519: signature = R (32) ‖ S (32); verify S·B = R + SHA-512(R‖A‖M)·A"
+  verified: "The generator re-renders the dump and asserts it matches, asserts 64- and 32-byte sizes and S < ℓ, and with the cryptography package installed verifies the signature over the note's message."
+
+regenerate: "python3 assets/cryptography/ed25519-signature-layout.py && python3 docs/scripts/svg-lint.py assets/cryptography/ed25519-signature-layout.svg assets/cryptography/ed25519-signature-layout.interactive.svg"

@@ -1,0 +1,390 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 648" width="720" height="648"
+     role="group" aria-labelledby="esl-i-title esl-i-desc" data-c2r-asset="ed25519-signature-layout">
+  <title id="esl-i-title">A real Ed25519 signature: 64 bytes, R then S, verified against a 32-byte public key</title>
+  <desc id="esl-i-desc">The 64-byte Ed25519 signature from the note's xxd dump, drawn as four rows of sixteen bytes. The first two rows, 32 bytes, are R, the encoding of a curve point that commits to a per-message nonce the algorithm derives from the private key and the message. The last two rows are S, a 32-byte little-endian scalar that must be smaller than the group order. Beneath, the 32-byte public key A from the note's openssl output, and the single equation verification checks: S times the base point B equals R plus SHA-512 of R, A and the message, times A. The signature is the same 64 bytes whether the message is eleven bytes or a gigabyte.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .node        { cursor: pointer; outline: none; transition: opacity 160ms ease; }
+    .node .hl    { transition: stroke 160ms ease, fill-opacity 160ms ease; }
+    .detail-card { opacity: 0; pointer-events: none; transition: opacity 160ms ease; }
+    .card   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-accent, #E8B04C); stroke-opacity: 0.45; stroke-width: 1; }
+    .notch  { fill: var(--c2r-surface, #1B2026); }
+    .k      { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; }
+    .v      { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; }
+    .g      { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .g-hl   { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 500; }
+    .c-t    { fill: var(--c2r-text, #E6E8EE); font-size: 14px; font-weight: 600; }
+    .c-m    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .rule-l { stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .idle   { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; }
+    @media (prefers-reduced-motion: reduce) { .node, .node .hl, .detail-card { transition: none; } }
+    .cr      { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .cs      { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.14; stroke: var(--c2r-accent, #E8B04C); stroke-width: 1; }
+    .ck      { fill: var(--c2r-line, #2F3440); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .brk     { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1.25; fill: none; }
+    .brk-a   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.5; fill: none; }
+    .hit     { fill: transparent; }
+    .bv      { fill: var(--c2r-text, #E6E8EE); font-size: 12px; }
+    .bv-a    { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .off     { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .fl      { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .fl-a    { fill: var(--c2r-accent, #E8B04C); font-size: 13px; font-weight: 600; }
+    .fq      { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .eq      { fill: var(--c2r-text, #E6E8EE); font-size: 13px; }
+    .eqq     { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .read    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .read-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+    .node:hover .hl,
+    svg:not(:has(.node:hover)) .node:focus .hl,
+    svg[data-active="r"] #esl-i-node-r .hl,
+    svg[data-active="s"] #esl-i-node-s .hl,
+    svg[data-active="a"] #esl-i-node-a .hl,
+    svg[data-active="eq"] #esl-i-node-eq .hl { stroke: var(--c2r-accent, #E8B04C); }
+    svg:has(.node:hover) .node:not(:hover),
+    svg:not(:has(.node:hover)):has(.node:focus) .node:not(:focus),
+    svg[data-active] .node { opacity: 0.55; }
+    svg[data-active="r"] #esl-i-node-r, svg[data-active="s"] #esl-i-node-s, svg[data-active="a"] #esl-i-node-a, svg[data-active="eq"] #esl-i-node-eq { opacity: 1; }
+    svg:has(#esl-i-node-r:hover) #esl-i-detail-r,
+    svg:not(:has(.node:hover)):has(#esl-i-node-r:focus) #esl-i-detail-r,
+    svg[data-active="r"] #esl-i-detail-r,
+    svg:has(#esl-i-node-s:hover) #esl-i-detail-s,
+    svg:not(:has(.node:hover)):has(#esl-i-node-s:focus) #esl-i-detail-s,
+    svg[data-active="s"] #esl-i-detail-s,
+    svg:has(#esl-i-node-a:hover) #esl-i-detail-a,
+    svg:not(:has(.node:hover)):has(#esl-i-node-a:focus) #esl-i-detail-a,
+    svg[data-active="a"] #esl-i-detail-a,
+    svg:has(#esl-i-node-eq:hover) #esl-i-detail-eq,
+    svg:not(:has(.node:hover)):has(#esl-i-node-eq:focus) #esl-i-detail-eq,
+    svg[data-active="eq"] #esl-i-detail-eq { opacity: 1; }
+    #esl-i-idle { transition: opacity 160ms ease; }
+    svg:has(.node:hover) #esl-i-idle, svg:has(.node:focus) #esl-i-idle, svg[data-active] #esl-i-idle { opacity: 0; }
+    
+  ]]></style>
+  <rect class="bg" width="720" height="648" rx="8"/>
+  <text class="title" x="40" y="42">What a signature file holds <tspan class="sub" dx="8">Ed25519 · doc.sig · RFC 8032</tspan></text>
+  <text class="fq mono" x="40" y="90">xxd doc.sig  — 64 bytes</text>
+  <g id="esl-i-node-r" class="node" tabindex="0" aria-label="R, first 32 bytes" aria-describedby="esl-i-detail-r">
+    <rect class="hit" x="40" y="100" width="640" height="68"/>
+    <text class="off mono" x="108" y="122" text-anchor="end">00000000</text>
+    <rect class="cr" x="119" y="105" width="28" height="24" rx="2"/>
+    <text class="bv mono" x="133.0" y="121" text-anchor="middle">b7</text>
+    <rect class="cr" x="149" y="105" width="28" height="24" rx="2"/>
+    <text class="bv mono" x="163.0" y="121" text-anchor="middle">83</text>
+    <rect class="cr" x="179" y="105" width="28" height="24" rx="2"/>
+    <text class="bv mono" x="193.0" y="121" text-anchor="middle">2e</text>
+    <rect class="cr" x="209" y="105" width="28" height="24" rx="2"/>
+    <text class="bv mono" x="223.0" y="121" text-anchor="middle">1b</text>
+    <rect class="cr" x="239" y="105" width="28" height="24" rx="2"/>
+    <text class="bv mono" x="253.0" y="121" text-anchor="middle">7b</text>
+    <rect class="cr" x="269" y="105" width="28" height="24" rx="2"/>
+    <text class="bv mono" x="283.0" y="121" text-anchor="middle">7a</text>
+    <rect class="cr" x="299" y="105" width="28" height="24" rx="2"/>
+    <text class="bv mono" x="313.0" y="121" text-anchor="middle">43</text>
+    <rect class="cr" x="329" y="105" width="28" height="24" rx="2"/>
+    <text class="bv mono" x="343.0" y="121" text-anchor="middle">92</text>
+    <rect class="cr" x="359" y="105" width="28" height="24" rx="2"/>
+    <text class="bv mono" x="373.0" y="121" text-anchor="middle">26</text>
+    <rect class="cr" x="389" y="105" width="28" height="24" rx="2"/>
+    <text class="bv mono" x="403.0" y="121" text-anchor="middle">fd</text>
+    <rect class="cr" x="419" y="105" width="28" height="24" rx="2"/>
+    <text class="bv mono" x="433.0" y="121" text-anchor="middle">00</text>
+    <rect class="cr" x="449" y="105" width="28" height="24" rx="2"/>
+    <text class="bv mono" x="463.0" y="121" text-anchor="middle">42</text>
+    <rect class="cr" x="479" y="105" width="28" height="24" rx="2"/>
+    <text class="bv mono" x="493.0" y="121" text-anchor="middle">10</text>
+    <rect class="cr" x="509" y="105" width="28" height="24" rx="2"/>
+    <text class="bv mono" x="523.0" y="121" text-anchor="middle">d9</text>
+    <rect class="cr" x="539" y="105" width="28" height="24" rx="2"/>
+    <text class="bv mono" x="553.0" y="121" text-anchor="middle">bb</text>
+    <rect class="cr" x="569" y="105" width="28" height="24" rx="2"/>
+    <text class="bv mono" x="583.0" y="121" text-anchor="middle">da</text>
+    <text class="off mono" x="108" y="152" text-anchor="end">00000010</text>
+    <rect class="cr" x="119" y="135" width="28" height="24" rx="2"/>
+    <text class="bv mono" x="133.0" y="151" text-anchor="middle">5c</text>
+    <rect class="cr" x="149" y="135" width="28" height="24" rx="2"/>
+    <text class="bv mono" x="163.0" y="151" text-anchor="middle">16</text>
+    <rect class="cr" x="179" y="135" width="28" height="24" rx="2"/>
+    <text class="bv mono" x="193.0" y="151" text-anchor="middle">c2</text>
+    <rect class="cr" x="209" y="135" width="28" height="24" rx="2"/>
+    <text class="bv mono" x="223.0" y="151" text-anchor="middle">e5</text>
+    <rect class="cr" x="239" y="135" width="28" height="24" rx="2"/>
+    <text class="bv mono" x="253.0" y="151" text-anchor="middle">83</text>
+    <rect class="cr" x="269" y="135" width="28" height="24" rx="2"/>
+    <text class="bv mono" x="283.0" y="151" text-anchor="middle">28</text>
+    <rect class="cr" x="299" y="135" width="28" height="24" rx="2"/>
+    <text class="bv mono" x="313.0" y="151" text-anchor="middle">2f</text>
+    <rect class="cr" x="329" y="135" width="28" height="24" rx="2"/>
+    <text class="bv mono" x="343.0" y="151" text-anchor="middle">f2</text>
+    <rect class="cr" x="359" y="135" width="28" height="24" rx="2"/>
+    <text class="bv mono" x="373.0" y="151" text-anchor="middle">1a</text>
+    <rect class="cr" x="389" y="135" width="28" height="24" rx="2"/>
+    <text class="bv mono" x="403.0" y="151" text-anchor="middle">df</text>
+    <rect class="cr" x="419" y="135" width="28" height="24" rx="2"/>
+    <text class="bv mono" x="433.0" y="151" text-anchor="middle">c8</text>
+    <rect class="cr" x="449" y="135" width="28" height="24" rx="2"/>
+    <text class="bv mono" x="463.0" y="151" text-anchor="middle">20</text>
+    <rect class="cr" x="479" y="135" width="28" height="24" rx="2"/>
+    <text class="bv mono" x="493.0" y="151" text-anchor="middle">e5</text>
+    <rect class="cr" x="509" y="135" width="28" height="24" rx="2"/>
+    <text class="bv mono" x="523.0" y="151" text-anchor="middle">05</text>
+    <rect class="cr" x="539" y="135" width="28" height="24" rx="2"/>
+    <text class="bv mono" x="553.0" y="151" text-anchor="middle">96</text>
+    <rect class="cr" x="569" y="135" width="28" height="24" rx="2"/>
+    <text class="bv mono" x="583.0" y="151" text-anchor="middle">06</text>
+    <path class="brk" d="M608 106 h5 V158 h-5"/>
+  <text class="fl" x="620" y="132">R</text>
+  <text class="fq" x="620" y="147">curve point</text>
+  </g>
+  <g id="esl-i-node-s" class="node" tabindex="0" aria-label="S, last 32 bytes" aria-describedby="esl-i-detail-s">
+    <rect class="hit" x="40" y="166" width="640" height="68"/>
+    <text class="off mono" x="108" y="188" text-anchor="end">00000020</text>
+    <rect class="cs" x="119" y="171" width="28" height="24" rx="2"/>
+    <text class="bv-a mono" x="133.0" y="187" text-anchor="middle">0d</text>
+    <rect class="cs" x="149" y="171" width="28" height="24" rx="2"/>
+    <text class="bv-a mono" x="163.0" y="187" text-anchor="middle">9c</text>
+    <rect class="cs" x="179" y="171" width="28" height="24" rx="2"/>
+    <text class="bv-a mono" x="193.0" y="187" text-anchor="middle">a8</text>
+    <rect class="cs" x="209" y="171" width="28" height="24" rx="2"/>
+    <text class="bv-a mono" x="223.0" y="187" text-anchor="middle">61</text>
+    <rect class="cs" x="239" y="171" width="28" height="24" rx="2"/>
+    <text class="bv-a mono" x="253.0" y="187" text-anchor="middle">47</text>
+    <rect class="cs" x="269" y="171" width="28" height="24" rx="2"/>
+    <text class="bv-a mono" x="283.0" y="187" text-anchor="middle">48</text>
+    <rect class="cs" x="299" y="171" width="28" height="24" rx="2"/>
+    <text class="bv-a mono" x="313.0" y="187" text-anchor="middle">35</text>
+    <rect class="cs" x="329" y="171" width="28" height="24" rx="2"/>
+    <text class="bv-a mono" x="343.0" y="187" text-anchor="middle">42</text>
+    <rect class="cs" x="359" y="171" width="28" height="24" rx="2"/>
+    <text class="bv-a mono" x="373.0" y="187" text-anchor="middle">bf</text>
+    <rect class="cs" x="389" y="171" width="28" height="24" rx="2"/>
+    <text class="bv-a mono" x="403.0" y="187" text-anchor="middle">8a</text>
+    <rect class="cs" x="419" y="171" width="28" height="24" rx="2"/>
+    <text class="bv-a mono" x="433.0" y="187" text-anchor="middle">36</text>
+    <rect class="cs" x="449" y="171" width="28" height="24" rx="2"/>
+    <text class="bv-a mono" x="463.0" y="187" text-anchor="middle">45</text>
+    <rect class="cs" x="479" y="171" width="28" height="24" rx="2"/>
+    <text class="bv-a mono" x="493.0" y="187" text-anchor="middle">cb</text>
+    <rect class="cs" x="509" y="171" width="28" height="24" rx="2"/>
+    <text class="bv-a mono" x="523.0" y="187" text-anchor="middle">85</text>
+    <rect class="cs" x="539" y="171" width="28" height="24" rx="2"/>
+    <text class="bv-a mono" x="553.0" y="187" text-anchor="middle">99</text>
+    <rect class="cs" x="569" y="171" width="28" height="24" rx="2"/>
+    <text class="bv-a mono" x="583.0" y="187" text-anchor="middle">23</text>
+    <text class="off mono" x="108" y="218" text-anchor="end">00000030</text>
+    <rect class="cs" x="119" y="201" width="28" height="24" rx="2"/>
+    <text class="bv-a mono" x="133.0" y="217" text-anchor="middle">ca</text>
+    <rect class="cs" x="149" y="201" width="28" height="24" rx="2"/>
+    <text class="bv-a mono" x="163.0" y="217" text-anchor="middle">9d</text>
+    <rect class="cs" x="179" y="201" width="28" height="24" rx="2"/>
+    <text class="bv-a mono" x="193.0" y="217" text-anchor="middle">14</text>
+    <rect class="cs" x="209" y="201" width="28" height="24" rx="2"/>
+    <text class="bv-a mono" x="223.0" y="217" text-anchor="middle">8f</text>
+    <rect class="cs" x="239" y="201" width="28" height="24" rx="2"/>
+    <text class="bv-a mono" x="253.0" y="217" text-anchor="middle">9e</text>
+    <rect class="cs" x="269" y="201" width="28" height="24" rx="2"/>
+    <text class="bv-a mono" x="283.0" y="217" text-anchor="middle">17</text>
+    <rect class="cs" x="299" y="201" width="28" height="24" rx="2"/>
+    <text class="bv-a mono" x="313.0" y="217" text-anchor="middle">d9</text>
+    <rect class="cs" x="329" y="201" width="28" height="24" rx="2"/>
+    <text class="bv-a mono" x="343.0" y="217" text-anchor="middle">02</text>
+    <rect class="cs" x="359" y="201" width="28" height="24" rx="2"/>
+    <text class="bv-a mono" x="373.0" y="217" text-anchor="middle">0a</text>
+    <rect class="cs" x="389" y="201" width="28" height="24" rx="2"/>
+    <text class="bv-a mono" x="403.0" y="217" text-anchor="middle">19</text>
+    <rect class="cs" x="419" y="201" width="28" height="24" rx="2"/>
+    <text class="bv-a mono" x="433.0" y="217" text-anchor="middle">32</text>
+    <rect class="cs" x="449" y="201" width="28" height="24" rx="2"/>
+    <text class="bv-a mono" x="463.0" y="217" text-anchor="middle">6f</text>
+    <rect class="cs" x="479" y="201" width="28" height="24" rx="2"/>
+    <text class="bv-a mono" x="493.0" y="217" text-anchor="middle">58</text>
+    <rect class="cs" x="509" y="201" width="28" height="24" rx="2"/>
+    <text class="bv-a mono" x="523.0" y="217" text-anchor="middle">80</text>
+    <rect class="cs" x="539" y="201" width="28" height="24" rx="2"/>
+    <text class="bv-a mono" x="553.0" y="217" text-anchor="middle">5a</text>
+    <rect class="cs" x="569" y="201" width="28" height="24" rx="2"/>
+    <text class="bv-a mono" x="583.0" y="217" text-anchor="middle">05</text>
+    <path class="brk-a" d="M608 172 h5 V224 h-5"/>
+  <text class="fl-a" x="620" y="198">S</text>
+  <text class="fq" x="620" y="213">scalar &lt; ℓ</text>
+  </g>
+  <text class="fq mono" x="40" y="254">the public key A  — 32 bytes</text>
+  <g id="esl-i-node-a" class="node" tabindex="0" aria-label="public key A, 32 bytes" aria-describedby="esl-i-detail-a">
+    <rect class="hit" x="40" y="264" width="640" height="68"/>
+    <text class="off mono" x="108" y="286" text-anchor="end">00000000</text>
+    <rect class="ck" x="119" y="269" width="28" height="24" rx="2"/>
+    <text class="bv mono" x="133.0" y="285" text-anchor="middle">23</text>
+    <rect class="ck" x="149" y="269" width="28" height="24" rx="2"/>
+    <text class="bv mono" x="163.0" y="285" text-anchor="middle">96</text>
+    <rect class="ck" x="179" y="269" width="28" height="24" rx="2"/>
+    <text class="bv mono" x="193.0" y="285" text-anchor="middle">5b</text>
+    <rect class="ck" x="209" y="269" width="28" height="24" rx="2"/>
+    <text class="bv mono" x="223.0" y="285" text-anchor="middle">58</text>
+    <rect class="ck" x="239" y="269" width="28" height="24" rx="2"/>
+    <text class="bv mono" x="253.0" y="285" text-anchor="middle">26</text>
+    <rect class="ck" x="269" y="269" width="28" height="24" rx="2"/>
+    <text class="bv mono" x="283.0" y="285" text-anchor="middle">4e</text>
+    <rect class="ck" x="299" y="269" width="28" height="24" rx="2"/>
+    <text class="bv mono" x="313.0" y="285" text-anchor="middle">3b</text>
+    <rect class="ck" x="329" y="269" width="28" height="24" rx="2"/>
+    <text class="bv mono" x="343.0" y="285" text-anchor="middle">6b</text>
+    <rect class="ck" x="359" y="269" width="28" height="24" rx="2"/>
+    <text class="bv mono" x="373.0" y="285" text-anchor="middle">39</text>
+    <rect class="ck" x="389" y="269" width="28" height="24" rx="2"/>
+    <text class="bv mono" x="403.0" y="285" text-anchor="middle">c1</text>
+    <rect class="ck" x="419" y="269" width="28" height="24" rx="2"/>
+    <text class="bv mono" x="433.0" y="285" text-anchor="middle">26</text>
+    <rect class="ck" x="449" y="269" width="28" height="24" rx="2"/>
+    <text class="bv mono" x="463.0" y="285" text-anchor="middle">1f</text>
+    <rect class="ck" x="479" y="269" width="28" height="24" rx="2"/>
+    <text class="bv mono" x="493.0" y="285" text-anchor="middle">54</text>
+    <rect class="ck" x="509" y="269" width="28" height="24" rx="2"/>
+    <text class="bv mono" x="523.0" y="285" text-anchor="middle">49</text>
+    <rect class="ck" x="539" y="269" width="28" height="24" rx="2"/>
+    <text class="bv mono" x="553.0" y="285" text-anchor="middle">d9</text>
+    <rect class="ck" x="569" y="269" width="28" height="24" rx="2"/>
+    <text class="bv mono" x="583.0" y="285" text-anchor="middle">e1</text>
+    <text class="off mono" x="108" y="316" text-anchor="end">00000010</text>
+    <rect class="ck" x="119" y="299" width="28" height="24" rx="2"/>
+    <text class="bv mono" x="133.0" y="315" text-anchor="middle">31</text>
+    <rect class="ck" x="149" y="299" width="28" height="24" rx="2"/>
+    <text class="bv mono" x="163.0" y="315" text-anchor="middle">63</text>
+    <rect class="ck" x="179" y="299" width="28" height="24" rx="2"/>
+    <text class="bv mono" x="193.0" y="315" text-anchor="middle">28</text>
+    <rect class="ck" x="209" y="299" width="28" height="24" rx="2"/>
+    <text class="bv mono" x="223.0" y="315" text-anchor="middle">cb</text>
+    <rect class="ck" x="239" y="299" width="28" height="24" rx="2"/>
+    <text class="bv mono" x="253.0" y="315" text-anchor="middle">74</text>
+    <rect class="ck" x="269" y="299" width="28" height="24" rx="2"/>
+    <text class="bv mono" x="283.0" y="315" text-anchor="middle">a8</text>
+    <rect class="ck" x="299" y="299" width="28" height="24" rx="2"/>
+    <text class="bv mono" x="313.0" y="315" text-anchor="middle">08</text>
+    <rect class="ck" x="329" y="299" width="28" height="24" rx="2"/>
+    <text class="bv mono" x="343.0" y="315" text-anchor="middle">1a</text>
+    <rect class="ck" x="359" y="299" width="28" height="24" rx="2"/>
+    <text class="bv mono" x="373.0" y="315" text-anchor="middle">8b</text>
+    <rect class="ck" x="389" y="299" width="28" height="24" rx="2"/>
+    <text class="bv mono" x="403.0" y="315" text-anchor="middle">2e</text>
+    <rect class="ck" x="419" y="299" width="28" height="24" rx="2"/>
+    <text class="bv mono" x="433.0" y="315" text-anchor="middle">86</text>
+    <rect class="ck" x="449" y="299" width="28" height="24" rx="2"/>
+    <text class="bv mono" x="463.0" y="315" text-anchor="middle">23</text>
+    <rect class="ck" x="479" y="299" width="28" height="24" rx="2"/>
+    <text class="bv mono" x="493.0" y="315" text-anchor="middle">57</text>
+    <rect class="ck" x="509" y="299" width="28" height="24" rx="2"/>
+    <text class="bv mono" x="523.0" y="315" text-anchor="middle">e8</text>
+    <rect class="ck" x="539" y="299" width="28" height="24" rx="2"/>
+    <text class="bv mono" x="553.0" y="315" text-anchor="middle">5e</text>
+    <rect class="ck" x="569" y="299" width="28" height="24" rx="2"/>
+    <text class="bv mono" x="583.0" y="315" text-anchor="middle">85</text>
+    <path class="brk" d="M608 270 h5 V322 h-5"/>
+  <text class="fl" x="620" y="296">A</text>
+  <text class="fq" x="620" y="311">public key</text>
+  </g>
+  <g id="esl-i-node-eq" class="node" tabindex="0" aria-label="verification, one equation" aria-describedby="esl-i-detail-eq">
+    <rect class="hit" x="40" y="348" width="640" height="44"/>
+    <text class="eq mono" x="360.0" y="368" text-anchor="middle">S·B  =  R  +  SHA-512(R ‖ A ‖ M)·A</text>
+    <text class="eqq" x="360.0" y="386" text-anchor="middle">B: the curve's base point · M: the message, "pay Bob 100"</text>
+  </g>
+  <text class="read" x="40" y="424"><tspan class="read-a">A signature is not the message encrypted. </tspan>It is a point and a scalar that satisfy one equation —</text>
+  <text class="read" x="40" y="444">only for this message and this key. Change one byte of M and the equation fails.</text>
+  <text id="esl-i-idle" class="idle" x="360" y="557" text-anchor="middle">Hover R, S, the key or the equation, or Tab to them.</text>
+  <g id="esl-i-cards">
+    <g id="esl-i-detail-r" class="detail-card">
+      <rect class="card" x="40.5" y="478.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M349 479.5 L358 469.5 L367 479.5 Z"/>
+      <path class="card" d="M349 478.5 L358 469.5 L367 478.5" fill="none"/>
+      <text class="c-t" x="62" y="510">R</text>
+      <text class="c-m mono" x="658" y="510" text-anchor="end">first 32 bytes</text>
+      <line class="rule-l" x1="62" y1="526.5" x2="658" y2="526.5"/>
+      <text class="k" x="62" y="554">is</text>
+      <text class="v mono" x="190" y="554">an encoded curve point</text>
+      <text class="g" x="390" y="554">R = r·B</text>
+      <text class="k" x="62" y="579">r</text>
+      <text class="v mono" x="190" y="579">the per-message nonce</text>
+      <text class="g-hl" x="390" y="579">derived from the key and M, not random</text>
+      <text class="k" x="62" y="604">why</text>
+      <text class="v mono" x="190" y="604">deterministic nonce</text>
+      <text class="g" x="390" y="604">removes ECDSA's reuse trap</text>
+    </g>
+    <g id="esl-i-detail-s" class="detail-card">
+      <rect class="card" x="40.5" y="478.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M349 479.5 L358 469.5 L367 479.5 Z"/>
+      <path class="card" d="M349 478.5 L358 469.5 L367 478.5" fill="none"/>
+      <text class="c-t" x="62" y="510">S</text>
+      <text class="c-m mono" x="658" y="510" text-anchor="end">last 32 bytes</text>
+      <line class="rule-l" x1="62" y1="526.5" x2="658" y2="526.5"/>
+      <text class="k" x="62" y="554">is</text>
+      <text class="v mono" x="190" y="554">a scalar, little-endian</text>
+      <text class="g-hl" x="390" y="554">S = r + H(R‖A‖M)·a mod ℓ</text>
+      <text class="k" x="62" y="579">bound</text>
+      <text class="v mono" x="190" y="579">S &lt; ℓ</text>
+      <text class="g" x="390" y="579">the generator checks it</text>
+      <text class="k" x="62" y="604">ties</text>
+      <text class="v mono" x="190" y="604">R, A and M together</text>
+      <text class="g" x="390" y="604">through the hash</text>
+    </g>
+    <g id="esl-i-detail-a" class="detail-card">
+      <rect class="card" x="40.5" y="478.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M349 479.5 L358 469.5 L367 479.5 Z"/>
+      <path class="card" d="M349 478.5 L358 469.5 L367 478.5" fill="none"/>
+      <text class="c-t" x="62" y="510">public key A</text>
+      <text class="c-m mono" x="658" y="510" text-anchor="end">32 bytes</text>
+      <line class="rule-l" x1="62" y1="526.5" x2="658" y2="526.5"/>
+      <text class="k" x="62" y="554">is</text>
+      <text class="v mono" x="190" y="554">a·B, encoded</text>
+      <text class="g" x="390" y="554">a from the private key</text>
+      <text class="k" x="62" y="579">shareable</text>
+      <text class="v mono" x="190" y="579">with anyone</text>
+      <text class="g-hl" x="390" y="579">verifies, cannot sign</text>
+    </g>
+    <g id="esl-i-detail-eq" class="detail-card">
+      <rect class="card" x="40.5" y="478.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M351 479.5 L360 469.5 L369 479.5 Z"/>
+      <path class="card" d="M351 478.5 L360 469.5 L369 478.5" fill="none"/>
+      <text class="c-t" x="62" y="510">verification</text>
+      <text class="c-m mono" x="658" y="510" text-anchor="end">one equation</text>
+      <line class="rule-l" x1="62" y1="526.5" x2="658" y2="526.5"/>
+      <text class="k" x="62" y="554">checks</text>
+      <text class="v mono" x="190" y="554">S·B = R + H(R‖A‖M)·A</text>
+      <text class="g-hl" x="390" y="554">no secret needed</text>
+      <text class="k" x="62" y="579">tamper</text>
+      <text class="v mono" x="190" y="579">900 instead of 100</text>
+      <text class="g-hl" x="390" y="579">H changes, equation fails</text>
+      <text class="k" x="62" y="604">hash</text>
+      <text class="v mono" x="190" y="604">SHA-512, internal</text>
+      <text class="g" x="390" y="604">why openssl needs -rawin</text>
+    </g>
+  </g>
+</svg>
