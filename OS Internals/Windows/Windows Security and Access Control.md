@@ -93,16 +93,16 @@ Generic rights such as read, write, execute, and all are mapped differently by e
 Security Descriptor Definition Language serializes owner, group, DACL, and SACL. `O:` defines owner, `G:` group, `D:` DACL, and `S:` SACL. An ACE such as `(A;;FA;;;SY)` means allow file-all access to Local System. Abbreviations like `BA`, `BU`, `AU`, `WD`, and `SY` represent common SIDs. Rights abbreviations depend on object type, so decode with context.
 
 ```cmd
-icacls C:\Lab
+icacls C:\Data
 sc.exe sdshow EventLog
 ```
 
 Expected file output:
 
 ```text
-C:\Lab NT AUTHORITY\SYSTEM:(OI)(CI)(F)
-       BUILTIN\Administrators:(OI)(CI)(F)
-       BUILTIN\Users:(OI)(CI)(RX)
+C:\Data NT AUTHORITY\SYSTEM:(OI)(CI)(F)
+        BUILTIN\Administrators:(OI)(CI)(F)
+        BUILTIN\Users:(OI)(CI)(RX)
 Successfully processed 1 files; Failed processing 0 files
 ```
 
@@ -153,13 +153,13 @@ The kernel **Security Reference Monitor** performs core access checks, while use
 
 ```cmd
 whoami /groups
-icacls C:\ProgramData\C2R-Lab
+icacls C:\ProgramData\C2R-Data
 sc sdshow C2RSample
 ```
 
 ```text
 Mandatory Label\Medium Mandatory Level  Label  S-1-16-8192
-C:\ProgramData\C2R-Lab BUILTIN\Users:(RX)
+C:\ProgramData\C2R-Data BUILTIN\Users:(RX)
 ```
 
 Expert troubleshooting asks which token was effective on the thread, which access mask was requested, which object type interpreted it, and which policy layer denied it. “The user is an administrator” is not an access analysis.

@@ -1,0 +1,51 @@
+# Sidecar for assets/os-internals/win-x64-address-space.svg
+# Schema: docs/templates/Crook2Root Style Bible.md → "Asset sidecars"
+# Written by win-x64-address-space.py: edit the generator, not this file.
+
+slug: win-x64-address-space
+title: "Windows x64 address space: 128 TiB of user addresses, a non-canonical gap, and 128 TiB of kernel addresses"
+tier: 2
+kind: diagram
+treatment: static (note) + interactive (website)
+archetype: A
+status: draft
+created: 2026-09-28
+author: Claude (Crook2Root design system)
+files:
+  - path: assets/os-internals/win-x64-address-space.svg
+    variant: static
+    viewbox: 0 0 720 382
+  - path: assets/os-internals/win-x64-address-space.interactive.svg
+    variant: interactive
+    viewbox: 0 0 720 560
+  - path: assets/os-internals/win-x64-address-space.py
+    variant: source
+
+style:
+  tokens: docs/templates/c2r-tokens.css
+  shared: docs/scripts/c2rkit.py
+  territory_default: foundations
+  accent_only: true
+  glow: false
+  narrow_variant: "not needed: drawn at 720 px, the note column"
+  emphasis: the kernel half and the EPROCESS address inside it
+  resting_frame: "both halves, the gap and all three addresses (static asset)"
+
+used_in:
+  - note: "OS Internals/Windows/Windows Memory Internals & Exploit Mitigations.md"
+
+accessibility:
+  static:
+    title_id: wxa-s-title
+    desc_id: wxa-s-desc
+  interactive:
+    title_id: wxa-i-title
+    desc_id: wxa-i-desc
+    fields: "the user half, the gap and the kernel half, keyboard focusable"
+
+facts:
+  source: "the Memory note's example pointer and the Architecture note's PEB and EPROCESS"
+  layout: "x64, 48-bit canonical: user 0..0x00007FFF`FFFFFFFF, kernel 0xFFFF8000`00000000..top"
+  verified: "The generator asserts all three addresses are canonical, the two user ones fall below 0x0000800000000000 and the EPROCESS at or above 0xFFFF800000000000, and that each half is 128 TiB."
+
+regenerate: "python3 assets/os-internals/win-x64-address-space.py && python3 docs/scripts/svg-lint.py assets/os-internals/win-x64-address-space.svg assets/os-internals/win-x64-address-space.interactive.svg"

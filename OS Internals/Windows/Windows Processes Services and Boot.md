@@ -95,7 +95,7 @@ nx                      OptIn
 bootmenupolicy          Standard
 ```
 
-Treat BCD as sensitive configuration. Inventory is safe; modification belongs in a recovery-tested lab with BitLocker keys available.
+Treat BCD as sensitive configuration. Inventory is safe; modification belongs on a recovery-tested system with BitLocker keys available.
 
 ## Session Creation & Canonical Process Trees
 

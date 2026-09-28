@@ -9,6 +9,7 @@ tags:
 Domain:
   - "[[Windows]]"
 Color: "#FFA500"
+visual-verified: 2026-09-28
 verified: 2026-09-05
 ---
 
@@ -117,6 +118,9 @@ First Usn        : 0x00000000...
 Next Usn         : 0x00000000...
 ```
 
+![[ntfs-mft-record.svg|One 1024-byte MFT record drawn to scale for an illustrative 120-byte file named todo.txt. The first 56 bytes are the record header, ending at offset 0x38 where attributes begin. Then $STANDARD_INFORMATION takes 96 bytes, $FILE_NAME 112 bytes including the name, and $DATA 144 bytes: a 24-byte attribute header followed by the file's own 120 bytes, stored resident inside the record. An 8-byte end marker follows, and the rest of the record is unused. A file with this name could grow to about 728 bytes before its data moves out to clusters described by a runlist.]]
+*`Bytes Per FileRecord Segment : 1024` is the whole budget: small files live entirely inside their MFT record, which is why a deleted tiny file's contents can survive in the MFT itself.*
+
 ## Timestamps, Deletion & Forensic Limits
 
 NTFS commonly exposes creation, modification, MFT-change, and access timestamps in multiple attributes. Timestamp semantics depend on API, caching, tunneling, copy/move behavior, and filesystem settings. A discrepancy is a clue rather than automatic proof of timestomping. Deletion removes namespace references and marks metadata/storage reusable; recoverability depends on reuse, TRIM, encryption, and storage implementation.
@@ -164,7 +168,7 @@ vssadmin list shadows
 ```text
 Contents of shadow copy set ID: {7b...}
    Shadow Copy Volume: \\?\GLOBALROOT\Device\HarddiskVolumeShadowCopy12
-   Originating Machine: LAB-WIN11
+   Originating Machine: WS-014
 ```
 
 Registry recovery is similarly transactional. Hive primary files are supported by transaction logs such as `SYSTEM.LOG1` and `SYSTEM.LOG2`; recovery can replay committed changes after interruption. The historical `RegBack` location exists on many systems but modern Windows does not guarantee periodic full hive backups there by default. An empty `RegBack` directory is therefore not evidence of tampering. Forensic or recovery work should preserve the primary hive, transaction logs, acquisition time, volume state, and any snapshot source together. Loading a copied hive for inspection is safer than repairing the only original.

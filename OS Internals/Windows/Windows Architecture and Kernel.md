@@ -46,7 +46,6 @@ flowchart TD
     EXEC --> KRNL["ntoskrnl.exe — NT kernel"]
     KRNL --> HAL["HAL — hal.dll"]
     HAL --> HW["Hardware"]
-    style KRNL fill:#2a2f14,stroke:#f2b134,color:#fff
 ```
 
 ## The core components
@@ -60,7 +59,7 @@ flowchart TD
 | **Session Manager** (`smss.exe`) | First user-mode process; bootstraps sessions, `csrss`, `wininit` |
 
 ## Objects & handles
-Almost everything in NT is an **object** managed by the Object Manager — processes, threads, files, registry keys, tokens, events. A program gets a **handle** (an index into its per-process handle table) with a granted access mask. This is why `Get-Process` can enumerate handles, and why a leaked handle to a privileged process can be abused.
+Almost everything in NT is an **object** managed by the Object Manager — processes, threads, files, registry keys, tokens, events. A program gets a **handle** (an index into its per-process handle table) with a granted access mask. This is why `Get-Process` reports a per-process handle count (Sysinternals `handle.exe` lists the handles themselves), and why a leaked handle to a privileged process can be abused.
 ```powershell
 handle.exe -p lsass            # Sysinternals: list handles held by LSASS
 Get-Process lsass | Select-Object Handles, Id

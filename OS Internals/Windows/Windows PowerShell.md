@@ -18,7 +18,7 @@ verified: 2026-09-05
 > PowerShell is not a better command prompt — it is an automation language built on .NET in which commands pass **typed objects** rather than text. That single design choice changes filtering, scripting, error handling, and remoting. This note starts from the first cmdlet you ever run and ends at remoting internals, constrained endpoints, and the security model that makes PowerShell both the best administration tool and the most-watched one.
 
 > [!warning] Authorized use only
-> Run administrative and remoting examples only on systems you own or are explicitly authorized to manage. Prefer read-only laboratories, least-privilege identities, `-WhatIf` for changes, explicit cleanup, and approved change windows.
+> Run administrative and remoting examples only on systems you own or are explicitly authorized to manage. Prefer read-only test systems, least-privilege identities, `-WhatIf` for changes, explicit cleanup, and approved change windows.
 
 ## Parent Learning Order
 Windows Architecture & Kernel -> Windows Memory Internals & Exploit Mitigations -> Windows Drivers I-O & Kernel Debugging -> Windows Processes, Services & Boot -> Windows File System & Registry -> Windows Networking Internals -> Windows Security & Access Control -> Windows Identity, Credentials & Authentication -> Windows Active Directory & Domains -> Windows Command Prompt & Batch -> Windows PowerShell -> Windows Logging & Auditing -> Windows Diagnostics, Crash Dumps & Performance -> Windows Sysinternals & Troubleshooting
@@ -98,7 +98,7 @@ The critical rule is in that last line: **formatting is terminal**. `Format-Tabl
 Get-Process |
   Where-Object WorkingSet64 -gt 500MB |
   Select-Object Name,Id,@{n='WorkingSetMB';e={[math]::Round($_.WorkingSet64/1MB,1)}} |
-  Export-Csv C:\Lab\big-processes.csv -NoTypeInformation -Encoding utf8
+  Export-Csv C:\Data\big-processes.csv -NoTypeInformation -Encoding utf8
 ```
 
 Pipeline input binds **by value** when the type matches, then **by property name**. `Get-Help <Command> -Parameter <Name>` tells you which a parameter accepts — the definitive answer when a pipeline "does nothing."
@@ -162,13 +162,13 @@ function Set-C2RServiceStartMode {
   }
 }
 
-[pscustomobject]@{Name='C2RLabService'} | Set-C2RServiceStartMode -StartupType Manual -WhatIf
+[pscustomobject]@{Name='C2RInventory'} | Set-C2RServiceStartMode -StartupType Manual -WhatIf
 ```
 
 Expected output:
 
 ```text
-What if: Performing the operation "Set startup type to Manual" on target "C2RLabService".
+What if: Performing the operation "Set startup type to Manual" on target "C2RInventory".
 ```
 
 `SupportsShouldProcess` giving you `-WhatIf` is a safety property worth insisting on for anything that changes state — it lets you prove what a script *would* do before it does it.
@@ -205,7 +205,7 @@ PowerShell errors are structured `ErrorRecord` objects. Crucially, **most errors
 
 ```powershell
 try {
-  $item = Get-Item 'C:\Lab\required.json' -ErrorAction Stop
+  $item = Get-Item 'C:\Data\required.json' -ErrorAction Stop
   $data = Get-Content $item.FullName -Raw -ErrorAction Stop | ConvertFrom-Json -ErrorAction Stop
 } catch [System.Management.Automation.ItemNotFoundException] {
   Write-Error "Required input is missing: $($_.Exception.Message)"; exit 2
@@ -259,7 +259,7 @@ Three internals matter:
 
 ```powershell
 Get-ExecutionPolicy -List
-Get-AuthenticodeSignature C:\Lab\Survey.ps1
+Get-AuthenticodeSignature C:\Data\Survey.ps1
 ```
 
 Real trust comes from a stack: code signing, controlled repositories, **WDAC or AppLocker** application control, least privilege, constrained endpoints, protected module paths, and logging. **Language mode** (`FullLanguage`, `ConstrainedLanguage`, `RestrictedLanguage`, `NoLanguage`) limits access to arbitrary .NET types when enforced through a supported application-control design — but it is not the same as running as a lower-privileged user.

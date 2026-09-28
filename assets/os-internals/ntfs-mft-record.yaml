@@ -1,0 +1,51 @@
+# Sidecar for assets/os-internals/ntfs-mft-record.svg
+# Schema: docs/templates/Crook2Root Style Bible.md → "Asset sidecars"
+# Written by ntfs-mft-record.py: edit the generator, not this file.
+
+slug: ntfs-mft-record
+title: "One 1024-byte MFT record for a 120-byte file: the header, three attributes, and the data inside the record"
+tier: 2
+kind: diagram
+treatment: static (note) + interactive (website)
+archetype: A
+status: draft
+created: 2026-09-28
+author: Claude (Crook2Root design system)
+files:
+  - path: assets/os-internals/ntfs-mft-record.svg
+    variant: static
+    viewbox: 0 0 720 338
+  - path: assets/os-internals/ntfs-mft-record.interactive.svg
+    variant: interactive
+    viewbox: 0 0 720 516
+  - path: assets/os-internals/ntfs-mft-record.py
+    variant: source
+
+style:
+  tokens: docs/templates/c2r-tokens.css
+  shared: docs/scripts/c2rkit.py
+  territory_default: foundations
+  accent_only: true
+  glow: false
+  narrow_variant: "not needed: drawn at 720 px, the note column"
+  emphasis: "the resident $DATA attribute holding the file's bytes"
+  resting_frame: "the whole record, header to free space (static asset)"
+
+used_in:
+  - note: OS Internals/Windows/Windows File System and Registry.md
+
+accessibility:
+  static:
+    title_id: nmr-s-title
+    desc_id: nmr-s-desc
+  interactive:
+    title_id: nmr-i-title
+    desc_id: nmr-i-desc
+    fields: "the header, three attributes and the end marker, keyboard focusable"
+
+facts:
+  source: "the note's fsutil record size (1,024) and attribute list; an illustrative 120-byte file"
+  sizes: header 0x38; resident attribute header 0x18; SI body 0x48; FN fixed 0x42 + 2·name; 8-byte alignment
+  verified: "The generator lays out the record, asserts 8-aligned offsets, a used size of 416 bytes within 1024, and a resident ceiling of about 728 bytes."
+
+regenerate: "python3 assets/os-internals/ntfs-mft-record.py && python3 docs/scripts/svg-lint.py assets/os-internals/ntfs-mft-record.svg assets/os-internals/ntfs-mft-record.interactive.svg"

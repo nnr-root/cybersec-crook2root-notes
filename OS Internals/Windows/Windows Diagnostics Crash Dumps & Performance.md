@@ -9,6 +9,7 @@ tags:
 Domain:
   - "[[Windows]]"
 Color: "#FFA500"
+visual-verified: 2026-09-28
 verified: 2026-09-05
 ---
 
@@ -50,7 +51,7 @@ flowchart TD
     T --> CORR
     SYM --> ROOT["Form evidence-backed hypothesis"]
     CORR --> ROOT
-    ROOT --> TEST["Reproduce or falsify in isolated lab"]
+    ROOT --> TEST["Reproduce or falsify in an isolated environment"]
     TEST --> FIX["Correct root cause & verify regression"]
 ```
 
@@ -69,7 +70,10 @@ Bugchecks stop the kernel when continuing would risk corruption. The stop code a
 EXCEPTION_CODE: (NTSTATUS) 0xc0000005 - The instruction referenced memory that could not be read.
 FAULTING_IP:
 sample!ParseRecord+0x2a
-00007ff6`1200102a 488b01          mov rax,qword ptr [rcx]
+00007ff6`1200102a 488b4118        mov rax,qword ptr [rcx+18h]
+
+0:000> r rcx
+rcx=0000000000000000
 
 0:000> .exr -1
 ExceptionAddress: 00007ff61200102a (sample!ParseRecord+0x2a)
@@ -78,7 +82,10 @@ Parameter[0]: 0000000000000000
 Parameter[1]: 0000000000000018
 ```
 
-The attempted read at `0x18` strongly suggests a null base pointer plus field offset, but source, disassembly, and object lifetime must confirm it.
+Read the record field by field. `Parameter[0]` is the operation — `0` read, `1` write, `8` an execute blocked by DEP — so this was a read. `Parameter[1]` is the address it tried to read, `0x18`. The faulting instruction reads `[rcx+18h]` and `rcx` is zero, so the address is exactly a null base plus a field offset of `0x18`: code read a member through an object pointer that was null. The dump shows where it surfaced; source, disassembly, and object lifetime still have to show why the pointer was null.
+
+![[access-violation-record.svg|The exception record from the dump above, decoded field by field. ExceptionCode 0xc0000005 names an access violation. Parameter[0] is 0, the access type, meaning a read; 1 would be a write and 8 an execute blocked by DEP. Parameter[1] is 0x18, the address the code tried to read. Below, the faulting instruction mov rax, qword ptr [rcx+18h] is decoded: rcx holds 0, the field offset is 0x18, and 0 plus 0x18 equals Parameter[1]. A read at 0x18 is field +0x18 of a null pointer, not a random address.]]
+*A small attempted address is a fingerprint: it is almost always a field offset added to a null base, and the offset tells you which member the code was reaching for.*
 
 ## Symbols, Modules & Stack Fidelity
 
@@ -138,13 +145,13 @@ Trace only what the question requires; broad traces increase overhead and may co
 ```cmd
 wpr -start GeneralProfile -filemode
 rem reproduce the authorized performance problem once
-wpr -stop C:\Lab\general.etl
+wpr -stop C:\Data\general.etl
 ```
 
 Expected output:
 
 ```text
-The trace was successfully saved to C:\Lab\general.etl.
+The trace was successfully saved to C:\Data\general.etl.
 ```
 
 In WPA, inspect CPU Usage (Sampled), CPU Usage (Precise), Disk Usage, File I/O, and Generic Events as relevant. A useful conclusion names the expensive stack or blocked dependency and quantifies its contribution.

@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 338" width="720" height="338"
+     role="img" aria-labelledby="nmr-s-title nmr-s-desc" data-c2r-asset="ntfs-mft-record">
+  <title id="nmr-s-title">One 1024-byte MFT record for a 120-byte file: the header, three attributes, and the data inside the record</title>
+  <desc id="nmr-s-desc">A single NTFS Master File Table record, 1024 bytes, drawn to scale for an illustrative 120-byte file named todo.txt. The first 56 bytes are the record header, ending at offset 0x38 where attributes begin. Then $STANDARD_INFORMATION takes 96 bytes of timestamps and flags, $FILE_NAME takes 112 bytes including the name, and $DATA takes 144 bytes: a 24-byte header followed by the file's own 120 bytes, stored resident inside the record. An end marker follows at offset 0x198, and the remaining 608 bytes are unused. A file of this name could grow to about 728 bytes before its data no longer fits and moves out to clusters described by a runlist.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .hdr     { fill: var(--c2r-line-strong, #4A5160); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .attr    { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-text-soft, #C9CED6); stroke-width: 1; }
+    .data    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.16; stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.5; }
+    .endm    { fill: var(--c2r-text-soft, #C9CED6); }
+    .free    { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line, #2F3440); stroke-width: 1; stroke-dasharray: 3 3; }
+    .tick    { stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .lead    { stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; fill: none; }
+    .lead-a  { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .hit     { fill: transparent; }
+    .sl      { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .sl-a    { fill: var(--c2r-accent, #E8B04C); font-size: 11px; font-weight: 600; }
+    .so      { fill: var(--c2r-muted, #9BA3AF); font-size: 10px; }
+    .ax      { fill: var(--c2r-muted, #9BA3AF); font-size: 10px; }
+    .fl      { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .read    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .read-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+  ]]></style>
+  <rect class="bg" width="720" height="338" rx="8"/>
+  <text class="title" x="40" y="42">A small file lives inside its record <tspan class="sub" dx="8">one 1024-byte MFT record, to scale</tspan></text>
+  <line class="tick" x1="44.0" y1="234" x2="44.0" y2="240"/>
+  <text class="ax mono" x="44" y="252" text-anchor="middle">0x0</text>
+  <line class="tick" x1="123.0" y1="234" x2="123.0" y2="240"/>
+  <text class="ax mono" x="123" y="252" text-anchor="middle">0x80</text>
+  <line class="tick" x1="202.0" y1="234" x2="202.0" y2="240"/>
+  <text class="ax mono" x="202" y="252" text-anchor="middle">0x100</text>
+  <line class="tick" x1="281.0" y1="234" x2="281.0" y2="240"/>
+  <text class="ax mono" x="281" y="252" text-anchor="middle">0x180</text>
+  <line class="tick" x1="360.0" y1="234" x2="360.0" y2="240"/>
+  <text class="ax mono" x="360" y="252" text-anchor="middle">0x200</text>
+  <line class="tick" x1="439.0" y1="234" x2="439.0" y2="240"/>
+  <text class="ax mono" x="439" y="252" text-anchor="middle">0x280</text>
+  <line class="tick" x1="518.0" y1="234" x2="518.0" y2="240"/>
+  <text class="ax mono" x="518" y="252" text-anchor="middle">0x300</text>
+  <line class="tick" x1="597.0" y1="234" x2="597.0" y2="240"/>
+  <text class="ax mono" x="597" y="252" text-anchor="middle">0x380</text>
+  <line class="tick" x1="676.0" y1="234" x2="676.0" y2="240"/>
+  <text class="ax mono" x="676" y="252" text-anchor="middle">0x400</text>
+  <g id="nmr-s-s-hdr">
+    <rect class="hit" x="44.0" y="188" width="34.6" height="46"/>
+    <rect class="hdr hl" x="44.5" y="188.5" width="33.6" height="46"/>
+    <path class="lead" d="M61.3 188 V66 H312"/>
+    <text class="sl" x="318" y="70">record header<tspan class="so mono" dx="8">@0x0 · 56 B</tspan></text>
+  </g>
+  <g id="nmr-s-s-si">
+    <rect class="hit" x="78.6" y="188" width="59.2" height="46"/>
+    <rect class="attr hl" x="79.1" y="188.5" width="58.2" height="46"/>
+    <path class="lead" d="M108.2 188 V92 H312"/>
+    <text class="sl" x="318" y="96">$STANDARD_INFORMATION<tspan class="so mono" dx="8">@0x38 · 96 B · type 0x10</tspan></text>
+  </g>
+  <g id="nmr-s-s-fn">
+    <rect class="hit" x="137.8" y="188" width="69.1" height="46"/>
+    <rect class="attr hl" x="138.3" y="188.5" width="68.1" height="46"/>
+    <path class="lead" d="M172.4 188 V118 H312"/>
+    <text class="sl" x="318" y="122">$FILE_NAME<tspan class="so mono" dx="8">@0x98 · 112 B · type 0x30</tspan></text>
+  </g>
+  <g id="nmr-s-s-data">
+    <rect class="hit" x="206.9" y="188" width="88.9" height="46"/>
+    <rect class="data hl" x="207.4" y="188.5" width="87.9" height="46"/>
+    <path class="lead-a" d="M251.4 188 V144 H312"/>
+    <text class="sl-a" x="318" y="148">$DATA (resident)<tspan class="so mono" dx="8">@0x108 · 144 B · type 0x80</tspan></text>
+  </g>
+  <g id="nmr-s-s-end">
+    <rect class="hit" x="295.8" y="188" width="8.0" height="46"/>
+    <rect class="endm hl" x="296.3" y="188.5" width="3.9" height="46"/>
+    <path class="lead" d="M298.3 188 V170 H312"/>
+    <text class="sl" x="318" y="174">end marker<tspan class="so mono" dx="8">@0x198 · 8 B</tspan></text>
+  </g>
+  <rect class="free" x="301.2" y="188.5" width="374.2" height="46"/>
+  <text class="fl" x="488.4" y="215.0" text-anchor="middle">608 bytes unused</text>
+  <text class="read" x="40" y="292"><tspan class="read-a">Resident data never touches a cluster of its own. </tspan>This file's 120 bytes sit at offset 0x120</text>
+  <text class="read" x="40" y="312">of the record; past about 728 bytes $DATA goes nonresident and a runlist points to clusters instead.</text>
+</svg>

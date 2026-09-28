@@ -1,0 +1,51 @@
+# Sidecar for assets/os-internals/access-violation-record.svg
+# Schema: docs/templates/Crook2Root Style Bible.md → "Asset sidecars"
+# Written by access-violation-record.py: edit the generator, not this file.
+
+slug: access-violation-record
+title: "Reading an access-violation record: parameter 0 is what, parameter 1 is where, and rcx says why"
+tier: 2
+kind: diagram
+treatment: static (note) + interactive (website)
+archetype: E
+status: draft
+created: 2026-09-28
+author: Claude (Crook2Root design system)
+files:
+  - path: assets/os-internals/access-violation-record.svg
+    variant: static
+    viewbox: 0 0 720 376
+  - path: assets/os-internals/access-violation-record.interactive.svg
+    variant: interactive
+    viewbox: 0 0 720 554
+  - path: assets/os-internals/access-violation-record.py
+    variant: source
+
+style:
+  tokens: docs/templates/c2r-tokens.css
+  shared: docs/scripts/c2rkit.py
+  territory_default: foundations
+  accent_only: true
+  glow: false
+  narrow_variant: "not needed: drawn at 720 px, the note column"
+  emphasis: the two parameters and the rcx+0x18 decode
+  resting_frame: the exception record and the address decode (static asset)
+
+used_in:
+  - note: "OS Internals/Windows/Windows Diagnostics Crash Dumps & Performance.md"
+
+accessibility:
+  static:
+    title_id: avr-s-title
+    desc_id: avr-s-desc
+  interactive:
+    title_id: avr-i-title
+    desc_id: avr-i-desc
+    fields: "the exception code and two parameters, keyboard focusable"
+
+facts:
+  source: "the note's WinDbg exception record, faulting instruction and rcx register"
+  model: "Parameter[0] access type (0 read, 1 write, 8 DEP execute); Parameter[1] attempted address"
+  verified: "The generator asserts the code is c0000005, P0 = 0, P1 = 0x18, rcx = 0 and the instruction's field offset 0x18 (bytes 48 8B 41 18 decoded as REX.W MOV rax, [rcx+disp8]), so rcx + 0x18 equals the attempted address."
+
+regenerate: "python3 assets/os-internals/access-violation-record.py && python3 docs/scripts/svg-lint.py assets/os-internals/access-violation-record.svg assets/os-internals/access-violation-record.interactive.svg"

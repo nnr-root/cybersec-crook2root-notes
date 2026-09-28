@@ -18,7 +18,7 @@ verified: 2026-09-05
 > `cmd.exe` is the classic Windows command interpreter: a text-oriented shell that runs native utilities and batch scripts. It is old, quirky, and still indispensable — it works in recovery consoles, minimal installs, and constrained systems where nothing else is available. This note starts from "what is a command prompt" and ends at the parsing internals and injection classes that make batch a security-relevant skill.
 
 > [!warning] Authorized use only
-> Run these commands only on systems you own or are explicitly authorized to manage. Prefer disposable labs, least privilege, read-only forms, and explicit cleanup of any files you create.
+> Run these commands only on systems you own or are explicitly authorized to manage. Prefer disposable test systems, least privilege, read-only forms, and explicit cleanup of any files you create.
 
 ## Parent Learning Order
 Windows Architecture & Kernel -> Windows Memory Internals & Exploit Mitigations -> Windows Drivers I-O & Kernel Debugging -> Windows Processes, Services & Boot -> Windows File System & Registry -> Windows Networking Internals -> Windows Security & Access Control -> Windows Identity, Credentials & Authentication -> Windows Active Directory & Domains -> Windows Command Prompt & Batch -> Windows PowerShell -> Windows Logging & Auditing -> Windows Diagnostics, Crash Dumps & Performance -> Windows Sysinternals & Troubleshooting

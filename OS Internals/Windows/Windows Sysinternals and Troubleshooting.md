@@ -57,7 +57,7 @@ Troubleshooting is controlled hypothesis testing. Establish the symptom and time
 
 ## Enterprise applicability
 - **IR triage** on a suspect endpoint before pulling it off the network.
-- **Malware analysis** in a lab (Procmon + Process Explorer + a network sniffer = behavioural analysis without a debugger).
+- **Malware analysis** in an isolated analysis environment (Procmon + Process Explorer + a network sniffer = behavioural analysis without a debugger).
 - **Baseline & harden:** Autoruns exports a persistence baseline to diff against later.
 
 > [!warning] Dual-use
@@ -121,7 +121,7 @@ Procmon events include time, process, PID, operation, path, result, detail, and 
 `NAME NOT FOUND` is normal during search behavior. For DLL troubleshooting, establish the application's requested DLL name, search sequence, architecture, and writable path. For Registry troubleshooting, compare successful opens with access denied or not-found results and inspect WOW64 view. For performance, use duration and stack rather than raw event count.
 
 ```text
-Recommended lab filters:
+Useful starting filters:
 Process Name is c2rlab.exe             Include
 Operation is CreateFile                Include
 Operation is RegOpenKey                Include
@@ -132,8 +132,8 @@ Result is NAME NOT FOUND               Include
 Expected sequence:
 
 ```text
-c2rlab.exe  CreateFile  C:\Lab\config.json  NAME NOT FOUND
-c2rlab.exe  RegOpenKey  HKCU\Software\C2RLab SUCCESS
+inventory.exe  CreateFile  C:\Data\config.json  NAME NOT FOUND
+inventory.exe  RegOpenKey  HKCU\Software\C2RInventory SUCCESS
 c2rlab.exe  Load Image  C:\Windows\System32\kernel32.dll SUCCESS
 ```
 
@@ -155,13 +155,13 @@ VMMap divides a process into image, mapped file, heap, stack, private data, shar
 tcpvcon.exe -acn
 handle.exe -p notepad.exe
 listdlls.exe notepad.exe
-sigcheck.exe -accepteula -h -q C:\Lab\sample.exe
+sigcheck.exe -accepteula -h -q C:\Data\sample.exe
 ```
 
 Expected hash output:
 
 ```text
-C:\Lab\sample.exe:
+C:\Data\sample.exe:
         Verified:       Signed
         Signing date:   7:12 AM 7/20/2026
         SHA256:          8F4C...D19A

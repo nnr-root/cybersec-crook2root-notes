@@ -132,7 +132,7 @@ Get-CimInstance -ClassName Win32_DeviceGuard -Namespace root\Microsoft\Windows\D
 Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Lsa' -Name RunAsPPL -ErrorAction SilentlyContinue
 ```
 
-Expected pattern on a hardened lab:
+Expected pattern on a hardened host:
 
 ```text
 VirtualizationBasedSecurityStatus : 2
