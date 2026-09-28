@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 438" width="720" height="438"
+     role="img" aria-labelledby="gtp-s-title gtp-s-desc" data-c2r-asset="gil-threads-vs-processes">
+  <title id="gtp-s-title">CPU-bound Python on two cores: threads stay flat at ~0.3 s, processes halve it and then stop</title>
+  <desc id="gtp-s-desc">The six timings from the note's measurement, 400,000 SHA-256 iterations split across a growing number of workers on a 2-core machine, drawn as bars on one time axis. Threads: 0.27 seconds with one worker, 0.31 with four, 0.31 with eight — no faster, and slightly slower, because the global interpreter lock lets only one thread run Python bytecode at a time. Processes: 0.3 seconds with one worker, 0.16 with four, 0.16 with eight — halved once both cores are busy, then flat, because a worker count above the core count adds nothing. A dashed line at 0.135 seconds marks a perfect two-core split of the one-thread time.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .bar     { fill: var(--c2r-text-soft, #C9CED6); fill-opacity: 0.3; stroke: var(--c2r-text-soft, #C9CED6); stroke-width: 1; }
+    .bar-a   { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.2; stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; }
+    .ideal   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; stroke-dasharray: 5 4; fill: none; }
+    .grid    { stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .hit     { fill: transparent; }
+    .gl      { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .gq      { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .kl      { fill: var(--c2r-text-soft, #C9CED6); font-size: 11.5px; }
+    .bv      { fill: var(--c2r-text, #E6E8EE); font-size: 11.5px; }
+    .bv-a    { fill: var(--c2r-accent, #E8B04C); font-size: 11.5px; font-weight: 600; }
+    .ax      { fill: var(--c2r-muted, #9BA3AF); font-size: 10px; }
+    .il      { fill: var(--c2r-accent, #E8B04C); font-size: 10.5px; }
+    .read    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .read-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+  ]]></style>
+  <rect class="bg" width="720" height="438" rx="8"/>
+  <text class="title" x="40" y="42">More workers, same lock <tspan class="sub" dx="8">CPython 3.11 · 2 cores · 400,000 SHA-256 iterations</tspan></text>
+  <line class="grid" x1="150.0" y1="94" x2="150.0" y2="340"/>
+  <text class="ax mono" x="150" y="354" text-anchor="middle">0.00s</text>
+  <line class="grid" x1="222.9" y1="94" x2="222.9" y2="340"/>
+  <text class="ax mono" x="222.857" y="354" text-anchor="middle">0.05s</text>
+  <line class="grid" x1="295.7" y1="94" x2="295.7" y2="340"/>
+  <text class="ax mono" x="295.714" y="354" text-anchor="middle">0.10s</text>
+  <line class="grid" x1="368.6" y1="94" x2="368.6" y2="340"/>
+  <text class="ax mono" x="368.571" y="354" text-anchor="middle">0.15s</text>
+  <line class="grid" x1="441.4" y1="94" x2="441.4" y2="340"/>
+  <text class="ax mono" x="441.429" y="354" text-anchor="middle">0.20s</text>
+  <line class="grid" x1="514.3" y1="94" x2="514.3" y2="340"/>
+  <text class="ax mono" x="514.286" y="354" text-anchor="middle">0.25s</text>
+  <line class="grid" x1="587.1" y1="94" x2="587.1" y2="340"/>
+  <text class="ax mono" x="587.143" y="354" text-anchor="middle">0.30s</text>
+  <line class="grid" x1="660.0" y1="94" x2="660.0" y2="340"/>
+  <text class="ax mono" x="660" y="354" text-anchor="middle">0.35s</text>
+  <line class="ideal" x1="346.7" y1="88" x2="346.7" y2="340"/>
+  <text class="il" x="350.714" y="84">perfect 2-core split · 0.135s</text>
+  <g id="gtp-s-f-threads">
+    <rect class="hit" x="40" y="74" width="640" height="126"/>
+    <text class="gl" x="40" y="94">threads</text>
+    <text class="gq" x="118" y="94">one lock, shared</text>
+    <text class="kl mono" x="140" y="123" text-anchor="end">k=1</text>
+    <rect class="bar" x="150.5" y="108.5" width="392.4" height="22" rx="2"/>
+    <text class="bv mono" x="549.4" y="123">0.27s</text>
+    <text class="kl mono" x="140" y="155" text-anchor="end">k=4</text>
+    <rect class="bar" x="150.5" y="140.5" width="450.7" height="22" rx="2"/>
+    <text class="bv mono" x="607.7" y="155">0.31s</text>
+    <text class="kl mono" x="140" y="187" text-anchor="end">k=8</text>
+    <rect class="bar" x="150.5" y="172.5" width="450.7" height="22" rx="2"/>
+    <text class="bv mono" x="607.7" y="187">0.31s</text>
+  </g>
+  <g id="gtp-s-f-procs">
+    <rect class="hit" x="40" y="204" width="640" height="126"/>
+    <text class="gl" x="40" y="224">processes</text>
+    <text class="gq" x="130" y="224">one lock each</text>
+    <text class="kl mono" x="140" y="253" text-anchor="end">k=1</text>
+    <rect class="bar" x="150.5" y="238.5" width="436.1" height="22" rx="2"/>
+    <text class="bv mono" x="593.1" y="253">0.30s</text>
+    <text class="kl mono" x="140" y="285" text-anchor="end">k=4</text>
+    <rect class="bar-a" x="150.5" y="270.5" width="232.1" height="22" rx="2"/>
+    <text class="bv-a mono" x="389.1" y="285">0.16s</text>
+    <text class="kl mono" x="140" y="317" text-anchor="end">k=8</text>
+    <rect class="bar-a" x="150.5" y="302.5" width="232.1" height="22" rx="2"/>
+    <text class="bv-a mono" x="389.1" y="317">0.16s</text>
+  </g>
+  <text class="read" x="40" y="392"><tspan class="read-a">Measure one worker against many before choosing. </tspan>Flat means CPU-bound under the GIL;</text>
+  <text class="read" x="40" y="412">faster until the core count means processes are doing real parallel work.</text>
+</svg>

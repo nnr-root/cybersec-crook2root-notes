@@ -107,7 +107,7 @@ $ echo $?
 
 Same source, same input, opposite verdict. The sanitizer names the read at line 18 and the free at line 12 and stops the process.
 
-**The deliberate break:** the plain build prints "parsed OK" — the use-after-free reads freed heap memory but happens not to crash *this time*, so testing passes and the bug ships. That is the entire danger of C++: memory errors are **undefined behaviour** that may work by luck until an attacker supplies the input that turns them into a crash or code execution (the exact primitive the Heap-Exploitation note attacks). **AddressSanitizer** makes the invisible bug loud and pinpoints it (`parser.cpp:88`), and **fuzzing** (libFuzzer/AFL) feeds malformed input until it finds the crash you didn't. This is the discipline that separates a security tool from a liability: in a language with no safety net, the net is your tooling — RAII to prevent leaks/UAF by construction, `std::span`/bounds checks to prevent overflows, sanitizers to catch what slips through, and fuzzing to find it before the adversary does. Use C++ only when the performance/control is truly required, and never without that harness.
+**The deliberate break:** the plain build prints "parsed OK" — the use-after-free reads freed heap memory but happens not to crash *this time*, so testing passes and the bug ships. That is the entire danger of C++: memory errors are **undefined behaviour** that may work by luck until an attacker supplies the input that turns them into a crash or code execution (the exact primitive the Heap-Exploitation note attacks). **AddressSanitizer** makes the invisible bug loud and pinpoints it (`uaf.cpp:18` for the read, `uaf.cpp:12` for the free), and **fuzzing** (libFuzzer/AFL) feeds malformed input until it finds the crash you didn't. This is the discipline that separates a security tool from a liability: in a language with no safety net, the net is your tooling — RAII to prevent leaks/UAF by construction, `std::span`/bounds checks to prevent overflows, sanitizers to catch what slips through, and fuzzing to find it before the adversary does. Use C++ only when the performance/control is truly required, and never without that harness.
 
 **How you'd spot it:** a passing test suite is not evidence here, because the bug is silent by construction. Build with `-fsanitize=address,undefined` and the input that printed "parsed OK" aborts instead, naming the allocation and the free. A crash that reproduces on one compiler, one optimisation level, or one machine and nowhere else is the shape of undefined behaviour rather than a logic error.
 
@@ -123,7 +123,7 @@ Same source, same input, opposite verdict. The sanitizer names the read at line 
 
 **Choosing C++ is a decision that needs a reason.** Every cycle, every byte, no collector pauses, exact ABI layout — those are real requirements and they are rarer than they feel. Where the requirement is absent, the same tool in Go or Python cannot have this class of bug at all, and that is the strongest argument the language map makes.
 
-All testing described here belongs on systems within an authorized scope; a memory-corruption reproducer is an exploit primitive, and running one outside a lab you own is out of bounds.
+All testing described here belongs on systems within an authorized scope; a memory-corruption reproducer is an exploit primitive, and running one outside an isolated test environment you control is out of bounds.
 
 ## Summary
 

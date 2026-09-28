@@ -4,14 +4,15 @@ aliases: ["Python Security", "Python"]
 tags: [tree/tooling, cyber/tooling/programming/python, type/concept, difficulty/medium]
 Domain: "[[Programming for Security]]"
 Color: "#708090"
+visual-verified: 2026-09-28
 ---
 
 # Python for Security Engineering
 
-Python is the default language of security tooling: fast to write, batteries-included, and backed by an ecosystem (`requests`, `scapy`, `impacket`, `pwntools`, `cryptography`) that covers most of what an operator or defender needs. When you need a tool *now*, Python is almost always the answer — the trick is knowing where its performance ceiling is and how to work with it.
-
 > [!abstract] Note of [[Programming for Security]]
 > Python is the default language of security tooling, and the one place it genuinely loses is the place people most often ask it to work. This note covers what the ecosystem buys you, why the interpreter refuses to parallelise CPU work no matter how many threads you start, and how to tell in one measurement which regime you are in.
+
+Python is the default language of security tooling: fast to write, batteries-included, and backed by an ecosystem (`requests`, `scapy`, `impacket`, `pwntools`, `cryptography`) that covers most of what an operator or defender needs. When you need a tool *now*, Python is almost always the answer — the trick is knowing where its performance ceiling is and how to work with it.
 
 > [!warning] Authorized use
 > The libraries below send real traffic and handle real credentials. Use only in scope.
@@ -99,6 +100,9 @@ procs   k=1  0.30s
 procs   k=4  0.16s
 procs   k=8  0.16s
 ```
+
+![[gil-threads-vs-processes.svg|The six timings from the measurement as bars on one time axis. Threads: 0.27 seconds with one worker, 0.31 with four, 0.31 with eight — flat, and slightly worse than one. Processes: 0.30 seconds with one worker, 0.16 with four, 0.16 with eight — halved once both cores are busy, then flat again because the machine has two cores. The dashed line at 0.135 seconds marks a perfect two-core split of the single-thread time, which the process runs approach and the thread runs never move towards.]]
+*Threads share one interpreter lock, so CPU-bound Python never gets past one core; processes get one lock each, and stop improving at the core count.*
 
 The thread rows answer the opening question: eight threads is not faster, and is very slightly *slower* than one. That extra 0.04s is real — it is the cost of eight threads contending for a lock only one of them can hold. Adding workers to a GIL-bound task buys scheduling overhead and nothing else.
 

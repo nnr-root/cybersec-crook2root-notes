@@ -1,0 +1,186 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 622" width="720" height="622"
+     role="group" aria-labelledby="bws-i-title bws-i-desc" data-c2r-asset="bash-word-split">
+  <title id="bws-i-title">One value, two argument lists: unquoted $f becomes two arguments, quoted "$f" stays one</title>
+  <desc id="bws-i-desc">The value 'auth log.txt', 12 characters with a space at position 4, drawn one character per cell with the space marked as an IFS character. Below, the argument vector printf receives each way. Unquoted, the shell splits the expansion on the space: argv[1] is the format string, argv[2] is 'auth' and argv[3] is 'log.txt' — two arguments where one was meant, so printf prints two bracketed lines. Quoted, the same 12 characters arrive as one argument, argv[2] = 'auth log.txt', space included, and printf prints one line.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .node        { cursor: pointer; outline: none; transition: opacity 160ms ease; }
+    .node .hl    { transition: stroke 160ms ease, fill-opacity 160ms ease; }
+    .detail-card { opacity: 0; pointer-events: none; transition: opacity 160ms ease; }
+    .card   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-accent, #E8B04C); stroke-opacity: 0.45; stroke-width: 1; }
+    .notch  { fill: var(--c2r-surface, #1B2026); }
+    .k      { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; }
+    .v      { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; }
+    .g      { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .g-hl   { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 500; }
+    .c-t    { fill: var(--c2r-text, #E6E8EE); font-size: 14px; font-weight: 600; }
+    .c-m    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .rule-l { stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .idle   { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; }
+    @media (prefers-reduced-motion: reduce) { .node, .node .hl, .detail-card { transition: none; } }
+    .ch      { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ifs     { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.25; stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.5; }
+    .slot    { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .slot-a  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.14; stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; }
+    .cut     { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.5; stroke-dasharray: 4 3; fill: none; }
+    .hit     { fill: transparent; }
+    .cv      { fill: var(--c2r-text, #E6E8EE); font-size: 14px; }
+    .cv-a    { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .lab     { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 600; }
+    .lab-a   { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+    .cmd     { fill: var(--c2r-text-soft, #C9CED6); font-size: 12px; }
+    .ai      { fill: var(--c2r-muted, #9BA3AF); font-size: 10px; }
+    .av      { fill: var(--c2r-text, #E6E8EE); font-size: 12px; }
+    .av-a    { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .rq      { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .read    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .read-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+    .node:hover .hl,
+    svg:not(:has(.node:hover)) .node:focus .hl,
+    svg[data-active="unq"] #bws-i-node-unq .hl,
+    svg[data-active="quo"] #bws-i-node-quo .hl { stroke: var(--c2r-accent, #E8B04C); }
+    svg:has(.node:hover) .node:not(:hover),
+    svg:not(:has(.node:hover)):has(.node:focus) .node:not(:focus),
+    svg[data-active] .node { opacity: 0.55; }
+    svg[data-active="unq"] #bws-i-node-unq, svg[data-active="quo"] #bws-i-node-quo { opacity: 1; }
+    svg:has(#bws-i-node-unq:hover) #bws-i-detail-unq,
+    svg:not(:has(.node:hover)):has(#bws-i-node-unq:focus) #bws-i-detail-unq,
+    svg[data-active="unq"] #bws-i-detail-unq,
+    svg:has(#bws-i-node-quo:hover) #bws-i-detail-quo,
+    svg:not(:has(.node:hover)):has(#bws-i-node-quo:focus) #bws-i-detail-quo,
+    svg[data-active="quo"] #bws-i-detail-quo { opacity: 1; }
+    #bws-i-idle { transition: opacity 160ms ease; }
+    svg:has(.node:hover) #bws-i-idle, svg:has(.node:focus) #bws-i-idle, svg[data-active] #bws-i-idle { opacity: 0; }
+    
+  ]]></style>
+  <rect class="bg" width="720" height="622" rx="8"/>
+  <text class="title" x="40" y="42">Quoting decides the argument count <tspan class="sub" dx="8">Bash · field splitting on IFS</tspan></text>
+  <text class="cmd mono" x="40" y="122">f='auth log.txt'</text>
+  <rect class="ch" x="251" y="100" width="24" height="32" rx="3"/>
+  <text class="cv mono" x="263.0" y="121" text-anchor="middle">a</text>
+  <rect class="ch" x="277" y="100" width="24" height="32" rx="3"/>
+  <text class="cv mono" x="289.0" y="121" text-anchor="middle">u</text>
+  <rect class="ch" x="303" y="100" width="24" height="32" rx="3"/>
+  <text class="cv mono" x="315.0" y="121" text-anchor="middle">t</text>
+  <rect class="ch" x="329" y="100" width="24" height="32" rx="3"/>
+  <text class="cv mono" x="341.0" y="121" text-anchor="middle">h</text>
+  <rect class="ifs" x="355" y="100" width="24" height="32" rx="3"/>
+  <text class="cv-a mono" x="367.0" y="121" text-anchor="middle">SP</text>
+  <rect class="ch" x="381" y="100" width="24" height="32" rx="3"/>
+  <text class="cv mono" x="393.0" y="121" text-anchor="middle">l</text>
+  <rect class="ch" x="407" y="100" width="24" height="32" rx="3"/>
+  <text class="cv mono" x="419.0" y="121" text-anchor="middle">o</text>
+  <rect class="ch" x="433" y="100" width="24" height="32" rx="3"/>
+  <text class="cv mono" x="445.0" y="121" text-anchor="middle">g</text>
+  <rect class="ch" x="459" y="100" width="24" height="32" rx="3"/>
+  <text class="cv mono" x="471.0" y="121" text-anchor="middle">.</text>
+  <rect class="ch" x="485" y="100" width="24" height="32" rx="3"/>
+  <text class="cv mono" x="497.0" y="121" text-anchor="middle">t</text>
+  <rect class="ch" x="511" y="100" width="24" height="32" rx="3"/>
+  <text class="cv mono" x="523.0" y="121" text-anchor="middle">x</text>
+  <rect class="ch" x="537" y="100" width="24" height="32" rx="3"/>
+  <text class="cv mono" x="549.0" y="121" text-anchor="middle">t</text>
+  <path class="cut" d="M367.0 136 V170"/>
+  <text class="rq" x="375" y="158">a space is in IFS: the unquoted expansion is cut here</text>
+  <g id="bws-i-node-unq" class="node" tabindex="0" aria-label="unquoted $f, 2 arguments" aria-describedby="bws-i-detail-unq">
+    <rect class="hit" x="40" y="176" width="640" height="96"/>
+    <text class="lab-a" x="40" y="196">unquoted</text>
+    <text class="cmd mono" x="112.8" y="196">printf '[%s]\n' $f</text>
+    <rect class="slot" x="40.5" y="210.5" width="117.0" height="34" rx="4"/>
+    <text class="ai mono" x="46.0" y="222">argv[0]</text>
+    <text class="av mono" x="99.0" y="237" text-anchor="middle">printf</text>
+    <rect class="slot" x="166.5" y="210.5" width="117.0" height="34" rx="4"/>
+    <text class="ai mono" x="172.0" y="222">argv[1]</text>
+    <text class="av mono" x="225.0" y="237" text-anchor="middle">[%s]\n</text>
+    <rect class="slot-a" x="292.5" y="210.5" width="117.0" height="34" rx="4"/>
+    <text class="ai mono" x="298.0" y="222">argv[2]</text>
+    <text class="av-a mono" x="351.0" y="237" text-anchor="middle">auth</text>
+    <rect class="slot-a" x="418.5" y="210.5" width="117.0" height="34" rx="4"/>
+    <text class="ai mono" x="424.0" y="222">argv[3]</text>
+    <text class="av-a mono" x="477.0" y="237" text-anchor="middle">log.txt</text>
+    <text class="rq" x="548.0" y="232">2 data arguments</text>
+  </g>
+  <g id="bws-i-node-quo" class="node" tabindex="0" aria-label="quoted &quot;$f&quot;, 1 argument" aria-describedby="bws-i-detail-quo">
+    <rect class="hit" x="40" y="284" width="640" height="96"/>
+    <text class="lab" x="40" y="304">quoted</text>
+    <text class="cmd mono" x="97.6" y="304">printf '[%s]\n' "$f"</text>
+    <rect class="slot" x="40.5" y="318.5" width="117.0" height="34" rx="4"/>
+    <text class="ai mono" x="46.0" y="330">argv[0]</text>
+    <text class="av mono" x="99.0" y="345" text-anchor="middle">printf</text>
+    <rect class="slot" x="166.5" y="318.5" width="117.0" height="34" rx="4"/>
+    <text class="ai mono" x="172.0" y="330">argv[1]</text>
+    <text class="av mono" x="225.0" y="345" text-anchor="middle">[%s]\n</text>
+    <rect class="slot" x="292.5" y="318.5" width="121.4" height="34" rx="4"/>
+    <text class="ai mono" x="298.0" y="330">argv[2]</text>
+    <text class="av mono" x="353.2" y="345" text-anchor="middle">auth log.txt</text>
+    <text class="rq" x="426.4" y="340">1 data argument</text>
+  </g>
+  <text class="read" x="40" y="398"><tspan class="read-a">Quotes do not change the value; they change the count. </tspan>The shell splits the</text>
+  <text class="read" x="40" y="418">expansion after substituting it, so an IFS character in the data becomes an argument boundary.</text>
+  <text id="bws-i-idle" class="idle" x="360" y="531" text-anchor="middle">Hover an argument list, or Tab to it.</text>
+  <g id="bws-i-cards">
+    <g id="bws-i-detail-unq" class="detail-card">
+      <rect class="card" x="40.5" y="452.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M321 453.5 L330 443.5 L339 453.5 Z"/>
+      <path class="card" d="M321 452.5 L330 443.5 L339 452.5" fill="none"/>
+      <text class="c-t" x="62" y="484">unquoted $f</text>
+      <text class="c-m mono" x="658" y="484" text-anchor="end">2 arguments</text>
+      <line class="rule-l" x1="62" y1="500.5" x2="658" y2="500.5"/>
+      <text class="k" x="62" y="528">argv[2]</text>
+      <text class="v mono" x="190" y="528">auth</text>
+      <text class="g-hl" x="390" y="528">the text before the space</text>
+      <text class="k" x="62" y="553">argv[3]</text>
+      <text class="v mono" x="190" y="553">log.txt</text>
+      <text class="g-hl" x="390" y="553">the text after it</text>
+      <text class="k" x="62" y="578">shellcheck</text>
+      <text class="v mono" x="190" y="578">SC2086</text>
+      <text class="g" x="390" y="578">flags the unquoted expansion</text>
+    </g>
+    <g id="bws-i-detail-quo" class="detail-card">
+      <rect class="card" x="40.5" y="452.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M321 453.5 L330 443.5 L339 453.5 Z"/>
+      <path class="card" d="M321 452.5 L330 443.5 L339 452.5" fill="none"/>
+      <text class="c-t" x="62" y="484">quoted "$f"</text>
+      <text class="c-m mono" x="658" y="484" text-anchor="end">1 argument</text>
+      <line class="rule-l" x1="62" y1="500.5" x2="658" y2="500.5"/>
+      <text class="k" x="62" y="528">argv[2]</text>
+      <text class="v mono" x="190" y="528">auth log.txt</text>
+      <text class="g-hl" x="390" y="528">the whole value, space included</text>
+      <text class="k" x="62" y="553">rule</text>
+      <text class="v mono" x="190" y="553">quote every expansion</text>
+      <text class="g" x="390" y="553">unless splitting is the point</text>
+    </g>
+  </g>
+</svg>

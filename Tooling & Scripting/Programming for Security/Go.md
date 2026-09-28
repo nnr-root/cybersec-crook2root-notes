@@ -106,7 +106,7 @@ The second row is the same twenty thousand ports through a pool of two hundred. 
 
 **Cross-compilation crosses trust boundaries too.** `GOOS=windows go build` from a Linux workstation is a genuine convenience and it means the binary you hand over was never executed on the platform it targets. Test on the target platform before it reaches a client's estate.
 
-All scanning described here must target systems within an authorized scope. Concurrency settings are part of scope: a rate that is fine in a lab is a flood on a production network.
+All scanning described here must target systems within an authorized scope. Concurrency settings are part of scope: a rate that is fine on an isolated test network is a flood on a production one.
 
 ## Summary
 

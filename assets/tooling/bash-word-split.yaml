@@ -1,0 +1,51 @@
+# Sidecar for assets/tooling/bash-word-split.svg
+# Schema: docs/templates/Crook2Root Style Bible.md → "Asset sidecars"
+# Written by bash-word-split.py: edit the generator, not this file.
+
+slug: bash-word-split
+title: "One value, two argument lists: unquoted $f becomes two arguments, quoted \"$f\" stays one"
+tier: 2
+kind: diagram
+treatment: static (note) + interactive (website)
+archetype: A
+status: draft
+created: 2026-09-28
+author: Claude (Crook2Root design system)
+files:
+  - path: assets/tooling/bash-word-split.svg
+    variant: static
+    viewbox: 0 0 720 444
+  - path: assets/tooling/bash-word-split.interactive.svg
+    variant: interactive
+    viewbox: 0 0 720 622
+  - path: assets/tooling/bash-word-split.py
+    variant: source
+
+style:
+  tokens: docs/templates/c2r-tokens.css
+  shared: docs/scripts/c2rkit.py
+  territory_default: foundations
+  accent_only: true
+  glow: false
+  narrow_variant: "not needed: drawn at 720 px, the note column"
+  emphasis: the space cell and the two argv slots it produces when unquoted
+  resting_frame: "the value's characters and both argument vectors (static asset)"
+
+used_in:
+  - note: "Tooling & Scripting/Programming for Security/Bash.md"
+
+accessibility:
+  static:
+    title_id: bws-s-title
+    desc_id: bws-s-desc
+  interactive:
+    title_id: bws-i-title
+    desc_id: bws-i-desc
+    fields: "the unquoted and quoted argument vectors, keyboard focusable"
+
+facts:
+  source: "the note's printf '[%s]\\n' session"
+  model: unquoted expansions undergo field splitting on IFS; quoted ones do not
+  verified: "The generator splits the value on the default IFS and asserts two fields unquoted and one quoted, matching the note's printed brackets."
+
+regenerate: "python3 assets/tooling/bash-word-split.py && python3 docs/scripts/svg-lint.py assets/tooling/bash-word-split.svg assets/tooling/bash-word-split.interactive.svg"

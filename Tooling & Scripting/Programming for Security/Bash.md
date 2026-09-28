@@ -4,6 +4,7 @@ aliases: ["Bash Security Automation", "Bash"]
 tags: [tree/tooling, cyber/tooling/programming/bash, type/concept, difficulty/medium]
 Domain: "[[Programming for Security]]"
 Color: "#708090"
+visual-verified: 2026-09-28
 verified: 2026-09-05
 ---
 
@@ -83,7 +84,10 @@ $ printf '[%s]\n' "$f"
 [auth log.txt]
 ```
 
-One variable, one character of difference, and the command in the first case was given **two** arguments. Nothing warned, and nothing failed — a `rm` there would have run successfully against two paths that do not exist and one that does.
+One variable, one character of difference, and the command in the first case was given **two** arguments.
+
+![[bash-word-split.svg|The value auth log.txt, eleven characters with a space in the middle, expanded two ways into the argument vector printf receives. Unquoted, the shell splits it on the space, which is in IFS, and printf receives argv[1] = [%s]\n, argv[2] = auth and argv[3] = log.txt — two arguments where one was meant. Quoted, the same eleven characters arrive as the single argument argv[2] = auth log.txt, space included.]]
+*Quoting does not change the value; it changes how many arguments the value becomes.* Nothing warned, and nothing failed — a `rm` there would have run successfully against two paths that do not exist and one that does.
 
 The same expansion with attacker-controlled content is the second outcome:
 

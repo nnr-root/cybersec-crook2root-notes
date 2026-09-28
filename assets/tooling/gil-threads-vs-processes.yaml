@@ -1,0 +1,51 @@
+# Sidecar for assets/tooling/gil-threads-vs-processes.svg
+# Schema: docs/templates/Crook2Root Style Bible.md → "Asset sidecars"
+# Written by gil-threads-vs-processes.py: edit the generator, not this file.
+
+slug: gil-threads-vs-processes
+title: "CPU-bound Python on two cores: threads stay flat at ~0.3 s, processes halve it and then stop"
+tier: 2
+kind: diagram
+treatment: static (note) + interactive (website)
+archetype: B
+status: draft
+created: 2026-09-28
+author: Claude (Crook2Root design system)
+files:
+  - path: assets/tooling/gil-threads-vs-processes.svg
+    variant: static
+    viewbox: 0 0 720 438
+  - path: assets/tooling/gil-threads-vs-processes.interactive.svg
+    variant: interactive
+    viewbox: 0 0 720 616
+  - path: assets/tooling/gil-threads-vs-processes.py
+    variant: source
+
+style:
+  tokens: docs/templates/c2r-tokens.css
+  shared: docs/scripts/c2rkit.py
+  territory_default: foundations
+  accent_only: true
+  glow: false
+  narrow_variant: "not needed: drawn at 720 px, the note column"
+  emphasis: flat thread bars against process bars that halve and then stop at the core count
+  resting_frame: all six timings on one axis with the two-core reference line (static asset)
+
+used_in:
+  - note: "Tooling & Scripting/Programming for Security/Python.md"
+
+accessibility:
+  static:
+    title_id: gtp-s-title
+    desc_id: gtp-s-desc
+  interactive:
+    title_id: gtp-i-title
+    desc_id: gtp-i-desc
+    fields: "the thread and process groups, keyboard focusable"
+
+facts:
+  source: "the note's CPython 3.11 measurement block"
+  model: the GIL serialises CPU-bound threads; processes parallelise up to the core count
+  verified: "The generator asserts threads never beat one worker (+0.04 s at eight), four processes are at least 40% faster than one, and eight equal four on two cores."
+
+regenerate: "python3 assets/tooling/gil-threads-vs-processes.py && python3 docs/scripts/svg-lint.py assets/tooling/gil-threads-vs-processes.svg assets/tooling/gil-threads-vs-processes.interactive.svg"
