@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 354" role="img" aria-labelledby="{{u}}-title {{u}}-desc" class="c2r-svg">
+  <title id="{{u}}-title">A four-byte XOR cipher</title>
+  <desc id="{{u}}-desc">A four-byte XOR: the plaintext bytes 0x72 0x6f 0x6f 0x74 ("root") are XORed with the repeating key 0x43 0x32 0x52 0x21 ("C2R!") to give the ciphertext 0x31 0x5d 0x3d 0x55. In each column the ciphertext bit is 1 exactly where the plaintext and key bits differ, so XORing the ciphertext with the same key returns the plaintext: XOR is its own inverse.</desc>
+  <rect class="bg" width="900" height="354" rx="8" />
+  <text class="title" x="40" y="42">Four-byte XOR cipher <tspan class="sub" dx="8">plaintext ⊕ key = ciphertext</tspan>
+</text>
+  <g id="{{u}}-frame">
+    <text class="e-lbl" x="212" y="155" text-anchor="end">plaintext</text>
+    <text class="e-lbl" x="212" y="223" text-anchor="end">key</text>
+    <text class="e-lbl" x="212" y="313" text-anchor="end">ciphertext</text>
+    <text class="e-op" x="86" y="226">⊕</text>
+    <text class="e-op" x="86" y="316">=</text>
+    <line class="e-rule" x1="234" y1="264" x2="666" y2="264" />
+    <text class="e-ascii mono" x="212" y="114" text-anchor="end">"root"</text>
+    <text class="e-ascii mono" x="212" y="184" text-anchor="end">"C2R!"</text>
+    <text class="e-idx mono" x="282.0" y="114" text-anchor="middle">byte 1</text>
+    <text class="e-idx mono" x="394.0" y="114" text-anchor="middle">byte 2</text>
+    <text class="e-idx mono" x="506.0" y="114" text-anchor="middle">byte 3</text>
+    <text class="e-idx mono" x="618.0" y="114" text-anchor="middle">byte 4</text>
+  </g>
+  <g id="{{u}}-inputs">
+      <rect class="cell hl" x="234.5" y="128.5" width="95" height="45" rx="6" />
+      <text class="e-hex mono" x="282.0" y="150" text-anchor="middle">0x72</text>
+      <text class="e-ch mono" x="282.0" y="166" text-anchor="middle">'r'</text>
+      <rect class="cell hl" x="346.5" y="128.5" width="95" height="45" rx="6" />
+      <text class="e-hex mono" x="394.0" y="150" text-anchor="middle">0x6f</text>
+      <text class="e-ch mono" x="394.0" y="166" text-anchor="middle">'o'</text>
+      <rect class="cell hl" x="458.5" y="128.5" width="95" height="45" rx="6" />
+      <text class="e-hex mono" x="506.0" y="150" text-anchor="middle">0x6f</text>
+      <text class="e-ch mono" x="506.0" y="166" text-anchor="middle">'o'</text>
+      <rect class="cell hl" x="570.5" y="128.5" width="95" height="45" rx="6" />
+      <text class="e-hex mono" x="618.0" y="150" text-anchor="middle">0x74</text>
+      <text class="e-ch mono" x="618.0" y="166" text-anchor="middle">'t'</text>
+      <rect class="cell hl" x="234.5" y="196.5" width="95" height="45" rx="6" />
+      <text class="e-hex mono" x="282.0" y="218" text-anchor="middle">0x43</text>
+      <text class="e-ch mono" x="282.0" y="234" text-anchor="middle">'C'</text>
+      <rect class="cell hl" x="346.5" y="196.5" width="95" height="45" rx="6" />
+      <text class="e-hex mono" x="394.0" y="218" text-anchor="middle">0x32</text>
+      <text class="e-ch mono" x="394.0" y="234" text-anchor="middle">'2'</text>
+      <rect class="cell hl" x="458.5" y="196.5" width="95" height="45" rx="6" />
+      <text class="e-hex mono" x="506.0" y="218" text-anchor="middle">0x52</text>
+      <text class="e-ch mono" x="506.0" y="234" text-anchor="middle">'R'</text>
+      <rect class="cell hl" x="570.5" y="196.5" width="95" height="45" rx="6" />
+      <text class="e-hex mono" x="618.0" y="218" text-anchor="middle">0x21</text>
+      <text class="e-ch mono" x="618.0" y="234" text-anchor="middle">'!'</text>
+  </g>
+  <rect id="{{u}}-scan" class="scan tw mv tl-scan" x="232" y="122" width="100" height="216" rx="7" />
+  <g class="tw h3" id="{{u}}-out">
+      <rect class="cell out hl" x="234.5" y="286.5" width="95" height="45" rx="6" />
+      <text class="e-hex mono" x="282.0" y="308" text-anchor="middle">0x31</text>
+      <text class="e-ch mono" x="282.0" y="324" text-anchor="middle">'1'</text>
+      <rect class="cell out hl" x="346.5" y="286.5" width="95" height="45" rx="6" />
+      <text class="e-hex mono" x="394.0" y="308" text-anchor="middle">0x5d</text>
+      <text class="e-ch mono" x="394.0" y="324" text-anchor="middle">']'</text>
+      <rect class="cell out hl" x="458.5" y="286.5" width="95" height="45" rx="6" />
+      <text class="e-hex mono" x="506.0" y="308" text-anchor="middle">0x3d</text>
+      <text class="e-ch mono" x="506.0" y="324" text-anchor="middle">'='</text>
+      <rect class="cell out hl" x="570.5" y="286.5" width="95" height="45" rx="6" />
+      <text class="e-hex mono" x="618.0" y="308" text-anchor="middle">0x55</text>
+      <text class="e-ch mono" x="618.0" y="324" text-anchor="middle">'U'</text>
+  </g>
+  </svg>

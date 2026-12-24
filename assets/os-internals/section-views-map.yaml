@@ -1,0 +1,52 @@
+# Sidecar for assets/os-internals/section-views-map.svg
+# Schema: docs/templates/Crook2Root Style Bible.md → "Asset sidecars"
+# Written by section-views-map.py: edit the generator, not this file.
+
+slug: section-views-map
+title: "Two ledgerview.exe processes, one physical code page, one section object, and a copy-on-write split"
+tier: 2
+kind: diagram
+treatment: static (note) + interactive (website)
+archetype: A
+status: draft
+created: 2026-10-13
+author: Claude (Crook2Root design system)
+files:
+  - path: assets/os-internals/section-views-map.svg
+    variant: static
+    viewbox: 0 0 720 595.0
+  - path: assets/os-internals/section-views-map.interactive.svg
+    variant: interactive
+    viewbox: 0 0 720 773.0
+  - path: assets/os-internals/section-views-map.py
+    variant: source
+
+style:
+  tokens: docs/templates/c2r-tokens.css
+  shared: docs/scripts/c2rkit.py
+  territory_default: foundations
+  accent_only: true
+  glow: false
+  narrow_variant: "not needed: drawn at 720 px, the note column"
+  emphasis: "the single physical frame both processes' page tables reach"
+  resting_frame: "three rows: shared code page, shared section, copy-on-write split (static asset)"
+
+used_in:
+  - note: "OS Internals/Windows/Windows Sections & Shared Memory.md"
+
+accessibility:
+  static:
+    title_id: svm-s-title
+    desc_id: svm-s-desc
+  interactive:
+    title_id: svm-i-title
+    desc_id: svm-i-desc
+    fields: "the physical page, the section, the image page and the private copy"
+
+facts:
+  source: "the note's !address -summary, !pte, !object and !address output; the loader, native API and threads notes for the EPROCESS, image base, ntdll range and _tls_index"
+  model: x64 4-level paging with a per-boot self-map index; section objects and views; copy-on-write
+  omitted: address-space geometry (regions are not drawn to address scale); other mapped regions
+  verified: "The generator recomputes the summary sizes and percentages, rebuilds all four page-table entry addresses from the self-map index, decodes every PTE into pfn and attributes, asserts differing upper levels and one shared final pfn, and checks the section counts, both views and the copy-on-write page against the other notes."
+
+regenerate: "python3 assets/os-internals/section-views-map.py && python3 docs/scripts/svg-lint.py assets/os-internals/section-views-map.svg assets/os-internals/section-views-map.interactive.svg"

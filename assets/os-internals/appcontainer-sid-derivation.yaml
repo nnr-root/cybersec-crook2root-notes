@@ -1,0 +1,52 @@
+# Sidecar for assets/os-internals/appcontainer-sid-derivation.svg
+# Schema: docs/templates/Crook2Root Style Bible.md → "Asset sidecars"
+# Written by appcontainer-sid-derivation.py: edit the generator, not this file.
+
+slug: appcontainer-sid-derivation
+title: How the package SID of the LedgerView.Preview AppContainer is derived from its name
+tier: 2
+kind: diagram
+treatment: static (note) + interactive (website)
+archetype: A
+status: draft
+created: 2026-10-13
+author: Claude (Crook2Root design system)
+files:
+  - path: assets/os-internals/appcontainer-sid-derivation.svg
+    variant: static
+    viewbox: 0 0 720 526
+  - path: assets/os-internals/appcontainer-sid-derivation.interactive.svg
+    variant: interactive
+    viewbox: 0 0 720 704
+  - path: assets/os-internals/appcontainer-sid-derivation.py
+    variant: source
+
+style:
+  tokens: docs/templates/c2r-tokens.css
+  shared: docs/scripts/c2rkit.py
+  territory_default: foundations
+  accent_only: true
+  glow: false
+  narrow_variant: "not needed: drawn at 720 px, the note column"
+  emphasis: "the 28 digest bytes that become the SID's last seven sub-authorities unchanged"
+  resting_frame: "name, digest, binary SID and text form, top to bottom (static asset)"
+
+used_in:
+  - note: "OS Internals/Windows/Windows AppContainer & Job Objects.md"
+
+accessibility:
+  static:
+    title_id: acs-s-title
+    desc_id: acs-s-desc
+  interactive:
+    title_id: acs-i-title
+    desc_id: acs-i-desc
+    fields: "the name, the used and discarded digest bytes, and the four SID fields"
+
+facts:
+  source: "the profile name in the note, hashed by the generator; the note's !token, !object and !job output; the handles and sections notes for the parent PID and section object"
+  model: "package SID = S-1-15-2 followed by the first 28 bytes of SHA-256 over the lowercased UTF-16LE name, read as seven little-endian 32-bit sub-authorities"
+  omitted: "capability SIDs, which hash capability names by a related scheme"
+  verified: "The generator recomputes the hash, the seven sub-authorities and the 40-byte binary SID, asserts them against the note's PackageSid, namespace directory and alt text, and checks the job flags, memory limit, logon SID, domain SID, parent PID and section object against the note and its neighbours."
+
+regenerate: "python3 assets/os-internals/appcontainer-sid-derivation.py && python3 docs/scripts/svg-lint.py assets/os-internals/appcontainer-sid-derivation.svg assets/os-internals/appcontainer-sid-derivation.interactive.svg"

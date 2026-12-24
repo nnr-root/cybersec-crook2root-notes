@@ -1,0 +1,52 @@
+# Sidecar for assets/os-internals/ntdll-syscall-stub.svg
+# Schema: docs/templates/Crook2Root Style Bible.md → "Asset sidecars"
+# Written by ntdll-syscall-stub.py: edit the generator, not this file.
+
+slug: ntdll-syscall-stub
+title: "ntdll!NtCreateFile, original and inline-hooked: a 5-byte jmp over the first one and a half instructions"
+tier: 2
+kind: diagram
+treatment: static (note) + interactive (website)
+archetype: A
+status: draft
+created: 2026-10-13
+author: Claude (Crook2Root design system)
+files:
+  - path: assets/os-internals/ntdll-syscall-stub.svg
+    variant: static
+    viewbox: 0 0 720 424
+  - path: assets/os-internals/ntdll-syscall-stub.interactive.svg
+    variant: interactive
+    viewbox: 0 0 720 602
+  - path: assets/os-internals/ntdll-syscall-stub.py
+    variant: source
+
+style:
+  tokens: docs/templates/c2r-tokens.css
+  shared: docs/scripts/c2rkit.py
+  territory_default: foundations
+  accent_only: true
+  glow: false
+  narrow_variant: "not needed: drawn at 720 px, the note column"
+  emphasis: the five replaced bytes and where the overwrite ends inside the service-number instruction
+  resting_frame: both 24-byte strips with every instruction decoded (static asset)
+
+used_in:
+  - note: "OS Internals/Windows/Windows Native API & System Calls.md"
+
+accessibility:
+  static:
+    title_id: nss-s-title
+    desc_id: nss-s-desc
+  interactive:
+    title_id: nss-i-title
+    desc_id: nss-i-desc
+    fields: "four stub instructions and the jmp, keyboard focusable"
+
+facts:
+  source: "the note's u ntdll!NtCreateFile L8, !chkimg -d ntdll, hooked u, dd/ln of KiServiceTable, u ntdll!NtOpenProcess, NtQueryInformationProcess and lm m ntdll output"
+  model: "x64 ntdll system-call stub template, Windows 10/11; service numbers are build-specific"
+  omitted: "the 8 bytes of alignment padding after each stub; the security product's handler"
+  verified: "The generator decodes all eight instructions from their bytes and asserts WinDbg's mnemonics, the address chain, the jne target and syscall at +0x12; asserts the !chkimg original bytes are the stub's first five and that e9 + rel32 reaches the hooked listing's target; and asserts the KiServiceTable decode, the 0x20-per-service stub spacing and the lm range."
+
+regenerate: "python3 assets/os-internals/ntdll-syscall-stub.py && python3 docs/scripts/svg-lint.py assets/os-internals/ntdll-syscall-stub.svg assets/os-internals/ntdll-syscall-stub.interactive.svg"

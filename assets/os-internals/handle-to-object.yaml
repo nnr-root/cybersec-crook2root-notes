@@ -1,0 +1,52 @@
+# Sidecar for assets/os-internals/handle-to-object.svg
+# Schema: docs/templates/Crook2Root Style Bible.md → "Asset sidecars"
+# Written by handle-to-object.py: edit the generator, not this file.
+
+slug: handle-to-object
+title: "From handle 0x1a4 to its object: the table entry's packed bits and the 0x30-byte object header, to scale"
+tier: 2
+kind: diagram
+treatment: static (note) + interactive (website)
+archetype: A
+status: draft
+created: 2026-10-13
+author: Claude (Crook2Root design system)
+files:
+  - path: assets/os-internals/handle-to-object.svg
+    variant: static
+    viewbox: 0 0 720 590
+  - path: assets/os-internals/handle-to-object.interactive.svg
+    variant: interactive
+    viewbox: 0 0 720 768
+  - path: assets/os-internals/handle-to-object.py
+    variant: source
+
+style:
+  tokens: docs/templates/c2r-tokens.css
+  shared: docs/scripts/c2rkit.py
+  territory_default: foundations
+  accent_only: true
+  glow: false
+  narrow_variant: "not needed: drawn at 720 px, the note column"
+  emphasis: "ObjectPointerBits leading to the header, and the granted-access bits stored per handle"
+  resting_frame: "the handle value, both entry words to bit scale and the header to byte scale (static asset)"
+
+used_in:
+  - note: "OS Internals/Windows/Windows Handles & Object Manager.md"
+
+accessibility:
+  static:
+    title_id: hto-s-title
+    desc_id: hto-s-desc
+  interactive:
+    title_id: hto-i-title
+    desc_id: hto-i-desc
+    fields: "ObjectPointerBits, GrantedAccessBits, the header and the body, keyboard focusable"
+
+facts:
+  source: "the note's !handle, dt _HANDLE_TABLE_ENTRY, dt _OBJECT_HEADER, !object and Sysmon output; the loader note's !process; the native API note's stub layout and lm"
+  model: x64 _HANDLE_TABLE_ENTRY (Windows 10/11 bitfields) and 0x30-byte _OBJECT_HEADER
+  omitted: RefCnt and lock-bit values; optional headers before the object header; FILE_OBJECT fields
+  verified: "The generator asserts index and entry-offset arithmetic, ObjectPointerBits << 4 = header, header + 0x30 = body, the granted mask's five rights and missing FILE_WRITE_DATA, the header offsets and counts, the namespace headers, the 134-handle total, and the EPROCESS/ObjectTable and NtOpenProcess+0x14 values against the other notes."
+
+regenerate: "python3 assets/os-internals/handle-to-object.py && python3 docs/scripts/svg-lint.py assets/os-internals/handle-to-object.svg assets/os-internals/handle-to-object.interactive.svg"

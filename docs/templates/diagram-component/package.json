@@ -1,0 +1,55 @@
+{
+  "name": "@crook2root/diagram",
+  "version": "1.0.0",
+  "description": "<c2r-diagram>: the Crook2Root diagram library as a framework-agnostic custom element.",
+  "type": "module",
+  "private": true,
+  "main": "dist/esm/index.js",
+  "module": "dist/esm/index.js",
+  "types": "dist/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/esm/index.js"
+    },
+    "./core": {
+      "types": "./dist/types/core/index.d.ts",
+      "import": "./dist/esm/core.js"
+    },
+    "./sanitize": {
+      "types": "./dist/types/core/sanitize.d.ts",
+      "import": "./dist/esm/sanitize.js"
+    },
+    "./locales/tr": {
+      "types": "./dist/types/locales/tr.d.ts",
+      "import": "./dist/esm/locales/tr.js"
+    },
+    "./fonts.css": "./dist/fonts/c2r-fonts.css",
+    "./tokens.css": "./dist/c2r-tokens.css"
+  },
+  "sideEffects": [
+    "./dist/esm/index.js",
+    "./src/index.ts"
+  ],
+  "scripts": {
+    "generate": "python3 build.py",
+    "typecheck": "tsc -p tsconfig.test.json",
+    "bundle": "node --experimental-strip-types --no-warnings scripts/build.ts",
+    "build": "npm run generate && npm run typecheck && npm run bundle",
+    "test": "python3 test_component.py",
+    "serve": "node --experimental-strip-types --no-warnings scripts/serve.ts"
+  },
+  "devDependencies": {
+    "@fontsource/ibm-plex-mono": "^5.3.0",
+    "@fontsource/ibm-plex-sans": "^5.3.0",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.6.0"
+  },
+  "files": [
+    "dist",
+    "src"
+  ],
+  "engines": {
+    "node": ">=22.6"
+  }
+}

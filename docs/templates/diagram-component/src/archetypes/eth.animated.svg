@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 327" role="img" aria-labelledby="{{u}}-title {{u}}-desc" class="c2r-svg">
+  <title id="{{u}}-title">An ARP request climbing the stack: wire, NIC, kernel</title>
+  <desc id="{{u}}-desc">An Ethernet II frame carrying the ARP request who-has 10.99.0.1 tell 10.99.0.2. A 7-byte preamble and 1-byte start frame delimiter precede it on the wire and are stripped by the NIC. The frame is a 14-byte MAC header (destination ff:ff:ff:ff:ff:ff, source 6e:9a:0b:1c:2d:3e, EtherType 08 06 for ARP), a payload of the 28-byte ARP request plus 18 bytes of zero padding to reach the 46-byte minimum, and a 4-byte FCS, 44 d3 ca 95, which is a CRC-32 of the 60 bytes before it. 64 bytes in all. In three steps: the frame arrives on the wire as 72 bytes; the NIC strips the preamble and SFD, recomputes the CRC-32, finds it matches and drops the FCS; the kernel receives the remaining 60 bytes, which is the length tcpdump reports.</desc>
+  <defs>
+    <pattern id="{{u}}-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+<line class="hatch" x1="0" y1="0" x2="0" y2="6" />
+</pattern>
+    </defs>
+  <rect class="bg" width="1080" height="327" rx="8" />
+  <text class="title" x="40" y="42">An ARP request, up the stack <tspan class="sub" dx="8">72 bytes arrive · 60 reach the kernel · 8 px per byte</tspan>
+</text>
+  <g id="{{u}}-layers">
+    <text class="lane-n" x="40" y="108">kernel</text>
+    <text class="lane-s" x="40" y="125">socket · tcpdump</text>
+    <text class="lane-n" x="40" y="188">data link</text>
+    <text class="lane-s" x="40" y="205">NIC + driver</text>
+    <text class="lane-n" x="40" y="268">physical</text>
+    <text class="lane-s" x="40" y="285">the wire</text>
+    <line class="lane-ln" x1="40" y1="70.5" x2="1040" y2="70.5" />
+    <line class="lane-ln" x1="40" y1="150.5" x2="1040" y2="150.5" />
+    <line class="lane-ln" x1="40" y1="230.5" x2="1040" y2="230.5" />
+    <line class="lane-ln" x1="40" y1="310.5" x2="1040" y2="310.5" />
+    <line class="wire" x1="232" y1="270.0" x2="1040" y2="270.0" />
+  </g>
+  <svg x="232" y="70" width="808" height="240" viewBox="232 70 808 240">
+<g id="{{u}}-frame">
+    <g id="{{u}}-part-lead" class="tw mv sp tl-lead">
+      <rect class="base" x="308" y="253" width="56" height="34" />
+      <rect class="seg s-lead" x="308.5" y="253.5" width="55" height="33" />
+      <text class="seg-ts" x="336" y="274" text-anchor="middle">preamble</text>
+      <rect class="base" x="364" y="253" width="8" height="34" />
+      <rect class="seg s-lead" x="364.5" y="253.5" width="7" height="33" />
+    </g>
+    <g id="{{u}}-part-body" class="tw mv tl-body">
+      <rect class="base" x="372" y="253" width="112" height="34" />
+      <rect class="seg s-hdr" x="372.5" y="253.5" width="111" height="33" />
+      <text class="seg-t" x="428" y="274" text-anchor="middle">header</text>
+      <rect class="base" x="484" y="253" width="224" height="34" />
+      <rect class="seg s-arp" x="484.5" y="253.5" width="223" height="33" />
+      <text class="seg-t" x="596" y="274" text-anchor="middle">ARP request</text>
+      <rect class="base" x="708" y="253" width="144" height="34" />
+      <rect class="seg " x="708.5" y="253.5" width="143" height="33" fill="url(#{{u}}-hatch)" />
+      <text class="seg-t" x="780" y="274" text-anchor="middle">padding</text>
+    </g>
+    <g id="{{u}}-part-fcs" class="tw mv sp tl-fcs">
+      <rect class="base" x="852" y="253" width="32" height="34" />
+      <rect class="seg s-fcs" x="852.5" y="253.5" width="31" height="33" />
+      <text class="seg-t" x="868" y="274" text-anchor="middle">FCS</text>
+    </g>
+  </g>
+  </svg>
+<g id="{{u}}-phase-2">
+    <g class="mark tw tl-mark2">
+      <circle class="badge" cx="306" cy="303" r="7" />
+<text class="badge-n" x="306" y="306.3" text-anchor="middle">2</text>
+      <text class="mk-t" x="318" y="307">stripped</text>
+      <circle class="badge" cx="901" cy="184" r="7" />
+<text class="badge-n" x="901" y="187.3" text-anchor="middle">2</text>
+      <text class="mk-a" x="914" y="188">CRC ok</text>
+      <text class="mk-t" x="914" y="204">FCS dropped</text>
+    </g>
+  </g>
+  <g id="{{u}}-phase-3">
+    <g class="mark tw h3">
+      <circle class="badge" cx="871" cy="110" r="7" />
+<text class="badge-n" x="871" y="113.3" text-anchor="middle">3</text>
+      <text class="mk-t" x="884" y="114">60 bytes delivered</text>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 595" width="720" height="595"
+     role="img" aria-labelledby="svm-s-title svm-s-desc" data-c2r-asset="section-views-map">
+  <title id="svm-s-title">Two ledgerview.exe processes, one physical code page, one section object, and a copy-on-write split</title>
+  <desc id="svm-s-desc">Two ledgerview.exe processes on WS-014, PID 0x1e9c and PID 0x2310, side by side, with what backs each region between them. The ntdll code page at 0x7ffc8f3d1000 is at the same address in both. Each process's own page tables have different frames at every upper level, 10e2a0, 10e2a1 and 10e2a5 in the first and 11c4d2, 11c4d3 and 11c4d7 in the second, and both end at physical frame pfn 1b4c11, read-only and executable. The 64 KB view of the named section LedgerViewRecent is at 0x1f24c7a0000 in the first process and 0x23a8c1d0000 in the second; both lead to one pagefile-backed section object with handle count 2. The ledgerview.exe .data page at 0x7ff65a3dc000 is PAGE_WRITECOPY in the second process, still sharing the image section's page, and PAGE_READWRITE in the first, which wrote to it and received its own private copy.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .box     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .box-q   { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .box-a   { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.10; stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; }
+    .hit     { fill: transparent; }
+    .col     { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .colq    { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .rowl    { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .t1      { fill: var(--c2r-text, #E6E8EE); font-size: 11.5px; }
+    .t1-a    { fill: var(--c2r-accent, #E8B04C); font-size: 11.5px; font-weight: 600; }
+    .t2      { fill: var(--c2r-text-soft, #C9CED6); font-size: 10.5px; }
+    .t3      { fill: var(--c2r-muted, #9BA3AF); font-size: 10px; }
+    .ln      { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.8; stroke-width: 1; fill: none; }
+    .ln-a    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.5; fill: none; }
+    .arw     { fill: var(--c2r-muted, #9BA3AF); }
+    .arw-a   { fill: var(--c2r-accent, #E8B04C); }
+    .read    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .read-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+  ]]></style>
+  <rect class="bg" width="720" height="595" rx="8"/>
+  <text class="title" x="40" y="42">One page, two windows <tspan class="sub" dx="8">two ledgerview.exe processes on WS-014</tspan></text>
+  <text class="col" x="40" y="91.0">ledgerview.exe · PID 1e9c</text>
+  <text class="col" x="285" y="91.0">what backs it</text>
+  <text class="col" x="480" y="91.0">ledgerview.exe · PID 2310</text>
+    <rect class="box" x="40.5" y="117.5" width="199" height="66" rx="3"/>
+    <text class="t1 mono" x="50" y="137.0">7ffc`8f3d1000</text>
+    <text class="t2" x="50" y="153.0">ntdll code · MEM_IMAGE</text>
+    <text class="t3 mono" x="50" y="169.0">tables 10e2a0 → a1 → a5</text>
+    <rect class="box" x="480.5" y="117.5" width="199" height="66" rx="3"/>
+    <text class="t1 mono" x="490" y="137.0">7ffc`8f3d1000</text>
+    <text class="t2" x="490" y="153.0">same address, own tables</text>
+    <text class="t3 mono" x="490" y="169.0">tables 11c4d2 → d3 → d7</text>
+  <g id="svm-s-f-pfn">
+    <rect class="hit" x="285" y="117.0" width="150" height="66"/>
+    <rect class="box-a" x="285.5" y="117.5" width="149" height="66" rx="3"/>
+    <text class="t1-a mono" x="295" y="137.0">pfn 1b4c11</text>
+    <text class="t2" x="295" y="153.0">one physical page</text>
+    <text class="t3 mono" x="295" y="169.0">----A--UREV  r-x</text>
+  </g>
+  <path class="ln-a" d="M240 150 C262.5 150, 262.5 150, 279 150"/>
+  <path class="arw-a" d="M285 150 l-6 -3.5 v7 z"/>
+  <path class="ln-a" d="M480 150 C457.5 150, 457.5 150, 441 150"/>
+  <path class="arw-a" d="M435 150 l6 -3.5 v7 z"/>
+    <rect class="box" x="40.5" y="237.5" width="199" height="66" rx="3"/>
+    <text class="t1 mono" x="50" y="257.0">1f2`4c7a0000</text>
+    <text class="t2" x="50" y="273.0">MEM_MAPPED · rw · 64 KB</text>
+    <text class="t3" x="50" y="289.0">view of LedgerViewRecent</text>
+    <rect class="box" x="480.5" y="237.5" width="199" height="66" rx="3"/>
+    <text class="t1 mono" x="490" y="257.0">23a`8c1d0000</text>
+    <text class="t2" x="490" y="273.0">MEM_MAPPED · rw · 64 KB</text>
+    <text class="t3" x="490" y="289.0">different address, same memory</text>
+  <g id="svm-s-f-sec">
+    <rect class="hit" x="285" y="237.0" width="150" height="66"/>
+    <rect class="box" x="285.5" y="237.5" width="149" height="66" rx="3"/>
+    <text class="t1" x="295" y="257.0">Section object</text>
+    <text class="t2 mono" x="295" y="273.0">LedgerViewRecent</text>
+    <text class="t3" x="295" y="289.0">pagefile · 2 handles</text>
+  </g>
+  <path class="ln" d="M240 270 C262.5 270, 262.5 270, 279 270"/>
+  <path class="arw" d="M285 270 l-6 -3.5 v7 z"/>
+  <path class="ln" d="M480 270 C457.5 270, 457.5 270, 441 270"/>
+  <path class="arw" d="M435 270 l6 -3.5 v7 z"/>
+    <rect class="box" x="40.5" y="357.5" width="199" height="66" rx="3"/>
+    <text class="t1 mono" x="50" y="377.0">7ff6`5a3dc000</text>
+    <text class="t2" x="50" y="393.0">.data · PAGE_READWRITE</text>
+    <text class="t3" x="50" y="409.0">wrote: now a private copy</text>
+    <rect class="box" x="480.5" y="357.5" width="199" height="66" rx="3"/>
+    <text class="t1 mono" x="490" y="377.0">7ff6`5a3dc000</text>
+    <text class="t2" x="490" y="393.0">.data · PAGE_WRITECOPY</text>
+    <text class="t3" x="490" y="409.0">untouched: still shared</text>
+  <g id="svm-s-f-img">
+    <rect class="hit" x="285" y="357.0" width="150" height="66"/>
+    <rect class="box" x="285.5" y="357.5" width="149" height="66" rx="3"/>
+    <text class="t1" x="295" y="377.0">Image section page</text>
+    <text class="t2" x="295" y="393.0">ledgerview.exe .data</text>
+    <text class="t3" x="295" y="409.0">shared until written</text>
+  </g>
+  <g id="svm-s-f-cow">
+    <rect class="hit" x="285" y="437.0" width="150" height="66"/>
+    <rect class="box-q" x="285.5" y="437.5" width="149" height="66" rx="3"/>
+    <text class="t1" x="295" y="457.0">Private page</text>
+    <text class="t2" x="295" y="473.0">copied on first write</text>
+    <text class="t3" x="295" y="489.0">PID 1e9c only</text>
+  </g>
+  <path class="ln" d="M480 390 C457.5 390, 457.5 390, 441 390"/>
+  <path class="arw" d="M435 390 l6 -3.5 v7 z"/>
+  <path class="ln" d="M240 390 C262.5 390, 262.5 470, 279 470"/>
+  <path class="arw" d="M285 470 l-6 -3.5 v7 z"/>
+  <text class="read" x="40" y="549.0"><tspan class="read-a">Two sets of page tables, one physical page. </tspan>Sharing holds until a write: then copy-on-write</text>
+  <text class="read" x="40" y="569.0">gives the writer a private page, and only that process's page table moves.</text>
+</svg>

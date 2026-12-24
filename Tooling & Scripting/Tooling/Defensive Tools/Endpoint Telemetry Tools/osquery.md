@@ -5,6 +5,7 @@ tags: [tree/tooling, cyber/tooling/defensive/osquery, type/tool, difficulty/medi
 Domain: "[[Endpoint Telemetry Tools]]"
 Color: "#708090"
 verified: 2026-09-05
+visual-verified: 2026-09-28
 ---
 
 # osquery
@@ -52,6 +53,7 @@ High-value tables: `processes`, `listening_ports`, `users`, `logged_in_users`, `
 osquery's model is a **snapshot**, and that is its critical limitation:
 
 ```shell-session
+# a Windows host; osqueryd runs this query every 900 seconds
 # 10:00 scheduled query runs — clean
 osquery> SELECT name FROM processes WHERE name LIKE '%mimikatz%';   -- 0 rows
 # 10:03 attacker runs mimikatz.exe, dumps creds, deletes it
@@ -59,7 +61,10 @@ osquery> SELECT name FROM processes WHERE name LIKE '%mimikatz%';   -- 0 rows
 osquery> SELECT name FROM processes WHERE name LIKE '%mimikatz%';   -- 0 rows
 ```
 
-**The deliberate break:** osquery only sees what exists *at the moment it runs*. A malicious process that started and exited **between** two scheduled queries is completely invisible — the point-in-time model has gaps that a fast attacker slips through. This is exactly why osquery and **Sysmon** are complements, not substitutes: Sysmon's continuous *event stream* would have recorded the `ProcessCreate` for `mimikatz.exe` even though it lived for three minutes, while osquery is unbeatable for "what is the current state across my whole fleet?" (persistence, inventory, live IR). Use osquery for state and hunting sweeps; use Sysmon (or an EDR) for the ordered history — the diagram's "you want both." (osquery *does* have an evented-tables mode that narrows this gap, but the core shell is snapshot-based.)
+**The deliberate break:** osquery only sees what exists *at the moment it runs*. A malicious process that started and exited **between** two scheduled queries is completely invisible — the point-in-time model has gaps that a fast attacker slips through. This is exactly why osquery and **Sysmon** are complements, not substitutes: Sysmon's continuous *event stream* would have recorded the `ProcessCreate` for `mimikatz.exe` even though it lived for three minutes, while osquery is unbeatable for "what is the current state across my whole fleet?" (persistence, inventory, live IR). Use osquery for state and hunting sweeps; use Sysmon (or an EDR) for the ordered history — you want both. (osquery *does* have an evented-tables mode that narrows this gap, but the core shell is snapshot-based.)
+
+![[snapshot-stream-gap.svg|The fifteen minutes from the example on one time axis. osquery's scheduled query runs at 10:00 and again at 10:15, 900 seconds apart, and both runs return zero rows. The mimikatz.exe process starts at 10:03 and is gone three minutes later, entirely inside the gap between the two runs, so neither snapshot sees it. Sysmon's event stream, drawn underneath, records a ProcessCreate event, Event ID 1, at 10:03 — the moment the process started.]]
+*A snapshot sees what exists when it runs; a stream sees what happened. Anything that lives and dies between two runs belongs only to the stream.*
 
 **How you'd spot it:** the gap shows whenever an event stream disagrees with a snapshot: a `ProcessCreate` in Sysmon with no matching row in any osquery result lived entirely between two scheduled runs. With osquery alone, the tell is the schedule itself — an interval in minutes against tooling that finishes in seconds.
 

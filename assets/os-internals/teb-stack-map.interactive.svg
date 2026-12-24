@@ -1,0 +1,280 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 618" width="720" height="618"
+     role="group" aria-labelledby="tsm-i-title tsm-i-desc" data-c2r-asset="teb-stack-map">
+  <title id="tsm-i-title">A thread's TEB and the stack it describes: 1 MB reserved, 16 KB committed, one guard page</title>
+  <desc id="tsm-i-desc">The TEB of ledgerview.exe thread 3, TID 0x0e70, at 0xa3c95fd000, beside the stack region it describes. TEB fields: StackBase at offset 0x008 is 0xa3c9e00000; StackLimit at 0x010 is 0xa3c9dfc000; Self at 0x030 is the TEB's own address; ClientId at 0x040 is process 0x1e9c, thread 0x0e70; ThreadLocalStoragePointer at 0x058 is 0x1f24c4b8a40; ProcessEnvironmentBlock at 0x060 is 0xa3c95f6000; LastErrorValue at 0x068 is 0; DeallocationStack at 0x1478 is 0xa3c9d00000; TlsSlots, 64 entries, begin at 0x1480. The stack runs from StackBase down to DeallocationStack, 1 MB in all. The top 16 KB, four pages down to StackLimit, is committed; the 4 KB page below StackLimit is the guard page; the rest of the megabyte is reserved but not committed and is drawn compressed. The thread's stack pointer, 0xa3c9dff8a8 in NtWaitForSingleObject, is 0x758 bytes below StackBase. When the stack touches the guard page, the memory manager commits it, moves the guard page one page down and lowers StackLimit.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .node        { cursor: pointer; outline: none; transition: opacity 160ms ease; }
+    .node .hl    { transition: stroke 160ms ease, fill-opacity 160ms ease; }
+    .detail-card { opacity: 0; pointer-events: none; transition: opacity 160ms ease; }
+    .card   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-accent, #E8B04C); stroke-opacity: 0.45; stroke-width: 1; }
+    .notch  { fill: var(--c2r-surface, #1B2026); }
+    .k      { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; }
+    .v      { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; }
+    .g      { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .g-hl   { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 500; }
+    .c-t    { fill: var(--c2r-text, #E6E8EE); font-size: 14px; font-weight: 600; }
+    .c-m    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .rule-l { stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .idle   { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; }
+    @media (prefers-reduced-motion: reduce) { .node, .node .hl, .detail-card { transition: none; } }
+    .row     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .row-a   { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.10; stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .top-a   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; }
+    .hit     { fill: transparent; }
+    .fo      { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .fn      { fill: var(--c2r-text-soft, #C9CED6); font-size: 11.5px; }
+    .fn-a    { fill: var(--c2r-accent, #E8B04C); font-size: 11.5px; font-weight: 600; }
+    .fv      { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .fv-a    { fill: var(--c2r-accent, #E8B04C); font-size: 11px; font-weight: 600; }
+    .fv-q    { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .sn      { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .sq      { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .com     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .grd     { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .res     { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .pg      { stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .brk     { fill: var(--c2r-ground, #13171B); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .sp      { stroke: var(--c2r-text-soft, #C9CED6); stroke-width: 1.25; }
+    .lb      { fill: var(--c2r-text-soft, #C9CED6); font-size: 11px; }
+    .lb-a    { fill: var(--c2r-accent, #E8B04C); font-size: 11px; font-weight: 600; }
+    .lq      { fill: var(--c2r-muted, #9BA3AF); font-size: 10px; }
+    .ln      { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.8; stroke-width: 1; fill: none; }
+    .ln-a    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.5; fill: none; }
+    .arw     { fill: var(--c2r-muted, #9BA3AF); }
+    .arw-a   { fill: var(--c2r-accent, #E8B04C); }
+    .read    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .read-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+    .node:hover .hl,
+    svg:not(:has(.node:hover)) .node:focus .hl,
+    svg[data-active="base"] #tsm-i-node-base .hl,
+    svg[data-active="limit"] #tsm-i-node-limit .hl,
+    svg[data-active="peb"] #tsm-i-node-peb .hl,
+    svg[data-active="tlsp"] #tsm-i-node-tlsp .hl,
+    svg[data-active="dealloc"] #tsm-i-node-dealloc .hl { stroke: var(--c2r-accent, #E8B04C); }
+    svg:has(.node:hover) .node:not(:hover),
+    svg:not(:has(.node:hover)):has(.node:focus) .node:not(:focus),
+    svg[data-active] .node { opacity: 0.55; }
+    svg[data-active="base"] #tsm-i-node-base, svg[data-active="limit"] #tsm-i-node-limit, svg[data-active="peb"] #tsm-i-node-peb, svg[data-active="tlsp"] #tsm-i-node-tlsp, svg[data-active="dealloc"] #tsm-i-node-dealloc { opacity: 1; }
+    svg:has(#tsm-i-node-base:hover) #tsm-i-detail-base,
+    svg:not(:has(.node:hover)):has(#tsm-i-node-base:focus) #tsm-i-detail-base,
+    svg[data-active="base"] #tsm-i-detail-base,
+    svg:has(#tsm-i-node-limit:hover) #tsm-i-detail-limit,
+    svg:not(:has(.node:hover)):has(#tsm-i-node-limit:focus) #tsm-i-detail-limit,
+    svg[data-active="limit"] #tsm-i-detail-limit,
+    svg:has(#tsm-i-node-peb:hover) #tsm-i-detail-peb,
+    svg:not(:has(.node:hover)):has(#tsm-i-node-peb:focus) #tsm-i-detail-peb,
+    svg[data-active="peb"] #tsm-i-detail-peb,
+    svg:has(#tsm-i-node-tlsp:hover) #tsm-i-detail-tlsp,
+    svg:not(:has(.node:hover)):has(#tsm-i-node-tlsp:focus) #tsm-i-detail-tlsp,
+    svg[data-active="tlsp"] #tsm-i-detail-tlsp,
+    svg:has(#tsm-i-node-dealloc:hover) #tsm-i-detail-dealloc,
+    svg:not(:has(.node:hover)):has(#tsm-i-node-dealloc:focus) #tsm-i-detail-dealloc,
+    svg[data-active="dealloc"] #tsm-i-detail-dealloc { opacity: 1; }
+    #tsm-i-idle { transition: opacity 160ms ease; }
+    svg:has(.node:hover) #tsm-i-idle, svg:has(.node:focus) #tsm-i-idle, svg[data-active] #tsm-i-idle { opacity: 0; }
+    
+  ]]></style>
+  <rect class="bg" width="720" height="618" rx="8"/>
+  <text class="title" x="40" y="42">A thread's own page, and the stack it describes <tspan class="sub" dx="8">ledgerview.exe · thread 3 · TID 0e70</tspan></text>
+  <text class="sn" x="40" y="82">TEB</text>
+  <text class="sq mono" x="74" y="82">a3`c95fd000 · gs:[0x30]</text>
+  <g id="tsm-i-node-base" class="node" tabindex="0" aria-label="StackBase, a3`c9e00000" aria-describedby="tsm-i-detail-base">
+    <rect class="hit" x="40" y="104" width="330" height="26"/>
+    <rect class="row" x="40.5" y="104.5" width="329" height="26"/>
+    <text class="fo mono" x="48" y="121">+0x008</text>
+    <text class="fn" x="108" y="121">StackBase</text>
+    <text class="fv mono" x="362" y="121" text-anchor="end">a3`c9e00000</text>
+  </g>
+  <g id="tsm-i-node-limit" class="node" tabindex="0" aria-label="StackLimit, a3`c9dfc000" aria-describedby="tsm-i-detail-limit">
+    <rect class="hit" x="40" y="130" width="330" height="26"/>
+    <rect class="row-a" x="40.5" y="130.5" width="329" height="26"/>
+    <line class="top-a" x1="40.5" y1="131" x2="369.5" y2="131"/>
+    <text class="fo mono" x="48" y="147">+0x010</text>
+    <text class="fn-a" x="108" y="147">StackLimit</text>
+    <text class="fv-a mono" x="362" y="147" text-anchor="end">a3`c9dfc000</text>
+  </g>
+    <rect class="row" x="40.5" y="156.5" width="329" height="26"/>
+    <text class="fo mono" x="48" y="173">+0x030</text>
+    <text class="fn" x="108" y="173">Self</text>
+    <text class="fv mono" x="362" y="173" text-anchor="end">a3`c95fd000</text>
+    <rect class="row" x="40.5" y="182.5" width="329" height="26"/>
+    <text class="fo mono" x="48" y="199">+0x040</text>
+    <text class="fn" x="108" y="199">ClientId</text>
+    <text class="fv mono" x="362" y="199" text-anchor="end">1e9c . 0e70</text>
+  <g id="tsm-i-node-tlsp" class="node" tabindex="0" aria-label="ThreadLocalStoragePointer, 1f2`4c4b8a40" aria-describedby="tsm-i-detail-tlsp">
+    <rect class="hit" x="40" y="208" width="330" height="26"/>
+    <rect class="row" x="40.5" y="208.5" width="329" height="26"/>
+    <text class="fo mono" x="48" y="225">+0x058</text>
+    <text class="fn" x="108" y="225">ThreadLocalStoragePointer</text>
+    <text class="fv mono" x="362" y="225" text-anchor="end">1f2`4c4b8a40</text>
+  </g>
+  <g id="tsm-i-node-peb" class="node" tabindex="0" aria-label="ProcessEnvironmentBlock, a3`c95f6000" aria-describedby="tsm-i-detail-peb">
+    <rect class="hit" x="40" y="234" width="330" height="26"/>
+    <rect class="row" x="40.5" y="234.5" width="329" height="26"/>
+    <text class="fo mono" x="48" y="251">+0x060</text>
+    <text class="fn" x="108" y="251">ProcessEnvironmentBlock</text>
+    <text class="fv mono" x="362" y="251" text-anchor="end">a3`c95f6000</text>
+  </g>
+    <rect class="row" x="40.5" y="260.5" width="329" height="26"/>
+    <text class="fo mono" x="48" y="277">+0x068</text>
+    <text class="fn" x="108" y="277">LastErrorValue</text>
+    <text class="fv mono" x="362" y="277" text-anchor="end">0</text>
+  <g id="tsm-i-node-dealloc" class="node" tabindex="0" aria-label="DeallocationStack, a3`c9d00000" aria-describedby="tsm-i-detail-dealloc">
+    <rect class="hit" x="40" y="302" width="330" height="26"/>
+    <rect class="row" x="40.5" y="302.5" width="329" height="26"/>
+    <text class="fo mono" x="48" y="319">+0x1478</text>
+    <text class="fn" x="108" y="319">DeallocationStack</text>
+    <text class="fv mono" x="362" y="319" text-anchor="end">a3`c9d00000</text>
+  </g>
+    <rect class="row" x="40.5" y="328.5" width="329" height="26"/>
+    <text class="fo mono" x="48" y="345">+0x1480</text>
+    <text class="fn" x="108" y="345">TlsSlots[64]</text>
+    <text class="fv-q " x="362" y="345" text-anchor="end">dynamic TLS</text>
+  <path class="ln" d="M60 290.0 l8 8 M70 290.0 l8 8"/>
+  <text class="sn" x="440" y="82">Stack</text>
+  <text class="sq" x="482" y="82">grows down from StackBase</text>
+  <rect class="com" x="440.5" y="104.5" width="99" height="120"/>
+  <line class="pg" x1="441" y1="134" x2="539" y2="134"/>
+  <line class="pg" x1="441" y1="164" x2="539" y2="164"/>
+  <line class="pg" x1="441" y1="194" x2="539" y2="194"/>
+  <rect class="grd" x="440.5" y="224.5" width="99" height="30"/>
+  <rect class="res" x="440.5" y="254.5" width="99" height="72"/>
+  <path class="brk" d="M434 282.0 L546 274.0 v4 L434 286.0 z"/>
+  <path class="brk" d="M434 294.0 L546 286.0 v4 L434 298.0 z"/>
+  <line class="sp" x1="436" y1="117.8" x2="544" y2="117.8"/>
+  <text class="lb mono" x="552" y="121.8">rsp a3`c9dff8a8</text>
+  <text class="lb" x="552" y="168">committed · 16 KB</text>
+  <text class="lq" x="552" y="182">four 4 KB pages, to scale</text>
+  <text class="lb-a" x="552" y="243.0">guard page · 4 KB</text>
+  <text class="lb" x="552" y="288.0">reserved, not committed</text>
+  <text class="lq" x="552" y="302.0">1004 KB, not to scale</text>
+  <path class="ln" d="M370 117.0 C404 117.0, 403 104, 432 104"/>
+  <path class="arw" d="M437 104 l-6 -3.5 v7 z"/>
+  <path class="ln-a" d="M370 143.0 C404 143.0, 403 224, 432 224"/>
+  <path class="arw-a" d="M437 224 l-6 -3.5 v7 z"/>
+  <path class="ln" d="M370 315.0 C404 315.0, 403 326, 432 326"/>
+  <path class="arw" d="M437 326 l-6 -3.5 v7 z"/>
+  <text class="read" x="40" y="394"><tspan class="read-a">StackLimit is the moving edge. </tspan>Touch the guard page and the memory manager commits it,</text>
+  <text class="read" x="40" y="414">moves the guard one page down and lowers StackLimit — the program never sees it.</text>
+  <text id="tsm-i-idle" class="idle" x="360" y="527" text-anchor="middle">Hover a TEB field, or Tab to it, to see what it holds.</text>
+  <g id="tsm-i-cards">
+    <g id="tsm-i-detail-base" class="detail-card">
+      <rect class="card" x="40.5" y="448.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M481 449.5 L490 439.5 L499 449.5 Z"/>
+      <path class="card" d="M481 448.5 L490 439.5 L499 448.5" fill="none"/>
+      <text class="c-t" x="62" y="480">StackBase</text>
+      <text class="c-m mono" x="658" y="480" text-anchor="end">a3`c9e00000</text>
+      <line class="rule-l" x1="62" y1="496.5" x2="658" y2="496.5"/>
+      <text class="k" x="62" y="524">offset</text>
+      <text class="v mono" x="190" y="524">+0x008</text>
+      <text class="g" x="390" y="524">NT_TIB, the start of the TEB</text>
+      <text class="k" x="62" y="549">is</text>
+      <text class="v mono" x="190" y="549">the highest stack address</text>
+      <text class="g-hl" x="390" y="549">frames are pushed below it</text>
+      <text class="k" x="62" y="574">rsp now</text>
+      <text class="v mono" x="190" y="574">0x758 below it</text>
+      <text class="g" x="390" y="574">in NtWaitForSingleObject</text>
+    </g>
+    <g id="tsm-i-detail-limit" class="detail-card">
+      <rect class="card" x="40.5" y="448.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M461 449.5 L470 439.5 L479 449.5 Z"/>
+      <path class="card" d="M461 448.5 L470 439.5 L479 448.5" fill="none"/>
+      <text class="c-t" x="62" y="480">StackLimit</text>
+      <text class="c-m mono" x="658" y="480" text-anchor="end">a3`c9dfc000</text>
+      <line class="rule-l" x1="62" y1="496.5" x2="658" y2="496.5"/>
+      <text class="k" x="62" y="524">offset</text>
+      <text class="v mono" x="190" y="524">+0x010</text>
+      <text class="g" x="390" y="524">the lowest committed address</text>
+      <text class="k" x="62" y="549">below it</text>
+      <text class="v mono" x="190" y="549">one guard page</text>
+      <text class="g-hl" x="390" y="549">touching it commits a new page</text>
+      <text class="k" x="62" y="574">moves</text>
+      <text class="v mono" x="190" y="574">down a page at a time</text>
+      <text class="g" x="390" y="574">until the 1 MB reservation ends</text>
+    </g>
+    <g id="tsm-i-detail-peb" class="detail-card">
+      <rect class="card" x="40.5" y="448.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M196 449.5 L205 439.5 L214 449.5 Z"/>
+      <path class="card" d="M196 448.5 L205 439.5 L214 448.5" fill="none"/>
+      <text class="c-t" x="62" y="480">ProcessEnvironmentBlock</text>
+      <text class="c-m mono" x="658" y="480" text-anchor="end">a3`c95f6000</text>
+      <line class="rule-l" x1="62" y1="496.5" x2="658" y2="496.5"/>
+      <text class="k" x="62" y="524">offset</text>
+      <text class="v mono" x="190" y="524">+0x060</text>
+      <text class="g-hl" x="390" y="524">gs:[0x60] reads it</text>
+      <text class="k" x="62" y="549">shared</text>
+      <text class="v mono" x="190" y="549">by all four threads</text>
+      <text class="g" x="390" y="549">one PEB per process</text>
+      <text class="k" x="62" y="574">TEBs</text>
+      <text class="v mono" x="190" y="574">PEB + 0x1000, then every 0x2000</text>
+      <text class="g" x="390" y="574">two pages each on x64</text>
+    </g>
+    <g id="tsm-i-detail-tlsp" class="detail-card">
+      <rect class="card" x="40.5" y="448.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M156 449.5 L165 439.5 L174 449.5 Z"/>
+      <path class="card" d="M156 448.5 L165 439.5 L174 448.5" fill="none"/>
+      <text class="c-t" x="62" y="480">ThreadLocalStoragePointer</text>
+      <text class="c-m mono" x="658" y="480" text-anchor="end">1f2`4c4b8a40</text>
+      <line class="rule-l" x1="62" y1="496.5" x2="658" y2="496.5"/>
+      <text class="k" x="62" y="524">offset</text>
+      <text class="v mono" x="190" y="524">+0x058</text>
+      <text class="g-hl" x="390" y="524">static TLS, per module</text>
+      <text class="k" x="62" y="549">indexed by</text>
+      <text class="v mono" x="190" y="549">each module's _tls_index</text>
+      <text class="g" x="390" y="549">set by the loader</text>
+      <text class="k" x="62" y="574">dynamic TLS</text>
+      <text class="v mono" x="190" y="574">TlsSlots at +0x1480</text>
+      <text class="g" x="390" y="574">64 slots, TlsAlloc</text>
+    </g>
+    <g id="tsm-i-detail-dealloc" class="detail-card">
+      <rect class="card" x="40.5" y="448.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M501 449.5 L510 439.5 L519 449.5 Z"/>
+      <path class="card" d="M501 448.5 L510 439.5 L519 448.5" fill="none"/>
+      <text class="c-t" x="62" y="480">DeallocationStack</text>
+      <text class="c-m mono" x="658" y="480" text-anchor="end">a3`c9d00000</text>
+      <line class="rule-l" x1="62" y1="496.5" x2="658" y2="496.5"/>
+      <text class="k" x="62" y="524">offset</text>
+      <text class="v mono" x="190" y="524">+0x1478</text>
+      <text class="g" x="390" y="524">the bottom of the reservation</text>
+      <text class="k" x="62" y="549">StackBase minus it</text>
+      <text class="v mono" x="190" y="549">0x100000</text>
+      <text class="g-hl" x="390" y="549">the default 1 MB reserve</text>
+      <text class="k" x="62" y="574">past it</text>
+      <text class="v mono" x="190" y="574">STATUS_STACK_OVERFLOW</text>
+      <text class="g" x="390" y="574">no reservation left to commit</text>
+    </g>
+  </g>
+</svg>

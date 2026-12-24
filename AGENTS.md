@@ -26,7 +26,7 @@ Crook2Root is **two repositories**. This one is the **public documentation repo*
 
 - ✅ **Worked examples** — the real command, its real output, and what the fields mean
 - ✅ Complete technical explanation with the mechanism behind every behaviour
-- ✅ Mermaid diagrams, which the website repo renders directly
+- ✅ Mermaid diagrams and authored SVGs, which the website repo renders directly
 
 If a request would add assessment or hands-on tasking to this repo, say so and put the teaching version here instead.
 
@@ -37,7 +37,7 @@ Every technical leaf is a complete lesson, not a summary or cheat sheet. It must
 1. **Open at zero** in the first section — plain-language mental model, prerequisites, and vocabulary suitable for a complete beginner, with an analogy and a statement of where the analogy breaks.
 2. **Build through sections** — architecture, data flow, real commands with real output, field-by-field interpretation, and troubleshooting.
 3. **Finish at mastery** — internals, edge cases, failure modes, security consequences, and design tradeoffs.
-4. Include at least one meaningful visual, written as **Mermaid** — architecture, sequence, state, decision flows. **The vault contains no image files and none may be added.** When the subject is inherently spatial (a byte/frame/header field map, a memory or address-space map, a register/flag layout, a disk or RF-channel arrangement), Mermaid cannot express it: use a field table, a fenced ASCII layout, or an annotated hex dump instead. Never a screenshot.
+4. Include at least one meaningful visual. Architecture, sequences, states and decision flows are **Mermaid**. When the subject is inherently spatial (a byte/frame/header field map, a memory or address-space map, a register/flag layout, a disk or RF-channel arrangement), Mermaid cannot express it: add an **authored SVG** drawn to scale from real data by a committed generator script, following `docs/templates/Crook2Root Style Bible.md`, alongside a field table, fenced ASCII layout or annotated hex dump. Never an AI-generated image, a raster file, a GIF or a screenshot. **Rule 0 of the Style Bible outranks everything: nothing may look artificial.**
 5. Include at least one **worked example**: a real command and its real output, with a sentence interpreting the result and at least one failure or misleading result explained somewhere in the note. A command with no output shown is unfinished.
 6. Replace generic filler with topic-specific mechanisms. Define not only what happens, but why the underlying parser, protocol, kernel, runtime, or control behaves that way.
 
@@ -100,7 +100,7 @@ The line lists only the leaf's parent's direct children in exact curriculum orde
 - Every leaf carries exactly one difficulty tag: `difficulty/easy`, `difficulty/medium` or `difficulty/hard`. Index and hub notes use `difficulty/info`.
 - Use clean professional filenames without numeric prefixes, underscores, synthetic module codes, or `Branch`/`Hub` prefixes.
 - Use `&` rather than the word "and" in visible titles when joining peer concepts.
-- Do not add image embeds. There is no `assets/` directory and no image file belongs in this repository.
+- Image embeds are allowed only for authored SVGs in `assets/<domain>/`. Each ships with its generator script (`<slug>.py`), its `.narrow.svg` variant where wider than 720 px, and its `<slug>.yaml` sidecar, and passes `docs/scripts/svg-lint.py`. A note that embeds one carries a `visual-verified:` date. No PNG, JPG, GIF or AI-generated image enters a note.
 
 ## Completion Audit
 
@@ -118,7 +118,7 @@ Before reporting completion, verify:
 - At least one worked example is present.
 - **No labs, exercises, questions, quizzes, checkpoints, flags or cleanup steps exist anywhere in the note.**
 - A `## Summary` section is present and states reader capabilities.
-- If the subject is a byte/packet/memory/register/disk layout, an authored, visually-inspected image is present.
+- If the subject is a byte/packet/memory/register/disk layout, an authored SVG (`docs/templates/Crook2Root Style Bible.md`) is present, passes `svg-lint.py`, and has been visually inspected.
 - No lateral leaf links, broken wikilinks, broken anchors, or missing embeds exist.
 - Domain tags still match `.obsidian/graph.json` colour groups.
 - Nothing is staged, committed, or pushed.
@@ -131,6 +131,7 @@ Run from the vault root. All are read-only unless `--apply` is passed.
 |:--|:--|
 | `docs/scripts/content-audit.py` | Per-domain health: word counts, worked examples, visuals, summaries, difficulty tags |
 | `docs/scripts/fence-check.py` | Finds `## ` lines inside code fences and unbalanced fences |
+| `docs/scripts/svg-lint.py` | Enforces the SVG authoring contract: tokens, accessibility, no blur or raster, sidecar present |
 | `docs/scripts/post-migration-check.sh` | Full structural verification sweep |
 | `docs/scripts/migrate-structure.py` | Retired one-shot migration; kept for reference |
 | `docs/scripts/migrate-prose.py` | Retired one-shot migration; kept for reference |

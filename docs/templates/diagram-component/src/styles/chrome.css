@@ -1,0 +1,52 @@
+/* <c2r-diagram> · chrome: the core stylesheet. Only what shows before a
+   drawing arrives: the host, the frame, the placeholder that reserves the
+   drawing's exact box, and the error with its Retry button. The rest of the
+   theme (territory accents, muted text, overflow fade) is view.css, which
+   arrives with the runtime, in parallel with the drawing. */
+
+/* 1. Host ------------------------------------------------------------------ */
+:host {
+  display: block;
+  color-scheme: dark;
+  --acc:      var(--c2r-accent, #E8B04C);
+  --ground:   var(--c2r-ground, #13171B);
+  --surface:  var(--c2r-surface, #1B2026);
+  --line-s:   var(--c2r-line-strong, #4A5160);
+  --text:     var(--c2r-text, #E6E8EE);
+  --text-s:   var(--c2r-text-soft, #C9CED6);
+  --sans:     var(--c2r-font-sans, "IBM Plex Sans", system-ui, sans-serif);
+  --radius:   var(--c2r-radius, 8px);
+  /* The SVG never renders below its native size (1 user unit = 1 CSS px), so
+     diagram text keeps its authored size and every 44-unit hit area stays
+     >= 44 CSS px. Narrower containers scroll the drawing instead (WCAG 1.4.10
+     exempts two-dimensional content); all prose lives in HTML and reflows. */
+  --min-scale: 1;
+  font-family: var(--sans);
+}
+:host([hidden]) { display: none; }
+
+/* 2. Frame, placeholder, drawing box ------------------------------------------- */
+.frame { container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.scroller { overflow-x: auto; overscroll-behavior-x: contain; border-radius: var(--radius); background: var(--ground); }
+
+/* The drawing, and the placeholder that reserves its exact box until it
+   arrives, so nothing shifts. */
+svg.c2r-svg, .ph { display: block; width: 100%; min-width: calc(var(--vbw) * var(--scale) * 1px); }
+.stage { --scale: var(--min-scale); }
+/* Interactive drawings carry touch targets: never below native size, whatever
+   --min-scale a page sets, and widened by --c2r-fit when an ancestor transform
+   shrinks them (runtime.ts). */
+.stage[data-treatment="interactive"] { --scale: max(1, var(--min-scale)) * var(--c2r-fit, 1); }
+svg.c2r-svg { height: auto; }
+.ph { aspect-ratio: var(--vbw) / var(--vbh); background: var(--ground); }
+
+/* 3. Error and buttons ---------------------------------------------------------- */
+.error { margin: 0; padding: 14px 16px; border: 1px solid var(--line-s); border-radius: var(--radius);
+         background: var(--surface); color: var(--text-s); font-size: 14px; }
+.btn {
+  font: 500 14px var(--sans); color: var(--text); background: var(--ground);
+  border: 1px solid var(--line-s); border-radius: var(--radius);
+  min-height: 44px; min-width: 44px; padding: 0 14px; cursor: pointer;
+}
+.btn:focus-visible { outline: 3px solid var(--acc); outline-offset: 2px; }
+@media (forced-colors: active) { .btn, .error { border-color: CanvasText; } }

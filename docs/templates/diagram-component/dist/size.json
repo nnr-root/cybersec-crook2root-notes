@@ -1,0 +1,18 @@
+{
+  "initial": [
+    "dist/esm/index.js",
+    "dist/esm/core.js"
+  ],
+  "initialGzip": 5092,
+  "budget": 5120,
+  "lazy": {
+    "runtime": "BU4FGJAH",
+    "interactive": "SPZKEGBT",
+    "animated": "TDDUJDSY",
+    "arch/eth": "4DPQCRDQ",
+    "arch/tcp": "Y45MA4NS",
+    "arch/mem": "EGURL7G6",
+    "arch/net": "HRPHEDVW",
+    "arch/xor": "VKUVEMXW"
+  }
+}

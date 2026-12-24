@@ -1,0 +1,193 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 604" width="720" height="604"
+     role="group" aria-labelledby="ssg-i-title ssg-i-desc" data-c2r-asset="snapshot-stream-gap">
+  <title id="ssg-i-title">Two osquery runs 900 seconds apart both return zero rows; the 3-minute process between them appears only in Sysmon's stream</title>
+  <desc id="ssg-i-desc">The note's example on one time axis from 9:58 to 10:17. Top lane, osquery: the scheduled query runs at 10:00 and again at 10:15, 900 seconds apart, and both runs return zero rows. Middle lane: mimikatz.exe starts at 10:03 and has exited by 10:06, 3 minutes later, entirely inside the shaded gap between the two runs. Bottom lane, Sysmon: a continuous event stream that records a ProcessCreate event, Event ID 1, at 10:03. The snapshot answers what exists when it runs; the stream records what happened.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .node        { cursor: pointer; outline: none; transition: opacity 160ms ease; }
+    .node .hl    { transition: stroke 160ms ease, fill-opacity 160ms ease; }
+    .detail-card { opacity: 0; pointer-events: none; transition: opacity 160ms ease; }
+    .card   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-accent, #E8B04C); stroke-opacity: 0.45; stroke-width: 1; }
+    .notch  { fill: var(--c2r-surface, #1B2026); }
+    .k      { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; }
+    .v      { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; }
+    .g      { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .g-hl   { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 500; }
+    .c-t    { fill: var(--c2r-text, #E6E8EE); font-size: 14px; font-weight: 600; }
+    .c-m    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .rule-l { stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .idle   { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; }
+    @media (prefers-reduced-motion: reduce) { .node, .node .hl, .detail-card { transition: none; } }
+    .gap     { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.06; stroke: none; }
+    .gapb    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1; stroke-dasharray: 3 3; fill: none; }
+    .lane    { stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .strm    { stroke: var(--c2r-text-soft, #C9CED6); stroke-width: 2; }
+    .run     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-text-soft, #C9CED6); stroke-width: 1.5; }
+    .pbar    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.22; stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.5; }
+    .evt     { fill: var(--c2r-accent, #E8B04C); }
+    .evl     { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; stroke-dasharray: 2 3; }
+    .tick    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .hit     { fill: transparent; }
+    .rl      { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .rq      { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .rv      { fill: var(--c2r-text-soft, #C9CED6); font-size: 11px; }
+    .pv      { fill: var(--c2r-accent, #E8B04C); font-size: 11.5px; font-weight: 600; }
+    .ev-a    { fill: var(--c2r-accent, #E8B04C); font-size: 11px; font-weight: 600; }
+    .gl      { fill: var(--c2r-accent, #E8B04C); font-size: 10.5px; }
+    .ax      { fill: var(--c2r-muted, #9BA3AF); font-size: 10px; }
+    .read    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .read-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+    .node:hover .hl,
+    svg:not(:has(.node:hover)) .node:focus .hl,
+    svg[data-active="snap"] #ssg-i-node-snap .hl,
+    svg[data-active="proc"] #ssg-i-node-proc .hl,
+    svg[data-active="stream"] #ssg-i-node-stream .hl { stroke: var(--c2r-accent, #E8B04C); }
+    svg:has(.node:hover) .node:not(:hover),
+    svg:not(:has(.node:hover)):has(.node:focus) .node:not(:focus),
+    svg[data-active] .node { opacity: 0.55; }
+    svg[data-active="snap"] #ssg-i-node-snap, svg[data-active="proc"] #ssg-i-node-proc, svg[data-active="stream"] #ssg-i-node-stream { opacity: 1; }
+    svg:has(#ssg-i-node-snap:hover) #ssg-i-detail-snap,
+    svg:not(:has(.node:hover)):has(#ssg-i-node-snap:focus) #ssg-i-detail-snap,
+    svg[data-active="snap"] #ssg-i-detail-snap,
+    svg:has(#ssg-i-node-proc:hover) #ssg-i-detail-proc,
+    svg:not(:has(.node:hover)):has(#ssg-i-node-proc:focus) #ssg-i-detail-proc,
+    svg[data-active="proc"] #ssg-i-detail-proc,
+    svg:has(#ssg-i-node-stream:hover) #ssg-i-detail-stream,
+    svg:not(:has(.node:hover)):has(#ssg-i-node-stream:focus) #ssg-i-detail-stream,
+    svg[data-active="stream"] #ssg-i-detail-stream { opacity: 1; }
+    #ssg-i-idle { transition: opacity 160ms ease; }
+    svg:has(.node:hover) #ssg-i-idle, svg:has(.node:focus) #ssg-i-idle, svg[data-active] #ssg-i-idle { opacity: 0; }
+    
+  ]]></style>
+  <rect class="bg" width="720" height="604" rx="8"/>
+  <text class="title" x="40" y="42">The gap between two snapshots <tspan class="sub" dx="8">osquery every 900 s · Sysmon continuous</tspan></text>
+  <rect class="gap" x="230.4" y="94" width="393.2" height="126"/>
+  <text class="gl" x="427" y="88" text-anchor="middle">blind for 900 s: nothing between runs is seen</text>
+  <line class="tick" x1="230.4" y1="318" x2="230.4" y2="326"/>
+  <text class="ax mono" x="230.421" y="340" text-anchor="middle">10:00</text>
+  <line class="tick" x1="309.1" y1="318" x2="309.1" y2="326"/>
+  <text class="ax mono" x="309.053" y="340" text-anchor="middle">10:03</text>
+  <line class="tick" x1="387.7" y1="318" x2="387.7" y2="326"/>
+  <text class="ax mono" x="387.684" y="340" text-anchor="middle">10:06</text>
+  <line class="tick" x1="466.3" y1="318" x2="466.3" y2="326"/>
+  <text class="ax mono" x="466.316" y="340" text-anchor="middle">10:09</text>
+  <line class="tick" x1="544.9" y1="318" x2="544.9" y2="326"/>
+  <text class="ax mono" x="544.947" y="340" text-anchor="middle">10:12</text>
+  <line class="tick" x1="623.6" y1="318" x2="623.6" y2="326"/>
+  <text class="ax mono" x="623.579" y="340" text-anchor="middle">10:15</text>
+  <line class="lane" x1="178" y1="322" x2="676" y2="322"/>
+  <g id="ssg-i-node-snap" class="node" tabindex="0" aria-label="osquery, 10:00 and 10:15" aria-describedby="ssg-i-detail-snap">
+    <rect class="hit" x="40" y="96" width="640" height="48"/>
+    <text class="rl" x="40" y="118">osquery</text>
+    <text class="rq" x="40" y="134">snapshot every 900 s</text>
+    <line class="lane" x1="178" y1="120" x2="676" y2="120"/>
+    <rect class="run" x="223.4" y="113" width="14" height="14" rx="2" transform="rotate(45 230.4 120)"/>
+  <text class="rv mono" x="230.421" y="146" text-anchor="middle">0 rows</text>
+    <rect class="run" x="616.6" y="113" width="14" height="14" rx="2" transform="rotate(45 623.6 120)"/>
+  <text class="rv mono" x="623.579" y="146" text-anchor="middle">0 rows</text>
+  </g>
+  <g id="ssg-i-node-proc" class="node" tabindex="0" aria-label="the process, 10:03 → 10:06" aria-describedby="ssg-i-detail-proc">
+    <rect class="hit" x="40" y="172" width="640" height="48"/>
+    <text class="rl" x="40" y="194">process</text>
+    <text class="rq" x="40" y="210">starts, runs, exits</text>
+    <rect class="pbar" x="309.1" y="185" width="78.6" height="22" rx="3"/>
+  <text class="pv mono" x="395.684" y="200">mimikatz.exe · 3 min</text>
+  </g>
+  <g id="ssg-i-node-stream" class="node" tabindex="0" aria-label="Sysmon, Event ID 1 at 10:03" aria-describedby="ssg-i-detail-stream">
+    <rect class="hit" x="40" y="248" width="640" height="48"/>
+    <text class="rl" x="40" y="270">Sysmon</text>
+    <text class="rq" x="40" y="286">event stream, always on</text>
+    <line class="strm" x1="178" y1="272" x2="676" y2="272"/>
+    <line class="evl" x1="309.1" y1="208" x2="309.1" y2="266"/>
+    <circle class="evt" cx="309.1" cy="272" r="5.5"/>
+  <text class="ev-a" x="319.053" y="263">Event ID 1 · ProcessCreate · 10:03</text>
+  </g>
+  <text class="read" x="40" y="380"><tspan class="read-a">A snapshot sees what exists when it runs; a stream sees what happened. </tspan></text>
+  <text class="read" x="40" y="400">A process shorter than the schedule interval can fall entirely between two runs. You want both.</text>
+  <text id="ssg-i-idle" class="idle" x="360" y="513" text-anchor="middle">Hover a lane, or Tab to it, to see what it catches and misses.</text>
+  <g id="ssg-i-cards">
+    <g id="ssg-i-detail-snap" class="detail-card">
+      <rect class="card" x="40.5" y="434.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M71 435.5 L80 425.5 L89 435.5 Z"/>
+      <path class="card" d="M71 434.5 L80 425.5 L89 434.5" fill="none"/>
+      <text class="c-t" x="62" y="466">osquery</text>
+      <text class="c-m mono" x="658" y="466" text-anchor="end">10:00 and 10:15</text>
+      <line class="rule-l" x1="62" y1="482.5" x2="658" y2="482.5"/>
+      <text class="k" x="62" y="510">sees</text>
+      <text class="v mono" x="190" y="510">state at run time</text>
+      <text class="g" x="390" y="510">what exists at that moment</text>
+      <text class="k" x="62" y="535">misses</text>
+      <text class="v mono" x="190" y="535">anything &lt; 15 min</text>
+      <text class="g-hl" x="390" y="535">that starts and exits between runs</text>
+      <text class="k" x="62" y="560">best for</text>
+      <text class="v mono" x="190" y="560">fleet-wide state</text>
+      <text class="g" x="390" y="560">persistence, inventory, live IR</text>
+    </g>
+    <g id="ssg-i-detail-proc" class="detail-card">
+      <rect class="card" x="40.5" y="434.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M71 435.5 L80 425.5 L89 435.5 Z"/>
+      <path class="card" d="M71 434.5 L80 425.5 L89 434.5" fill="none"/>
+      <text class="c-t" x="62" y="466">the process</text>
+      <text class="c-m mono" x="658" y="466" text-anchor="end">10:03 → 10:06</text>
+      <line class="rule-l" x1="62" y1="482.5" x2="658" y2="482.5"/>
+      <text class="k" x="62" y="510">lifetime</text>
+      <text class="v mono" x="190" y="510">3 min</text>
+      <text class="g-hl" x="390" y="510">shorter than the 15-minute interval</text>
+      <text class="k" x="62" y="535">run 1 to start</text>
+      <text class="v mono" x="190" y="535">3 min</text>
+      <text class="g" x="390" y="535">not running yet at 10:00</text>
+      <text class="k" x="62" y="560">exit to run 2</text>
+      <text class="v mono" x="190" y="560">9 min</text>
+      <text class="g" x="390" y="560">already gone at 10:15</text>
+    </g>
+    <g id="ssg-i-detail-stream" class="detail-card">
+      <rect class="card" x="40.5" y="434.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M71 435.5 L80 425.5 L89 435.5 Z"/>
+      <path class="card" d="M71 434.5 L80 425.5 L89 434.5" fill="none"/>
+      <text class="c-t" x="62" y="466">Sysmon</text>
+      <text class="c-m mono" x="658" y="466" text-anchor="end">Event ID 1 at 10:03</text>
+      <line class="rule-l" x1="62" y1="482.5" x2="658" y2="482.5"/>
+      <text class="k" x="62" y="510">records</text>
+      <text class="v mono" x="190" y="510">ProcessCreate</text>
+      <text class="g-hl" x="390" y="510">the moment the process starts</text>
+      <text class="k" x="62" y="535">keeps</text>
+      <text class="v mono" x="190" y="535">ordered history</text>
+      <text class="g" x="390" y="535">replayable after the process is gone</text>
+      <text class="k" x="62" y="560">pairs with</text>
+      <text class="v mono" x="190" y="560">osquery</text>
+      <text class="g" x="390" y="560">stream for history, snapshot for state</text>
+    </g>
+  </g>
+</svg>

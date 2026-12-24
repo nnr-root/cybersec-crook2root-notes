@@ -327,6 +327,21 @@ Roughly two thirds of a worked example is already written in the archive. **The 
 
 ## 4. Pillar Three — The Visual Standard
 
+> [!important] Current rule — revised 2026-09-25
+> The look of the product and every instructional visual is governed by
+> `docs/templates/Crook2Root Style Bible.md` (Direction C, "Escalation"). Its
+> **Rule 0 outranks everything: nothing may look artificial.**
+>
+> The media ladder is four tiers, lowest that works: **reuse → Mermaid →
+> authored SVG → asciinema.** Authored SVGs are drawn to scale from real data by
+> a committed generator script, carry a `.yaml` sidecar and pass
+> `docs/scripts/svg-lint.py`. AI-generated imagery (Gemini, Veo, Higgsfield),
+> raster files, GIFs and Lottie are out. The Gemini assets that entered
+> `assets/networking/` in September are being redrawn and retired, and the queued
+> 94-prompt Gemini batch is cancelled.
+>
+> The history below is kept because it records why each earlier rule changed.
+
 **Superseded, and revised 2026-09-02.** This pillar originally specified a
 five-tier media pipeline ending in AI-generated imagery, with authored SVGs for
 spatial subjects and terminal GIFs for command sequences. That model was
@@ -355,17 +370,18 @@ flowchart TD
     Q["Need a visual"] --> B{"Flow, sequence,<br/>state or architecture?"}
     B -->|Yes| B1["✅ MERMAID<br/>free · diffable · theme-aware<br/>the default and usually the answer"]
     B -->|No| C{"Spatial?<br/>byte / frame / memory / register"}
-    C -->|Yes| C1["✅ FIELD TABLE,<br/>FENCED ASCII LAYOUT,<br/>or ANNOTATED HEX DUMP<br/>Mermaid cannot express these"]
+    C -->|Yes| C1["✅ AUTHORED SVG from real data<br/>+ FIELD TABLE, ASCII LAYOUT<br/>or ANNOTATED HEX DUMP<br/>Mermaid cannot express these"]
     C -->|No| F["❌ No visual.<br/>Prose and a worked example."]
     style B1 fill:#1a3050,stroke:#4363D8,color:#fff
     style C1 fill:#3a3000,stroke:#FFE119,color:#fff
     style F fill:#2a2a2a,stroke:#888,color:#aaa
 ```
 
-**Current state:** 235 Mermaid diagrams and field maps, and **0 image files in
-any note**. The CI gate errors on an image file anywhere outside `docs/brand/`,
-and on an `![[...]]` embed anywhere at all, so this is enforced rather than
-agreed.
+**Current state (2026-09-25):** Mermaid for relationships; authored SVGs in
+`assets/<domain>/` for spatial subjects, each with its generator script and
+sidecar. `ci-check.py` requires every embed to resolve and a `visual-verified:`
+date on the note; `svg-lint.py` enforces the SVG contract. The first asset is
+`assets/networking/ethernet-ii-frame.svg`.
 
 ### What survived from the original pillar
 

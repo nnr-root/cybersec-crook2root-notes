@@ -1,0 +1,51 @@
+# Sidecar for assets/tooling/snapshot-stream-gap.svg
+# Schema: docs/templates/Crook2Root Style Bible.md → "Asset sidecars"
+# Written by snapshot-stream-gap.py: edit the generator, not this file.
+
+slug: snapshot-stream-gap
+title: "Two osquery runs 900 seconds apart both return zero rows; the 3-minute process between them appears only in Sysmon's stream"
+tier: 2
+kind: diagram
+treatment: static (note) + interactive (website)
+archetype: B
+status: draft
+created: 2026-09-28
+author: Claude (Crook2Root design system)
+files:
+  - path: assets/tooling/snapshot-stream-gap.svg
+    variant: static
+    viewbox: 0 0 720 426
+  - path: assets/tooling/snapshot-stream-gap.interactive.svg
+    variant: interactive
+    viewbox: 0 0 720 604
+  - path: assets/tooling/snapshot-stream-gap.py
+    variant: source
+
+style:
+  tokens: docs/templates/c2r-tokens.css
+  shared: docs/scripts/c2rkit.py
+  territory_default: foundations
+  accent_only: true
+  glow: false
+  narrow_variant: "not needed: drawn at 720 px, the note column"
+  emphasis: "the process bar inside the shaded gap, and the one stream event beneath it"
+  resting_frame: all three lanes on one time axis with the gap shaded (static asset)
+
+used_in:
+  - note: "Tooling & Scripting/Tooling/Defensive Tools/Endpoint Telemetry Tools/osquery.md"
+
+accessibility:
+  static:
+    title_id: ssg-s-title
+    desc_id: ssg-s-desc
+  interactive:
+    title_id: ssg-i-title
+    desc_id: ssg-i-desc
+    fields: "the osquery, process and Sysmon lanes, keyboard focusable"
+
+facts:
+  source: "the note's scheduled-query session and its three-minute lifetime"
+  model: a point-in-time snapshot misses processes shorter than its interval; an event stream does not
+  verified: "The generator asserts the runs are 900 s apart with zero rows each, and that the process starts after the first run and exits before the second."
+
+regenerate: "python3 assets/tooling/snapshot-stream-gap.py && python3 docs/scripts/svg-lint.py assets/tooling/snapshot-stream-gap.svg assets/tooling/snapshot-stream-gap.interactive.svg"

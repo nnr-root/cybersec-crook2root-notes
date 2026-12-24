@@ -1,8 +1,23 @@
 # Crook2Root — Visual Identity
 
-**Status: adopted.** Style is **technical schematic**. Scope is **brand only** —
-no image enters a note body, and every instructional visual stays Mermaid or a
-field table.
+**Status: superseded on 2026-09-25** by `docs/templates/Crook2Root Style Bible.md`.
+
+> [!warning] Read the Style Bible, not this document
+> The product look, palette, diagrams and motion are now governed by the
+> **Crook2Root Style Bible** (Direction C, "Escalation"), whose Rule 0 is that
+> nothing may look artificial. Consequences for what follows:
+>
+> - The Gemini prompt library (§4), the sweep-derived GIFs (§5.1) and the domain
+>   palette in §4 are **retired**. Instructional assets are authored SVGs drawn
+>   from real data by committed scripts.
+> - The Gemini assets in `assets/networking/` are being redrawn as SVG and
+>   removed; `ethernet-minimum-frame.png` was the first to go.
+> - The neon `#` mark (§1) is being redrawn in the same natural, glow-free style.
+>   Until a replacement is approved, the files in `docs/brand/` stay in use.
+>
+> This document is kept as the record of how the identity got here.
+
+*Original status line:* adopted; style technical schematic; scope brand only.
 
 ---
 

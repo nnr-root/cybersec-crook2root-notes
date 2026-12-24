@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["../../src/index.ts"],
+  "sourcesContent": ["/* @crook2root/diagram: import it and <c2r-diagram> works.\n   For manual, tree-shakeable registration import '@crook2root/diagram/core'\n   and call define() yourself. */\nimport { define } from './core/define.js';\n\nexport * from './core/index.js';\n\ndefine();\n\ndeclare global {\n  interface HTMLElementTagNameMap {\n    'c2r-diagram': import('./core/c2r-diagram.js').C2RDiagramElement;\n    'c2r-diagram-controls': import('./core/c2r-controls.js').C2RControlElement;\n  }\n}\n"],
+  "mappings": "AAGA,OAAS,UAAAA,MAAc,YAEvB,WAAc,YAEdA,EAAO",
+  "names": ["define"]
+}

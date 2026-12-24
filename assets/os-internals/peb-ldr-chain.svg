@@ -1,0 +1,156 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 482" width="720" height="482"
+     role="img" aria-labelledby="plc-s-title plc-s-desc" data-c2r-asset="peb-ldr-chain">
+  <title id="plc-s-title">From a thread to its module list: TEB, PEB, loader data and the load-order chain on x64 Windows</title>
+  <desc id="plc-s-desc">The pointer walk from a running thread to its process's module list on 64-bit Windows, using the values from ledgerview.exe, PID 7836. The gs register points at the thread's TEB, and gs:[0x30] is the TEB's own address. The TEB field at offset 0x060 holds the address of the PEB. In the PEB, offset 0x002 is BeingDebugged, 0x010 is ImageBaseAddress, 0x018 is Ldr, 0x020 is ProcessParameters and 0x030 is ProcessHeap. Ldr holds 0x7ffc`8f53c4c0, the address of _PEB_LDR_DATA, whose three list heads sit at offsets 0x010, 0x020 and 0x030: load order, memory order and initialization order. The load-order list links five _LDR_DATA_TABLE_ENTRY records: ledgerview.exe at 7ff6`5a3b0000, the same value as ImageBaseAddress, then ntdll.dll, KERNEL32.DLL, KERNELBASE.dll and VERSION.dll. The first two were mapped by the kernel during process creation; the other three were located and mapped by the loader in ntdll. All of these structures are in user-mode memory the process can write.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .row    { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .row-a  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.10; stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .top-a  { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; }
+    .hit    { fill: transparent; }
+    .sn     { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .sq     { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .fo     { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .fn     { fill: var(--c2r-text-soft, #C9CED6); font-size: 11.5px; }
+    .fn-a   { fill: var(--c2r-accent, #E8B04C); font-size: 11.5px; font-weight: 600; }
+    .mn     { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .mv     { fill: var(--c2r-text-soft, #C9CED6); font-size: 10.5px; }
+    .mv-a   { fill: var(--c2r-accent, #E8B04C); font-size: 10.5px; font-weight: 600; }
+    .ln     { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.8; stroke-width: 1; fill: none; }
+    .ln-a   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.5; fill: none; }
+    .arw    { fill: var(--c2r-muted, #9BA3AF); }
+    .arw-a  { fill: var(--c2r-accent, #E8B04C); }
+    .brkt   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .bl     { fill: var(--c2r-text-soft, #C9CED6); font-size: 11.5px; }
+    .lbl-a  { fill: var(--c2r-accent, #E8B04C); font-size: 10.5px; }
+    .read   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .read-a { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+  ]]></style>
+  <rect class="bg" width="720" height="482" rx="8"/>
+  <text class="title" x="40" y="42">From a thread to its module list <tspan class="sub" dx="8">x64 · ledgerview.exe · PID 7836</tspan></text>
+  <g id="plc-s-f-teb">
+    <rect class="hit" x="40" y="70" width="208" height="92"/>
+    <text class="sn" x="40" y="84">TEB</text>
+    <text class="sq" x="40" y="97">gs:[0x30] points here</text>
+    <rect class="row" x="40.5" y="104.5" width="207" height="26"/>
+    <text class="fo mono" x="48" y="121">+0x030</text>
+    <text class="fn" x="92" y="121">Self</text>
+    <rect class="row" x="40.5" y="130.5" width="207" height="26"/>
+    <text class="fo mono" x="48" y="147">+0x060</text>
+    <text class="fn" x="92" y="147">ProcessEnvironmentBlock</text>
+  </g>
+  <g id="plc-s-f-peb">
+    <rect class="hit" x="274" y="70" width="190" height="170"/>
+    <text class="sn" x="274" y="84">PEB</text>
+    <text class="sq" x="274" y="97">Peb: a3c95f6000</text>
+    <rect class="row" x="274.5" y="104.5" width="189" height="26"/>
+    <text class="fo mono" x="282" y="121">+0x002</text>
+    <text class="fn" x="326" y="121">BeingDebugged</text>
+    <rect class="row" x="274.5" y="130.5" width="189" height="26"/>
+    <text class="fo mono" x="282" y="147">+0x010</text>
+    <text class="fn" x="326" y="147">ImageBaseAddress</text>
+    <rect class="row-a" x="274.5" y="156.5" width="189" height="26"/>
+    <line class="top-a" x1="274.5" y1="157" x2="463.5" y2="157"/>
+    <text class="fo mono" x="282" y="173">+0x018</text>
+    <text class="fn-a" x="326" y="173">Ldr</text>
+    <text class="lbl-a mono" x="456" y="173" text-anchor="end">7ffc`8f53c4c0</text>
+    <rect class="row" x="274.5" y="182.5" width="189" height="26"/>
+    <text class="fo mono" x="282" y="199">+0x020</text>
+    <text class="fn" x="326" y="199">ProcessParameters</text>
+    <rect class="row" x="274.5" y="208.5" width="189" height="26"/>
+    <text class="fo mono" x="282" y="225">+0x030</text>
+    <text class="fn" x="326" y="225">ProcessHeap</text>
+  </g>
+  <g id="plc-s-f-ldr">
+    <rect class="hit" x="490" y="70" width="190" height="118"/>
+    <text class="sn" x="490" y="84">_PEB_LDR_DATA</text>
+    <text class="sq" x="490" y="97">three list heads</text>
+    <rect class="row-a" x="490.5" y="104.5" width="189" height="26"/>
+    <line class="top-a" x1="490.5" y1="105" x2="679.5" y2="105"/>
+    <text class="fo mono" x="498" y="121">+0x010</text>
+    <text class="fn-a" x="542" y="121">InLoadOrder</text>
+    <rect class="row" x="490.5" y="130.5" width="189" height="26"/>
+    <text class="fo mono" x="498" y="147">+0x020</text>
+    <text class="fn" x="542" y="147">InMemoryOrder</text>
+    <rect class="row" x="490.5" y="156.5" width="189" height="26"/>
+    <text class="fo mono" x="498" y="173">+0x030</text>
+    <text class="fn" x="542" y="173">InInitializationOrder</text>
+  </g>
+  <path class="ln" d="M248 143.0 C266 143.0, 256 117.0, 272 117.0"/>
+    <path class="arw" d="M274.0 117.0 l-6 -3.5 v7 z"/>
+  <path class="ln-a" d="M464 169.0 C480 169.0, 474 117.0, 488 117.0"/>
+    <path class="arw-a" d="M490.0 117.0 l-6 -3.5 v7 z"/>
+  <text class="sn" x="40" y="292">_LDR_DATA_TABLE_ENTRY, in load order</text>
+  <text class="sq" x="40" y="305">+0x000 load-order link · +0x030 DllBase · +0x058 BaseDllName</text>
+  <path class="ln-a" d="M680 117.0 H682 Q694 117.0 694 129.0 V244 Q694 256 682 256 H36 Q24 256 24 268 V313.0 Q24 325.0 36 325.0 H36"/>
+    <path class="arw-a" d="M40.0 325.0 l-6 -3.5 v7 z"/>
+  <g id="plc-s-f-mods">
+    <rect class="hit" x="40" y="278" width="640" height="132"/>
+    <rect class="row-a" x="40.5" y="312.5" width="115.8" height="52"/>
+    <line class="brkt" x1="40.5" y1="338" x2="156.3" y2="338"/>
+    <text class="mn mono" x="98.4" y="329" text-anchor="middle">ledgerview.exe</text>
+    <text class="mv-a mono" x="98.4" y="355" text-anchor="middle">7ff6`5a3b0000</text>
+    <line class="ln" x1="158.8" y1="325.0" x2="164.8" y2="325.0"/>
+    <path class="arw" d="M168.8 325.0 l-5 -3 v6 z"/>
+    <rect class="row" x="171.3" y="312.5" width="115.8" height="52"/>
+    <line class="brkt" x1="171.3" y1="338" x2="287.1" y2="338"/>
+    <text class="mn mono" x="229.2" y="329" text-anchor="middle">ntdll.dll</text>
+    <text class="mv mono" x="229.2" y="355" text-anchor="middle">7ffc`8f3d0000</text>
+    <line class="ln" x1="289.6" y1="325.0" x2="295.6" y2="325.0"/>
+    <path class="arw" d="M299.6 325.0 l-5 -3 v6 z"/>
+    <rect class="row" x="302.1" y="312.5" width="115.8" height="52"/>
+    <line class="brkt" x1="302.1" y1="338" x2="417.9" y2="338"/>
+    <text class="mn mono" x="360.0" y="329" text-anchor="middle">KERNEL32.DLL</text>
+    <text class="mv mono" x="360.0" y="355" text-anchor="middle">7ffc`8e2c0000</text>
+    <line class="ln" x1="420.4" y1="325.0" x2="426.4" y2="325.0"/>
+    <path class="arw" d="M430.4 325.0 l-5 -3 v6 z"/>
+    <rect class="row" x="432.9" y="312.5" width="115.8" height="52"/>
+    <line class="brkt" x1="432.9" y1="338" x2="548.7" y2="338"/>
+    <text class="mn mono" x="490.8" y="329" text-anchor="middle">KERNELBASE.dll</text>
+    <text class="mv mono" x="490.8" y="355" text-anchor="middle">7ffc`8cb10000</text>
+    <line class="ln" x1="551.2" y1="325.0" x2="557.2" y2="325.0"/>
+    <path class="arw" d="M561.2 325.0 l-5 -3 v6 z"/>
+    <rect class="row" x="563.7" y="312.5" width="115.8" height="52"/>
+    <line class="brkt" x1="563.7" y1="338" x2="679.5" y2="338"/>
+    <text class="mn mono" x="621.6" y="329" text-anchor="middle">VERSION.dll</text>
+    <text class="mv mono" x="621.6" y="355" text-anchor="middle">7ffc`8b9e0000</text>
+    <path class="brkt" d="M42 374 v5 H285.6 v-5 M163.8 379 v5"/>
+    <path class="brkt" d="M303.6 374 v5 H678 v-5 M490.8 379 v5"/>
+    <text class="bl" x="163.8" y="400" text-anchor="middle">mapped by the kernel</text>
+    <text class="bl" x="490.8" y="400" text-anchor="middle">located and mapped by the loader in ntdll</text>
+  </g>
+  <text class="read" x="40" y="436"><tspan class="read-a">The exe's DllBase is ImageBaseAddress. </tspan>Every module walk ends at these lists,</text>
+  <text class="read" x="40" y="456">and like the rest of the PEB they sit in user-mode memory the process can rewrite.</text>
+</svg>

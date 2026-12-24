@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 351.5" role="img" aria-labelledby="{{u}}-title {{u}}-desc" class="c2r-svg">
+  <title id="{{u}}-title">A stack frame overwritten by a buffer overflow</title>
+  <desc id="{{u}}-desc">A 64-bit stack frame, high addresses at the top: an 8-byte return address at 0x7fffffffe048, the 8-byte saved RBP below it, and a 64-byte buffer at 0x7fffffffe000 at the bottom. Writes into the buffer grow upward. When the input is longer than 64 bytes it overruns the saved RBP and overwrites the return address with 0x41414141, so the CPU returns into attacker-controlled memory.</desc>
+  <rect class="bg" width="900" height="351.5" rx="8" />
+  <text class="title" x="40" y="42">Stack frame &amp; buffer overflow <tspan class="sub" dx="8">high addresses at the top · writes grow up</tspan>
+</text>
+  <path class="axis" d="M274 330 V142 l-4 8 m4 -8 l4 8" />
+  <text class="axis-t" x="260" y="186.0" transform="rotate(-90 260 186.0)" text-anchor="middle">writes grow up</text>
+  <g id="{{u}}-backs">
+<rect class="slot-back" x="300.5" y="132.5" width="419" height="45" rx="5" />
+<rect class="slot-back" x="300.5" y="186.5" width="419" height="45" rx="5" />
+<rect class="slot-back" x="300.5" y="240.5" width="419" height="95" rx="5" />
+</g>
+<g id="{{u}}-fills">
+    <rect class="fill tw gr tl-grow" x="303" y="243" width="414" height="90" rx="3" />
+    <rect class="fill tw h2" x="303" y="189" width="414" height="40" rx="3" />
+    <rect class="fill-r tw h3" x="303" y="135" width="414" height="40" rx="3" />
+    <text class="slot-v mono tw u3" x="316" y="168">0x000000000040117d</text>
+    <text class="aaaa mono tw h3" x="316" y="168">41 41 41 41 41 41 41 41</text>
+  </g>
+  <g id="{{u}}-slots">
+      <rect class="slot hl" x="300.5" y="132.5" width="419" height="45" rx="5" />
+      <text class="slot-n" x="316" y="152">return address</text>
+      <text class="slot-v mono" x="316" y="168" />
+      <text class="slot-a mono" x="706" y="152" text-anchor="end">0x7fffffffe048</text>
+      <text class="slot-s mono" x="706" y="168" text-anchor="end">8 B</text>
+      <rect class="slot hl" x="300.5" y="186.5" width="419" height="45" rx="5" />
+      <text class="slot-n" x="316" y="206">saved RBP</text>
+      <text class="slot-v mono" x="316" y="222">0x00007fffffffe070</text>
+      <text class="slot-a mono" x="706" y="206" text-anchor="end">0x7fffffffe040</text>
+      <text class="slot-s mono" x="706" y="222" text-anchor="end">8 B</text>
+      <rect class="slot hl" x="300.5" y="240.5" width="419" height="95" rx="5" />
+      <text class="slot-n" x="316" y="260">char buf[64]</text>
+      <text class="slot-v mono" x="316" y="324">user input</text>
+      <text class="slot-a mono" x="706" y="260" text-anchor="end">0x7fffffffe000</text>
+      <text class="slot-s mono" x="706" y="324" text-anchor="end">64 B</text>
+  </g>
+  </svg>

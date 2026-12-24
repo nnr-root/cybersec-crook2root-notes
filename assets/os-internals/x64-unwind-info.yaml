@@ -1,0 +1,52 @@
+# Sidecar for assets/os-internals/x64-unwind-info.svg
+# Schema: docs/templates/Crook2Root Style Bible.md → "Asset sidecars"
+# Written by x64-unwind-info.py: edit the generator, not this file.
+
+slug: x64-unwind-info
+title: "Where an x64 exception handler lives: one function's .pdata entry, UNWIND_INFO and scope table"
+tier: 2
+kind: diagram
+treatment: static (note) + interactive (website)
+archetype: A
+status: draft
+created: 2026-10-13
+author: Claude (Crook2Root design system)
+files:
+  - path: assets/os-internals/x64-unwind-info.svg
+    variant: static
+    viewbox: 0 0 720 596
+  - path: assets/os-internals/x64-unwind-info.interactive.svg
+    variant: interactive
+    viewbox: 0 0 720 774
+  - path: assets/os-internals/x64-unwind-info.py
+    variant: source
+
+style:
+  tokens: docs/templates/c2r-tokens.css
+  shared: docs/scripts/c2rkit.py
+  territory_default: foundations
+  accent_only: true
+  glow: false
+  narrow_variant: "not needed: drawn at 720 px, the note column"
+  emphasis: the protected scope range and the call site inside it
+  resting_frame: "the .pdata entry, all 32 bytes of UNWIND_INFO and scope table, and the function to scale (static asset)"
+
+used_in:
+  - note: "OS Internals/Windows/Windows Exception Dispatch & Unwinding.md"
+
+accessibility:
+  static:
+    title_id: xui-s-title
+    desc_id: xui-s-desc
+  interactive:
+    title_id: xui-i-title
+    desc_id: xui-i-desc
+    fields: "RUNTIME_FUNCTION, header, unwind codes, handler and scope record, keyboard focusable"
+
+facts:
+  source: "the note's dumpbin /headers, .fnent, dd, db, u, k, .exr and Event ID 1000 output; the loader note's !peb (base, timestamp) and the threads note's ~* and !teb"
+  model: "x64 RUNTIME_FUNCTION (3 x uint32), UNWIND_INFO v1, UNWIND_CODE (offset, op:4 | info:4), C_SCOPE_TABLE (count + 4 x uint32 per scope)"
+  omitted: the other 79 .pdata entries; the bytes of LvImportFile itself
+  verified: "The generator decodes the header and both unwind codes and asserts them against .fnent and the u prologue (instruction, size and end offset), asserts the scope range holds the k call site, that alloc + push + return address equals the Child-SP gap, and that the crash event's offset, timestamp and PID match .exr, !peb and ~*."
+
+regenerate: "python3 assets/os-internals/x64-unwind-info.py && python3 docs/scripts/svg-lint.py assets/os-internals/x64-unwind-info.svg assets/os-internals/x64-unwind-info.interactive.svg"

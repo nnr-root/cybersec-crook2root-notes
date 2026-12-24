@@ -1,0 +1,196 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 460" width="720" height="460"
+     role="img" aria-labelledby="pib-s-title pib-s-desc" data-c2r-asset="pe-import-binding">
+  <title id="pib-s-title">One import descriptor, its Import Name Table, and its IAT on disk and after loading</title>
+  <desc id="pib-s-desc">The KERNEL32.dll import descriptor of ledgerview.exe at RVA 0x29590, drawn as its 20 bytes: five little-endian 32-bit fields. OriginalFirstThunk 0x295e8 leads to the Import Name Table; TimeDateStamp and ForwarderChain are 0 because the image is not bound; Name 0x29a3c points at the string KERNEL32.dll; FirstThunk 0x22000 leads to the Import Address Table. The Import Name Table holds 0x29a4a, 0x29a58 and 0x29a6c, the records naming CreateFileW, GetModuleHandleW and HeapAlloc, then a zero. On disk the IAT holds the same three values. After the loader binds it, the IAT holds 0x7ffc8e2d4f70 KERNEL32!CreateFileW, 0x7ffc8e2db1a0 KERNEL32!GetModuleHandleW and 0x7ffc8f42c1b0 ntdll!RtlAllocateHeap. The third slot is in ntdll because KERNEL32 forwards HeapAlloc to NTDLL.RtlAllocateHeap. The Import Name Table is never overwritten, so the names survive.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .cell    { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .cell-a  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .row     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .row-q   { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .fld     { fill: none; stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1.25; }
+    .top-a   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; }
+    .hit     { fill: transparent; }
+    .bx      { fill: var(--c2r-text, #E6E8EE); font-size: 12px; }
+    .bx-a    { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .off     { fill: var(--c2r-muted, #9BA3AF); font-size: 10px; }
+    .fn      { fill: var(--c2r-text-soft, #C9CED6); font-size: 11px; font-weight: 600; }
+    .fn-a    { fill: var(--c2r-accent, #E8B04C); font-size: 11px; font-weight: 600; }
+    .fv      { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .fv-a    { fill: var(--c2r-accent, #E8B04C); font-size: 11px; font-weight: 600; }
+    .fq      { fill: var(--c2r-muted, #9BA3AF); font-size: 10px; }
+    .sn      { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .sq      { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .cap     { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .tv      { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .tv-q    { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .tn      { fill: var(--c2r-text-soft, #C9CED6); font-size: 11.5px; }
+    .ln      { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.8; stroke-width: 1; fill: none; }
+    .ln-a    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.5; fill: none; }
+    .arw     { fill: var(--c2r-muted, #9BA3AF); }
+    .arw-a   { fill: var(--c2r-accent, #E8B04C); }
+    .read    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .read-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+  ]]></style>
+  <rect class="bg" width="720" height="460" rx="8"/>
+  <text class="title" x="40" y="42">Names on disk, addresses in memory <tspan class="sub" dx="8">ledgerview.exe · the KERNEL32.dll import</tspan></text>
+  <text class="sn" x="60" y="70">IMAGE_IMPORT_DESCRIPTOR, 20 bytes</text>
+  <text class="sq mono" x="660" y="70" text-anchor="end">RVA 0x29590</text>
+  <g id="pib-s-f-oft">
+    <rect class="hit" x="60" y="84" width="120" height="104"/>
+    <text class="off mono" x="62" y="96">+00</text>
+    <rect class="cell" x="60.5" y="104.5" width="29" height="30"/>
+    <text class="bx mono" x="75.0" y="124" text-anchor="middle">e8</text>
+    <rect class="cell" x="90.5" y="104.5" width="29" height="30"/>
+    <text class="bx mono" x="105.0" y="124" text-anchor="middle">95</text>
+    <rect class="cell" x="120.5" y="104.5" width="29" height="30"/>
+    <text class="bx mono" x="135.0" y="124" text-anchor="middle">02</text>
+    <rect class="cell" x="150.5" y="104.5" width="29" height="30"/>
+    <text class="bx mono" x="165.0" y="124" text-anchor="middle">00</text>
+    <rect class="fld" x="60.5" y="104.5" width="119" height="30"/>
+    <text class="fn" x="120" y="152" text-anchor="middle">OriginalFirstThunk</text>
+    <text class="fv mono" x="120" y="167" text-anchor="middle">0x295e8</text>
+    <text class="fq" x="120" y="181" text-anchor="middle">the INT</text>
+  </g>
+    <text class="off mono" x="182" y="96">+04</text>
+    <rect class="cell" x="180.5" y="104.5" width="29" height="30"/>
+    <text class="bx mono" x="195.0" y="124" text-anchor="middle">00</text>
+    <rect class="cell" x="210.5" y="104.5" width="29" height="30"/>
+    <text class="bx mono" x="225.0" y="124" text-anchor="middle">00</text>
+    <rect class="cell" x="240.5" y="104.5" width="29" height="30"/>
+    <text class="bx mono" x="255.0" y="124" text-anchor="middle">00</text>
+    <rect class="cell" x="270.5" y="104.5" width="29" height="30"/>
+    <text class="bx mono" x="285.0" y="124" text-anchor="middle">00</text>
+    <rect class="fld" x="180.5" y="104.5" width="119" height="30"/>
+    <text class="fn" x="240" y="152" text-anchor="middle">TimeDateStamp</text>
+    <text class="fv mono" x="240" y="167" text-anchor="middle">0</text>
+    <text class="fq" x="240" y="181" text-anchor="middle">not bound</text>
+    <text class="off mono" x="302" y="96">+08</text>
+    <rect class="cell" x="300.5" y="104.5" width="29" height="30"/>
+    <text class="bx mono" x="315.0" y="124" text-anchor="middle">00</text>
+    <rect class="cell" x="330.5" y="104.5" width="29" height="30"/>
+    <text class="bx mono" x="345.0" y="124" text-anchor="middle">00</text>
+    <rect class="cell" x="360.5" y="104.5" width="29" height="30"/>
+    <text class="bx mono" x="375.0" y="124" text-anchor="middle">00</text>
+    <rect class="cell" x="390.5" y="104.5" width="29" height="30"/>
+    <text class="bx mono" x="405.0" y="124" text-anchor="middle">00</text>
+    <rect class="fld" x="300.5" y="104.5" width="119" height="30"/>
+    <text class="fn" x="360" y="152" text-anchor="middle">ForwarderChain</text>
+    <text class="fv mono" x="360" y="167" text-anchor="middle">0</text>
+    <text class="fq" x="360" y="181" text-anchor="middle">not bound</text>
+    <text class="off mono" x="422" y="96">+0c</text>
+    <rect class="cell" x="420.5" y="104.5" width="29" height="30"/>
+    <text class="bx mono" x="435.0" y="124" text-anchor="middle">3c</text>
+    <rect class="cell" x="450.5" y="104.5" width="29" height="30"/>
+    <text class="bx mono" x="465.0" y="124" text-anchor="middle">9a</text>
+    <rect class="cell" x="480.5" y="104.5" width="29" height="30"/>
+    <text class="bx mono" x="495.0" y="124" text-anchor="middle">02</text>
+    <rect class="cell" x="510.5" y="104.5" width="29" height="30"/>
+    <text class="bx mono" x="525.0" y="124" text-anchor="middle">00</text>
+    <rect class="fld" x="420.5" y="104.5" width="119" height="30"/>
+    <text class="fn" x="480" y="152" text-anchor="middle">Name</text>
+    <text class="fv mono" x="480" y="167" text-anchor="middle">0x29a3c</text>
+    <text class="fq" x="480" y="181" text-anchor="middle">"KERNEL32.dll"</text>
+  <g id="pib-s-f-ft">
+    <rect class="hit" x="540" y="84" width="120" height="104"/>
+    <text class="off mono" x="542" y="96">+10</text>
+    <rect class="cell-a" x="540.5" y="104.5" width="29" height="30"/>
+    <text class="bx-a mono" x="555.0" y="124" text-anchor="middle">00</text>
+    <rect class="cell-a" x="570.5" y="104.5" width="29" height="30"/>
+    <text class="bx-a mono" x="585.0" y="124" text-anchor="middle">20</text>
+    <rect class="cell-a" x="600.5" y="104.5" width="29" height="30"/>
+    <text class="bx-a mono" x="615.0" y="124" text-anchor="middle">02</text>
+    <rect class="cell-a" x="630.5" y="104.5" width="29" height="30"/>
+    <text class="bx-a mono" x="645.0" y="124" text-anchor="middle">00</text>
+    <rect class="fld" x="540.5" y="104.5" width="119" height="30"/>
+    <line class="top-a" x1="540.5" y1="105" x2="659.5" y2="105"/>
+    <text class="fn-a" x="600" y="152" text-anchor="middle">FirstThunk</text>
+    <text class="fv-a mono" x="600" y="167" text-anchor="middle">0x22000</text>
+    <text class="fq" x="600" y="181" text-anchor="middle">the IAT</text>
+  </g>
+  <line class="ln" x1="120" y1="190" x2="120" y2="203"/>
+  <path class="arw" d="M120 208 l-3.5 -6 h7 z"/>
+  <line class="ln-a" x1="600" y1="190" x2="600" y2="203"/>
+  <path class="arw-a" d="M600 208 l-3.5 -6 h7 z"/>
+  <g id="pib-s-f-int">
+    <rect class="hit" x="40" y="212" width="170" height="168"/>
+    <text class="sn" x="40" y="226">Import Name Table</text>
+    <text class="sq mono" x="40" y="241">RVA 0x295e8</text>
+    <text class="cap" x="48" y="262">record RVA · name</text>
+    <rect class="row" x="40.5" y="270.5" width="169" height="26"/>
+    <text class="tv mono" x="48" y="287">29a4a</text>
+    <text class="tn" x="100" y="287">CreateFileW</text>
+    <rect class="row" x="40.5" y="296.5" width="169" height="26"/>
+    <text class="tv mono" x="48" y="313">29a58</text>
+    <text class="tn" x="100" y="313">GetModuleHandleW</text>
+    <rect class="row" x="40.5" y="322.5" width="169" height="26"/>
+    <text class="tv mono" x="48" y="339">29a6c</text>
+    <text class="tn" x="100" y="339">HeapAlloc</text>
+    <rect class="row" x="40.5" y="348.5" width="169" height="26"/>
+    <text class="tv-q mono" x="48" y="365">0</text>
+  </g>
+  <g id="pib-s-f-iat">
+    <rect class="hit" x="250" y="212" width="430" height="168"/>
+    <text class="sn" x="250" y="226">Import Address Table</text>
+    <text class="sq mono" x="250" y="241">RVA 0x22000 · in memory 0x7ff65a3d2000</text>
+    <text class="cap" x="258" y="262">on disk</text>
+    <text class="cap" x="378" y="262">after the loader writes it</text>
+    <line class="top-a" x1="370.5" y1="271" x2="679.5" y2="271"/>
+    <rect class="row-q" x="250.5" y="270.5" width="79" height="26"/>
+    <text class="tv-q mono" x="258" y="287">29a4a</text>
+    <rect class="row" x="370.5" y="270.5" width="309" height="26"/>
+    <text class="tv mono" x="378" y="287">7ffc`8e2d4f70  KERNEL32!CreateFileW</text>
+    <line class="ln-a" x1="334" y1="283.0" x2="361" y2="283.0"/>
+    <path class="arw-a" d="M366 283.0 l-6 -3.5 v7 z"/>
+    <rect class="row-q" x="250.5" y="296.5" width="79" height="26"/>
+    <text class="tv-q mono" x="258" y="313">29a58</text>
+    <rect class="row" x="370.5" y="296.5" width="309" height="26"/>
+    <text class="tv mono" x="378" y="313">7ffc`8e2db1a0  KERNEL32!GetModuleHandleW</text>
+    <line class="ln-a" x1="334" y1="309.0" x2="361" y2="309.0"/>
+    <path class="arw-a" d="M366 309.0 l-6 -3.5 v7 z"/>
+    <rect class="row-q" x="250.5" y="322.5" width="79" height="26"/>
+    <text class="tv-q mono" x="258" y="339">29a6c</text>
+    <rect class="row" x="370.5" y="322.5" width="309" height="26"/>
+    <text class="tv mono" x="378" y="339">7ffc`8f42c1b0  ntdll!RtlAllocateHeap</text>
+    <line class="ln-a" x1="334" y1="335.0" x2="361" y2="335.0"/>
+    <path class="arw-a" d="M366 335.0 l-6 -3.5 v7 z"/>
+    <rect class="row-q" x="250.5" y="348.5" width="79" height="26"/>
+    <text class="tv-q mono" x="258" y="365">0</text>
+    <rect class="row" x="370.5" y="348.5" width="309" height="26"/>
+    <text class="tv-q mono" x="378" y="365">0</text>
+  </g>
+  <text class="read" x="40" y="414"><tspan class="read-a">Same values on disk; the loader rewrites only the IAT. </tspan>Slot three lands in ntdll,</text>
+  <text class="read" x="40" y="434">not KERNEL32, because KERNEL32 forwards HeapAlloc to NTDLL.RtlAllocateHeap.</text>
+</svg>

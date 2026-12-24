@@ -1,0 +1,17 @@
+/* examples/audit.html: EN / TR pairs. */
+.bar h1 { font-size: 18px; }
+.bar #motion { margin-left: auto; }
+.pair { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.pair figure { margin: 0; padding: 12px; border: 1px solid var(--c2r-line); border-radius: var(--c2r-radius); background: var(--c2r-ground); }
+.pair figcaption { margin: 0 0 8px; color: var(--c2r-muted-strong); font: 500 13px var(--c2r-font-mono); }
+.pair .lang-tr { border-color: color-mix(in srgb, var(--c2r-accent) 40%, var(--c2r-line)); }
+h2 code { font-size: 14px; color: var(--c2r-muted-strong); margin-left: 8px; }
+.note { color: var(--c2r-muted-strong); font-weight: 400; font-size: 14px; }
+.dict, .markup { margin: 14px 0 0; }
+.dict > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--c2r-text-soft); font-size: 14px; }
+.dict table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.dict th, .dict td { text-align: left; vertical-align: top; padding: 6px 10px; border-bottom: 1px solid var(--c2r-line); }
+.dict th { color: var(--c2r-muted-strong); font-weight: 500; }
+.dict td { color: var(--c2r-text-soft); }
+.dict td.id { color: var(--c2r-muted-strong); font: 13px var(--c2r-font-mono); }
+.dict .count { color: var(--c2r-muted-strong); margin: 8px 0; font-size: 14px; }

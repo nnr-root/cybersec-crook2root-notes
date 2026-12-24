@@ -1,0 +1,132 @@
+/* <c2r-diagram> · engine: shared by every archetype, loaded with the first
+   drawing a page shows (one shared chunk). Interaction states, the motion
+   clock, and the SVG vocabulary every template uses. */
+
+/* 3. Interaction engine -----------------------------------------------------
+   State is set by JavaScript as classes and data attributes (.is-active,
+   .is-linked, [data-active]); nothing here depends on :has(). Inactive
+   elements are NOT dimmed: dimming to 0.55 took muted labels to 2.9:1.
+   The active element is marked by weight and colour instead.               */
+.c2r-node { cursor: pointer; outline: none; }
+.c2r-hit, .hit { fill: transparent; }
+.c2r-ring { fill: none; stroke: var(--acc); stroke-width: 2.5; opacity: 0; }
+.c2r-node:focus-visible .c2r-ring { opacity: 1; }
+.c2r-node :is(.cell, .ghost, .hl) { transition: stroke 160ms ease, stroke-width 160ms ease; }
+.c2r-node.is-active :is(.cell, .ghost, .hl) { stroke: var(--acc); stroke-width: 2; stroke-opacity: 1; }
+.c2r-node.is-active .arrowhead { fill: var(--acc); }
+.c2r-node.is-active :is(.label, .msg-l, .host-r, .slot-n, .e-hex) { fill: var(--acc-text); }
+.is-linked { fill: var(--acc-text); font-weight: 600; }
+/* Callout tab: a narrow field's own 44 x 44 tap target below the drawing. */
+.c2r-lead   { stroke: var(--line-s); stroke-width: 1; }
+.c2r-pill   { fill: var(--surface); stroke: var(--line-s); stroke-width: 1; }
+.c2r-pill-t { fill: var(--text-s); font-size: 11px; }
+.c2r-node.is-active .c2r-pill-t { fill: var(--acc-text); }
+@media (hover: hover) {
+  .c2r-node:hover :is(.cell, .ghost, .hl) { stroke: var(--acc); }
+}
+
+/* 4. Motion engine -----------------------------------------------------------
+   One registered number, --c2r-t, runs 0 -> 1 per cycle on .stage. Every
+   timed element derives its state from it in STEP units (0 .. --steps), so a
+   timeline is written as "phase 2 holds from step 1 to step 3", never as a
+   keyframe percentage. Change --c2r-step-duration and the whole diagram
+   re-times itself. One animation per diagram: pause is one property.
+
+   The resting frame is the default. The element sets data-motion to "css"
+   (a registered clock animated here), "raf" (no @property: script writes
+   --c2r-t each frame) or "rest". Both moving modes share every rule below. */
+.stage {
+  --steps: 3;
+  --ramp: 0.08;                       /* fade edges, in steps */
+  --t: calc(var(--c2r-t, 0.95) * var(--steps));
+}
+.stage[data-motion="css"] {
+  animation: c2r-clock calc(var(--c2r-step-duration, 3s) * var(--steps)) linear infinite;
+}
+.stage[data-motion="css"]:is(:hover, [data-offscreen]) { animation-play-state: paused; }  /* freeze to read; idle offscreen */
+.stage[data-motion="rest"], .stage:not([data-motion]) { --c2r-t: var(--rest, 0.95); }    /* resting frame */
+@keyframes c2r-clock { from { --c2r-t: 0; } to { --c2r-t: 1; } }
+
+/* Window: visible from step --a to step --b, with soft edges. */
+.tw { opacity: clamp(0, min((var(--t) - var(--a)) / var(--ramp), (var(--b) - var(--t)) / var(--ramp)), 1); }
+/* Phase 1 starts fully shown (a < 0): a diagram frozen at its first frame, e.g.
+   offscreen before it ever ran, is a complete, legible frame, not a fade-in. */
+.w1 { --a: -1; --b: 1; } .w2 { --a: 1; --b: 2; }  .w3 { --a: 2; --b: 3; }   /* one phase     */
+.h1 { --a: -1; --b: 3; } .h2 { --a: 1; --b: 3; }  .h3 { --a: 2; --b: 3; }   /* phase onwards */
+.u3 { --a: -1; --b: 2; }                                                    /* until phase 3 */
+.w0 { --a: 99; --b: 100; }                                                  /* rest frame only */
+
+/* Progress 0..1 across up to three segments [--aN, --bN]. */
+.mv, .gr, .sp {
+  --p1: clamp(0, (var(--t) - var(--a1, 99)) / (var(--b1, 100) - var(--a1, 99)), 1);
+  --p2: clamp(0, (var(--t) - var(--a2, 99)) / (var(--b2, 100) - var(--a2, 99)), 1);
+  --p3: clamp(0, (var(--t) - var(--a3, 99)) / (var(--b3, 100) - var(--a3, 99)), 1);
+}
+/* Mover: translate by (x0 + x1*p1 + x2*p2 + x3*p3, same for y), user units. */
+.mv {
+  transform: translate(
+    calc((var(--x0, 0) + var(--x1, 0) * var(--p1) + var(--x2, 0) * var(--p2) + var(--x3, 0) * var(--p3)) * 1px),
+    calc((var(--y0, 0) + var(--y1, 0) * var(--p1) + var(--y2, 0) * var(--p2) + var(--y3, 0) * var(--p3)) * 1px));
+}
+/* Grower: scales up from its bottom edge over segment 1. */
+.gr { transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(var(--p1)); }
+/* Stripped part: its shapes recede over segment --s; its TEXT keeps full
+   contrast (the old 0.55 group fade left labels at 5.2:1, below AAA).      */
+.sp { --ps: clamp(0, (var(--t) - var(--sa, 99)) / (var(--sb, 100) - var(--sa, 99)), 1); }
+.sp > :is(rect, line, path):not(.base) { opacity: calc(1 - 0.55 * var(--ps)); }
+
+/* HTML status bar, driven by the same clock. */
+.stage:is([data-motion="css"], [data-motion="raf"]) .summary { opacity: 0; }
+.stage:is([data-motion="rest"], :not([data-motion])) .line { opacity: 0; }
+.stage:is([data-motion="rest"], :not([data-motion])) .p-on { opacity: 0; }
+.stage:is([data-motion="rest"], :not([data-motion])) .p-done { opacity: 1; }
+
+/* 5. SVG vocabulary (shared by every archetype) ----------------------------- */
+text   { font-family: var(--sans); }
+.mono  { font-family: var(--mono); }
+.bg    { fill: var(--ground); }
+.cell  { fill: var(--surface); stroke: var(--line-s); stroke-width: 1; }
+.ghost { fill: var(--c2r-cover, #161A1F); stroke: var(--line-s); stroke-width: 1; stroke-dasharray: 3 3; }
+.hdr   { fill: var(--acc); fill-opacity: 0.08; }
+.fcsbg { fill: var(--acc); fill-opacity: 0.12; }
+.sep, .tick { stroke: var(--line-s); stroke-width: 1; }
+.edge  { stroke: var(--acc); stroke-width: 2; fill: none; }
+.acc   { stroke: var(--acc); stroke-width: 1.25; fill: none; }
+.acc-f { fill: var(--acc); }
+.rule  { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+.brk   { fill: var(--surface); }
+.brk-ln{ stroke: var(--line-s); stroke-width: 1; fill: none; }
+.hatch { stroke: var(--line-s); stroke-opacity: 0.45; stroke-width: 1; }
+.cell, .ghost, .sep, .tick, .rule, .brk-ln, .slot, .hostbox, .node-box, .life, .lane-ln,
+.e-rule, .axis, .seg, .wire { vector-effect: non-scaling-stroke; }
+
+/* Shared by archetypes A (stack lanes) and B (lifelines). */
+.lane-n  { fill: var(--text); font-size: 13px; font-weight: 600; }
+.title  { fill: var(--text); font-size: 16px; font-weight: 600; }
+.sub    { fill: var(--mut); font-size: 13px; font-weight: 400; }
+.grp    { fill: var(--mut); font-size: 12px; }
+.grp-a  { fill: var(--acc-text); font-size: 12px; font-weight: 600; }
+.size   { fill: var(--mut); font-size: 12px; }
+.name   { fill: var(--text); font-size: 12.5px; font-weight: 500; }
+.name-q { fill: var(--mut); font-size: 12.5px; font-weight: 500; }
+.label  { fill: var(--text-s); font-size: 11px; }        /* sits on tinted cells */
+.val    { fill: var(--text); font-size: 11px; }
+.val-q  { fill: var(--text-s); font-size: 11px; }
+.val-s  { fill: var(--text-s); font-size: 10px; }
+.dim, .note { fill: var(--text-s); font-size: 12.5px; }
+.note-h { fill: var(--text); font-size: 13px; font-weight: 600; }
+.mk     { fill: var(--surface); stroke: var(--mut); stroke-width: 1; }
+.mk-n   { fill: var(--text); font-size: 11px; font-weight: 600; }
+.lead   { stroke: var(--mut); stroke-opacity: 0.7; stroke-width: 1; }
+.badge  { fill: var(--surface); stroke: var(--acc); stroke-width: 1; }
+.badge-n{ fill: var(--acc-text); font-size: 9.5px; font-weight: 600; }
+.tok    { fill: var(--acc); }
+
+/* 8. Forced colours (Windows High Contrast) -------------------------------- */
+@media (forced-colors: active) {
+  text, .card-title, .card-row .v { fill: CanvasText; color: CanvasText; }
+  .cell, .ghost, .slot, .hostbox, .node-box, .arrow, .edge, .life { stroke: CanvasText; }
+  .c2r-node.is-active :is(.cell, .ghost, .hl), .c2r-ring { stroke: Highlight; }
+  .is-linked, .c2r-node.is-active text { fill: Highlight; }
+  .card, .status { border-color: CanvasText; }
+}

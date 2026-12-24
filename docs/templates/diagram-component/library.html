@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Strict CSP: no inline script except the import map (by hash), no inline
+     style, no remote origin. Trusted Types enforced; the element's one policy
+     is "c2r-diagram". scripts/serve.ts sends the same policy as a header. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-KCDlKV1kWmpL2gJsoiu0ZKCmtJMFl9aFENX8yAg/MAM='; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; require-trusted-types-for 'script'; trusted-types c2r-diagram">
+<title>Crook2Root diagram library</title>
+<script type="importmap">{
+  "imports": {
+    "@crook2root/diagram": "./dist/esm/index.js",
+    "@crook2root/diagram/core": "./dist/esm/core.js",
+    "@crook2root/diagram/sanitize": "./dist/esm/sanitize.js",
+    "@crook2root/diagram/locales/tr": "./dist/esm/locales/tr.js"
+  }
+}</script>
+<link rel="stylesheet" href="./dist/fonts/c2r-fonts.css">
+<link rel="stylesheet" href="./dist/c2r-tokens.css">
+<link rel="stylesheet" href="./demo/demo.css">
+<script type="module" src="./demo/demo.js"></script>
+</head>
+<body>
+<a class="skip" href="#main" data-t="skip">Skip to the diagrams</a>
+<header>
+  <div class="bar">
+    <h1 data-t="title">Crook2Root diagram library</h1>
+    <span data-t="tagline">five archetypes · three treatments</span>
+    <label class="lang"><span data-t="language">Language</span>
+      <select id="lang" class="c2r-control"><option value="en">English</option><option value="tr">Türkçe</option></select></label>
+    <button type="button" class="c2r-control" id="motion" aria-pressed="false" data-t="pauseAll">Pause all motion</button>
+  </div>
+</header>
+<main id="main">
+  <p class="lede" data-t="lede">Every diagram below is one c2r-diagram element: its own shadow root, shared stylesheets, a unique id prefix per instance, and one selection state that the drawing and the page’s buttons both read and write. Switch the language above: the drawings, cards, status lines and buttons all change at once.</p>
+
+<section class="arch" id="arch-a" data-territory="foundations" aria-labelledby="h-eth">
+  <h2 id="h-eth" data-diagram="eth" data-arch="A" data-name="Ethernet II frame &amp; ARP request">Archetype A · Ethernet II frame &amp; ARP request</h2>
+  <details class="markup"><summary data-t="markup">Markup</summary><pre><code>&lt;script type=&quot;importmap&quot;&gt;
+{ &quot;imports&quot;: { &quot;@crook2root/diagram&quot;: &quot;/dist/esm/index.js&quot;,
+               &quot;@crook2root/diagram/locales/tr&quot;: &quot;/dist/esm/locales/tr.js&quot; } }
+&lt;/script&gt;
+&lt;link rel=&quot;stylesheet&quot; href=&quot;/dist/fonts/c2r-fonts.css&quot;&gt;
+&lt;script type=&quot;module&quot;&gt;
+  import { defineMessages } from '@crook2root/diagram';     // registers the elements
+  import tr from '@crook2root/diagram/locales/tr';
+  defineMessages('tr', tr);                                  // UI + every diagram string
+  document.documentElement.lang = 'tr';                      // live: everything re-labels
+&lt;/script&gt;</code></pre></details>
+  <h3 data-t="static">Static</h3>
+  <p data-t="staticText">Baseline reference. No motion, no interaction.</p>
+  <c2r-diagram diagram="eth" treatment="static"></c2r-diagram>
+  <details class="markup"><summary data-t="markup">Markup</summary><pre><code>&lt;c2r-diagram diagram=&quot;eth&quot; treatment=&quot;static&quot;&gt;&lt;/c2r-diagram&gt;</code></pre></details>
+  <h3 data-t="interactive">Interactive</h3>
+  <p data-t="interactiveText">Hover, tap or Tab to a field.</p>
+  <c2r-diagram-controls for="d-eth"></c2r-diagram-controls>
+  <c2r-diagram id="d-eth" diagram="eth" treatment="interactive"></c2r-diagram>
+  <details class="markup"><summary data-t="markup">Markup</summary><pre><code>&lt;c2r-diagram-controls for=&quot;d-eth&quot;&gt;&lt;/c2r-diagram-controls&gt;   &lt;!-- one button per field --&gt;
+&lt;c2r-diagram id=&quot;d-eth&quot; diagram=&quot;eth&quot; treatment=&quot;interactive&quot;&gt;&lt;/c2r-diagram&gt;
+&lt;!-- or bind any element of the page: --&gt;
+&lt;button data-c2r-for=&quot;d-eth&quot; data-c2r-key=&quot;…&quot;&gt;…&lt;/button&gt;</code></pre></details>
+  <h3 data-t="animated">Animated</h3>
+  <p data-t="animatedText">An ambient loop.</p>
+  <c2r-diagram diagram="eth" treatment="animated"></c2r-diagram>
+  <details class="markup"><summary data-t="markup">Markup</summary><pre><code>&lt;c2r-diagram diagram=&quot;eth&quot; treatment=&quot;animated&quot;&gt;&lt;/c2r-diagram&gt;</code></pre></details>
+</section>
+
+<section class="arch" id="arch-b" data-territory="foundations" aria-labelledby="h-tcp">
+  <h2 id="h-tcp" data-diagram="tcp" data-arch="B" data-name="TCP three-way handshake">Archetype B · TCP three-way handshake</h2>
+  
+  <h3 data-t="static">Static</h3>
+  <p data-t="staticText">Baseline reference. No motion, no interaction.</p>
+  <c2r-diagram diagram="tcp" treatment="static"></c2r-diagram>
+  <details class="markup"><summary data-t="markup">Markup</summary><pre><code>&lt;c2r-diagram diagram=&quot;tcp&quot; treatment=&quot;static&quot;&gt;&lt;/c2r-diagram&gt;</code></pre></details>
+  <h3 data-t="interactive">Interactive</h3>
+  <p data-t="interactiveText">Hover, tap or Tab to a field.</p>
+  <c2r-diagram-controls for="d-tcp"></c2r-diagram-controls>
+  <c2r-diagram id="d-tcp" diagram="tcp" treatment="interactive"></c2r-diagram>
+  <details class="markup"><summary data-t="markup">Markup</summary><pre><code>&lt;c2r-diagram-controls for=&quot;d-tcp&quot;&gt;&lt;/c2r-diagram-controls&gt;   &lt;!-- one button per field --&gt;
+&lt;c2r-diagram id=&quot;d-tcp&quot; diagram=&quot;tcp&quot; treatment=&quot;interactive&quot;&gt;&lt;/c2r-diagram&gt;
+&lt;!-- or bind any element of the page: --&gt;
+&lt;button data-c2r-for=&quot;d-tcp&quot; data-c2r-key=&quot;…&quot;&gt;…&lt;/button&gt;</code></pre></details>
+  <h3 data-t="animated">Animated</h3>
+  <p data-t="animatedText">An ambient loop.</p>
+  <c2r-diagram diagram="tcp" treatment="animated"></c2r-diagram>
+  <details class="markup"><summary data-t="markup">Markup</summary><pre><code>&lt;c2r-diagram diagram=&quot;tcp&quot; treatment=&quot;animated&quot;&gt;&lt;/c2r-diagram&gt;</code></pre></details>
+  <h3 data-t="raf">Animated, requestAnimationFrame clock</h3>
+  <p data-t="rafText">The same loop with motion="raf".</p>
+  <c2r-diagram diagram="tcp" treatment="animated" motion="raf"></c2r-diagram>
+  <details class="markup"><summary data-t="markup">Markup</summary><pre><code>&lt;c2r-diagram diagram=&quot;tcp&quot; treatment=&quot;animated&quot; motion=&quot;raf&quot;&gt;&lt;/c2r-diagram&gt;</code></pre></details>
+</section>
+
+<section class="arch" id="arch-c" data-territory="offensive" aria-labelledby="h-mem">
+  <h2 id="h-mem" data-diagram="mem" data-arch="C" data-name="Stack frame &amp; buffer overflow">Archetype C · Stack frame &amp; buffer overflow</h2>
+  
+  <h3 data-t="static">Static</h3>
+  <p data-t="staticText">Baseline reference. No motion, no interaction.</p>
+  <c2r-diagram diagram="mem" treatment="static"></c2r-diagram>
+  <details class="markup"><summary data-t="markup">Markup</summary><pre><code>&lt;c2r-diagram diagram=&quot;mem&quot; treatment=&quot;static&quot;&gt;&lt;/c2r-diagram&gt;</code></pre></details>
+  <h3 data-t="interactive">Interactive</h3>
+  <p data-t="interactiveText">Hover, tap or Tab to a field.</p>
+  <c2r-diagram-controls for="d-mem"></c2r-diagram-controls>
+  <c2r-diagram id="d-mem" diagram="mem" treatment="interactive"></c2r-diagram>
+  <details class="markup"><summary data-t="markup">Markup</summary><pre><code>&lt;c2r-diagram-controls for=&quot;d-mem&quot;&gt;&lt;/c2r-diagram-controls&gt;   &lt;!-- one button per field --&gt;
+&lt;c2r-diagram id=&quot;d-mem&quot; diagram=&quot;mem&quot; treatment=&quot;interactive&quot;&gt;&lt;/c2r-diagram&gt;
+&lt;!-- or bind any element of the page: --&gt;
+&lt;button data-c2r-for=&quot;d-mem&quot; data-c2r-key=&quot;…&quot;&gt;…&lt;/button&gt;</code></pre></details>
+  <h3 data-t="animated">Animated</h3>
+  <p data-t="animatedText">An ambient loop.</p>
+  <c2r-diagram diagram="mem" treatment="animated"></c2r-diagram>
+  <details class="markup"><summary data-t="markup">Markup</summary><pre><code>&lt;c2r-diagram diagram=&quot;mem&quot; treatment=&quot;animated&quot;&gt;&lt;/c2r-diagram&gt;</code></pre></details>
+</section>
+
+<section class="arch" id="arch-d" data-territory="offensive" aria-labelledby="h-net">
+  <h2 id="h-net" data-diagram="net" data-arch="D" data-name="Pivoting to an internal target">Archetype D · Pivoting to an internal target</h2>
+  
+  <h3 data-t="static">Static</h3>
+  <p data-t="staticText">Baseline reference. No motion, no interaction.</p>
+  <c2r-diagram diagram="net" treatment="static"></c2r-diagram>
+  <details class="markup"><summary data-t="markup">Markup</summary><pre><code>&lt;c2r-diagram diagram=&quot;net&quot; treatment=&quot;static&quot;&gt;&lt;/c2r-diagram&gt;</code></pre></details>
+  <h3 data-t="interactive">Interactive</h3>
+  <p data-t="interactiveText">Hover, tap or Tab to a field.</p>
+  <c2r-diagram-controls for="d-net"></c2r-diagram-controls>
+  <c2r-diagram id="d-net" diagram="net" treatment="interactive"></c2r-diagram>
+  <details class="markup"><summary data-t="markup">Markup</summary><pre><code>&lt;c2r-diagram-controls for=&quot;d-net&quot;&gt;&lt;/c2r-diagram-controls&gt;   &lt;!-- one button per field --&gt;
+&lt;c2r-diagram id=&quot;d-net&quot; diagram=&quot;net&quot; treatment=&quot;interactive&quot;&gt;&lt;/c2r-diagram&gt;
+&lt;!-- or bind any element of the page: --&gt;
+&lt;button data-c2r-for=&quot;d-net&quot; data-c2r-key=&quot;…&quot;&gt;…&lt;/button&gt;</code></pre></details>
+  <h3 data-t="animated">Animated</h3>
+  <p data-t="animatedText">An ambient loop.</p>
+  <c2r-diagram diagram="net" treatment="animated"></c2r-diagram>
+  <details class="markup"><summary data-t="markup">Markup</summary><pre><code>&lt;c2r-diagram diagram=&quot;net&quot; treatment=&quot;animated&quot;&gt;&lt;/c2r-diagram&gt;</code></pre></details>
+</section>
+
+<section class="arch" id="arch-e" data-territory="deep" aria-labelledby="h-xor">
+  <h2 id="h-xor" data-diagram="xor" data-arch="E" data-name="Four-byte XOR cipher">Archetype E · Four-byte XOR cipher</h2>
+  
+  <h3 data-t="static">Static</h3>
+  <p data-t="staticText">Baseline reference. No motion, no interaction.</p>
+  <c2r-diagram diagram="xor" treatment="static"></c2r-diagram>
+  <details class="markup"><summary data-t="markup">Markup</summary><pre><code>&lt;c2r-diagram diagram=&quot;xor&quot; treatment=&quot;static&quot;&gt;&lt;/c2r-diagram&gt;</code></pre></details>
+  <h3 data-t="interactive">Interactive</h3>
+  <p data-t="interactiveText">Hover, tap or Tab to a field.</p>
+  <c2r-diagram-controls for="d-xor"></c2r-diagram-controls>
+  <c2r-diagram id="d-xor" diagram="xor" treatment="interactive"></c2r-diagram>
+  <details class="markup"><summary data-t="markup">Markup</summary><pre><code>&lt;c2r-diagram-controls for=&quot;d-xor&quot;&gt;&lt;/c2r-diagram-controls&gt;   &lt;!-- one button per field --&gt;
+&lt;c2r-diagram id=&quot;d-xor&quot; diagram=&quot;xor&quot; treatment=&quot;interactive&quot;&gt;&lt;/c2r-diagram&gt;
+&lt;!-- or bind any element of the page: --&gt;
+&lt;button data-c2r-for=&quot;d-xor&quot; data-c2r-key=&quot;…&quot;&gt;…&lt;/button&gt;</code></pre></details>
+  <h3 data-t="animated">Animated</h3>
+  <p data-t="animatedText">An ambient loop.</p>
+  <c2r-diagram diagram="xor" treatment="animated"></c2r-diagram>
+  <details class="markup"><summary data-t="markup">Markup</summary><pre><code>&lt;c2r-diagram diagram=&quot;xor&quot; treatment=&quot;animated&quot;&gt;&lt;/c2r-diagram&gt;</code></pre></details>
+</section>
+<details class="bench" id="bench">
+  <summary data-t="benchTitle">Robustness bench: language, network, teardown, registration, touch targets</summary>
+  <p data-t="benchIntro">Nothing below exists until this section is opened: every diagram here is created on demand, so the counters can be watched returning to zero.</p>
+
+  <h3 data-t="countersTitle">Live counters</h3>
+  <p data-t="countersText">C2RDiagramElement.diagnostics(), refreshed twice a second: what the elements hold outside their own nodes, page-wide.</p>
+  <dl class="diag" id="diag"></dl>
+
+  <h3 data-t="langTitle">Language, error and page controls</h3>
+  <p data-t="langText">A diagram, its page buttons and an error for an unknown diagram, all following the page language.</p>
+  <div class="slot" id="lang-slot"></div>
+
+  <h3 data-t="netTitle">Network: a diagram whose chunk fails</h3>
+  <p data-t="netText">A diagram registered with a loader this page controls. While the network is down every attempt fails (simulated HTTP 503): the element retries at 0, 0.5 and 1.5 s, then shows the error with Retry. Bring the network back and press Retry, or send the browser’s online event, which the element answers by itself.</p>
+  <div class="row">
+    <button type="button" class="c2r-control" id="net-toggle" aria-pressed="true" data-t="netDown">Network down</button>
+    <button type="button" class="c2r-control" id="net-mount" data-t="netMount">Mount the diagram</button>
+    <button type="button" class="c2r-control" id="net-online" data-t="netOnline">Send “online”</button>
+    <button type="button" class="c2r-control" id="net-remove" data-t="netRemove">Remove it</button>
+  </div>
+  <pre class="log" id="net-log" aria-live="polite"></pre>
+  <div class="slot" id="net-slot"></div>
+
+  <h3 data-t="stormTitle">Teardown: 200 mounts and removals while a chunk is in flight</h3>
+  <p data-t="stormText">Creates 200 diagrams whose chunk takes 2 s to arrive and removes each at once. Nothing is left behind, and the late chunk touches nothing.</p>
+  <div class="row"><button type="button" class="c2r-control" id="storm" data-t="stormRun">Run 200 mount / unmount cycles</button></div>
+  <pre class="log" id="storm-log" aria-live="polite"></pre>
+
+  <h3 data-t="defineTitle">Registration: collisions never throw</h3>
+  <p data-t="defineText">define() reports a status per tag instead of throwing.</p>
+  <div class="row"><button type="button" class="c2r-control" id="define" data-t="defineRun">Try five registrations</button></div>
+  <pre class="log" id="define-log" aria-live="polite"></pre>
+
+  <h3 data-t="shrinkTitle">Touch targets under an ancestor transform: scale(0.6)</h3>
+  <p data-t="shrinkText">The wrapper shrinks the drawing after layout, which CSS cannot prevent. The element measures it, widens the drawing so every field’s target is back to 44 × 44 screen px (it scrolls), and reports a c2r-warning.</p>
+  <div class="row"><button type="button" class="c2r-control" id="shrink" data-t="shrinkRun">Mount inside the scaled wrapper</button></div>
+  <pre class="log" id="shrink-log" aria-live="polite"></pre>
+  <div class="shrunk" id="shrink-slot"></div>
+</details>
+</main>
+</body>
+</html>

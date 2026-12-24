@@ -1,0 +1,74 @@
+/* ==========================================================================
+   Crook2Root design tokens — Direction C "Escalation"
+   Source of truth for every page, diagram and SVG asset.
+   Locked 2026-09-25. Change here, never inline.
+   ========================================================================== */
+
+:root {
+  /* --- Base (identical in every territory) ------------------------------ */
+  --c2r-ground:       #13171B;  /* page background, SVG canvas            */
+  --c2r-surface:      #1B2026;  /* cards, panels                           */
+  --c2r-terminal:     #0F1215;  /* code blocks, terminals, casts           */
+  --c2r-cover:        #161A1F;  /* cover-art wells                         */
+  --c2r-line:         #2F3440;  /* 1px borders, tracks                     */
+  --c2r-line-strong:  #4A5160;  /* neutral strokes in diagrams, outlines   */
+  --c2r-text:         #E6E8EE;  /* primary text — never pure white         */
+  --c2r-text-soft:    #C9CED6;  /* long-form body on surface               */
+  --c2r-muted:        #9BA3AF;  /* meta, captions, byte counts             */
+  --c2r-muted-strong: #A7AEB9;  /* muted TEXT on surface: 7.3:1 (AAA 1.4.6) */
+
+  /* --- Territory accents (never mixed on one screen) --------------------- */
+  --c2r-amber:        #E8B04C;  /* ~/foundations  — networking, OS, crypto */
+  --c2r-red:          #F96040;  /* ~/offensive    — exploitation, privesc  */
+  --c2r-violet:       #9B8CFF;  /* /root          — reversing, kernel, RE  */
+
+  /* Text-safe accent tints: >= 7:1 on ground AND surface (WCAG AAA 1.4.6).
+     Strokes and fills keep the brand accent; anything that IS text, or sits
+     behind text (a filled pip), uses the -text variant.                   */
+  --c2r-amber-text:   #E8B04C;  /* 9.2 / 8.4  — amber already passes       */
+  --c2r-red-text:     #FF9075;  /* 8.2 / 7.4  (brand red is 5.8 / 5.3)     */
+  --c2r-violet-text:  #AEA2FF;  /* 8.1 / 7.4  (brand violet is 6.5 / 5.9)  */
+
+  /* The live accent. Defaults to foundations; set per territory below.   */
+  --c2r-accent:       var(--c2r-amber);
+  --c2r-accent-text:  var(--c2r-amber-text);
+  --c2r-accent-rgb:   232, 176, 76;
+
+  /* --- Light architecture ------------------------------------------------ */
+  --c2r-glow-active:    0 0 18px rgba(var(--c2r-accent-rgb), 0.15);
+  --c2r-glow-complete:  0 0 14px rgba(var(--c2r-accent-rgb), 0.10);
+  --c2r-border-active:  rgba(var(--c2r-accent-rgb), 0.55);
+  --c2r-border-complete:rgba(var(--c2r-accent-rgb), 0.30);
+  --c2r-tint:           rgba(var(--c2r-accent-rgb), 0.14);  /* badge fills */
+  --c2r-svg-fill:       0.07;  /* fill-opacity for accented diagram blocks */
+
+  /* --- Shape ------------------------------------------------------------- */
+  --c2r-radius:       8px;   /* cards, buttons, diagram blocks            */
+  --c2r-radius-sm:    4px;   /* badges, chips, inline code                */
+  --c2r-border:       1px;
+
+  /* --- Type -------------------------------------------------------------- */
+  --c2r-font-sans:  "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --c2r-font-mono:  "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --c2r-fs-display: 56px;  --c2r-lh-display: 1.1;   /* Sans 700 */
+  --c2r-fs-h1:      28px;  --c2r-lh-h1:      1.3;   /* Sans 600 — room title  */
+  --c2r-fs-h2:      20px;  --c2r-lh-h2:      1.3;   /* Sans 600 — task title  */
+  --c2r-fs-body:    16px;  --c2r-lh-body:    1.6;   /* Sans 400 — long-form   */
+  --c2r-fs-ui:      14px;  --c2r-lh-ui:      1.5;   /* Sans 500 — controls    */
+  --c2r-fs-code:    14px;  --c2r-lh-code:    1.6;   /* Mono 400               */
+  --c2r-fs-meta:    12px;  --c2r-lh-meta:    1.4;   /* Mono 500 — paths, meta */
+  --c2r-measure:    68ch;  /* max line length for long-form text            */
+
+  /* --- Motion ------------------------------------------------------------ */
+  --c2r-accent-transition: 400ms ease;
+}
+
+/* Territory switches the accent and nothing else. */
+[data-territory="foundations"] { --c2r-accent: var(--c2r-amber);  --c2r-accent-text: var(--c2r-amber-text);  --c2r-accent-rgb: 232, 176, 76; }
+[data-territory="offensive"]   { --c2r-accent: var(--c2r-red);    --c2r-accent-text: var(--c2r-red-text);    --c2r-accent-rgb: 249, 96, 64;  }
+[data-territory="deep"]        { --c2r-accent: var(--c2r-violet); --c2r-accent-text: var(--c2r-violet-text); --c2r-accent-rgb: 155, 140, 255; }
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --c2r-accent-transition: 0ms; }
+}

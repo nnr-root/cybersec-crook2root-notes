@@ -1,0 +1,51 @@
+# Sidecar for assets/tooling/sysmon-onmatch-filter.svg
+# Schema: docs/templates/Crook2Root Style Bible.md → "Asset sidecars"
+# Written by sysmon-onmatch-filter.py: edit the generator, not this file.
+
+slug: sysmon-onmatch-filter
+title: "The same six events through one Sysmon config: 4 logged, 2 dropped by filters that lean opposite ways"
+tier: 2
+kind: diagram
+treatment: static (note) + interactive (website)
+archetype: A
+status: draft
+created: 2026-09-28
+author: Claude (Crook2Root design system)
+files:
+  - path: assets/tooling/sysmon-onmatch-filter.svg
+    variant: static
+    viewbox: 0 0 720 460
+  - path: assets/tooling/sysmon-onmatch-filter.interactive.svg
+    variant: interactive
+    viewbox: 0 0 720 638
+  - path: assets/tooling/sysmon-onmatch-filter.py
+    variant: source
+
+style:
+  tokens: docs/templates/c2r-tokens.css
+  shared: docs/scripts/c2rkit.py
+  territory_default: foundations
+  accent_only: true
+  glow: false
+  narrow_variant: "not needed: drawn at 720 px, the note column"
+  emphasis: "the two dropped events, dropped for opposite reasons"
+  resting_frame: both filters with all six events and their outcomes (static asset)
+
+used_in:
+  - note: "Tooling & Scripting/Tooling/Defensive Tools/Endpoint Telemetry Tools/Sysmon.md"
+
+accessibility:
+  static:
+    title_id: smf-s-title
+    desc_id: smf-s-desc
+  interactive:
+    title_id: smf-i-title
+    desc_id: smf-i-desc
+    fields: "the ProcessCreate and NetworkConnect filters, keyboard focusable"
+
+facts:
+  source: "the note's example Sysmon config and six-event table"
+  model: onmatch exclude logs unless a rule matches; onmatch include logs only if a rule matches
+  verified: "The generator parses the XML config, applies the is / end with conditions case-insensitively, and asserts events 1, 3, 5 and 6 are logged."
+
+regenerate: "python3 assets/tooling/sysmon-onmatch-filter.py && python3 docs/scripts/svg-lint.py assets/tooling/sysmon-onmatch-filter.svg assets/tooling/sysmon-onmatch-filter.interactive.svg"

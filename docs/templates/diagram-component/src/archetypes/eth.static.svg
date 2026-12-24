@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 262" role="img" aria-labelledby="{{u}}-title {{u}}-desc" focusable="false" class="c2r-svg">
+  <title id="{{u}}-title">Ethernet II frame carrying an ARP request: structure and sizes</title>
+  <desc id="{{u}}-desc">An Ethernet II frame carrying the ARP request who-has 10.99.0.1 tell 10.99.0.2. A 7-byte preamble and 1-byte start frame delimiter precede it on the wire and are stripped by the NIC. The frame is a 14-byte MAC header (destination ff:ff:ff:ff:ff:ff, source 6e:9a:0b:1c:2d:3e, EtherType 08 06 for ARP), a payload of the 28-byte ARP request plus 18 bytes of zero padding to reach the 46-byte minimum, and a 4-byte FCS, 44 d3 ca 95, which is a CRC-32 of the 60 bytes before it. 64 bytes in all.</desc>
+  <defs>
+    <pattern id="{{u}}-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+<line class="hatch" x1="0" y1="0" x2="0" y2="6" />
+</pattern>
+  </defs>
+  <rect class="bg" width="1000" height="262" rx="8" />
+  <text class="title" x="48" y="44">Ethernet II frame <tspan class="sub" dx="8">ARP request · sizes in bytes</tspan>
+</text>
+  <g id="{{u}}-boundaries">
+    <text class="grp" x="128" y="86" text-anchor="middle">physical layer</text>
+    <path class="rule" d="M48.5 98.5 V94.5 H207.5 V98.5" />
+    <text class="grp-a" x="360" y="86" text-anchor="middle">MAC header · 14</text>
+    <path class="edge" d="M220.5 98.5 V94.5 H499.5 V98.5" />
+    <text class="grp" x="680" y="86" text-anchor="middle">payload · 46–1500</text>
+    <path class="rule" d="M500.5 98.5 V94.5 H859.5 V98.5" />
+    <text class="grp" x="900" y="86" text-anchor="middle">trailer</text>
+    <path class="rule" d="M860.5 98.5 V94.5 H939.5 V98.5" />
+    <text class="size mono" x="118" y="120" text-anchor="middle">7</text>
+    <text class="size mono" x="198" y="120" text-anchor="middle">1</text>
+    <text class="size mono" x="280" y="120" text-anchor="middle">6</text>
+    <text class="size mono" x="400" y="120" text-anchor="middle">6</text>
+    <text class="size mono" x="480" y="120" text-anchor="middle">2</text>
+    <text class="size mono" x="630" y="120" text-anchor="middle">28</text>
+    <text class="size mono" x="810" y="120" text-anchor="middle">18</text>
+    <text class="size mono" x="900" y="120" text-anchor="middle">4</text>
+  </g>
+  <g id="{{u}}-frame">
+    <rect class="ghost" x="48.5" y="132.5" width="159" height="51" rx="6" />
+    <rect class="cell" x="220.5" y="132.5" width="719" height="51" rx="6" />
+    <rect class="hdr" x="221" y="133" width="279" height="50" />
+    <rect x="761" y="133" width="99" height="50" fill="url(#{{u}}-hatch)" />
+    <rect class="fcsbg" x="861" y="133" width="78" height="50" rx="5" />
+    <path class="edge" d="M226 133 H500" />
+    <line class="sep" x1="188.5" y1="133" x2="188.5" y2="183" />
+    <line class="sep" x1="340.5" y1="133" x2="340.5" y2="183" />
+    <line class="sep" x1="460.5" y1="133" x2="460.5" y2="183" />
+    <line class="sep" x1="500.5" y1="133" x2="500.5" y2="183" />
+    <line class="sep" x1="760.5" y1="133" x2="760.5" y2="183" />
+    <line class="sep" x1="860.5" y1="133" x2="860.5" y2="183" />
+    <line class="tick" x1="68.5" y1="183" x2="68.5" y2="179" />
+    <line class="tick" x1="88.5" y1="183" x2="88.5" y2="179" />
+    <line class="tick" x1="108.5" y1="183" x2="108.5" y2="179" />
+    <line class="tick" x1="128.5" y1="183" x2="128.5" y2="179" />
+    <line class="tick" x1="148.5" y1="183" x2="148.5" y2="179" />
+    <line class="tick" x1="168.5" y1="183" x2="168.5" y2="179" />
+    <line class="tick" x1="240.5" y1="183" x2="240.5" y2="179" />
+    <line class="tick" x1="260.5" y1="183" x2="260.5" y2="179" />
+    <line class="tick" x1="280.5" y1="183" x2="280.5" y2="179" />
+    <line class="tick" x1="300.5" y1="183" x2="300.5" y2="179" />
+    <line class="tick" x1="320.5" y1="183" x2="320.5" y2="179" />
+    <line class="tick" x1="360.5" y1="183" x2="360.5" y2="179" />
+    <line class="tick" x1="380.5" y1="183" x2="380.5" y2="179" />
+    <line class="tick" x1="400.5" y1="183" x2="400.5" y2="179" />
+    <line class="tick" x1="420.5" y1="183" x2="420.5" y2="179" />
+    <line class="tick" x1="440.5" y1="183" x2="440.5" y2="179" />
+    <line class="tick" x1="480.5" y1="183" x2="480.5" y2="179" />
+    <line class="tick" x1="880.5" y1="183" x2="880.5" y2="179" />
+    <line class="tick" x1="900.5" y1="183" x2="900.5" y2="179" />
+    <line class="tick" x1="920.5" y1="183" x2="920.5" y2="179" />
+    <rect class="brk" x="625" y="130" width="12" height="4" />
+    <path class="brk-ln" d="M624 135 L630 129 M632 135 L638 129" />
+    <rect class="brk" x="625" y="182" width="12" height="4" />
+    <path class="brk-ln" d="M624 187 L630 181 M632 187 L638 181" />
+    <text class="name-q" x="118" y="162.5" text-anchor="middle">preamble</text>
+    <text class="name-q" x="198" y="162.5" text-anchor="middle">SFD</text>
+    <text class="name" x="280" y="162.5" text-anchor="middle">destination</text>
+    <text class="name" x="400" y="162.5" text-anchor="middle">source</text>
+    <text class="name" x="480" y="162.5" text-anchor="middle">type</text>
+    <text class="name" x="630" y="162.5" text-anchor="middle">ARP request</text>
+    <text class="name" x="810" y="162.5" text-anchor="middle">padding</text>
+    <text class="name" x="900" y="162.5" text-anchor="middle">FCS</text>
+  </g>
+  <g id="{{u}}-dimensions">
+    <path class="acc" d="M220.5 211 V221 M220.5 216 H939.5 M939.5 211 V221" />
+    <text class="dim" x="580" y="238" text-anchor="middle">64 bytes · the smallest Ethernet frame</text>
+    <path class="rule" d="M48.5 211 V221 M48.5 216 H207.5 M207.5 211 V221" />
+    <text class="grp" x="128" y="238" text-anchor="middle">+ 8 on the wire</text>
+  </g>
+</svg>

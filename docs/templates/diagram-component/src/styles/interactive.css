@@ -1,0 +1,51 @@
+/* <c2r-diagram> · interactive chrome: detail card, hint, built-in field bar.
+   Ships with core/interactive.ts; adopted only by interactive diagrams. */
+
+/* Detail card: HTML, so it reflows, wraps and reads at any width. */
+.card {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--acc) 45%, transparent);
+  border-radius: var(--radius);
+  padding: 16px 20px 18px;
+  margin-top: 10px;
+  min-height: 120px;
+}
+.card::before, .card::after {   /* the notch, pointing up at the element */
+  content: "";
+  position: absolute;
+  left: clamp(18px, var(--notch-x, 50%), calc(100% - 18px));
+  translate: -50% 0;
+  border: 9px solid transparent;
+  border-top: 0;
+}
+.card::before { top: -10px; border-bottom: 10px solid color-mix(in srgb, var(--acc) 45%, transparent); }
+.card::after  { top: -8.5px; border-bottom: 9.5px solid var(--surface); }
+.card[data-state="idle"]::before, .card[data-state="idle"]::after { display: none; }
+
+.card-idle { margin: 0; color: var(--mut); font-size: 14px; line-height: 1.6; }
+.card[data-state="active"] .card-idle { display: none; }
+.card-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px;
+             padding-bottom: 10px; margin-bottom: 8px; border-bottom: 1px solid var(--line); }
+.card-title { color: var(--text); font-size: 15px; font-weight: 600; }
+.card-meta  { color: var(--mut); font: 13px/1.5 var(--mono); }
+.card-rows  { margin: 0; display: grid; grid-template-columns: max-content max-content 1fr; gap: 6px 22px; }
+.card-row   { display: contents; }
+.card-row dt { color: var(--mut); font-size: 14px; line-height: 1.6; }
+.card-row .v { margin: 0; color: var(--text); font: 14px/1.6 var(--mono); }
+.card-row .g { margin: 0; color: var(--text-s); font-size: 14px; line-height: 1.6; }
+.card-row.hl .g { color: var(--acc-text); font-weight: 500; }
+@container (max-width: 560px) {
+  .card-rows { grid-template-columns: 1fr; gap: 2px; }
+  .card-row dt { margin-top: 8px; }
+}
+
+.hint { margin: 0; color: var(--mut); font-size: 13px; line-height: 1.6; }
+.hint kbd { font: 12px var(--mono); color: var(--text-s); border: 1px solid var(--line-s);
+            border-radius: 4px; padding: 0 5px; }
+
+/* Built-in field bar: the equivalent 44 px control for fields too narrow to
+   carry a 44 px hit area (WCAG 2.5.5). Shown when the page provides none. */
+.fieldbar { display: flex; flex-wrap: wrap; gap: 8px; }
+.fieldbar[hidden] { display: none; }
+@media (forced-colors: active) { .card { border-color: CanvasText; } }

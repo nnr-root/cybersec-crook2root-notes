@@ -1,7 +1,7 @@
 # Crook2Root Teaching Standard
 
 Companion to the **Authoring Standard**. That document governs *structure* — one
-parent, Mermaid-only visuals, no labs, no numbered tasks. This one governs
+parent, Mermaid and authored-SVG visuals, no labs, no numbered tasks. This one governs
 *teaching*: the moves that decide whether a correct note is actually learned.
 
 It exists because a September 2026 audit of all 302 leaves found the prose was

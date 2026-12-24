@@ -1,0 +1,352 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 602" width="720" height="602"
+     role="group" aria-labelledby="nss-i-title nss-i-desc" data-c2r-asset="ntdll-syscall-stub">
+  <title id="nss-i-title">ntdll!NtCreateFile, original and inline-hooked: a 5-byte jmp over the first one and a half instructions</title>
+  <desc id="nss-i-desc">The 24 bytes of ntdll!NtCreateFile at 0x00007ffc8f46d8a0, drawn twice at the same scale, one cell per byte. The original reads 4c 8b d1, mov r10, rcx; b8 55 00 00 00, mov eax, 0x55, the service number; f6 04 25 08 03 fe 7f 01, test the SystemCall byte of KUSER_SHARED_DATA at 0x7ffe0308; 75 03, jne to the int 2Eh path; 0f 05, syscall, at offset 0x12; c3, ret; cd 2e, int 2Eh; c3, ret. The hooked copy, as !chkimg reports it, differs only in its first five bytes, e9 5b 27 fd bf: a jmp whose displacement 0xbffd275b, added to the next address 0x00007ffc8f46d8a5, reaches 0x00007ffc4f440000 in the security product's DLL. The jmp covers mov r10, rcx and the first two bytes of the service-number instruction; the remaining nineteen bytes, including syscall, are unchanged.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .node        { cursor: pointer; outline: none; transition: opacity 160ms ease; }
+    .node .hl    { transition: stroke 160ms ease, fill-opacity 160ms ease; }
+    .detail-card { opacity: 0; pointer-events: none; transition: opacity 160ms ease; }
+    .card   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-accent, #E8B04C); stroke-opacity: 0.45; stroke-width: 1; }
+    .notch  { fill: var(--c2r-surface, #1B2026); }
+    .k      { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; }
+    .v      { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; }
+    .g      { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .g-hl   { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 500; }
+    .c-t    { fill: var(--c2r-text, #E6E8EE); font-size: 14px; font-weight: 600; }
+    .c-m    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .rule-l { stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .idle   { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; }
+    @media (prefers-reduced-motion: reduce) { .node, .node .hl, .detail-card { transition: none; } }
+    .cell    { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .cell-a  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .cell-q  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .ins     { fill: none; stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1.25; }
+    .top-a   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; }
+    .cut     { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; stroke-dasharray: 3 3; }
+    .hit     { fill: transparent; }
+    .bx      { fill: var(--c2r-text, #E6E8EE); font-size: 12px; }
+    .bx-a    { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .bx-q    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .off     { fill: var(--c2r-muted, #9BA3AF); font-size: 10px; }
+    .brk     { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .brk-a   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .mn      { fill: var(--c2r-text-soft, #C9CED6); font-size: 11px; }
+    .mn-a    { fill: var(--c2r-accent, #E8B04C); font-size: 11px; font-weight: 600; }
+    .mq      { fill: var(--c2r-muted, #9BA3AF); font-size: 10px; }
+    .rl      { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .rq      { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .read    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .read-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+    .node:hover .hl,
+    svg:not(:has(.node:hover)) .node:focus .hl,
+    svg[data-active="r10"] #nss-i-node-r10 .hl,
+    svg[data-active="eax"] #nss-i-node-eax .hl,
+    svg[data-active="test"] #nss-i-node-test .hl,
+    svg[data-active="sys"] #nss-i-node-sys .hl,
+    svg[data-active="hook"] #nss-i-node-hook .hl { stroke: var(--c2r-accent, #E8B04C); }
+    svg:has(.node:hover) .node:not(:hover),
+    svg:not(:has(.node:hover)):has(.node:focus) .node:not(:focus),
+    svg[data-active] .node { opacity: 0.55; }
+    svg[data-active="r10"] #nss-i-node-r10, svg[data-active="eax"] #nss-i-node-eax, svg[data-active="test"] #nss-i-node-test, svg[data-active="sys"] #nss-i-node-sys, svg[data-active="hook"] #nss-i-node-hook { opacity: 1; }
+    svg:has(#nss-i-node-r10:hover) #nss-i-detail-r10,
+    svg:not(:has(.node:hover)):has(#nss-i-node-r10:focus) #nss-i-detail-r10,
+    svg[data-active="r10"] #nss-i-detail-r10,
+    svg:has(#nss-i-node-eax:hover) #nss-i-detail-eax,
+    svg:not(:has(.node:hover)):has(#nss-i-node-eax:focus) #nss-i-detail-eax,
+    svg[data-active="eax"] #nss-i-detail-eax,
+    svg:has(#nss-i-node-test:hover) #nss-i-detail-test,
+    svg:not(:has(.node:hover)):has(#nss-i-node-test:focus) #nss-i-detail-test,
+    svg[data-active="test"] #nss-i-detail-test,
+    svg:has(#nss-i-node-sys:hover) #nss-i-detail-sys,
+    svg:not(:has(.node:hover)):has(#nss-i-node-sys:focus) #nss-i-detail-sys,
+    svg[data-active="sys"] #nss-i-detail-sys,
+    svg:has(#nss-i-node-hook:hover) #nss-i-detail-hook,
+    svg:not(:has(.node:hover)):has(#nss-i-node-hook:focus) #nss-i-detail-hook,
+    svg[data-active="hook"] #nss-i-detail-hook { opacity: 1; }
+    #nss-i-idle { transition: opacity 160ms ease; }
+    svg:has(.node:hover) #nss-i-idle, svg:has(.node:focus) #nss-i-idle, svg[data-active] #nss-i-idle { opacity: 0; }
+    
+  ]]></style>
+  <rect class="bg" width="720" height="602" rx="8"/>
+  <text class="title" x="40" y="42">One stub, two states <tspan class="sub" dx="8">ntdll!NtCreateFile · 24 bytes · offsets in hex</tspan></text>
+  <text class="rl" x="48.0" y="82">Original, as the file on disk has it</text>
+  <text class="rq mono" x="672.0" y="82" text-anchor="end">0x00007ffc8f46d8a0</text>
+  <text class="off mono" x="50.0" y="106">+0</text>
+  <g id="nss-i-node-r10" class="node" tabindex="0" aria-label="mov r10, rcx, 4c 8b d1" aria-describedby="nss-i-detail-r10">
+    <rect class="hit" x="48.0" y="108" width="78.0" height="104"/>
+    <rect class="cell" x="48.5" y="112.5" width="25" height="30"/>
+    <text class="bx mono" x="61.0" y="132" text-anchor="middle">4c</text>
+    <rect class="cell" x="74.5" y="112.5" width="25" height="30"/>
+    <text class="bx mono" x="87.0" y="132" text-anchor="middle">8b</text>
+    <rect class="cell" x="100.5" y="112.5" width="25" height="30"/>
+    <text class="bx mono" x="113.0" y="132" text-anchor="middle">d1</text>
+    <rect class="ins" x="48.5" y="112.5" width="77.0" height="30"/>
+    <path class="brk" d="M51.0 150 v5 H123.0 v-5 M87.0 155 v5"/>
+    <text class="mn mono" x="87.0" y="174" text-anchor="middle">mov r10, rcx</text>
+  </g>
+  <text class="off mono" x="128.0" y="106">+3</text>
+  <g id="nss-i-node-eax" class="node" tabindex="0" aria-label="mov eax, 0x55, b8 55 00 00 00" aria-describedby="nss-i-detail-eax">
+    <rect class="hit" x="126.0" y="108" width="130.0" height="104"/>
+    <rect class="cell" x="126.5" y="112.5" width="25" height="30"/>
+    <text class="bx mono" x="139.0" y="132" text-anchor="middle">b8</text>
+    <rect class="cell" x="152.5" y="112.5" width="25" height="30"/>
+    <text class="bx mono" x="165.0" y="132" text-anchor="middle">55</text>
+    <rect class="cell" x="178.5" y="112.5" width="25" height="30"/>
+    <text class="bx mono" x="191.0" y="132" text-anchor="middle">00</text>
+    <rect class="cell" x="204.5" y="112.5" width="25" height="30"/>
+    <text class="bx mono" x="217.0" y="132" text-anchor="middle">00</text>
+    <rect class="cell" x="230.5" y="112.5" width="25" height="30"/>
+    <text class="bx mono" x="243.0" y="132" text-anchor="middle">00</text>
+    <rect class="ins" x="126.5" y="112.5" width="129.0" height="30"/>
+    <path class="brk" d="M129.0 150 v5 H253.0 v-5 M191.0 155 v5"/>
+    <text class="mn-a mono" x="191.0" y="174" text-anchor="middle">mov eax, 0x55</text>
+    <text class="mq" x="191.0" y="188" text-anchor="middle">service number</text>
+  </g>
+  <text class="off mono" x="258.0" y="106">+8</text>
+  <g id="nss-i-node-test" class="node" tabindex="0" aria-label="test [0x7ffe0308], 1, f6 04 25 08 03 fe 7f 01" aria-describedby="nss-i-detail-test">
+    <rect class="hit" x="256.0" y="108" width="208.0" height="104"/>
+    <rect class="cell" x="256.5" y="112.5" width="25" height="30"/>
+    <text class="bx mono" x="269.0" y="132" text-anchor="middle">f6</text>
+    <rect class="cell" x="282.5" y="112.5" width="25" height="30"/>
+    <text class="bx mono" x="295.0" y="132" text-anchor="middle">04</text>
+    <rect class="cell" x="308.5" y="112.5" width="25" height="30"/>
+    <text class="bx mono" x="321.0" y="132" text-anchor="middle">25</text>
+    <rect class="cell" x="334.5" y="112.5" width="25" height="30"/>
+    <text class="bx mono" x="347.0" y="132" text-anchor="middle">08</text>
+    <rect class="cell" x="360.5" y="112.5" width="25" height="30"/>
+    <text class="bx mono" x="373.0" y="132" text-anchor="middle">03</text>
+    <rect class="cell" x="386.5" y="112.5" width="25" height="30"/>
+    <text class="bx mono" x="399.0" y="132" text-anchor="middle">fe</text>
+    <rect class="cell" x="412.5" y="112.5" width="25" height="30"/>
+    <text class="bx mono" x="425.0" y="132" text-anchor="middle">7f</text>
+    <rect class="cell" x="438.5" y="112.5" width="25" height="30"/>
+    <text class="bx mono" x="451.0" y="132" text-anchor="middle">01</text>
+    <rect class="ins" x="256.5" y="112.5" width="207.0" height="30"/>
+    <path class="brk" d="M259.0 150 v5 H461.0 v-5 M360.0 155 v5"/>
+    <text class="mn mono" x="360.0" y="174" text-anchor="middle">test [0x7ffe0308], 1</text>
+    <text class="mq" x="360.0" y="188" text-anchor="middle">SystemCall bit</text>
+  </g>
+  <text class="off mono" x="466.0" y="106">+10</text>
+    <rect class="cell" x="464.5" y="112.5" width="25" height="30"/>
+    <text class="bx mono" x="477.0" y="132" text-anchor="middle">75</text>
+    <rect class="cell" x="490.5" y="112.5" width="25" height="30"/>
+    <text class="bx mono" x="503.0" y="132" text-anchor="middle">03</text>
+    <rect class="ins" x="464.5" y="112.5" width="51.0" height="30"/>
+    <path class="brk" d="M467.0 150 v5 H513.0 v-5 M490.0 155 v5"/>
+    <text class="mn mono" x="490.0" y="174" text-anchor="middle">jne</text>
+  <text class="off mono" x="518.0" y="106">+12</text>
+  <g id="nss-i-node-sys" class="node" tabindex="0" aria-label="syscall, 0f 05 at +0x12" aria-describedby="nss-i-detail-sys">
+    <rect class="hit" x="516.0" y="108" width="52.0" height="104"/>
+    <rect class="cell" x="516.5" y="112.5" width="25" height="30"/>
+    <text class="bx mono" x="529.0" y="132" text-anchor="middle">0f</text>
+    <rect class="cell" x="542.5" y="112.5" width="25" height="30"/>
+    <text class="bx mono" x="555.0" y="132" text-anchor="middle">05</text>
+    <rect class="ins" x="516.5" y="112.5" width="51.0" height="30"/>
+    <path class="brk" d="M519.0 150 v5 H565.0 v-5 M542.0 155 v5"/>
+    <text class="mn-a mono" x="542.0" y="174" text-anchor="middle">syscall</text>
+  </g>
+  <text class="off mono" x="570.0" y="106">+14</text>
+    <rect class="cell" x="568.5" y="112.5" width="25" height="30"/>
+    <text class="bx mono" x="581.0" y="132" text-anchor="middle">c3</text>
+    <rect class="ins" x="568.5" y="112.5" width="25.0" height="30"/>
+    <path class="brk" d="M571.0 150 v5 H591.0 v-5 M581.0 155 v5"/>
+    <text class="mn mono" x="581.0" y="188" text-anchor="middle">ret</text>
+  <text class="off mono" x="596.0" y="106">+15</text>
+    <rect class="cell" x="594.5" y="112.5" width="25" height="30"/>
+    <text class="bx mono" x="607.0" y="132" text-anchor="middle">cd</text>
+    <rect class="cell" x="620.5" y="112.5" width="25" height="30"/>
+    <text class="bx mono" x="633.0" y="132" text-anchor="middle">2e</text>
+    <rect class="ins" x="594.5" y="112.5" width="51.0" height="30"/>
+    <path class="brk" d="M597.0 150 v5 H643.0 v-5 M620.0 155 v5"/>
+    <text class="mn mono" x="620.0" y="174" text-anchor="middle">int 2Eh</text>
+  <text class="off mono" x="648.0" y="106">+17</text>
+    <rect class="cell" x="646.5" y="112.5" width="25" height="30"/>
+    <text class="bx mono" x="659.0" y="132" text-anchor="middle">c3</text>
+    <rect class="ins" x="646.5" y="112.5" width="25.0" height="30"/>
+    <path class="brk" d="M649.0 150 v5 H669.0 v-5 M659.0 155 v5"/>
+    <text class="mn mono" x="659.0" y="188" text-anchor="middle">ret</text>
+  <text class="rl" x="48.0" y="232">Hooked, as !chkimg reports it in memory</text>
+  <text class="rq mono" x="672.0" y="232" text-anchor="end">jmp 0x00007ffc4f440000</text>
+  <g id="nss-i-node-hook" class="node" tabindex="0" aria-label="jmp rel32, e9 5b 27 fd bf" aria-describedby="nss-i-detail-hook">
+    <rect class="hit" x="48.0" y="258" width="130" height="90"/>
+    <rect class="cell-a" x="48.5" y="262.5" width="25" height="30"/>
+    <text class="bx-a mono" x="61.0" y="282" text-anchor="middle">e9</text>
+    <rect class="cell-a" x="74.5" y="262.5" width="25" height="30"/>
+    <text class="bx-a mono" x="87.0" y="282" text-anchor="middle">5b</text>
+    <rect class="cell-a" x="100.5" y="262.5" width="25" height="30"/>
+    <text class="bx-a mono" x="113.0" y="282" text-anchor="middle">27</text>
+    <rect class="cell-a" x="126.5" y="262.5" width="25" height="30"/>
+    <text class="bx-a mono" x="139.0" y="282" text-anchor="middle">fd</text>
+    <rect class="cell-a" x="152.5" y="262.5" width="25" height="30"/>
+    <text class="bx-a mono" x="165.0" y="282" text-anchor="middle">bf</text>
+    <rect class="cell-q" x="178.5" y="262.5" width="25" height="30"/>
+    <text class="bx-q mono" x="191.0" y="282" text-anchor="middle">00</text>
+    <rect class="cell-q" x="204.5" y="262.5" width="25" height="30"/>
+    <text class="bx-q mono" x="217.0" y="282" text-anchor="middle">00</text>
+    <rect class="cell-q" x="230.5" y="262.5" width="25" height="30"/>
+    <text class="bx-q mono" x="243.0" y="282" text-anchor="middle">00</text>
+    <rect class="cell-q" x="256.5" y="262.5" width="25" height="30"/>
+    <text class="bx-q mono" x="269.0" y="282" text-anchor="middle">f6</text>
+    <rect class="cell-q" x="282.5" y="262.5" width="25" height="30"/>
+    <text class="bx-q mono" x="295.0" y="282" text-anchor="middle">04</text>
+    <rect class="cell-q" x="308.5" y="262.5" width="25" height="30"/>
+    <text class="bx-q mono" x="321.0" y="282" text-anchor="middle">25</text>
+    <rect class="cell-q" x="334.5" y="262.5" width="25" height="30"/>
+    <text class="bx-q mono" x="347.0" y="282" text-anchor="middle">08</text>
+    <rect class="cell-q" x="360.5" y="262.5" width="25" height="30"/>
+    <text class="bx-q mono" x="373.0" y="282" text-anchor="middle">03</text>
+    <rect class="cell-q" x="386.5" y="262.5" width="25" height="30"/>
+    <text class="bx-q mono" x="399.0" y="282" text-anchor="middle">fe</text>
+    <rect class="cell-q" x="412.5" y="262.5" width="25" height="30"/>
+    <text class="bx-q mono" x="425.0" y="282" text-anchor="middle">7f</text>
+    <rect class="cell-q" x="438.5" y="262.5" width="25" height="30"/>
+    <text class="bx-q mono" x="451.0" y="282" text-anchor="middle">01</text>
+    <rect class="cell-q" x="464.5" y="262.5" width="25" height="30"/>
+    <text class="bx-q mono" x="477.0" y="282" text-anchor="middle">75</text>
+    <rect class="cell-q" x="490.5" y="262.5" width="25" height="30"/>
+    <text class="bx-q mono" x="503.0" y="282" text-anchor="middle">03</text>
+    <rect class="cell-q" x="516.5" y="262.5" width="25" height="30"/>
+    <text class="bx-q mono" x="529.0" y="282" text-anchor="middle">0f</text>
+    <rect class="cell-q" x="542.5" y="262.5" width="25" height="30"/>
+    <text class="bx-q mono" x="555.0" y="282" text-anchor="middle">05</text>
+    <rect class="cell-q" x="568.5" y="262.5" width="25" height="30"/>
+    <text class="bx-q mono" x="581.0" y="282" text-anchor="middle">c3</text>
+    <rect class="cell-q" x="594.5" y="262.5" width="25" height="30"/>
+    <text class="bx-q mono" x="607.0" y="282" text-anchor="middle">cd</text>
+    <rect class="cell-q" x="620.5" y="262.5" width="25" height="30"/>
+    <text class="bx-q mono" x="633.0" y="282" text-anchor="middle">2e</text>
+    <rect class="cell-q" x="646.5" y="262.5" width="25" height="30"/>
+    <text class="bx-q mono" x="659.0" y="282" text-anchor="middle">c3</text>
+    <line class="top-a" x1="48.5" y1="263" x2="177.5" y2="263"/>
+    <path class="brk-a" d="M51.0 300 v5 H175.0 v-5 M113.0 305 v5"/>
+    <text class="mn-a mono" x="113.0" y="324" text-anchor="middle">jmp rel32</text>
+    <text class="mq" x="113.0" y="338" text-anchor="middle">5 bytes replaced</text>
+  </g>
+    <path class="brk" d="M181.0 300 v5 H669.0 v-5 M425.0 305 v5"/>
+  <text class="mn" x="425.0" y="324" text-anchor="middle">unchanged, syscall still at +12</text>
+  <line class="cut" x1="178.0" y1="108" x2="178.0" y2="146"/>
+  <line class="cut" x1="178.0" y1="258" x2="178.0" y2="296"/>
+  <text class="read" x="40" y="378"><tspan class="read-a">The overwrite ends inside mov eax, 0x55. </tspan>The hook needs control before the transition,</text>
+  <text class="read" x="40" y="398">so it takes the first bytes and leaves syscall alone. Unpatched stubs begin 4c 8b d1 b8.</text>
+  <text id="nss-i-idle" class="idle" x="360" y="511" text-anchor="middle">Hover an instruction, or Tab to it, to decode its bytes.</text>
+  <g id="nss-i-cards">
+    <g id="nss-i-detail-r10" class="detail-card">
+      <rect class="card" x="40.5" y="432.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M78 433.5 L87 423.5 L96 433.5 Z"/>
+      <path class="card" d="M78 432.5 L87 423.5 L96 432.5" fill="none"/>
+      <text class="c-t" x="62" y="464">mov r10, rcx</text>
+      <text class="c-m mono" x="658" y="464" text-anchor="end">4c 8b d1</text>
+      <line class="rule-l" x1="62" y1="480.5" x2="658" y2="480.5"/>
+      <text class="k" x="62" y="508">why</text>
+      <text class="v mono" x="190" y="508">syscall overwrites rcx</text>
+      <text class="g" x="390" y="508">with the return address</text>
+      <text class="k" x="62" y="533">so</text>
+      <text class="v mono" x="190" y="533">argument 1 moves to r10</text>
+      <text class="g-hl" x="390" y="533">where the kernel reads it</text>
+      <text class="k" x="62" y="558">hooked</text>
+      <text class="v mono" x="190" y="558">overwritten</text>
+      <text class="g" x="390" y="558">the jmp starts here</text>
+    </g>
+    <g id="nss-i-detail-eax" class="detail-card">
+      <rect class="card" x="40.5" y="432.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M182 433.5 L191 423.5 L200 433.5 Z"/>
+      <path class="card" d="M182 432.5 L191 423.5 L200 432.5" fill="none"/>
+      <text class="c-t" x="62" y="464">mov eax, 0x55</text>
+      <text class="c-m mono" x="658" y="464" text-anchor="end">b8 55 00 00 00</text>
+      <line class="rule-l" x1="62" y1="480.5" x2="658" y2="480.5"/>
+      <text class="k" x="62" y="508">imm32</text>
+      <text class="v mono" x="190" y="508">0x00000055</text>
+      <text class="g-hl" x="390" y="508">little-endian 55 00 00 00</text>
+      <text class="k" x="62" y="533">means</text>
+      <text class="v mono" x="190" y="533">service number</text>
+      <text class="g" x="390" y="533">index 0x55 in KiServiceTable</text>
+      <text class="k" x="62" y="558">hooked</text>
+      <text class="v mono" x="190" y="558">first two bytes lost</text>
+      <text class="g" x="390" y="558">the 5-byte jmp ends mid-instruction</text>
+    </g>
+    <g id="nss-i-detail-test" class="detail-card">
+      <rect class="card" x="40.5" y="432.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M351 433.5 L360 423.5 L369 433.5 Z"/>
+      <path class="card" d="M351 432.5 L360 423.5 L369 432.5" fill="none"/>
+      <text class="c-t" x="62" y="464">test [0x7ffe0308], 1</text>
+      <text class="c-m mono" x="658" y="464" text-anchor="end">f6 04 25 08 03 fe 7f 01</text>
+      <line class="rule-l" x1="62" y1="480.5" x2="658" y2="480.5"/>
+      <text class="k" x="62" y="508">disp32</text>
+      <text class="v mono" x="190" y="508">0x7ffe0308</text>
+      <text class="g-hl" x="390" y="508">KUSER_SHARED_DATA.SystemCall</text>
+      <text class="k" x="62" y="533">imm8</text>
+      <text class="v mono" x="190" y="533">1</text>
+      <text class="g" x="390" y="533">the legacy-path bit</text>
+      <text class="k" x="62" y="558">if set</text>
+      <text class="v mono" x="190" y="558">jne to int 2Eh</text>
+      <text class="g" x="390" y="558">otherwise fall through to syscall</text>
+    </g>
+    <g id="nss-i-detail-sys" class="detail-card">
+      <rect class="card" x="40.5" y="432.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M533 433.5 L542 423.5 L551 433.5 Z"/>
+      <path class="card" d="M533 432.5 L542 423.5 L551 432.5" fill="none"/>
+      <text class="c-t" x="62" y="464">syscall</text>
+      <text class="c-m mono" x="658" y="464" text-anchor="end">0f 05 at +0x12</text>
+      <line class="rule-l" x1="62" y1="480.5" x2="658" y2="480.5"/>
+      <text class="k" x="62" y="508">loads RIP</text>
+      <text class="v mono" x="190" y="508">IA32_LSTAR</text>
+      <text class="g-hl" x="390" y="508">KiSystemCall64(Shadow)</text>
+      <text class="k" x="62" y="533">saves</text>
+      <text class="v mono" x="190" y="533">RIP to rcx, RFLAGS to r11</text>
+      <text class="g" x="390" y="533">the reason for mov r10, rcx</text>
+      <text class="k" x="62" y="558">returns</text>
+      <text class="v mono" x="190" y="558">NTSTATUS in rax</text>
+      <text class="g" x="390" y="558">then ret</text>
+    </g>
+    <g id="nss-i-detail-hook" class="detail-card">
+      <rect class="card" x="40.5" y="432.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M104 433.5 L113 423.5 L122 433.5 Z"/>
+      <path class="card" d="M104 432.5 L113 423.5 L122 432.5" fill="none"/>
+      <text class="c-t" x="62" y="464">jmp rel32</text>
+      <text class="c-m mono" x="658" y="464" text-anchor="end">e9 5b 27 fd bf</text>
+      <line class="rule-l" x1="62" y1="480.5" x2="658" y2="480.5"/>
+      <text class="k" x="62" y="508">rel32</text>
+      <text class="v mono" x="190" y="508">0xbffd275b</text>
+      <text class="g" x="390" y="508">signed: -0x4002d8a5</text>
+      <text class="k" x="62" y="533">target</text>
+      <text class="v mono" x="190" y="533">0x00007ffc4f440000</text>
+      <text class="g-hl" x="390" y="533">next RIP 0x...8a5 + rel32</text>
+      <text class="k" x="62" y="558">covers</text>
+      <text class="v mono" x="190" y="558">mov r10 + half of mov eax</text>
+      <text class="g" x="390" y="558">found by !chkimg -d ntdll</text>
+    </g>
+  </g>
+</svg>

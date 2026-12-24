@@ -1,0 +1,52 @@
+# Sidecar for assets/os-internals/pe-import-binding.svg
+# Schema: docs/templates/Crook2Root Style Bible.md → "Asset sidecars"
+# Written by pe-import-binding.py: edit the generator, not this file.
+
+slug: pe-import-binding
+title: "One import descriptor, its Import Name Table, and its IAT on disk and after loading"
+tier: 2
+kind: diagram
+treatment: static (note) + interactive (website)
+archetype: A
+status: draft
+created: 2026-10-13
+author: Claude (Crook2Root design system)
+files:
+  - path: assets/os-internals/pe-import-binding.svg
+    variant: static
+    viewbox: 0 0 720 460
+  - path: assets/os-internals/pe-import-binding.interactive.svg
+    variant: interactive
+    viewbox: 0 0 720 638
+  - path: assets/os-internals/pe-import-binding.py
+    variant: source
+
+style:
+  tokens: docs/templates/c2r-tokens.css
+  shared: docs/scripts/c2rkit.py
+  territory_default: foundations
+  accent_only: true
+  glow: false
+  narrow_variant: "not needed: drawn at 720 px, the note column"
+  emphasis: "FirstThunk and the IAT the loader rewrites, against the untouched name table"
+  resting_frame: "the 20-byte descriptor, the name table and both states of the IAT (static asset)"
+
+used_in:
+  - note: "OS Internals/Windows/Windows Imports IAT & API Sets.md"
+
+accessibility:
+  static:
+    title_id: pib-s-title
+    desc_id: pib-s-desc
+  interactive:
+    title_id: pib-i-title
+    desc_id: pib-i-desc
+    fields: "OriginalFirstThunk, FirstThunk, the INT and the IAT, keyboard focusable"
+
+facts:
+  source: "the note's dumpbin /headers, dumpbin /imports, dumpbin /exports, dd, da, dq, dps, lm and !address output, and the !peb module list of Windows Loader & Process Creation Flow"
+  model: "IMAGE_IMPORT_DESCRIPTOR (5 x uint32), 64-bit thunks, IMAGE_IMPORT_BY_NAME (hint + name)"
+  omitted: "the api-ms-win-core-synch and VERSION blocks (in the note's dps output); hint values"
+  verified: "The generator asserts the descriptor matches dumpbin's INT/IAT addresses, the directory sizes match the DLL and slot counts, the blocks are contiguous, each name record starts where the previous string ends, every bound pointer lies in its module's lm range, the HeapAlloc slot lands in ntdll per the forwarder line, and the module bases equal the loader note's !peb list."
+
+regenerate: "python3 assets/os-internals/pe-import-binding.py && python3 docs/scripts/svg-lint.py assets/os-internals/pe-import-binding.svg assets/os-internals/pe-import-binding.interactive.svg"

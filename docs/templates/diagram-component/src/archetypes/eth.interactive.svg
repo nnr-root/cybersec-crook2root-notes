@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1042 196.5" role="group" aria-labelledby="{{u}}-title" aria-describedby="{{u}}-desc {{u}}-hint" class="c2r-svg">
+  <title id="{{u}}-title">Ethernet II frame carrying an ARP request, field by field</title>
+  <desc id="{{u}}-desc">An Ethernet II frame carrying the ARP request who-has 10.99.0.1 tell 10.99.0.2. A 7-byte preamble and 1-byte start frame delimiter precede it on the wire and are stripped by the NIC. The frame is a 14-byte MAC header (destination ff:ff:ff:ff:ff:ff, source 6e:9a:0b:1c:2d:3e, EtherType 08 06 for ARP), a payload of the 28-byte ARP request plus 18 bytes of zero padding to reach the 46-byte minimum, and a 4-byte FCS, 44 d3 ca 95, which is a CRC-32 of the 60 bytes before it. 64 bytes in all.</desc>
+  <defs>
+    <pattern id="{{u}}-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+<line class="hatch" x1="0" y1="0" x2="0" y2="6" />
+</pattern>
+  </defs>
+  <rect class="bg" width="1042" height="196.5" rx="8" />
+  <text class="title" x="40" y="44">Ethernet II frame <tspan class="sub" dx="8">ARP request · Src 10.99.0.2 → Dst broadcast</tspan>
+</text>
+  <g id="{{u}}-fields">
+    <g id="{{u}}-field-preamble" class="field c2r-node" tabindex="0" aria-label="Preamble, 7 bytes" data-key="preamble" role="button" aria-pressed="false" aria-controls="{{u}}-card">
+      <rect class="c2r-hit" x="40.5" y="80.5" width="139" height="63" />
+<rect class="ghost" x="40.5" y="80.5" width="139" height="63" />
+      <line class="tick" x1="60.5" y1="143" x2="60.5" y2="139" />
+      <line class="tick" x1="80.5" y1="143" x2="80.5" y2="139" />
+      <line class="tick" x1="100.5" y1="143" x2="100.5" y2="139" />
+      <line class="tick" x1="120.5" y1="143" x2="120.5" y2="139" />
+      <line class="tick" x1="140.5" y1="143" x2="140.5" y2="139" />
+      <line class="tick" x1="160.5" y1="143" x2="160.5" y2="139" />
+      <text class="label" x="110" y="104" text-anchor="middle">preamble</text>
+      <text class="val-q mono" x="110" y="126" text-anchor="middle">55 55 55 55 55 55 55</text>
+    <rect class="c2r-ring" x="36.5" y="76.5" width="147" height="71" rx="7" />
+</g>
+    <g id="{{u}}-field-sfd" class="field c2r-node" tabindex="0" aria-label="Start frame delimiter, 1 byte" data-key="sfd" role="button" aria-pressed="false" aria-controls="{{u}}-card">
+      <rect class="c2r-hit" x="180" y="80.5" width="26" height="63" />
+<rect class="ghost" x="180.5" y="80.5" width="19" height="63" />
+      <text class="label" x="190" y="104" text-anchor="middle">SFD</text>
+      <text class="val-q mono" x="190" y="126" text-anchor="middle">d5</text>
+    <g class="c2r-tab">
+<rect class="c2r-hit" x="168" y="147.5" width="44" height="44" />
+<line class="c2r-lead" x1="190" y1="143.5" x2="190" y2="158.5" />
+<rect class="c2r-pill hl" x="170" y="158.5" width="40" height="22" rx="11" />
+<text class="c2r-pill-t" x="190" y="173.5" text-anchor="middle">SFD</text>
+</g>
+<rect class="c2r-ring" x="176.5" y="76.5" width="27" height="71" rx="7" />
+</g>
+    <g id="{{u}}-field-dst" class="field c2r-node" tabindex="0" aria-label="Destination MAC, 6 bytes" data-key="dst" role="button" aria-pressed="false" aria-controls="{{u}}-card">
+      <rect class="c2r-hit" x="212.5" y="80.5" width="119" height="63" />
+<rect class="cell" x="212.5" y="80.5" width="119" height="63" />
+      <rect class="hdr" x="213" y="81" width="118" height="62" />
+      <path class="edge" d="M212 81 H332" />
+      <line class="tick" x1="232.5" y1="143" x2="232.5" y2="139" />
+      <line class="tick" x1="252.5" y1="143" x2="252.5" y2="139" />
+      <line class="tick" x1="272.5" y1="143" x2="272.5" y2="139" />
+      <line class="tick" x1="292.5" y1="143" x2="292.5" y2="139" />
+      <line class="tick" x1="312.5" y1="143" x2="312.5" y2="139" />
+      <text class="label" x="272" y="104" text-anchor="middle">destination</text>
+      <text class="val mono" x="272" y="126" text-anchor="middle">ff:ff:ff:ff:ff:ff</text>
+    <rect class="c2r-ring" x="208.5" y="76.5" width="127" height="71" rx="7" />
+</g>
+    <g id="{{u}}-field-src" class="field c2r-node" tabindex="0" aria-label="Source MAC, 6 bytes" data-key="src" role="button" aria-pressed="false" aria-controls="{{u}}-card">
+      <rect class="c2r-hit" x="332.5" y="80.5" width="119" height="63" />
+<rect class="cell" x="332.5" y="80.5" width="119" height="63" />
+      <rect class="hdr" x="333" y="81" width="118" height="62" />
+      <path class="edge" d="M332 81 H452" />
+      <line class="tick" x1="352.5" y1="143" x2="352.5" y2="139" />
+      <line class="tick" x1="372.5" y1="143" x2="372.5" y2="139" />
+      <line class="tick" x1="392.5" y1="143" x2="392.5" y2="139" />
+      <line class="tick" x1="412.5" y1="143" x2="412.5" y2="139" />
+      <line class="tick" x1="432.5" y1="143" x2="432.5" y2="139" />
+      <text class="label" x="392" y="104" text-anchor="middle">source</text>
+      <text class="val mono" x="392" y="126" text-anchor="middle">6e:9a:0b:1c:2d:3e</text>
+    <rect class="c2r-ring" x="328.5" y="76.5" width="127" height="71" rx="7" />
+</g>
+    <g id="{{u}}-field-type" class="field c2r-node" tabindex="0" aria-label="EtherType, 2 bytes" data-key="type" role="button" aria-pressed="false" aria-controls="{{u}}-card">
+      <rect class="c2r-hit" x="452" y="80.5" width="40" height="63" />
+<rect class="cell" x="452.5" y="80.5" width="39" height="63" />
+      <rect class="hdr" x="453" y="81" width="38" height="62" />
+      <path class="edge" d="M452 81 H492" />
+      <line class="tick" x1="472.5" y1="143" x2="472.5" y2="139" />
+      <text class="label" x="472" y="104" text-anchor="middle">type</text>
+      <text class="val mono" x="472" y="126" text-anchor="middle">08 06</text>
+    <g class="c2r-tab">
+<rect class="c2r-hit" x="450" y="147.5" width="44" height="44" />
+<line class="c2r-lead" x1="472" y1="143.5" x2="472" y2="158.5" />
+<rect class="c2r-pill hl" x="452" y="158.5" width="40" height="22" rx="11" />
+<text class="c2r-pill-t" x="472" y="173.5" text-anchor="middle">type</text>
+</g>
+<rect class="c2r-ring" x="448.5" y="76.5" width="47" height="71" rx="7" />
+</g>
+    <g id="{{u}}-field-arp" class="field c2r-node" tabindex="0" aria-label="ARP request, 28 bytes" data-key="arp" role="button" aria-pressed="false" aria-controls="{{u}}-card">
+      <rect class="c2r-hit" x="492.5" y="80.5" width="299" height="63" />
+<rect class="cell" x="492.5" y="80.5" width="299" height="63" />
+      <text class="label" x="642" y="104" text-anchor="middle">payload · ARP request</text>
+      <text class="val mono" x="642" y="126" text-anchor="middle">00 01 08 00 … 0a 63 00 01</text>
+    <rect class="c2r-ring" x="488.5" y="76.5" width="307" height="71" rx="7" />
+</g>
+    <g id="{{u}}-field-pad" class="field c2r-node" tabindex="0" aria-label="Padding, 18 bytes" data-key="pad" role="button" aria-pressed="false" aria-controls="{{u}}-card">
+      <rect class="c2r-hit" x="792.5" y="80.5" width="129" height="63" />
+<rect class="cell" x="792.5" y="80.5" width="129" height="63" />
+      <rect x="793" y="81" width="128" height="62" fill="url(#{{u}}-hatch)" />
+      <text class="label" x="857" y="104" text-anchor="middle">padding</text>
+      <text class="val-q mono" x="857" y="126" text-anchor="middle">00 × 18</text>
+    <rect class="c2r-ring" x="788.5" y="76.5" width="137" height="71" rx="7" />
+</g>
+    <g id="{{u}}-field-fcs" class="field c2r-node" tabindex="0" aria-label="Frame check sequence, 4 bytes" data-key="fcs" role="button" aria-pressed="false" aria-controls="{{u}}-card">
+      <rect class="c2r-hit" x="922.5" y="80.5" width="79" height="63" />
+<rect class="cell" x="922.5" y="80.5" width="79" height="63" />
+      <rect class="fcsbg" x="923" y="81" width="78" height="62" />
+      <line class="tick" x1="942.5" y1="143" x2="942.5" y2="139" />
+      <line class="tick" x1="962.5" y1="143" x2="962.5" y2="139" />
+      <line class="tick" x1="982.5" y1="143" x2="982.5" y2="139" />
+      <text class="label" x="962" y="104" text-anchor="middle">FCS</text>
+      <text class="val mono" x="962" y="126" text-anchor="middle">44 d3 ca 95</text>
+    <rect class="c2r-ring" x="918.5" y="76.5" width="87" height="71" rx="7" />
+</g>
+    <rect class="brk" x="507" y="78" width="12" height="4" />
+    <path class="brk-ln" d="M506 83 L512 77 M514 83 L520 77" />
+    <rect class="brk" x="507" y="142" width="12" height="4" />
+    <path class="brk-ln" d="M506 147 L512 141 M514 147 L520 141" />
+    <rect class="brk" x="807" y="78" width="12" height="4" />
+    <path class="brk-ln" d="M806 83 L812 77 M814 83 L820 77" />
+    <rect class="brk" x="807" y="142" width="12" height="4" />
+    <path class="brk-ln" d="M806 147 L812 141 M814 147 L820 141" />
+  </g>
+  </svg>

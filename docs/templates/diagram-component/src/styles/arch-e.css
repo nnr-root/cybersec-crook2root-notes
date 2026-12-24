@@ -1,0 +1,16 @@
+/* <c2r-diagram> · archetype E: vocabulary and timeline. Ships inside the
+   archetype's own chunk; adopted only by diagrams of this archetype. */
+
+/* E · bitwise */
+.e-lbl   { fill: var(--mut); font-size: 12px; }
+.e-op    { fill: var(--mut); font-size: 20px; }
+.e-rule  { stroke: var(--line-s); stroke-width: 1; }
+.e-ascii { fill: var(--mut); font-size: 11px; }
+.e-idx   { fill: var(--mut); font-size: 10.5px; }
+.e-hex   { fill: var(--text); font-size: 15px; font-weight: 500; }
+.e-ch    { fill: var(--text-s); font-size: 11px; }              /* sits on tinted .out */
+.out     { fill: var(--acc); fill-opacity: 0.09; stroke: var(--acc); stroke-opacity: 0.55; }
+.scan    { fill: var(--acc); fill-opacity: 0.14; stroke: var(--acc); stroke-opacity: 0.5; stroke-width: 1; }
+
+/* E · the XOR sweep crosses all four columns during phase 2. */
+[data-arch="e"] .tl-scan { --a: 1.02; --b: 1.85; --x1: 336; --a1: 1.07; --b1: 1.8; }

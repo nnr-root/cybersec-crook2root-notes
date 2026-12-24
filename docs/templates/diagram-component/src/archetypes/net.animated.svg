@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 322" role="img" aria-labelledby="{{u}}-title {{u}}-desc" class="c2r-svg">
+  <title id="{{u}}-title">Pivoting from an attacker host to an internal target</title>
+  <desc id="{{u}}-desc">A three-node network. The attacker at 10.10.14.5 can reach a dual-homed pivot (10.10.14.20 on the external subnet, 172.16.5.10 on the internal one), which it has compromised. The pivot can reach the internal target 172.16.5.50 on ports 445 and 3389. A firewall separates the two subnets, so the attacker cannot reach the target directly; that path is dropped. The route to the target runs only through the pivot.</desc>
+  <rect class="bg" width="920" height="322" rx="8" />
+  <text class="title" x="40" y="42">Pivoting to an internal target <tspan class="sub" dx="8">the only route in runs through the pivot</tspan>
+</text>
+  <text class="zone mono" x="40" y="302">external · 10.10.14.0/24</text>
+  <text class="zone mono" x="880" y="302" text-anchor="end">internal · 172.16.5.0/24</text>
+  <line class="fw" x1="612" y1="96" x2="612" y2="284" />
+  <text class="fw-t" x="612" y="90" text-anchor="middle">firewall</text>
+  <g id="{{u}}-edges">
+    <line class="edge" x1="228" y1="214" x2="382" y2="214" />
+    <path class="edge-h" d="M382 214 l9 -4 v8 z" />
+    <text class="edge-l" x="305" y="205" text-anchor="middle">SSH 22 · allowed</text>
+    <line class="edge" x1="538" y1="214" x2="692" y2="214" />
+    <path class="edge-h" d="M692 214 l9 -4 v8 z" />
+    <text class="edge-l" x="615" y="205" text-anchor="middle">SMB 445 · via pivot</text>
+    <path class="drop" d="M150 175.0 V128 H770 V175.0" />
+    <text class="edge-l" x="460" y="120" text-anchor="middle">direct · dropped at the firewall</text>
+    <path class="drop-x tw h3" d="M606 122 l12 12 m0 -12 l-12 12" />
+  </g>
+  <g id="{{u}}-nodes">
+    <g>
+      <rect class="hostbox hl" x="72.5" y="175.5" width="155" height="77" rx="7" />
+      <text class="host-r" x="150" y="197.0" text-anchor="middle">Attacker</text>
+      <text class="host-ip mono" x="150" y="215.0" text-anchor="middle">10.10.14.5</text>
+      <text class="host-s mono" x="150" y="236.0" text-anchor="middle">you</text>
+    </g>
+    <g>
+      <rect class="hostbox hl" x="382.5" y="175.5" width="155" height="77" rx="7" />
+      <text class="host-r" x="460" y="197.0" text-anchor="middle">Dual-homed pivot</text>
+      <text class="host-ip mono" x="460" y="215.0" text-anchor="middle">10.10.14.20 / 172.16.5.10</text>
+      <text class="host-s mono" x="460" y="236.0" text-anchor="middle">compromised</text>
+    </g>
+    <g>
+      <rect class="hostbox hl" x="692.5" y="175.5" width="155" height="77" rx="7" />
+      <text class="host-r" x="770" y="197.0" text-anchor="middle">Internal target</text>
+      <text class="host-ip mono" x="770" y="215.0" text-anchor="middle">172.16.5.50</text>
+      <text class="host-s mono" x="770" y="236.0" text-anchor="middle">the goal</text>
+    </g>
+  </g>
+  <g id="{{u}}-tokens">
+    <circle class="tok tw mv tl-p1" cx="228" cy="214" r="5" />
+    <circle class="tok tw mv tl-p2" cx="538" cy="214" r="5" />
+    <circle class="tok tw mv tl-drop" cx="150" cy="128" r="5" />
+  </g>
+  </svg>

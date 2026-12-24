@@ -1,0 +1,6 @@
+body { margin: 0; padding: 24px 16px; background: var(--c2r-surface); color: var(--c2r-text-soft);
+       font: 16px/1.6 var(--c2r-font-sans); max-width: 1000px; }
+.c2r-control { font: 500 14px var(--c2r-font-sans); color: var(--c2r-text); background: var(--c2r-ground);
+               border: 1px solid var(--c2r-line-strong); border-radius: 8px; min-height: 44px; padding: 0 14px; }
+.c2r-control[aria-pressed="true"] { border-color: var(--c2r-accent); color: var(--c2r-accent-text); }
+.c2r-controls { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }

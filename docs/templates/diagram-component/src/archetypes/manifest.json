@@ -1,0 +1,32 @@
+[
+  {
+    "key": "eth",
+    "name": "Ethernet II frame & ARP request",
+    "arch": "a",
+    "territory": "foundations"
+  },
+  {
+    "key": "tcp",
+    "name": "TCP three-way handshake",
+    "arch": "b",
+    "territory": "foundations"
+  },
+  {
+    "key": "mem",
+    "name": "Stack frame & buffer overflow",
+    "arch": "c",
+    "territory": "offensive"
+  },
+  {
+    "key": "net",
+    "name": "Pivoting to an internal target",
+    "arch": "d",
+    "territory": "offensive"
+  },
+  {
+    "key": "xor",
+    "name": "Four-byte XOR cipher",
+    "arch": "e",
+    "territory": "deep"
+  }
+]

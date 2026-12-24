@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400" role="img" aria-labelledby="{{u}}-title {{u}}-desc" focusable="false" class="c2r-svg">
+  <title id="{{u}}-title">The TCP three-way handshake</title>
+  <desc id="{{u}}-desc">A TCP three-way handshake between a client (10.0.0.1) and a server on port 80. Message 1: the client sends SYN, seq 1000, moving from CLOSED to SYN-SENT. Message 2: the server replies SYN ACK, seq 5000 ack 1001, moving from LISTEN to SYN-RCVD. Message 3: the client sends ACK, seq 1001 ack 5001; both ends reach ESTABLISHED.</desc>
+  <rect class="bg" width="900" height="400" rx="8" />
+  <text class="title" x="40" y="42">TCP three-way handshake <tspan class="sub" dx="8">SYN → SYN-ACK → ACK</tspan>
+</text>
+  <g id="{{u}}-lanes">
+    <rect class="node-box" x="172" y="78" width="156" height="34" rx="6" />
+    <text class="lane-n" x="250" y="95" text-anchor="middle">Client</text>
+    <text class="lane-a mono" x="250" y="109" text-anchor="middle">10.0.0.1</text>
+    <line class="life" x1="250" y1="118" x2="250" y2="354" />
+    <rect class="node-box" x="572" y="78" width="156" height="34" rx="6" />
+    <text class="lane-n" x="650" y="95" text-anchor="middle">Server</text>
+    <text class="lane-a mono" x="650" y="109" text-anchor="middle">10.0.0.9:80</text>
+    <line class="life" x1="650" y1="118" x2="650" y2="354" />
+  </g>
+  <g id="{{u}}-states">
+    <text class="stlabel" x="160" y="150" text-anchor="end">CLOSED</text>
+    <text class="stlabel" x="160" y="210" text-anchor="end">SYN-SENT</text>
+    <text class="stlabel" x="160" y="360" text-anchor="end">ESTABLISHED</text>
+    <text class="stlabel" x="740" y="150" text-anchor="start">LISTEN</text>
+    <text class="stlabel" x="740" y="288" text-anchor="start">SYN-RCVD</text>
+    <text class="stlabel" x="740" y="360" text-anchor="start">ESTABLISHED</text>
+  </g>
+  <g id="{{u}}-messages">
+    <text class="msg-l mono" x="450" y="168" text-anchor="middle">SYN</text>
+    <line class="arrow hl" x1="262" y1="176" x2="638" y2="176" />
+    <path class="arrowhead" d="M650 176 l-9 -4 v8 z" />
+    <text class="msg-l mono" x="450" y="242" text-anchor="middle">SYN-ACK</text>
+    <line class="arrow hl" x1="638" y1="250" x2="262" y2="250" />
+    <path class="arrowhead" d="M250 250 l9 -4 v8 z" />
+    <text class="msg-l mono" x="450" y="316" text-anchor="middle">ACK</text>
+    <line class="arrow hl" x1="262" y1="324" x2="638" y2="324" />
+    <path class="arrowhead" d="M650 324 l-9 -4 v8 z" />
+  </g>
+</svg>

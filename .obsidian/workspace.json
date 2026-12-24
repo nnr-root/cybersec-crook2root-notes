@@ -180,20 +180,21 @@
   },
   "active": "cd3cd438fdbb49bc",
   "lastOpenFiles": [
+    "OS Internals/Linux/Linux Kernel Internals.md",
+    "assets/networking/vlan-double-tag-peel.png",
+    "assets/networking/switch-learn-flood.png",
+    "assets/networking/switch-cam-flood.gif",
+    "assets/networking/stp-bridge-id.png",
+    "assets/networking/l2-control-coverage.png",
+    "assets/networking/ethernet-minimum-frame.png",
+    "assets/networking/arp-cache-race.gif",
+    "assets/networking/arp-cache-race.png",
     "Offensive Security/Offensive Security.md",
     "docs/scripts/sweep.py",
-    "assets/networking/switch-cam-flood.gif",
-    "assets/networking/switch-learn-flood.png",
     "assets/networking",
     "assets",
     "docs/brand/favicon.svg",
     "_to_delete/favicon.svg",
-    "_to_delete/mark-accent.svg",
-    "docs/brand/icon-16.png",
-    "docs/brand/icon-32.png",
-    "docs/brand/icon-48.png",
-    "docs/brand/icon-64.png",
-    "docs/brand/icon-128.png",
     "docs/brand/favicon.ico",
     "docs/Crook2Root Visual Identity.md",
     "docs/brand",
@@ -224,7 +225,6 @@
     "Cryptography/Encoding & Obfuscation/Base64 and the Base Family.md",
     "Cryptography/Hashing & Passwords/Salting and KDFs.md",
     "Cryptography/Hashing & Passwords/Password Cracking.md",
-    "Cryptography/Hashing & Passwords/Hashing & Passwords.md",
-    "Cryptography/Hashing & Passwords/Hash Functions and Integrity.md"
+    "Cryptography/Hashing & Passwords/Hashing & Passwords.md"
   ]
 }

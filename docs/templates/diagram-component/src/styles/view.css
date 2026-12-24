@@ -1,0 +1,24 @@
+/* <c2r-diagram> · view: the rest of the theme, loaded with the runtime (in
+   parallel with the drawing), so the core stays small. */
+
+:host {
+  /* Territory accent: inherited from the page's [data-territory] by default,
+     overridable per instance with the territory attribute. */
+  --acc-text: var(--c2r-accent-text, #E8B04C);   /* >= 7:1, for text only */
+  --mut:      var(--c2r-muted-strong, #A7AEB9);  /* muted TEXT, >= 7:1     */
+  --line:     var(--c2r-line, #2F3440);
+  --mono:     var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, monospace);
+}
+:host([territory="foundations"]) { --acc: var(--c2r-amber, #E8B04C);  --acc-text: var(--c2r-amber-text, #E8B04C); }
+:host([territory="offensive"])   { --acc: var(--c2r-red, #F96040);    --acc-text: var(--c2r-red-text, #FF9075); }
+:host([territory="deep"])        { --acc: var(--c2r-violet, #9B8CFF); --acc-text: var(--c2r-violet-text, #AEA2FF); }
+
+.scroller { scrollbar-color: var(--line-s) transparent; }
+.scroller[data-overflow] {
+  /* Edge fade tells the reader there is more to the right. */
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+          mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+}
+.scroller[data-overflow][data-at-end] { -webkit-mask-image: none; mask-image: none; }
+.scroller:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+.btn[aria-pressed="true"] { border-color: var(--acc); color: var(--acc-text); }

@@ -1,0 +1,52 @@
+# Sidecar for assets/os-internals/rpc-ndr-request.svg
+# Schema: docs/templates/Crook2Root Style Bible.md → "Asset sidecars"
+# Written by rpc-ndr-request.py: edit the generator, not this file.
+
+slug: rpc-ndr-request
+title: The 64-byte NDR 2.0 request buffer of an LsSyncExport call
+tier: 2
+kind: diagram
+treatment: static (note) + interactive (website)
+archetype: A
+status: draft
+created: 2026-10-13
+author: Claude (Crook2Root design system)
+files:
+  - path: assets/os-internals/rpc-ndr-request.svg
+    variant: static
+    viewbox: 0 0 720 436
+  - path: assets/os-internals/rpc-ndr-request.interactive.svg
+    variant: interactive
+    viewbox: 0 0 720 614
+  - path: assets/os-internals/rpc-ndr-request.py
+    variant: source
+
+style:
+  tokens: docs/templates/c2r-tokens.css
+  shared: docs/scripts/c2rkit.py
+  territory_default: foundations
+  accent_only: true
+  glow: false
+  narrow_variant: "not needed: drawn at 720 px, the note column"
+  emphasis: "the client-chosen path, which the server's stub checks before the routine sees it"
+  resting_frame: four rows of sixteen bytes with every field labelled (static asset)
+
+used_in:
+  - note: "OS Internals/Windows/Windows ALPC & RPC.md"
+
+accessibility:
+  static:
+    title_id: ndr-s-title
+    desc_id: ndr-s-desc
+  interactive:
+    title_id: ndr-i-title
+    desc_id: ndr-i-desc
+    fields: "the three counts, the characters, the terminator and Flags"
+
+facts:
+  source: "the note's db dump of RPC_MESSAGE.Buffer, its dt output, IDL and call; the loader, handles and AppContainer notes for addresses and the user SID"
+  model: "NDR 2.0 (DCE transfer syntax), little-endian: a [string] wchar_t* as a conformant varying string, followed by a 4-aligned unsigned long"
+  omitted: the ALPC PORT_MESSAGE and the LRPC runtime header that precede the stub data
+  verified: "The generator decodes the dump with NDR 2.0 rules and asserts the counts, the string, the alignment and Flags against the note's call, IDL opnums, RPC_MESSAGE fields and alt text, and checks the note's object addresses against the other Windows notes."
+
+regenerate: "python3 assets/os-internals/rpc-ndr-request.py && python3 docs/scripts/svg-lint.py assets/os-internals/rpc-ndr-request.svg assets/os-internals/rpc-ndr-request.interactive.svg"

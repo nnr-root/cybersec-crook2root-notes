@@ -1,0 +1,52 @@
+# Sidecar for assets/os-internals/teb-stack-map.svg
+# Schema: docs/templates/Crook2Root Style Bible.md → "Asset sidecars"
+# Written by teb-stack-map.py: edit the generator, not this file.
+
+slug: teb-stack-map
+title: "A thread's TEB and the stack it describes: 1 MB reserved, 16 KB committed, one guard page"
+tier: 2
+kind: diagram
+treatment: static (note) + interactive (website)
+archetype: A
+status: draft
+created: 2026-10-13
+author: Claude (Crook2Root design system)
+files:
+  - path: assets/os-internals/teb-stack-map.svg
+    variant: static
+    viewbox: 0 0 720 440
+  - path: assets/os-internals/teb-stack-map.interactive.svg
+    variant: interactive
+    viewbox: 0 0 720 618
+  - path: assets/os-internals/teb-stack-map.py
+    variant: source
+
+style:
+  tokens: docs/templates/c2r-tokens.css
+  shared: docs/scripts/c2rkit.py
+  territory_default: foundations
+  accent_only: true
+  glow: false
+  narrow_variant: "not needed: drawn at 720 px, the note column"
+  emphasis: "StackLimit and the guard page below it: the edge that moves as the stack grows"
+  resting_frame: the nine TEB fields and the stack region with rsp marked (static asset)
+
+used_in:
+  - note: "OS Internals/Windows/Windows Threads APCs & TLS.md"
+
+accessibility:
+  static:
+    title_id: tsm-s-title
+    desc_id: tsm-s-desc
+  interactive:
+    title_id: tsm-i-title
+    desc_id: tsm-i-desc
+    fields: "five TEB fields, keyboard focusable"
+
+facts:
+  source: "the note's ~*, ~3k, !teb, dt ntdll!_TEB, !thread, dqs and breakpoint output; the loader, native API and imports notes for the PEB, the stub layout, the image base and module ranges"
+  model: "x64 _TEB offsets from public ntdll symbols; default 1 MB stack reserve, 4 KB pages"
+  omitted: the 1004 KB uncommitted part is compressed (break marks); other TEB fields
+  verified: "The generator asserts the TEB offsets, !teb and dt agreement, Self/ClientId against ~*, TEB spacing from the loader note's PEB, a 1 MB reserve with 16 KB committed, every Child-SP inside the committed part, return addresses in the imports note's module ranges, the stub's ret at +0x14 from the native API note, and the TLS directory, callback array and breakpoint against the image base."
+
+regenerate: "python3 assets/os-internals/teb-stack-map.py && python3 docs/scripts/svg-lint.py assets/os-internals/teb-stack-map.svg assets/os-internals/teb-stack-map.interactive.svg"

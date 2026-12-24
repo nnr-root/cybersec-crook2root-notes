@@ -4,6 +4,8 @@ aliases: ["sysmon", "System Monitor"]
 tags: [tree/tooling, cyber/tooling/defensive/sysmon, type/tool, difficulty/medium]
 Domain: "[[Endpoint Telemetry Tools]]"
 Color: "#708090"
+verified: 2026-09-28
+visual-verified: 2026-09-28
 ---
 
 # Sysmon
@@ -14,7 +16,7 @@ Color: "#708090"
 Sysmon (System Monitor) is the free Sysinternals driver that turns a Windows host into a rich security **event stream**. Default Windows logging is thin; Sysmon adds high-fidelity events — process creation with full command line and hashes, network connections, image loads, remote-thread injection, DNS queries — that are the raw material of nearly every Windows detection rule. It records; a SIEM/EDR detects on top of it.
 
 > [!warning] Telemetry, not prevention
-> Sysmon *observes* — it doesn't block. And it only records what its configuration tells it to; the config is the tool.
+> Sysmon *observes*. Apart from two narrow file-blocking event types (IDs 27 and 28), it records what happened rather than stopping it. And it only records what its configuration tells it to; the config is the tool.
 
 ## Parent Learning Order
 Sysmon -> osquery
@@ -35,7 +37,13 @@ Sysmon is nothing without a **config** — install it with a curated one (SwiftO
 
 ```console
 C:\> sysmon64 -accepteula -i sysmonconfig.xml
-Sysmon installed.  Config schema version: 4.90
+Configuration file validated.
+Sysmon64 installed.
+SysmonDrv installed.
+Starting SysmonDrv.
+SysmonDrv started.
+Starting Sysmon64..
+Sysmon64 started.
 ```
 
 Events land in `Applications and Services Logs → Microsoft → Windows → Sysmon → Operational`, ready to forward to a SIEM. The high-value IDs:
@@ -46,25 +54,53 @@ Events land in `Applications and Services Logs → Microsoft → Windows → Sys
 | 3 | NetworkConnect | C2 callbacks, tool downloads |
 | 7 | ImageLoad | DLL side-loading, unsigned modules |
 | 8 | CreateRemoteThread | process injection |
+| 10 | ProcessAccess | one process opening another — reads of `lsass.exe` memory |
 | 11 | FileCreate | dropped payloads |
 | 22 | DNSQuery | DGA/exfil, beacon domains |
 
 A detection is then just a query: *ProcessCreate where ParentImage ends in `winword.exe` and Image ends in `powershell.exe`*.
 
+Installed with no config at all, Sysmon falls back to a default that records process creation and termination, driver loads and file-time changes, hashing each image with SHA1. Event ID 1 is there, which is useful — but none of the network, image-load, injection, process-access or file-create rows above. Network connections and image loads are off unless a config (or the `-n` and `-l` switches) turns them on.
+
 ## The config is both the power and the blind spot
 
-Sysmon's power and its blind spot are the same thing — the **config**:
+Sysmon's power and its blind spot are the same thing — the **config**. Each event type gets a filter, and the filter's `onmatch` attribute decides which way it leans:
 
 ```xml
-<!-- No config (or default install): almost nothing useful is logged -->
-<Sysmon><EventFiltering></EventFiltering></Sysmon>
-<!-- The community config logs the RIGHT things and excludes known-good noise -->
-<ProcessCreate onmatch="exclude"> ...trusted signed updaters... </ProcessCreate>
+<Sysmon schemaversion="4.90">
+  <EventFiltering>
+    <RuleGroup name="" groupRelation="or">
+      <ProcessCreate onmatch="exclude">
+        <Image condition="is">C:\Program Files (x86)\Google\Update\GoogleUpdate.exe</Image>
+      </ProcessCreate>
+    </RuleGroup>
+    <RuleGroup name="" groupRelation="or">
+      <NetworkConnect onmatch="include">
+        <Image condition="end with">\powershell.exe</Image>
+        <Image condition="end with">\certutil.exe</Image>
+      </NetworkConnect>
+    </RuleGroup>
+  </EventFiltering>
+</Sysmon>
 ```
 
-**The deliberate break:** install Sysmon with no config and it records essentially nothing actionable; install it logging *everything* and it floods the SIEM (and the endpoint) into uselessness. The entire value of Sysmon lives in a tuned configuration that captures attacker-relevant events (ID 1/3/7/8/22) while *excluding* the mountain of benign activity — which is why "deploy Sysmon" really means "deploy and maintain a good Sysmon config." Two more Root truths: attackers who know Sysmon is present avoid the watched Event IDs (living off un-logged techniques) or try to unload the driver — so detection engineers monitor for **Sysmon itself stopping** (a gap in the stream is a signal). And Sysmon is telemetry, not prevention: it tells you the injection happened; blocking it is the EDR's job on top of this data.
+An `exclude` filter logs **everything except** what matches: the process-creation rule drops one trusted updater and keeps every other launch. An `include` filter logs **only** what matches: the network rule keeps PowerShell and certutil connections and drops everything else. When an event matches both an include and an exclude rule, exclude wins. Six events arriving at that config:
 
-**How you'd spot it:** count events per host per hour. Near zero means the config excludes everything that matters; hundreds of thousands means it excludes nothing and the storage bill is about to say so. Then check which IDs actually arrive — a deployment producing only Event ID 1 is not giving you the network, image-load or injection visibility the rest of this note assumes.
+| # | Event | Image | Detail |
+|:--|:--|:--|:--|
+| 1 | ProcessCreate | `C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe` | parent `winword.exe` |
+| 2 | ProcessCreate | `C:\Program Files (x86)\Google\Update\GoogleUpdate.exe` | scheduled update |
+| 3 | ProcessCreate | `C:\Windows\System32\notepad.exe` | parent `explorer.exe` |
+| 4 | NetworkConnect | `C:\Program Files\Google\Chrome\Application\chrome.exe` | to port 443 |
+| 5 | NetworkConnect | `C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe` | to port 443 |
+| 6 | NetworkConnect | `C:\Windows\System32\certutil.exe` | to port 80 |
+
+![[sysmon-onmatch-filter.svg|The six events run through the example config. ProcessCreate uses an exclude filter, so it logs everything except a match: the PowerShell launch from Word and the Notepad launch are logged, and the Google updater, which matches the rule, is dropped. NetworkConnect uses an include filter, so it logs only a match: the PowerShell and certutil connections are logged, and the Chrome connection, which matches no rule, is dropped. Four of six events reach the log, and which four is decided entirely by the direction each filter leans.]]
+*The same "no match" means opposite things under the two filters: logged under `exclude`, dropped under `include`.*
+
+**The deliberate break:** the two leans fail in opposite directions. An `include` list records only what its author thought to name, so a connection from any binary missing from the list is dropped without a trace. An `exclude` list with too few exclusions floods the SIEM (and the endpoint) into uselessness. The entire value of Sysmon lives in a tuned configuration that captures attacker-relevant events (IDs 1/3/7/8/10/22) while excluding the mountain of benign activity — which is why "deploy Sysmon" really means "deploy and maintain a good Sysmon config."
+
+**How you'd spot it:** count events per host per hour. Near zero means the include lists are too narrow; hundreds of thousands means the exclude lists are too short and the storage bill is about to say so. Then check which IDs actually arrive — a deployment producing only Event ID 1 is not giving you the network, image-load or injection visibility the rest of this note assumes.
 
 ## Security Implications
 
@@ -72,7 +108,7 @@ Sysmon's power and its blind spot are the same thing — the **config**:
 
 **A gap in the stream is itself a signal.** An attacker who knows Sysmon is present avoids the watched IDs or tries to unload the driver, so detection engineers alarm on **Sysmon stopping** — an event source going silent is as suspicious as a bad event. The config is readable, so an attacker on the host can learn what is watched; the durable answer is defence in depth, not a secret config.
 
-**It observes, it does not block.** Sysmon tells you the injection happened; preventing it is the EDR's job layered on this data. Treating telemetry as a control is the mistake — it is the evidence a control acts on.
+**It records; it does not stop the attack.** Sysmon tells you the injection happened; preventing it is the EDR's job layered on this data. Treating telemetry as a control is the mistake — it is the evidence a control acts on.
 
 ## Summary
 
@@ -80,7 +116,8 @@ You should now be able to:
 
 - Describe what Sysmon adds over default Windows logging, and why Event ID 1 is central.
 - Map three Event IDs to the attacker behaviour each catches.
-- Explain why "the config is the tool," and how an attacker or a stopped driver creates a blind spot.
+- Predict which events an `include` and an `exclude` filter each keep, and explain why "the config is the tool."
+- Explain how an attacker or a stopped driver creates a blind spot, and why a silent event source is itself a signal.
 
 ---
 > 🔼 Up: [[Endpoint Telemetry Tools]]

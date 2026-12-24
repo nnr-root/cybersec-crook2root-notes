@@ -1,0 +1,375 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 774" width="720" height="774"
+     role="group" aria-labelledby="xui-i-title xui-i-desc" data-c2r-asset="x64-unwind-info">
+  <title id="xui-i-title">Where an x64 exception handler lives: one function's .pdata entry, UNWIND_INFO and scope table</title>
+  <desc id="xui-i-desc">The exception tables for ledgerview!LvImportFile, byte by byte. Its 12-byte RUNTIME_FUNCTION in .pdata holds three little-endian RVAs: BeginAddress 0x5a00, EndAddress 0x5b52 and UnwindInfoAddress 0x2b4f0. The UNWIND_INFO there starts with byte 0x09: version 1 in the low three bits and flags 1, UNW_FLAG_EHANDLER, in the high five. Then prolog size 6, 2 unwind codes and no frame register. Unwind code 06 b2: at offset 6, UWOP_ALLOC_SMALL with info 0xb, an allocation of 0x60 bytes, the sub rsp,60h. Unwind code 02 30: at offset 2, UWOP_PUSH_NONVOL of register 3, the push rbx. Then the handler RVA 0x7e10, __C_specific_handler, and its scope table: one scope from 0x5a20 to 0x5a8e, filter value 1 meaning always execute the handler, and jump target 0x5a8e, the __except block. Below, the function's 0x152 bytes are drawn to scale with the protected range marked; the return address 0x5a4b, where LvParseRecord was called, falls inside it, which is why the access violation inside LvParseRecord is handled.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .node        { cursor: pointer; outline: none; transition: opacity 160ms ease; }
+    .node .hl    { transition: stroke 160ms ease, fill-opacity 160ms ease; }
+    .detail-card { opacity: 0; pointer-events: none; transition: opacity 160ms ease; }
+    .card   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-accent, #E8B04C); stroke-opacity: 0.45; stroke-width: 1; }
+    .notch  { fill: var(--c2r-surface, #1B2026); }
+    .k      { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; }
+    .v      { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; }
+    .g      { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .g-hl   { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 500; }
+    .c-t    { fill: var(--c2r-text, #E6E8EE); font-size: 14px; font-weight: 600; }
+    .c-m    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .rule-l { stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .idle   { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; }
+    @media (prefers-reduced-motion: reduce) { .node, .node .hl, .detail-card { transition: none; } }
+    .cell    { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .cell-a  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .fld     { fill: none; stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1.25; }
+    .top-a   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; }
+    .hit     { fill: transparent; }
+    .bx      { fill: var(--c2r-text, #E6E8EE); font-size: 12px; }
+    .bx-a    { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .off     { fill: var(--c2r-muted, #9BA3AF); font-size: 10.5px; }
+    .rl      { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .rq      { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .brk     { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .brk-a   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .fn      { fill: var(--c2r-text-soft, #C9CED6); font-size: 11px; }
+    .fn-a    { fill: var(--c2r-accent, #E8B04C); font-size: 11px; font-weight: 600; }
+    .fq      { fill: var(--c2r-muted, #9BA3AF); font-size: 10px; }
+    .bar     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .try     { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.14; stroke: var(--c2r-accent, #E8B04C); stroke-width: 1; }
+    .tick    { stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .pin-a   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.5; }
+    .dot-a   { fill: var(--c2r-accent, #E8B04C); }
+    .ln      { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.8; stroke-width: 1; fill: none; }
+    .arw     { fill: var(--c2r-muted, #9BA3AF); }
+    .read    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .read-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+    .node:hover .hl,
+    svg:not(:has(.node:hover)) .node:focus .hl,
+    svg[data-active="rf"] #xui-i-node-rf .hl,
+    svg[data-active="hdr"] #xui-i-node-hdr .hl,
+    svg[data-active="codes"] #xui-i-node-codes .hl,
+    svg[data-active="handler"] #xui-i-node-handler .hl,
+    svg[data-active="scope"] #xui-i-node-scope .hl { stroke: var(--c2r-accent, #E8B04C); }
+    svg:has(.node:hover) .node:not(:hover),
+    svg:not(:has(.node:hover)):has(.node:focus) .node:not(:focus),
+    svg[data-active] .node { opacity: 0.55; }
+    svg[data-active="rf"] #xui-i-node-rf, svg[data-active="hdr"] #xui-i-node-hdr, svg[data-active="codes"] #xui-i-node-codes, svg[data-active="handler"] #xui-i-node-handler, svg[data-active="scope"] #xui-i-node-scope { opacity: 1; }
+    svg:has(#xui-i-node-rf:hover) #xui-i-detail-rf,
+    svg:not(:has(.node:hover)):has(#xui-i-node-rf:focus) #xui-i-detail-rf,
+    svg[data-active="rf"] #xui-i-detail-rf,
+    svg:has(#xui-i-node-hdr:hover) #xui-i-detail-hdr,
+    svg:not(:has(.node:hover)):has(#xui-i-node-hdr:focus) #xui-i-detail-hdr,
+    svg[data-active="hdr"] #xui-i-detail-hdr,
+    svg:has(#xui-i-node-codes:hover) #xui-i-detail-codes,
+    svg:not(:has(.node:hover)):has(#xui-i-node-codes:focus) #xui-i-detail-codes,
+    svg[data-active="codes"] #xui-i-detail-codes,
+    svg:has(#xui-i-node-handler:hover) #xui-i-detail-handler,
+    svg:not(:has(.node:hover)):has(#xui-i-node-handler:focus) #xui-i-detail-handler,
+    svg[data-active="handler"] #xui-i-detail-handler,
+    svg:has(#xui-i-node-scope:hover) #xui-i-detail-scope,
+    svg:not(:has(.node:hover)):has(#xui-i-node-scope:focus) #xui-i-detail-scope,
+    svg[data-active="scope"] #xui-i-detail-scope { opacity: 1; }
+    #xui-i-idle { transition: opacity 160ms ease; }
+    svg:has(.node:hover) #xui-i-idle, svg:has(.node:focus) #xui-i-idle, svg[data-active] #xui-i-idle { opacity: 0; }
+    
+  ]]></style>
+  <rect class="bg" width="720" height="774" rx="8"/>
+  <text class="title" x="40" y="42">Where an x64 handler lives <tspan class="sub" dx="8">ledgerview!LvImportFile · .pdata → UNWIND_INFO</tspan></text>
+  <text class="rl" x="120" y="84">RUNTIME_FUNCTION</text>
+  <text class="rq mono" x="600" y="84" text-anchor="end">.pdata RVA 0x2e1f8</text>
+  <g id="xui-i-node-rf" class="node" tabindex="0" aria-label="RUNTIME_FUNCTION, .pdata RVA 0x2e1f8" aria-describedby="xui-i-detail-rf">
+    <rect class="hit" x="120" y="94" width="360" height="92"/>
+    <rect class="cell" x="120.5" y="98.5" width="29" height="30"/>
+    <text class="bx mono" x="135.0" y="118" text-anchor="middle">00</text>
+    <rect class="cell" x="150.5" y="98.5" width="29" height="30"/>
+    <text class="bx mono" x="165.0" y="118" text-anchor="middle">5a</text>
+    <rect class="cell" x="180.5" y="98.5" width="29" height="30"/>
+    <text class="bx mono" x="195.0" y="118" text-anchor="middle">00</text>
+    <rect class="cell" x="210.5" y="98.5" width="29" height="30"/>
+    <text class="bx mono" x="225.0" y="118" text-anchor="middle">00</text>
+    <rect class="cell" x="240.5" y="98.5" width="29" height="30"/>
+    <text class="bx mono" x="255.0" y="118" text-anchor="middle">52</text>
+    <rect class="cell" x="270.5" y="98.5" width="29" height="30"/>
+    <text class="bx mono" x="285.0" y="118" text-anchor="middle">5b</text>
+    <rect class="cell" x="300.5" y="98.5" width="29" height="30"/>
+    <text class="bx mono" x="315.0" y="118" text-anchor="middle">00</text>
+    <rect class="cell" x="330.5" y="98.5" width="29" height="30"/>
+    <text class="bx mono" x="345.0" y="118" text-anchor="middle">00</text>
+    <rect class="cell" x="360.5" y="98.5" width="29" height="30"/>
+    <text class="bx mono" x="375.0" y="118" text-anchor="middle">f0</text>
+    <rect class="cell" x="390.5" y="98.5" width="29" height="30"/>
+    <text class="bx mono" x="405.0" y="118" text-anchor="middle">b4</text>
+    <rect class="cell" x="420.5" y="98.5" width="29" height="30"/>
+    <text class="bx mono" x="435.0" y="118" text-anchor="middle">02</text>
+    <rect class="cell" x="450.5" y="98.5" width="29" height="30"/>
+    <text class="bx mono" x="465.0" y="118" text-anchor="middle">00</text>
+  </g>
+    <rect class="fld" x="120.5" y="98.5" width="119" height="30"/>
+    <path class="brk" d="M123 135 v5 H237 v-5 M180.0 140 v5"/>
+    <text class="fn mono" x="180.0" y="159" text-anchor="middle">0x5a00</text>
+    <text class="fq" x="180.0" y="172" text-anchor="middle">BeginAddress</text>
+    <rect class="fld" x="240.5" y="98.5" width="119" height="30"/>
+    <path class="brk" d="M243 135 v5 H357 v-5 M300.0 140 v5"/>
+    <text class="fn mono" x="300.0" y="159" text-anchor="middle">0x5b52</text>
+    <text class="fq" x="300.0" y="172" text-anchor="middle">EndAddress</text>
+    <rect class="fld" x="360.5" y="98.5" width="119" height="30"/>
+    <path class="brk" d="M363 135 v5 H477 v-5 M420.0 140 v5"/>
+    <text class="fn mono" x="420.0" y="159" text-anchor="middle">0x2b4f0</text>
+    <text class="fq" x="420.0" y="172" text-anchor="middle">UnwindInfoAddress</text>
+  <path class="ln" d="M420 194 C420 218, 135 182, 135 214"/>
+  <path class="arw" d="M135 219 l-3.5 -6 h7 z"/>
+  <text class="rl" x="600" y="208" text-anchor="end">UNWIND_INFO · RVA 0x2b4f0</text>
+  <text class="off mono" x="110" y="242" text-anchor="end">+00</text>
+    <rect class="cell" x="120.5" y="222.5" width="29" height="30"/>
+    <text class="bx mono" x="135.0" y="242" text-anchor="middle">09</text>
+    <rect class="cell" x="150.5" y="222.5" width="29" height="30"/>
+    <text class="bx mono" x="165.0" y="242" text-anchor="middle">06</text>
+    <rect class="cell" x="180.5" y="222.5" width="29" height="30"/>
+    <text class="bx mono" x="195.0" y="242" text-anchor="middle">02</text>
+    <rect class="cell" x="210.5" y="222.5" width="29" height="30"/>
+    <text class="bx mono" x="225.0" y="242" text-anchor="middle">00</text>
+    <rect class="cell" x="240.5" y="222.5" width="29" height="30"/>
+    <text class="bx mono" x="255.0" y="242" text-anchor="middle">06</text>
+    <rect class="cell" x="270.5" y="222.5" width="29" height="30"/>
+    <text class="bx mono" x="285.0" y="242" text-anchor="middle">b2</text>
+    <rect class="cell" x="300.5" y="222.5" width="29" height="30"/>
+    <text class="bx mono" x="315.0" y="242" text-anchor="middle">02</text>
+    <rect class="cell" x="330.5" y="222.5" width="29" height="30"/>
+    <text class="bx mono" x="345.0" y="242" text-anchor="middle">30</text>
+    <rect class="cell" x="360.5" y="222.5" width="29" height="30"/>
+    <text class="bx mono" x="375.0" y="242" text-anchor="middle">10</text>
+    <rect class="cell" x="390.5" y="222.5" width="29" height="30"/>
+    <text class="bx mono" x="405.0" y="242" text-anchor="middle">7e</text>
+    <rect class="cell" x="420.5" y="222.5" width="29" height="30"/>
+    <text class="bx mono" x="435.0" y="242" text-anchor="middle">00</text>
+    <rect class="cell" x="450.5" y="222.5" width="29" height="30"/>
+    <text class="bx mono" x="465.0" y="242" text-anchor="middle">00</text>
+    <rect class="cell" x="480.5" y="222.5" width="29" height="30"/>
+    <text class="bx mono" x="495.0" y="242" text-anchor="middle">01</text>
+    <rect class="cell" x="510.5" y="222.5" width="29" height="30"/>
+    <text class="bx mono" x="525.0" y="242" text-anchor="middle">00</text>
+    <rect class="cell" x="540.5" y="222.5" width="29" height="30"/>
+    <text class="bx mono" x="555.0" y="242" text-anchor="middle">00</text>
+    <rect class="cell" x="570.5" y="222.5" width="29" height="30"/>
+    <text class="bx mono" x="585.0" y="242" text-anchor="middle">00</text>
+  <g id="xui-i-node-hdr" class="node" tabindex="0" aria-label="UNWIND_INFO header, 0x09 0x06 0x02 0x00" aria-describedby="xui-i-detail-hdr">
+    <rect class="hit" x="120" y="218" width="120" height="92"/>
+    <rect class="fld" x="120.5" y="222.5" width="119" height="30"/>
+    <path class="brk" d="M123 259 v5 H237 v-5 M180.0 264 v5"/>
+    <text class="fn mono" x="180.0" y="283" text-anchor="middle">v1 · EHANDLER</text>
+    <text class="fq" x="180.0" y="296" text-anchor="middle">prolog 6 · 2 codes</text>
+  </g>
+  <g id="xui-i-node-codes" class="node" tabindex="0" aria-label="Unwind codes, 06 b2 · 02 30" aria-describedby="xui-i-detail-codes">
+    <rect class="hit" x="240" y="218" width="120" height="92"/>
+  </g>
+    <rect class="fld" x="240.5" y="222.5" width="59" height="30"/>
+    <path class="brk" d="M243 259 v5 H297 v-5 M270.0 264 v5"/>
+    <text class="fn mono" x="270.0" y="283" text-anchor="middle">alloc</text>
+    <text class="fq" x="270.0" y="296" text-anchor="middle">0x60 · at +6</text>
+    <rect class="fld" x="300.5" y="222.5" width="59" height="30"/>
+    <path class="brk" d="M303 259 v5 H357 v-5 M330.0 264 v5"/>
+    <text class="fn mono" x="330.0" y="283" text-anchor="middle">push</text>
+    <text class="fq" x="330.0" y="296" text-anchor="middle">rbx · at +2</text>
+  <g id="xui-i-node-handler" class="node" tabindex="0" aria-label="Handler RVA, 0x7e10" aria-describedby="xui-i-detail-handler">
+    <rect class="hit" x="360" y="218" width="120" height="92"/>
+    <rect class="fld" x="360.5" y="222.5" width="119" height="30"/>
+    <path class="brk" d="M363 259 v5 H477 v-5 M420.0 264 v5"/>
+    <text class="fn mono" x="420.0" y="283" text-anchor="middle">0x7e10</text>
+    <text class="fq" x="420.0" y="296" text-anchor="middle">__C_specific_handler</text>
+  </g>
+    <rect class="fld" x="480.5" y="222.5" width="119" height="30"/>
+    <path class="brk" d="M483 259 v5 H597 v-5 M540.0 264 v5"/>
+    <text class="fn mono" x="540.0" y="283" text-anchor="middle">1 scope</text>
+    <text class="fq" x="540.0" y="296" text-anchor="middle">scope table follows</text>
+  <text class="off mono" x="110" y="336" text-anchor="end">+10</text>
+  <g id="xui-i-node-scope" class="node" tabindex="0" aria-label="Scope record, 0x5a20–0x5a8e" aria-describedby="xui-i-detail-scope">
+    <rect class="hit" x="120" y="312" width="480" height="92"/>
+    <rect class="cell-a" x="120.5" y="316.5" width="29" height="30"/>
+    <text class="bx-a mono" x="135.0" y="336" text-anchor="middle">20</text>
+    <rect class="cell-a" x="150.5" y="316.5" width="29" height="30"/>
+    <text class="bx-a mono" x="165.0" y="336" text-anchor="middle">5a</text>
+    <rect class="cell-a" x="180.5" y="316.5" width="29" height="30"/>
+    <text class="bx-a mono" x="195.0" y="336" text-anchor="middle">00</text>
+    <rect class="cell-a" x="210.5" y="316.5" width="29" height="30"/>
+    <text class="bx-a mono" x="225.0" y="336" text-anchor="middle">00</text>
+    <rect class="cell-a" x="240.5" y="316.5" width="29" height="30"/>
+    <text class="bx-a mono" x="255.0" y="336" text-anchor="middle">8e</text>
+    <rect class="cell-a" x="270.5" y="316.5" width="29" height="30"/>
+    <text class="bx-a mono" x="285.0" y="336" text-anchor="middle">5a</text>
+    <rect class="cell-a" x="300.5" y="316.5" width="29" height="30"/>
+    <text class="bx-a mono" x="315.0" y="336" text-anchor="middle">00</text>
+    <rect class="cell-a" x="330.5" y="316.5" width="29" height="30"/>
+    <text class="bx-a mono" x="345.0" y="336" text-anchor="middle">00</text>
+    <rect class="cell" x="360.5" y="316.5" width="29" height="30"/>
+    <text class="bx mono" x="375.0" y="336" text-anchor="middle">01</text>
+    <rect class="cell" x="390.5" y="316.5" width="29" height="30"/>
+    <text class="bx mono" x="405.0" y="336" text-anchor="middle">00</text>
+    <rect class="cell" x="420.5" y="316.5" width="29" height="30"/>
+    <text class="bx mono" x="435.0" y="336" text-anchor="middle">00</text>
+    <rect class="cell" x="450.5" y="316.5" width="29" height="30"/>
+    <text class="bx mono" x="465.0" y="336" text-anchor="middle">00</text>
+    <rect class="cell" x="480.5" y="316.5" width="29" height="30"/>
+    <text class="bx mono" x="495.0" y="336" text-anchor="middle">8e</text>
+    <rect class="cell" x="510.5" y="316.5" width="29" height="30"/>
+    <text class="bx mono" x="525.0" y="336" text-anchor="middle">5a</text>
+    <rect class="cell" x="540.5" y="316.5" width="29" height="30"/>
+    <text class="bx mono" x="555.0" y="336" text-anchor="middle">00</text>
+    <rect class="cell" x="570.5" y="316.5" width="29" height="30"/>
+    <text class="bx mono" x="585.0" y="336" text-anchor="middle">00</text>
+  </g>
+    <rect class="fld" x="120.5" y="316.5" width="119" height="30"/>
+    <line class="top-a" x1="120.5" y1="317" x2="239.5" y2="317"/>
+    <path class="brk-a" d="M123 353 v5 H237 v-5 M180.0 358 v5"/>
+    <text class="fn-a mono" x="180.0" y="377" text-anchor="middle">0x5a20</text>
+    <text class="fq" x="180.0" y="390" text-anchor="middle">try begins</text>
+    <rect class="fld" x="240.5" y="316.5" width="119" height="30"/>
+    <line class="top-a" x1="240.5" y1="317" x2="359.5" y2="317"/>
+    <path class="brk-a" d="M243 353 v5 H357 v-5 M300.0 358 v5"/>
+    <text class="fn-a mono" x="300.0" y="377" text-anchor="middle">0x5a8e</text>
+    <text class="fq" x="300.0" y="390" text-anchor="middle">try ends</text>
+    <rect class="fld" x="360.5" y="316.5" width="119" height="30"/>
+    <path class="brk" d="M363 353 v5 H477 v-5 M420.0 358 v5"/>
+    <text class="fn mono" x="420.0" y="377" text-anchor="middle">1</text>
+    <text class="fq" x="420.0" y="390" text-anchor="middle">filter: always handle</text>
+    <rect class="fld" x="480.5" y="316.5" width="119" height="30"/>
+    <path class="brk" d="M483 353 v5 H597 v-5 M540.0 358 v5"/>
+    <text class="fn mono" x="540.0" y="377" text-anchor="middle">0x5a8e</text>
+    <text class="fq" x="540.0" y="390" text-anchor="middle">__except block</text>
+  <text class="rl" x="120" y="434">LvImportFile, 0x152 bytes</text>
+  <text class="rq" x="600" y="434" text-anchor="end">to scale</text>
+  <rect class="bar" x="120.5" y="446.5" width="479" height="22"/>
+  <rect class="try" x="165.4" y="446.5" width="156.2" height="22"/>
+  <line class="tick" x1="120.0" y1="468" x2="120.0" y2="474"/>
+  <text class="off mono" x="120.0" y="486" text-anchor="middle">5a00</text>
+  <line class="tick" x1="165.4" y1="468" x2="165.4" y2="474"/>
+  <text class="off mono" x="165.4" y="486" text-anchor="middle">5a20</text>
+  <line class="tick" x1="321.7" y1="468" x2="321.7" y2="474"/>
+  <text class="off mono" x="321.7" y="486" text-anchor="middle">5a8e</text>
+  <line class="tick" x1="600.0" y1="468" x2="600.0" y2="474"/>
+  <text class="off mono" x="600.0" y="486" text-anchor="middle">5b52</text>
+  <line class="pin-a" x1="226.5" y1="442" x2="226.5" y2="472"/>
+  <circle class="dot-a" cx="226.5" cy="457" r="3.5"/>
+  <text class="fn-a mono" x="226.5" y="504" text-anchor="middle">5a4b</text>
+  <text class="fq" x="226.5" y="517" text-anchor="middle">return address of the call to LvParseRecord</text>
+  <text class="read" x="40" y="550"><tspan class="read-a">The call site is inside the protected range, </tspan>so the fault in LvParseRecord is handled.</text>
+  <text class="read" x="40" y="570">Nothing here is on the stack: the dispatcher finds all of it from the instruction pointer.</text>
+  <text id="xui-i-idle" class="idle" x="360" y="683" text-anchor="middle">Hover a field, or Tab to it, to decode it.</text>
+  <g id="xui-i-cards">
+    <g id="xui-i-detail-rf" class="detail-card">
+      <rect class="card" x="40.5" y="604.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M291 605.5 L300 595.5 L309 605.5 Z"/>
+      <path class="card" d="M291 604.5 L300 595.5 L309 604.5" fill="none"/>
+      <text class="c-t" x="62" y="636">RUNTIME_FUNCTION</text>
+      <text class="c-m mono" x="658" y="636" text-anchor="end">.pdata RVA 0x2e1f8</text>
+      <line class="rule-l" x1="62" y1="652.5" x2="658" y2="652.5"/>
+      <text class="k" x="62" y="680">covers</text>
+      <text class="v mono" x="190" y="680">0x5a00 to 0x5b52</text>
+      <text class="g" x="390" y="680">end is exclusive</text>
+      <text class="k" x="62" y="705">found by</text>
+      <text class="v mono" x="190" y="705">binary search on RIP</text>
+      <text class="g-hl" x="390" y="705">entries sorted by start</text>
+      <text class="k" x="62" y="730">table</text>
+      <text class="v mono" x="190" y="730">80 entries</text>
+      <text class="g" x="390" y="730">0x3c0 bytes, 12 each</text>
+    </g>
+    <g id="xui-i-detail-hdr" class="detail-card">
+      <rect class="card" x="40.5" y="604.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M171 605.5 L180 595.5 L189 605.5 Z"/>
+      <path class="card" d="M171 604.5 L180 595.5 L189 604.5" fill="none"/>
+      <text class="c-t" x="62" y="636">UNWIND_INFO header</text>
+      <text class="c-m mono" x="658" y="636" text-anchor="end">0x09 0x06 0x02 0x00</text>
+      <line class="rule-l" x1="62" y1="652.5" x2="658" y2="652.5"/>
+      <text class="k" x="62" y="680">byte 0</text>
+      <text class="v mono" x="190" y="680">version 1 | flags &lt;&lt; 3</text>
+      <text class="g-hl" x="390" y="680">flags 1 = UNW_FLAG_EHANDLER</text>
+      <text class="k" x="62" y="705">prolog</text>
+      <text class="v mono" x="190" y="705">6 bytes</text>
+      <text class="g" x="390" y="705">push rbx, sub rsp,60h</text>
+      <text class="k" x="62" y="730">frame reg</text>
+      <text class="v mono" x="190" y="730">none</text>
+      <text class="g" x="390" y="730">rsp-based frame</text>
+    </g>
+    <g id="xui-i-detail-codes" class="detail-card">
+      <rect class="card" x="40.5" y="604.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M291 605.5 L300 595.5 L309 605.5 Z"/>
+      <path class="card" d="M291 604.5 L300 595.5 L309 604.5" fill="none"/>
+      <text class="c-t" x="62" y="636">Unwind codes</text>
+      <text class="c-m mono" x="658" y="636" text-anchor="end">06 b2 · 02 30</text>
+      <line class="rule-l" x1="62" y1="652.5" x2="658" y2="652.5"/>
+      <text class="k" x="62" y="680">06 b2</text>
+      <text class="v mono" x="190" y="680">alloc 0x60 at +6</text>
+      <text class="g-hl" x="390" y="680">info 0xb × 8 + 8</text>
+      <text class="k" x="62" y="705">02 30</text>
+      <text class="v mono" x="190" y="705">push rbx at +2</text>
+      <text class="g" x="390" y="705">register 3 = rbx</text>
+      <text class="k" x="62" y="730">undo</text>
+      <text class="v mono" x="190" y="730">0x70 bytes per frame</text>
+      <text class="g" x="390" y="730">alloc + push + return address</text>
+    </g>
+    <g id="xui-i-detail-handler" class="detail-card">
+      <rect class="card" x="40.5" y="604.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M411 605.5 L420 595.5 L429 605.5 Z"/>
+      <path class="card" d="M411 604.5 L420 595.5 L429 604.5" fill="none"/>
+      <text class="c-t" x="62" y="636">Handler RVA</text>
+      <text class="c-m mono" x="658" y="636" text-anchor="end">0x7e10</text>
+      <line class="rule-l" x1="62" y1="652.5" x2="658" y2="652.5"/>
+      <text class="k" x="62" y="680">routine</text>
+      <text class="v mono" x="190" y="680">__C_specific_handler</text>
+      <text class="g-hl" x="390" y="680">implements __try / __except</text>
+      <text class="k" x="62" y="705">data</text>
+      <text class="v mono" x="190" y="705">a C scope table</text>
+      <text class="g" x="390" y="705">one entry here</text>
+      <text class="k" x="62" y="730">C++</text>
+      <text class="v mono" x="190" y="730">__CxxFrameHandler4</text>
+      <text class="g" x="390" y="730">same tables, different routine</text>
+    </g>
+    <g id="xui-i-detail-scope" class="detail-card">
+      <rect class="card" x="40.5" y="604.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M231 605.5 L240 595.5 L249 605.5 Z"/>
+      <path class="card" d="M231 604.5 L240 595.5 L249 604.5" fill="none"/>
+      <text class="c-t" x="62" y="636">Scope record</text>
+      <text class="c-m mono" x="658" y="636" text-anchor="end">0x5a20–0x5a8e</text>
+      <line class="rule-l" x1="62" y1="652.5" x2="658" y2="652.5"/>
+      <text class="k" x="62" y="680">range</text>
+      <text class="v mono" x="190" y="680">0x5a20 to 0x5a8e</text>
+      <text class="g-hl" x="390" y="680">call site 0x5a4b is inside</text>
+      <text class="k" x="62" y="705">filter</text>
+      <text class="v mono" x="190" y="705">1</text>
+      <text class="g" x="390" y="705">EXCEPTION_EXECUTE_HANDLER, no filter code</text>
+      <text class="k" x="62" y="730">target</text>
+      <text class="v mono" x="190" y="730">0x5a8e</text>
+      <text class="g" x="390" y="730">the __except block</text>
+    </g>
+  </g>
+</svg>

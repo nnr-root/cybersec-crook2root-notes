@@ -1,0 +1,453 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 704" width="720" height="704"
+     role="group" aria-labelledby="acs-i-title acs-i-desc" data-c2r-asset="appcontainer-sid-derivation">
+  <title id="acs-i-title">How the package SID of the LedgerView.Preview AppContainer is derived from its name</title>
+  <desc id="acs-i-desc">The profile name LedgerView.Preview is lowercased to ledgerview.preview and encoded as UTF-16LE, 36 bytes. Its SHA-256 digest is 32 bytes beginning f6 b8 aa 26. The first 28 bytes, read as seven little-endian 32-bit numbers, are 648722678, 2490793836, 4130658777, 4223969342, 1198330335, 2601036853 and 3680317855; the last 4 bytes are discarded. The binary SID is 40 bytes: revision 1, sub-authority count 8, identifier authority 15 in six big-endian bytes, sub-authority 2 in four little-endian bytes marking an AppContainer, then the same 28 digest bytes unchanged. As text it is S-1-15-2-648722678-2490793836-4130658777-4223969342-1198330335-2601036853-3680317855.</desc>
+  <style><![CDATA[
+    .bg     { fill: var(--c2r-ground, #13171B); }
+    .cell   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .ghost  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .hdr    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.08; }
+    .fcsbg  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; }
+    .sep    { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .tick   { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .edge   { stroke: var(--c2r-accent, #E8B04C); stroke-width: 2; fill: none; }
+    .acc    { stroke: var(--c2r-accent, #E8B04C); stroke-width: 1.25; fill: none; }
+    .acc-f  { fill: var(--c2r-accent, #E8B04C); }
+    .rule   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.55; stroke-width: 1; fill: none; }
+    .brk    { fill: var(--c2r-surface, #1B2026); }
+    .brk-ln { stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; fill: none; }
+    .hatch  { stroke: var(--c2r-line-strong, #4A5160); stroke-opacity: 0.45; stroke-width: 1; }
+    text    { font-family: var(--c2r-font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif); }
+    .mono   { font-family: var(--c2r-font-mono, "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace); }
+    .title  { fill: var(--c2r-text, #E6E8EE); font-size: 16px; font-weight: 600; }
+    .sub    { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; font-weight: 400; }
+    .grp    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .grp-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12px; font-weight: 600; }
+    .size   { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .name   { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; font-weight: 500; }
+    .name-q { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; font-weight: 500; }
+    .label  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val    { fill: var(--c2r-text, #E6E8EE); font-size: 11px; }
+    .val-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; }
+    .val-s  { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .dim    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note   { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .note-h { fill: var(--c2r-text, #E6E8EE); font-size: 13px; font-weight: 600; }
+    .mk     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; }
+    .mk-n   { fill: var(--c2r-text, #E6E8EE); font-size: 11px; font-weight: 600; }
+    .lead   { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.7; stroke-width: 1; }
+    .node        { cursor: pointer; outline: none; transition: opacity 160ms ease; }
+    .node .hl    { transition: stroke 160ms ease, fill-opacity 160ms ease; }
+    .detail-card { opacity: 0; pointer-events: none; transition: opacity 160ms ease; }
+    .card   { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-accent, #E8B04C); stroke-opacity: 0.45; stroke-width: 1; }
+    .notch  { fill: var(--c2r-surface, #1B2026); }
+    .k      { fill: var(--c2r-muted, #9BA3AF); font-size: 12.5px; }
+    .v      { fill: var(--c2r-text, #E6E8EE); font-size: 12.5px; }
+    .g      { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .g-hl   { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 500; }
+    .c-t    { fill: var(--c2r-text, #E6E8EE); font-size: 14px; font-weight: 600; }
+    .c-m    { fill: var(--c2r-muted, #9BA3AF); font-size: 12px; }
+    .rule-l { stroke: var(--c2r-line, #2F3440); stroke-width: 1; }
+    .idle   { fill: var(--c2r-muted, #9BA3AF); font-size: 13px; }
+    @media (prefers-reduced-motion: reduce) { .node, .node .hl, .detail-card { transition: none; } }
+    .box     { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .cell    { fill: var(--c2r-surface, #1B2026); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; }
+    .cell-a  { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.12; stroke: var(--c2r-accent, #E8B04C); stroke-width: 1; }
+    .cell-q  { fill: var(--c2r-cover, #161A1F); stroke: var(--c2r-line-strong, #4A5160); stroke-width: 1; stroke-dasharray: 3 3; }
+    .band    { fill: var(--c2r-accent, #E8B04C); fill-opacity: 0.07; stroke: var(--c2r-accent, #E8B04C); stroke-opacity: 0.5; stroke-width: 1; stroke-dasharray: 4 3; }
+    .hit     { fill: transparent; }
+    .step    { fill: var(--c2r-muted, #9BA3AF); font-size: 11px; letter-spacing: 0.02em; }
+    .t1      { fill: var(--c2r-text, #E6E8EE); font-size: 12px; }
+    .t2      { fill: var(--c2r-text-soft, #C9CED6); font-size: 10.5px; }
+    .t3      { fill: var(--c2r-muted, #9BA3AF); font-size: 10px; }
+    .t3-a    { fill: var(--c2r-accent, #E8B04C); font-size: 10px; }
+    .byte    { fill: var(--c2r-text-soft, #C9CED6); font-size: 10px; }
+    .byte-q  { fill: var(--c2r-muted, #9BA3AF); font-size: 10px; }
+    .rid     { fill: var(--c2r-accent, #E8B04C); font-size: 10px; }
+    .sid     { fill: var(--c2r-text-soft, #C9CED6); font-size: 11px; }
+    .sid-a   { fill: var(--c2r-accent, #E8B04C); font-size: 11px; }
+    .ln      { stroke: var(--c2r-muted, #9BA3AF); stroke-opacity: 0.8; stroke-width: 1; fill: none; }
+    .arw     { fill: var(--c2r-muted, #9BA3AF); }
+    .brk     { stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; fill: none; }
+    .read    { fill: var(--c2r-text-soft, #C9CED6); font-size: 12.5px; }
+    .read-a  { fill: var(--c2r-accent, #E8B04C); font-size: 12.5px; font-weight: 600; }
+    .node:hover .hl,
+    svg:not(:has(.node:hover)) .node:focus .hl,
+    svg[data-active="name"] #acs-i-node-name .hl,
+    svg[data-active="digest"] #acs-i-node-digest .hl,
+    svg[data-active="unused"] #acs-i-node-unused .hl,
+    svg[data-active="header"] #acs-i-node-header .hl,
+    svg[data-active="auth"] #acs-i-node-auth .hl,
+    svg[data-active="sub2"] #acs-i-node-sub2 .hl,
+    svg[data-active="hash"] #acs-i-node-hash .hl { stroke: var(--c2r-accent, #E8B04C); }
+    svg:has(.node:hover) .node:not(:hover),
+    svg:not(:has(.node:hover)):has(.node:focus) .node:not(:focus),
+    svg[data-active] .node { opacity: 0.55; }
+    svg[data-active="name"] #acs-i-node-name, svg[data-active="digest"] #acs-i-node-digest, svg[data-active="unused"] #acs-i-node-unused, svg[data-active="header"] #acs-i-node-header, svg[data-active="auth"] #acs-i-node-auth, svg[data-active="sub2"] #acs-i-node-sub2, svg[data-active="hash"] #acs-i-node-hash { opacity: 1; }
+    svg:has(#acs-i-node-name:hover) #acs-i-detail-name,
+    svg:not(:has(.node:hover)):has(#acs-i-node-name:focus) #acs-i-detail-name,
+    svg[data-active="name"] #acs-i-detail-name,
+    svg:has(#acs-i-node-digest:hover) #acs-i-detail-digest,
+    svg:not(:has(.node:hover)):has(#acs-i-node-digest:focus) #acs-i-detail-digest,
+    svg[data-active="digest"] #acs-i-detail-digest,
+    svg:has(#acs-i-node-unused:hover) #acs-i-detail-unused,
+    svg:not(:has(.node:hover)):has(#acs-i-node-unused:focus) #acs-i-detail-unused,
+    svg[data-active="unused"] #acs-i-detail-unused,
+    svg:has(#acs-i-node-header:hover) #acs-i-detail-header,
+    svg:not(:has(.node:hover)):has(#acs-i-node-header:focus) #acs-i-detail-header,
+    svg[data-active="header"] #acs-i-detail-header,
+    svg:has(#acs-i-node-auth:hover) #acs-i-detail-auth,
+    svg:not(:has(.node:hover)):has(#acs-i-node-auth:focus) #acs-i-detail-auth,
+    svg[data-active="auth"] #acs-i-detail-auth,
+    svg:has(#acs-i-node-sub2:hover) #acs-i-detail-sub2,
+    svg:not(:has(.node:hover)):has(#acs-i-node-sub2:focus) #acs-i-detail-sub2,
+    svg[data-active="sub2"] #acs-i-detail-sub2,
+    svg:has(#acs-i-node-hash:hover) #acs-i-detail-hash,
+    svg:not(:has(.node:hover)):has(#acs-i-node-hash:focus) #acs-i-detail-hash,
+    svg[data-active="hash"] #acs-i-detail-hash { opacity: 1; }
+    #acs-i-idle { transition: opacity 160ms ease; }
+    svg:has(.node:hover) #acs-i-idle, svg:has(.node:focus) #acs-i-idle, svg[data-active] #acs-i-idle { opacity: 0; }
+    
+  ]]></style>
+  <rect class="bg" width="720" height="704" rx="8"/>
+  <text class="title" x="40" y="42">From a name to a package SID <tspan class="sub" dx="8">the LedgerView.Preview AppContainer</tspan></text>
+  <text class="step" x="40" y="80">1 · the profile name, lowercased and encoded</text>
+  <g id="acs-i-node-name" class="node" tabindex="0" aria-label="Profile name, LedgerView.Preview" aria-describedby="acs-i-detail-name">
+    <rect class="hit" x="40" y="92" width="640" height="46"/>
+    <rect class="box" x="40.5" y="92.5" width="169" height="45" rx="3"/>
+    <text class="t1 mono" x="50" y="111">LedgerView.Preview</text>
+    <text class="t3" x="50" y="128">profile name</text>
+    <rect class="box" x="250.5" y="92.5" width="169" height="45" rx="3"/>
+    <text class="t1 mono" x="260" y="111">ledgerview.preview</text>
+    <text class="t3" x="260" y="128">lowercased</text>
+    <rect class="box" x="460.5" y="92.5" width="219" height="45" rx="3"/>
+    <text class="t1 mono" x="470" y="111">6c 00 65 00 64 00 67 00 …</text>
+    <text class="t3" x="470" y="128">UTF-16LE · 36 bytes</text>
+  </g>
+  <path class="ln" d="M210 115 H244"/>
+  <path class="arw" d="M250 115 l-6 -3.5 v7 z"/>
+  <path class="ln" d="M420 115 H454"/>
+  <path class="arw" d="M460 115 l-6 -3.5 v7 z"/>
+  <path class="ln" d="M570 138 V188"/>
+  <path class="arw" d="M570 194 l-3.5 -6 h7 z"/>
+  <text class="t3" x="580" y="171.0">SHA-256</text>
+  <text class="step" x="40" y="184">2 · the SHA-256 digest, 32 bytes</text>
+  <g id="acs-i-node-digest" class="node" tabindex="0" aria-label="SHA-256 digest, bytes 0–27 of 32" aria-describedby="acs-i-detail-digest">
+    <rect class="hit" x="40" y="196" width="560" height="50"/>
+    <rect class="cell-a" x="40.5" y="196.5" width="19" height="23"/>
+    <text class="byte mono" x="50.0" y="212" text-anchor="middle">f6</text>
+    <rect class="cell-a" x="60.5" y="196.5" width="19" height="23"/>
+    <text class="byte mono" x="70.0" y="212" text-anchor="middle">b8</text>
+    <rect class="cell-a" x="80.5" y="196.5" width="19" height="23"/>
+    <text class="byte mono" x="90.0" y="212" text-anchor="middle">aa</text>
+    <rect class="cell-a" x="100.5" y="196.5" width="19" height="23"/>
+    <text class="byte mono" x="110.0" y="212" text-anchor="middle">26</text>
+    <rect class="cell-a" x="120.5" y="196.5" width="19" height="23"/>
+    <text class="byte mono" x="130.0" y="212" text-anchor="middle">6c</text>
+    <rect class="cell-a" x="140.5" y="196.5" width="19" height="23"/>
+    <text class="byte mono" x="150.0" y="212" text-anchor="middle">7f</text>
+    <rect class="cell-a" x="160.5" y="196.5" width="19" height="23"/>
+    <text class="byte mono" x="170.0" y="212" text-anchor="middle">76</text>
+    <rect class="cell-a" x="180.5" y="196.5" width="19" height="23"/>
+    <text class="byte mono" x="190.0" y="212" text-anchor="middle">94</text>
+    <rect class="cell-a" x="200.5" y="196.5" width="19" height="23"/>
+    <text class="byte mono" x="210.0" y="212" text-anchor="middle">d9</text>
+    <rect class="cell-a" x="220.5" y="196.5" width="19" height="23"/>
+    <text class="byte mono" x="230.0" y="212" text-anchor="middle">d9</text>
+    <rect class="cell-a" x="240.5" y="196.5" width="19" height="23"/>
+    <text class="byte mono" x="250.0" y="212" text-anchor="middle">34</text>
+    <rect class="cell-a" x="260.5" y="196.5" width="19" height="23"/>
+    <text class="byte mono" x="270.0" y="212" text-anchor="middle">f6</text>
+    <rect class="cell-a" x="280.5" y="196.5" width="19" height="23"/>
+    <text class="byte mono" x="290.0" y="212" text-anchor="middle">3e</text>
+    <rect class="cell-a" x="300.5" y="196.5" width="19" height="23"/>
+    <text class="byte mono" x="310.0" y="212" text-anchor="middle">a8</text>
+    <rect class="cell-a" x="320.5" y="196.5" width="19" height="23"/>
+    <text class="byte mono" x="330.0" y="212" text-anchor="middle">c4</text>
+    <rect class="cell-a" x="340.5" y="196.5" width="19" height="23"/>
+    <text class="byte mono" x="350.0" y="212" text-anchor="middle">fb</text>
+    <rect class="cell-a" x="360.5" y="196.5" width="19" height="23"/>
+    <text class="byte mono" x="370.0" y="212" text-anchor="middle">df</text>
+    <rect class="cell-a" x="380.5" y="196.5" width="19" height="23"/>
+    <text class="byte mono" x="390.0" y="212" text-anchor="middle">11</text>
+    <rect class="cell-a" x="400.5" y="196.5" width="19" height="23"/>
+    <text class="byte mono" x="410.0" y="212" text-anchor="middle">6d</text>
+    <rect class="cell-a" x="420.5" y="196.5" width="19" height="23"/>
+    <text class="byte mono" x="430.0" y="212" text-anchor="middle">47</text>
+    <rect class="cell-a" x="440.5" y="196.5" width="19" height="23"/>
+    <text class="byte mono" x="450.0" y="212" text-anchor="middle">35</text>
+    <rect class="cell-a" x="460.5" y="196.5" width="19" height="23"/>
+    <text class="byte mono" x="470.0" y="212" text-anchor="middle">ac</text>
+    <rect class="cell-a" x="480.5" y="196.5" width="19" height="23"/>
+    <text class="byte mono" x="490.0" y="212" text-anchor="middle">08</text>
+    <rect class="cell-a" x="500.5" y="196.5" width="19" height="23"/>
+    <text class="byte mono" x="510.0" y="212" text-anchor="middle">9b</text>
+    <rect class="cell-a" x="520.5" y="196.5" width="19" height="23"/>
+    <text class="byte mono" x="530.0" y="212" text-anchor="middle">9f</text>
+    <rect class="cell-a" x="540.5" y="196.5" width="19" height="23"/>
+    <text class="byte mono" x="550.0" y="212" text-anchor="middle">31</text>
+    <rect class="cell-a" x="560.5" y="196.5" width="19" height="23"/>
+    <text class="byte mono" x="570.0" y="212" text-anchor="middle">5d</text>
+    <rect class="cell-a" x="580.5" y="196.5" width="19" height="23"/>
+    <text class="byte mono" x="590.0" y="212" text-anchor="middle">db</text>
+    <path class="brk" d="M43 224 v3 H117 v-3"/>
+    <text class="rid mono" x="80" y="240" text-anchor="middle">648722678</text>
+    <path class="brk" d="M123 224 v3 H197 v-3"/>
+    <text class="rid mono" x="160" y="240" text-anchor="middle">2490793836</text>
+    <path class="brk" d="M203 224 v3 H277 v-3"/>
+    <text class="rid mono" x="240" y="240" text-anchor="middle">4130658777</text>
+    <path class="brk" d="M283 224 v3 H357 v-3"/>
+    <text class="rid mono" x="320" y="240" text-anchor="middle">4223969342</text>
+    <path class="brk" d="M363 224 v3 H437 v-3"/>
+    <text class="rid mono" x="400" y="240" text-anchor="middle">1198330335</text>
+    <path class="brk" d="M443 224 v3 H517 v-3"/>
+    <text class="rid mono" x="480" y="240" text-anchor="middle">2601036853</text>
+    <path class="brk" d="M523 224 v3 H597 v-3"/>
+    <text class="rid mono" x="560" y="240" text-anchor="middle">3680317855</text>
+  </g>
+  <g id="acs-i-node-unused" class="node" tabindex="0" aria-label="Digest bytes 28–31, discarded" aria-describedby="acs-i-detail-unused">
+    <rect class="hit" x="600" y="196" width="80" height="50"/>
+    <rect class="cell-q" x="600.5" y="196.5" width="19" height="23"/>
+    <text class="byte-q mono" x="610.0" y="212" text-anchor="middle">89</text>
+    <rect class="cell-q" x="620.5" y="196.5" width="19" height="23"/>
+    <text class="byte-q mono" x="630.0" y="212" text-anchor="middle">2d</text>
+    <rect class="cell-q" x="640.5" y="196.5" width="19" height="23"/>
+    <text class="byte-q mono" x="650.0" y="212" text-anchor="middle">f8</text>
+    <rect class="cell-q" x="660.5" y="196.5" width="19" height="23"/>
+    <text class="byte-q mono" x="670.0" y="212" text-anchor="middle">91</text>
+    <text class="t3" x="640" y="240" text-anchor="middle">discarded</text>
+  </g>
+  <path class="band" d="M40 250 H600 L680 314 H232 Z"/>
+  <text class="t3-a" x="490.0" y="286.0" text-anchor="middle">same 28 bytes, copied unchanged</text>
+  <text class="step" x="40" y="306">3 · the binary SID</text>
+  <g id="acs-i-node-header" class="node" tabindex="0" aria-label="SID header, 2 bytes" aria-describedby="acs-i-detail-header">
+    <rect class="hit" x="40" y="318" width="32" height="68"/>
+    <rect class="cell" x="40.5" y="318.5" width="15" height="23"/>
+    <text class="byte mono" x="48.0" y="334" text-anchor="middle">01</text>
+    <rect class="cell" x="56.5" y="318.5" width="15" height="23"/>
+    <text class="byte mono" x="64.0" y="334" text-anchor="middle">08</text>
+    <path class="brk" d="M42 346 v3 H70 v-3"/>
+    <text class="t2" x="41" y="363" text-anchor="start">1 · 8</text>
+    <text class="t3" x="41" y="377" text-anchor="start">rev · count</text>
+  </g>
+  <g id="acs-i-node-auth" class="node" tabindex="0" aria-label="Identifier authority, 15" aria-describedby="acs-i-detail-auth">
+    <rect class="hit" x="72" y="318" width="96" height="68"/>
+    <rect class="cell" x="72.5" y="318.5" width="15" height="23"/>
+    <text class="byte mono" x="80.0" y="334" text-anchor="middle">00</text>
+    <rect class="cell" x="88.5" y="318.5" width="15" height="23"/>
+    <text class="byte mono" x="96.0" y="334" text-anchor="middle">00</text>
+    <rect class="cell" x="104.5" y="318.5" width="15" height="23"/>
+    <text class="byte mono" x="112.0" y="334" text-anchor="middle">00</text>
+    <rect class="cell" x="120.5" y="318.5" width="15" height="23"/>
+    <text class="byte mono" x="128.0" y="334" text-anchor="middle">00</text>
+    <rect class="cell" x="136.5" y="318.5" width="15" height="23"/>
+    <text class="byte mono" x="144.0" y="334" text-anchor="middle">00</text>
+    <rect class="cell" x="152.5" y="318.5" width="15" height="23"/>
+    <text class="byte mono" x="160.0" y="334" text-anchor="middle">0f</text>
+    <path class="brk" d="M74 346 v3 H166 v-3"/>
+    <text class="t2" x="124.0" y="363" text-anchor="middle">authority 15</text>
+    <text class="t3" x="124.0" y="377" text-anchor="middle">big-endian</text>
+  </g>
+  <g id="acs-i-node-sub2" class="node" tabindex="0" aria-label="First sub-authority, 2" aria-describedby="acs-i-detail-sub2">
+    <rect class="hit" x="168" y="318" width="64" height="68"/>
+    <rect class="cell" x="168.5" y="318.5" width="15" height="23"/>
+    <text class="byte mono" x="176.0" y="334" text-anchor="middle">02</text>
+    <rect class="cell" x="184.5" y="318.5" width="15" height="23"/>
+    <text class="byte mono" x="192.0" y="334" text-anchor="middle">00</text>
+    <rect class="cell" x="200.5" y="318.5" width="15" height="23"/>
+    <text class="byte mono" x="208.0" y="334" text-anchor="middle">00</text>
+    <rect class="cell" x="216.5" y="318.5" width="15" height="23"/>
+    <text class="byte mono" x="224.0" y="334" text-anchor="middle">00</text>
+    <path class="brk" d="M170 346 v3 H230 v-3"/>
+    <text class="t2" x="210.0" y="363" text-anchor="middle">2 = AppContainer</text>
+    <text class="t3" x="210.0" y="377" text-anchor="middle">little-endian</text>
+  </g>
+  <g id="acs-i-node-hash" class="node" tabindex="0" aria-label="Sub-authorities 2–8, from the digest" aria-describedby="acs-i-detail-hash">
+    <rect class="hit" x="232" y="318" width="448" height="68"/>
+    <rect class="cell-a" x="232.5" y="318.5" width="15" height="23"/>
+    <text class="byte mono" x="240.0" y="334" text-anchor="middle">f6</text>
+    <rect class="cell-a" x="248.5" y="318.5" width="15" height="23"/>
+    <text class="byte mono" x="256.0" y="334" text-anchor="middle">b8</text>
+    <rect class="cell-a" x="264.5" y="318.5" width="15" height="23"/>
+    <text class="byte mono" x="272.0" y="334" text-anchor="middle">aa</text>
+    <rect class="cell-a" x="280.5" y="318.5" width="15" height="23"/>
+    <text class="byte mono" x="288.0" y="334" text-anchor="middle">26</text>
+    <rect class="cell-a" x="296.5" y="318.5" width="15" height="23"/>
+    <text class="byte mono" x="304.0" y="334" text-anchor="middle">6c</text>
+    <rect class="cell-a" x="312.5" y="318.5" width="15" height="23"/>
+    <text class="byte mono" x="320.0" y="334" text-anchor="middle">7f</text>
+    <rect class="cell-a" x="328.5" y="318.5" width="15" height="23"/>
+    <text class="byte mono" x="336.0" y="334" text-anchor="middle">76</text>
+    <rect class="cell-a" x="344.5" y="318.5" width="15" height="23"/>
+    <text class="byte mono" x="352.0" y="334" text-anchor="middle">94</text>
+    <rect class="cell-a" x="360.5" y="318.5" width="15" height="23"/>
+    <text class="byte mono" x="368.0" y="334" text-anchor="middle">d9</text>
+    <rect class="cell-a" x="376.5" y="318.5" width="15" height="23"/>
+    <text class="byte mono" x="384.0" y="334" text-anchor="middle">d9</text>
+    <rect class="cell-a" x="392.5" y="318.5" width="15" height="23"/>
+    <text class="byte mono" x="400.0" y="334" text-anchor="middle">34</text>
+    <rect class="cell-a" x="408.5" y="318.5" width="15" height="23"/>
+    <text class="byte mono" x="416.0" y="334" text-anchor="middle">f6</text>
+    <rect class="cell-a" x="424.5" y="318.5" width="15" height="23"/>
+    <text class="byte mono" x="432.0" y="334" text-anchor="middle">3e</text>
+    <rect class="cell-a" x="440.5" y="318.5" width="15" height="23"/>
+    <text class="byte mono" x="448.0" y="334" text-anchor="middle">a8</text>
+    <rect class="cell-a" x="456.5" y="318.5" width="15" height="23"/>
+    <text class="byte mono" x="464.0" y="334" text-anchor="middle">c4</text>
+    <rect class="cell-a" x="472.5" y="318.5" width="15" height="23"/>
+    <text class="byte mono" x="480.0" y="334" text-anchor="middle">fb</text>
+    <rect class="cell-a" x="488.5" y="318.5" width="15" height="23"/>
+    <text class="byte mono" x="496.0" y="334" text-anchor="middle">df</text>
+    <rect class="cell-a" x="504.5" y="318.5" width="15" height="23"/>
+    <text class="byte mono" x="512.0" y="334" text-anchor="middle">11</text>
+    <rect class="cell-a" x="520.5" y="318.5" width="15" height="23"/>
+    <text class="byte mono" x="528.0" y="334" text-anchor="middle">6d</text>
+    <rect class="cell-a" x="536.5" y="318.5" width="15" height="23"/>
+    <text class="byte mono" x="544.0" y="334" text-anchor="middle">47</text>
+    <rect class="cell-a" x="552.5" y="318.5" width="15" height="23"/>
+    <text class="byte mono" x="560.0" y="334" text-anchor="middle">35</text>
+    <rect class="cell-a" x="568.5" y="318.5" width="15" height="23"/>
+    <text class="byte mono" x="576.0" y="334" text-anchor="middle">ac</text>
+    <rect class="cell-a" x="584.5" y="318.5" width="15" height="23"/>
+    <text class="byte mono" x="592.0" y="334" text-anchor="middle">08</text>
+    <rect class="cell-a" x="600.5" y="318.5" width="15" height="23"/>
+    <text class="byte mono" x="608.0" y="334" text-anchor="middle">9b</text>
+    <rect class="cell-a" x="616.5" y="318.5" width="15" height="23"/>
+    <text class="byte mono" x="624.0" y="334" text-anchor="middle">9f</text>
+    <rect class="cell-a" x="632.5" y="318.5" width="15" height="23"/>
+    <text class="byte mono" x="640.0" y="334" text-anchor="middle">31</text>
+    <rect class="cell-a" x="648.5" y="318.5" width="15" height="23"/>
+    <text class="byte mono" x="656.0" y="334" text-anchor="middle">5d</text>
+    <rect class="cell-a" x="664.5" y="318.5" width="15" height="23"/>
+    <text class="byte mono" x="672.0" y="334" text-anchor="middle">db</text>
+    <path class="brk" d="M234 346 v3 H678 v-3"/>
+    <text class="t2" x="456.0" y="363" text-anchor="middle">seven sub-authorities from the digest</text>
+    <text class="t3" x="456.0" y="377" text-anchor="middle">little-endian: the digest bytes as they are</text>
+  </g>
+  <text class="step" x="40" y="418">4 · written as text</text>
+  <text class="sid mono" x="40" y="440">S-1-15-2-<tspan class="sid-a">648722678-2490793836-4130658777-4223969342-1198330335-2601036853-3680317855</tspan></text>
+  <text class="read" x="40" y="480"><tspan class="read-a">The SID is a hash of the name. </tspan>The same name gives the same SID on every machine,</text>
+  <text class="read" x="40" y="500">so no registry or directory has to record it: anything that knows the name can compute it.</text>
+  <text id="acs-i-idle" class="idle" x="360" y="613" text-anchor="middle">Hover a field, or Tab to it, to see what it holds.</text>
+  <g id="acs-i-cards">
+    <g id="acs-i-detail-name" class="detail-card">
+      <rect class="card" x="40.5" y="534.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M331 535.5 L340 525.5 L349 535.5 Z"/>
+      <path class="card" d="M331 534.5 L340 525.5 L349 534.5" fill="none"/>
+      <text class="c-t" x="62" y="566">Profile name</text>
+      <text class="c-m mono" x="658" y="566" text-anchor="end">LedgerView.Preview</text>
+      <line class="rule-l" x1="62" y1="582.5" x2="658" y2="582.5"/>
+      <text class="k" x="62" y="610">lowercased</text>
+      <text class="v mono" x="190" y="610">ledgerview.preview</text>
+      <text class="g-hl" x="390" y="610">so case never changes the SID</text>
+      <text class="k" x="62" y="635">encoded</text>
+      <text class="v mono" x="190" y="635">UTF-16LE</text>
+      <text class="g" x="390" y="635">36 bytes, two per character</text>
+      <text class="k" x="62" y="660">chosen by</text>
+      <text class="v mono" x="190" y="660">the broker</text>
+      <text class="g" x="390" y="660">ledgerview.exe, at profile creation</text>
+    </g>
+    <g id="acs-i-detail-digest" class="detail-card">
+      <rect class="card" x="40.5" y="534.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M311 535.5 L320 525.5 L329 535.5 Z"/>
+      <path class="card" d="M311 534.5 L320 525.5 L329 534.5" fill="none"/>
+      <text class="c-t" x="62" y="566">SHA-256 digest</text>
+      <text class="c-m mono" x="658" y="566" text-anchor="end">bytes 0–27 of 32</text>
+      <line class="rule-l" x1="62" y1="582.5" x2="658" y2="582.5"/>
+      <text class="k" x="62" y="610">read as</text>
+      <text class="v mono" x="190" y="610">7 × uint32</text>
+      <text class="g-hl" x="390" y="610">little-endian</text>
+      <text class="k" x="62" y="635">first</text>
+      <text class="v mono" x="190" y="635">f6 b8 aa 26</text>
+      <text class="g" x="390" y="635">= 648722678</text>
+      <text class="k" x="62" y="660">last used</text>
+      <text class="v mono" x="190" y="660">9f 31 5d db</text>
+      <text class="g" x="390" y="660">= 3680317855</text>
+    </g>
+    <g id="acs-i-detail-unused" class="detail-card">
+      <rect class="card" x="40.5" y="534.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M631 535.5 L640 525.5 L649 535.5 Z"/>
+      <path class="card" d="M631 534.5 L640 525.5 L649 534.5" fill="none"/>
+      <text class="c-t" x="62" y="566">Digest bytes 28–31</text>
+      <text class="c-m mono" x="658" y="566" text-anchor="end">discarded</text>
+      <line class="rule-l" x1="62" y1="582.5" x2="658" y2="582.5"/>
+      <text class="k" x="62" y="610">bytes</text>
+      <text class="v mono" x="190" y="610">89 2d f8 91</text>
+      <text class="g" x="390" y="610">not part of any SID</text>
+      <text class="k" x="62" y="635">why</text>
+      <text class="v mono" x="190" y="635">8 sub-authorities</text>
+      <text class="g-hl" x="390" y="635">is all the SID carries</text>
+      <text class="k" x="62" y="660">so</text>
+      <text class="v mono" x="190" y="660">224 bits of hash</text>
+      <text class="g" x="390" y="660">identify the container</text>
+    </g>
+    <g id="acs-i-detail-header" class="detail-card">
+      <rect class="card" x="40.5" y="534.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M47 535.5 L56 525.5 L65 535.5 Z"/>
+      <path class="card" d="M47 534.5 L56 525.5 L65 534.5" fill="none"/>
+      <text class="c-t" x="62" y="566">SID header</text>
+      <text class="c-m mono" x="658" y="566" text-anchor="end">2 bytes</text>
+      <line class="rule-l" x1="62" y1="582.5" x2="658" y2="582.5"/>
+      <text class="k" x="62" y="610">revision</text>
+      <text class="v mono" x="190" y="610">1</text>
+      <text class="g" x="390" y="610">the only SID revision</text>
+      <text class="k" x="62" y="635">count</text>
+      <text class="v mono" x="190" y="635">8</text>
+      <text class="g-hl" x="390" y="635">sub-authorities that follow</text>
+      <text class="k" x="62" y="660">size</text>
+      <text class="v mono" x="190" y="660">8 + 4 × 8</text>
+      <text class="g" x="390" y="660">= 40 bytes</text>
+    </g>
+    <g id="acs-i-detail-auth" class="detail-card">
+      <rect class="card" x="40.5" y="534.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M111 535.5 L120 525.5 L129 535.5 Z"/>
+      <path class="card" d="M111 534.5 L120 525.5 L129 534.5" fill="none"/>
+      <text class="c-t" x="62" y="566">Identifier authority</text>
+      <text class="c-m mono" x="658" y="566" text-anchor="end">15</text>
+      <line class="rule-l" x1="62" y1="582.5" x2="658" y2="582.5"/>
+      <text class="k" x="62" y="610">meaning</text>
+      <text class="v mono" x="190" y="610">app packages</text>
+      <text class="g-hl" x="390" y="610">APPLICATION_PACKAGE_AUTHORITY</text>
+      <text class="k" x="62" y="635">stored</text>
+      <text class="v mono" x="190" y="635">6 bytes</text>
+      <text class="g" x="390" y="635">big-endian, unlike the rest</text>
+      <text class="k" x="62" y="660">also used by</text>
+      <text class="v mono" x="190" y="660">S-1-15-3-…</text>
+      <text class="g" x="390" y="660">capability SIDs</text>
+    </g>
+    <g id="acs-i-detail-sub2" class="detail-card">
+      <rect class="card" x="40.5" y="534.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M191 535.5 L200 525.5 L209 535.5 Z"/>
+      <path class="card" d="M191 534.5 L200 525.5 L209 534.5" fill="none"/>
+      <text class="c-t" x="62" y="566">First sub-authority</text>
+      <text class="c-m mono" x="658" y="566" text-anchor="end">2</text>
+      <line class="rule-l" x1="62" y1="582.5" x2="658" y2="582.5"/>
+      <text class="k" x="62" y="610">means</text>
+      <text class="v mono" x="190" y="610">AppContainer</text>
+      <text class="g-hl" x="390" y="610">package SID</text>
+      <text class="k" x="62" y="635">S-1-15-2-1</text>
+      <text class="v mono" x="190" y="635">ALL APPLICATION</text>
+      <text class="g" x="390" y="635">PACKAGES group</text>
+      <text class="k" x="62" y="660">stored</text>
+      <text class="v mono" x="190" y="660">02 00 00 00</text>
+      <text class="g" x="390" y="660">little-endian</text>
+    </g>
+    <g id="acs-i-detail-hash" class="detail-card">
+      <rect class="card" x="40.5" y="534.5" width="639" height="149" rx="8"/>
+      <path class="notch" d="M447 535.5 L456 525.5 L465 535.5 Z"/>
+      <path class="card" d="M447 534.5 L456 525.5 L465 534.5" fill="none"/>
+      <text class="c-t" x="62" y="566">Sub-authorities 2–8</text>
+      <text class="c-m mono" x="658" y="566" text-anchor="end">from the digest</text>
+      <line class="rule-l" x1="62" y1="582.5" x2="658" y2="582.5"/>
+      <text class="k" x="62" y="610">bytes</text>
+      <text class="v mono" x="190" y="610">the digest's 0–27</text>
+      <text class="g-hl" x="390" y="610">copied without change</text>
+      <text class="k" x="62" y="635">printed</text>
+      <text class="v mono" x="190" y="635">as decimal</text>
+      <text class="g" x="390" y="635">each read little-endian</text>
+      <text class="k" x="62" y="660">found in</text>
+      <text class="v mono" x="190" y="660">the token, ACLs</text>
+      <text class="g" x="390" y="660">and the namespace path</text>
+    </g>
+  </g>
+</svg>

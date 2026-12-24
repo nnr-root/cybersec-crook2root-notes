@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en" data-territory="foundations">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; require-trusted-types-for 'script'; trusted-types c2r-diagram">
+<title>Lazy diagram loading</title>
+<!-- Serve over http(s): browsers refuse ES modules from file://.  npm run serve, then open /examples/lazy.html -->
+<link rel="stylesheet" href="../dist/fonts/c2r-fonts.css">
+<link rel="stylesheet" href="../dist/c2r-tokens.css">
+<link rel="stylesheet" href="./lazy.css">
+<script type="module" src="./lazy.js"></script>
+</head>
+<body>
+<h1>One diagram, one chunk</h1>
+<p>This page imports the core only. The TCP handshake's module is fetched when the element below asks for it;
+the other four diagrams are never downloaded.</p>
+<c2r-diagram-controls for="hs"></c2r-diagram-controls>
+<c2r-diagram id="hs" diagram="tcp" treatment="interactive"></c2r-diagram>
+</body>
+</html>

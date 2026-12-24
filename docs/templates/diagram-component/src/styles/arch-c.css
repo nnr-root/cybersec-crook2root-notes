@@ -1,0 +1,21 @@
+/* <c2r-diagram> · archetype C: vocabulary and timeline. Ships inside the
+   archetype's own chunk; adopted only by diagrams of this archetype. */
+
+/* C · memory */
+.axis   { stroke: var(--c2r-muted, #9BA3AF); stroke-width: 1; fill: none; }
+.axis-t { fill: var(--mut); font-size: 11px; }
+.slot   { fill: var(--surface); stroke: var(--line-s); stroke-width: 1; }
+.slot-n { fill: var(--text); font-size: 12.5px; font-weight: 500; }
+.slot-v { fill: var(--text-s); font-size: 11px; }
+.slot-a, .slot-s { fill: var(--mut); font-size: 11px; }
+.fill   { fill: var(--acc); fill-opacity: 0.22; }
+.fill-r { fill: var(--acc); fill-opacity: 0.34; }
+.aaaa   { fill: var(--text); font-size: 11px; font-weight: 600; }   /* on the red fill */
+/* Animated: plate, then the overwrite wash, then outline and labels on top.
+   Labels over the wash use full text colour: >= 7.9:1 on the 34% red.       */
+.slot-back { fill: var(--surface); }
+[data-arch="c"][data-treatment="animated"] .slot { fill: transparent; }
+[data-arch="c"][data-treatment="animated"] :is(.slot-a, .slot-s, .slot-v) { fill: var(--text); }
+
+/* C · buf fills, the overflow reaches saved RBP, then the return address. */
+[data-arch="c"] .tl-grow { --a: 0; --b: 2.97; --a1: 0.2; --b1: 0.87; }

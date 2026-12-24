@@ -1,0 +1,52 @@
+# Sidecar for assets/os-internals/peb-ldr-chain.svg
+# Schema: docs/templates/Crook2Root Style Bible.md → "Asset sidecars"
+# Written by peb-ldr-chain.py: edit the generator, not this file.
+
+slug: peb-ldr-chain
+title: "From a thread to its module list: TEB, PEB, loader data and the load-order chain on x64 Windows"
+tier: 2
+kind: diagram
+treatment: static (note) + interactive (website)
+archetype: A
+status: draft
+created: 2026-10-13
+author: Claude (Crook2Root design system)
+files:
+  - path: assets/os-internals/peb-ldr-chain.svg
+    variant: static
+    viewbox: 0 0 720 482
+  - path: assets/os-internals/peb-ldr-chain.interactive.svg
+    variant: interactive
+    viewbox: 0 0 720 660
+  - path: assets/os-internals/peb-ldr-chain.py
+    variant: source
+
+style:
+  tokens: docs/templates/c2r-tokens.css
+  shared: docs/scripts/c2rkit.py
+  territory_default: foundations
+  accent_only: true
+  glow: false
+  narrow_variant: "not needed: drawn at 720 px, the note column"
+  emphasis: the PEB+0x018 Ldr hop and the load-order chain it leads to
+  resting_frame: "all four structures, five modules and the kernel/loader split (static asset)"
+
+used_in:
+  - note: "OS Internals/Windows/Windows Loader & Process Creation Flow.md"
+
+accessibility:
+  static:
+    title_id: plc-s-title
+    desc_id: plc-s-desc
+  interactive:
+    title_id: plc-i-title
+    desc_id: plc-i-desc
+    fields: "TEB, PEB, _PEB_LDR_DATA and the module chain, keyboard focusable"
+
+facts:
+  source: "the note's dt ntdll!_PEB, dt ntdll!_PEB_LDR_DATA, !peb and !process output"
+  model: x64 _TEB/_PEB/_PEB_LDR_DATA/_LDR_DATA_TABLE_ENTRY offsets from public ntdll symbols
+  omitted: "all other PEB and TEB fields; Flink/Blink pointers between entries drawn as arrows, not values"
+  verified: "The generator parses every drawn value from the note and asserts the PEB offsets 0x002/0x010/0x018/0x020/0x030/0x0bc, list heads at 0x010/0x020/0x030 with memory-order Flink 0x10 past load-order Flink and all three Blinks in one entry, that !peb matches dt on ImageBaseAddress and Ldr, that the first module base equals ImageBaseAddress, that ntdll.dll is second, and that Cid 0x1e9c is PID 7836 from the trace."
+
+regenerate: "python3 assets/os-internals/peb-ldr-chain.py && python3 docs/scripts/svg-lint.py assets/os-internals/peb-ldr-chain.svg assets/os-internals/peb-ldr-chain.interactive.svg"

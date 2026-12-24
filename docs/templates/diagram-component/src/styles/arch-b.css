@@ -1,0 +1,24 @@
+/* <c2r-diagram> · archetype B: vocabulary and timeline. Ships inside the
+   archetype's own chunk; adopted only by diagrams of this archetype. */
+
+/* B · sequence */
+.node-box { fill: var(--surface); stroke: var(--line-s); stroke-width: 1; }
+.lane-a   { fill: var(--mut); font-size: 11px; }
+.life     { stroke: var(--line-s); stroke-width: 1; stroke-dasharray: 2 4; }
+.arrow    { stroke: var(--acc); stroke-width: 1.5; fill: none; }
+.arrowhead{ fill: var(--acc); }
+.msg-l    { fill: var(--text); font-size: 12px; }
+.stlabel  { fill: var(--mut); font-size: 11px; font-weight: 500; transition: fill 160ms ease; }
+/* Animated and interactive start neutral: the token, or the selected message,
+   is the only accent on the lifelines. */
+:is([data-treatment="animated"], [data-treatment="interactive"]) .arrow     { stroke: var(--line-s); }
+:is([data-treatment="animated"], [data-treatment="interactive"]) .arrowhead { fill: var(--line-s); }
+:is([data-treatment="animated"], [data-treatment="interactive"]) .msg-l     { fill: var(--mut); }
+
+/* B · one token per message; each state appears when its message lands. */
+[data-arch="b"] .tl-tok1 { --a: 0.2;  --b: 0.8;  --x1: 400;  --a1: 0.2;  --b1: 0.8; }
+[data-arch="b"] .tl-tok2 { --a: 1.07; --b: 1.67; --x1: -400; --a1: 1.07; --b1: 1.67; }
+[data-arch="b"] .tl-tok3 { --a: 1.93; --b: 2.53; --x1: 400;  --a1: 1.93; --b1: 2.53; }
+[data-arch="b"] .tl-after1 { --a: 0.8;  --b: 3; }
+[data-arch="b"] .tl-after2 { --a: 1.67; --b: 3; }
+[data-arch="b"] .tl-after3 { --a: 2.53; --b: 3; }
